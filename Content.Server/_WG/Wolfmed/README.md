@@ -1223,6 +1223,9 @@ Skipped ("dirty-disposed").
   - GUARD E3
   - GUARD E3, sole write path for Wolfmed's WoundBleedingSystem once wounds own bleeding.
   - GUARD E3. This also silently no-ops the passive-decay call in Update(); that is deliberate.
+- [`Content.Server/Body/Systems/BrainSystem.cs`](../../Body/Systems/BrainSystem.cs)
+  - a fresh brain must not count as the other brain on its own insertion
+  - the brain being inserted is not another brain
 - [`Content.Server/Body/Systems/MetabolizerSystem.cs`](../../Body/Systems/MetabolizerSystem.cs)
   - reused due list
   - reuse one list and buffer only the metabolizers that are due.
@@ -1291,6 +1294,7 @@ Skipped ("dirty-disposed").
   - M1a: the refusal carries the patient's numbers (blood %, units to transfuse).
   - M1a
   - HOOK 12, revival has to agree with whatever decides death (HOOK 11).
+  - no return prompt for a shock that did not restart a Wolfmed heart
 - [`Content.Server/Medical/HealingSystem.cs`](../../Medical/HealingSystem.cs)
   - ordering before CableSystem
   - HOOK 8, wound-host call sites below

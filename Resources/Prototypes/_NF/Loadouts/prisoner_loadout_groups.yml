@@ -9,6 +9,9 @@
   - WGMeridianLoadoutClothingUnderRankPrisonerClassic
   - WGMeridianLoadoutClothingUnderRankPrisonerSkirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
   fallbacks:
   - PrisonerJumpsuit
   - PrisonerJumpskirt

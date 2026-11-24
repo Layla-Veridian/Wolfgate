@@ -98,6 +98,9 @@
   - WGMeridianLoadoutClothingShoesWrapsRed
   - WGMeridianLoadoutClothingShoesWrapsSilver
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssThighhighs
+  # WOLFGATE END
   fallbacks:
   - NfsdClothingShoesBootsBrown
 

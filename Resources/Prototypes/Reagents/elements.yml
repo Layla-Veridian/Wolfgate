@@ -385,7 +385,19 @@
   metabolisms:
     Poison:
       effects:
+      # WOLFGATE(Moyo) START: uranium is food to a Moyo, and does not irradiate one; Radium inherits this
+      - !type:SatiateHunger
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+      # WOLFGATE END
       - !type:HealthChange
+        # WOLFGATE(Moyo) START: uranium does not irradiate a Moyo
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+          shouldHave: false
+        # WOLFGATE END
         damage:
           types:
             Radiation: 2

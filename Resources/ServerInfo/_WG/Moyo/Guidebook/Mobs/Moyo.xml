@@ -1,0 +1,153 @@
+<Document>
+  # Moyo
+
+  [color=#ff5555][bold]Advanced species. Read this page before you play one.[/bold][/color]
+
+  [color=#ff5555]A Moyo does not work like anything else on the station, and habits from other species will kill
+  you early and easily. Veterans included. Before your first shift, know at least this:[/color]
+
+  - [bold]A hardsuit cooks you.[/bold] Minutes standing still, seconds if you run.
+  - [bold]Water is your life.[/bold] The void, running and your own core all spend it, and Parched is where things
+    start to go wrong.
+  - [bold]Your bare body is fragile.[/bold] Blades, bullets, lasers, shocks and flashes all hit you harder. Wear armour.
+  - [bold]Only a deep-blue pack refills your deep-blue.[/bold] Blood packs and drips do nothing. Do not bleed.
+  - [bold]Anything over 42 C burns you,[/bold] and heat stroke destroys the deep-core for good.
+
+  Moyo come from the abyssal plains of an ocean world, where there is no light, the water is near
+  freezing and the pressure would crush anything else. They are gelatinous, with a membrane they can
+  firm up to walk on land, and a pair of bioluminescent antennae, since eyes are not much use down there.
+
+  ## The body
+
+  - They do not breathe. Smoke and strange atmospheres mean nothing to them.
+  - Pressure means nothing either. No suit is needed to step outside: see below for what it costs.
+  - They cannot slip. Wet floors and lube are a spectator sport.
+  - Deep-blue runs through them instead of blood. It is a poison to every other species, so keep
+    it out of other people's drinks and IVs.
+  - Cold barely touches them: frost damage only starts at -73 C, a third as hard as it hits a human,
+    and they stay on their feet far below the point where a human has fallen over. Heat, lasers and
+    electricity all hurt them more than most, and anything over 42 C burns.
+  - A blow spreads through the gel, but a cut or a hole in the taut membrane runs: blades and bullets
+    hurt them a fifth more than they hurt a human. The bare body is fragile, and armour is not optional.
+  - Current runs through all of a wet body. Stun batons and disabler bolts wear a Moyo down half again
+    as fast, a taser holds one half again as long, and a shock from a door or a wire staggers as well
+    as burns.
+  - Their eyes were made for the dark. A flash blinds and slows them half again as long; in return the
+    action bar has their dark sight, which shows an unlit room in the blue of their own antennae.
+  - Plasma and uranium are food to them, and do them no harm. A sheet of uranium is a snack.
+  - Five organs and no more: the deep-core and the eyes in the head, the macrochondria, the deep-blue
+    sac and the vent in the torso. There is no liver and there are no kidneys, and a surgeon looking
+    for either will find nothing to take out.
+
+  ## The membrane and the void
+
+  Under about 20 kPa the membrane seals, and the body becomes its own pressure suit. Space does not
+  chill a sealed Moyo; it dries them out. Every second outside costs a point of thirst: between two
+  and a half and five minutes of walking in the void from a normal start, seven from a full stomach of
+  water. Once Parched the seal fails and the cold comes in fast; the skin freezes within half a minute
+  and the core follows over the next ten. Drink before you go out, and come in before you are thirsty.
+
+  A suit that holds pressure keeps the membrane open, so a Moyo in a hardsuit loses no water. It also
+  cooks: a Moyo runs hot, and inside anything insulated the heat has nowhere to go. Expect the Hot
+  alert within half a minute, burns at two and a half and heat exhaustion at about five, with heat
+  stroke right behind it. A Moyo does not breathe, so heat stroke neither starves the brain nor stops
+  the heart: it cooks the deep-core instead, slowly, and the damage stays until a doctor mends it.
+  Cool off in time and it stops where it is; five minutes of it is fatal. Out of the suit the vent on
+  the back takes over and the heat pours off within seconds, into the room. In the void there is no
+  room to warm: the vent throws the heat out as boiled-off water instead, five times the water it costs
+  in air, and every second of it risks a bite of frost. A leaky survival softsuit
+  is the other way round: in space it runs a Moyo cold, never cold enough to hurt. The Abyss clothing
+  has no insulation at all and is safe.
+
+  ## The banked fire
+
+  The deep-core can make far more heat than a body in air can lose, so a Moyo on land keeps it banked.
+  Walking costs nothing. Running opens it up, and the heat has to leave as steam, which is water: a
+  Moyo that runs everywhere drinks four times as much as one that walks. Somewhere properly cold, 10 C
+  or under, the air takes the heat and running is free. Out in the void, sealed, running costs the
+  same water on top of what the seal already takes. Parched, there is no steam to make and a running
+  Moyo overheats. And never run in a hardsuit: the heat that took minutes to build while standing
+  takes seconds.
+
+  ## What grows back
+
+  A Moyo regrows what it loses at the edges: arms, legs, hands and feet, nearest the trunk first. A
+  limb takes about six minutes and a hand or a foot three. The head and the trunk do not come back.
+  Growth is paid for in deep-blue: nothing grows unless the body is all but full of it, and while a
+  limb is growing the body makes almost none to spare, so a Moyo that is still bleeding grows nothing
+  and one that is growing recovers from blood loss very slowly. Stop the bleeding, drink, eat, wait.
+
+  ## The macrochondria
+
+  The organ a Moyo has for a heart is a fist of fusing plasma. It carries the whole Moyo metabolism:
+  a Moyo given a human heart in surgery can no longer eat plasma or uranium, and anyone given a
+  macrochondria gains both. It also holds the seal: damaged, the void costs twice the water; destroyed
+  or missing, the membrane stays open and the Moyo freezes like anyone else. Out of the body it glows;
+  it is worth a great deal, and ground up it is plasma. It does the liver's and the kidneys' quiet work
+  too: alcohol burns off in it, slowly, and whatever the body has no use for leaves through it.
+
+  ## The vent and the purge
+
+  Two rows of gill-like slits on the back breathe radiation out of the body all the time, about one
+  point every two seconds while healthy and half that when damaged. Nothing else in the sector clears
+  radiation on its own. The vent is also the filter a Moyo has in place of a liver: toxin leaves
+  through it at the pace a human liver manages, half that while the vent is damaged, and not at all
+  once it is out of the body, when the analyzer reads "No filtration organ" and only antitoxin will
+  do. And it is the exhaust: once a Moyo runs hot it flares and sheds the
+  heat into the air around it, fast enough to warm a small room, and straight through the Abyss
+  clothing. A hardsuit holds the heat in, vent or no vent. Past forty points of radiation or toxin
+  the Purge action on the action bar opens: it dumps the radiation and half the toxin into the air in
+  one go, as a burst that doses everyone within three tiles, under a cloud of deep-blue ink. Once a
+  minute, and not next to friends. A Moyo in a toxic coma cannot reach the action bar, so the body
+  does it on its own, once a minute, until the toxin is down or the Moyo is up.
+
+  ## Deep-blue
+
+  A Moyo's body makes its own deep-blue, slowly and steadily, and only one thing a medic carries adds to it: the
+  deep-blue pack, stocked in the NanoMed beside the blood packs. Press one to a Moyo for three seconds and thirty
+  units go in, and the weakness the missing deep-blue left goes with them. Blood packs, drips, saline, iron and the
+  autodoc's reservoir all do nothing. Deep-blue a Moyo swallows or is injected with becomes blood too. The health
+  analyzer knows all this: on a Moyo it says "deep-blue starved" and "transfuse deep-blue" where it would say "no
+  oxygen" and "transfuse" over anyone else, and it never says a Moyo is not breathing.
+
+  ## Not yours
+
+  Moyo tissue lives in deep-blue and nothing else does. A Moyo organ or limb put into anyone else poisons them for as
+  long as it stays, and a limb or an organ of another flesh poisons the Moyo it is sewn into. Cybernetics are fine.
+  A Moyo that loses an arm had better wait for its own to grow back. Out of a body, the deep-core and the
+  macrochondria go dark, and light up again once a live body holds them.
+
+  ## Senses
+
+  The antennae flutter in radiation: an alert shows how strong the field is, and when it rises you feel which
+  way it comes from. The Sense action tells you how hard your surroundings press and how warm they are, in words
+  and numbers: steady and neutral is a station corridor, empty is the void, searing is where you burn. Next to
+  an artifact it also tells you how much of it is open. Be careful there: each time an artifact opens a node
+  while you stand within three steps, its field can shake the one around your deep-core. The more of the
+  artifact is open and the deeper the node, the likelier it is. You drop, and the core's heat goes through you.
+
+  The antennae also taste. Use the Taste verb on a beaker, a bottle or a drink to learn exactly what is in it.
+  It takes a moment, and you take a little of it in when you do, so think before you taste the unlabelled one.
+
+  ## The open core
+
+  The Open Core action charges whatever you hold that has a battery, straight from the deep-core. Every bit of
+  charge is heat in your body and a little water, and the core only opens as far as you are cool. In a warm
+  corridor that is a trickle. Somewhere cold it runs three times as fast, and the colder the better. It stops
+  on its own when the battery is full or you run dry.
+
+  ## Speaking in light
+
+  Moyo have a second language made of light, flashed from the antennae and the membrane. Pick it from the
+  language menu or start a message with ^lux. It needs no voice and no air, so it works out on a hull, but only
+  those who can see you receive it, it does not go over radio, and only Moyo can read it.
+
+  ## The light
+
+  The antennae are a weak torch. Toggle them from the action bar when the lights go out. They can
+  also be set to glow in character setup, like any marking.
+
+  <Box>
+    <GuideEntityEmbed Entity="WGMobMoyo" Caption="Moyo"/>
+  </Box>
+</Document>

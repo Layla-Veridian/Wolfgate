@@ -5143,3 +5143,73 @@ actions and the ghost command's Dying dialog wait for the collapse (`ArrestColla
 the stop, so the window is part of the 7.5 minutes to brain death. A pulled heart and a shock (electrocution or pain
 shock) collapse at once. The client view fades from 0.15 to the crit level over the collapse instead of jumping
 straight to it.
+
+## The doll follows the wounds tab (2026-11-24)
+
+Complaint (Moyo playtest): fire damage piled up to about 200 on the analyzer's body doll with nothing on the wounds
+tab. Wolfmed keeps two ledgers per part: stored damage (the part's `Damageable`, which the doll and the body total
+read) and wounds (the tab). Platelet Factories heals stored damage with a `Brute -0.15, Burn -0.15` group tick, which
+the even group split turns into about 0.03 Heat a second on a body that only carries Heat, and mends wound severity at
+the full 0.30 a second through `WolfmedReagentWoundMendSystem`. Any heat trickle under 0.30 a second (a Moyo's whole
+temperature-burn band) was mended away within the second while the stored Heat climbed to the part caps. Measured over
+60 s of 0.1 Heat a second: 4.19 stored and no wounds with the trait, 6.00 and 6.00 without; a human with the trait read
+4.25 and none. Not a float error, and not the species: any body with the trait or a healing chem in it.
+
+Rule: once the mend has closed what it can, a treatable part's stored damage of each healed type may not exceed what
+its remaining wounds account for (severity over the type's `severityMultiplier`; scars and healed wounds stand for
+nothing). The excess comes off the part through the routing with wound healing off, up to the tick's mend budget
+(`healed` times `wolfmed.reagent_wound_mend`) in all, so the doll, the body total and the tab agree and a pile no
+wound stands for clears at the mend's pace rather than at once. Consequences: a chem's doll now heals at the wound's
+pace, 15% faster than the damage tick alone (T-REAGENT-CAP-YES reads 14.25 for both ledgers), and damage no wound
+still holds (a cut a medic closed before the chem reached it) drains at the mend rate. `WolfmedReagentWoundMendTest`:
+the mend takes the damage with it; a platelet trickle keeps both ledgers at zero.
+
+## The Moyo's five organs (2026-11-24)
+
+The Moyo (`Content.Server/_WG/Moyo`) keeps a deep-core, eyes, a macrochondria, a deep-blue sac and a vent, and no
+liver or kidneys. Toxin clearance was tied to Shitmed's `LiverComponent`, which the surgeries key on too
+(`SurgeryRemoveLiver` takes the first `Liver` organ in the part), so a Moyo organ could not borrow it without becoming
+a liver to the surgeon. Two fields on `WolfmedOrganComponent` instead. `clearsToxins` makes an organ the body's clearing
+organ wherever `WolfmedToxinSystem` read a liver (`GetLiver`, `GetClearanceRate`; the clearance factors apply as
+before, and a real liver still wins when a body holds both). `name` is a locale key the analyzer's vitals line reads in
+place of `wolfmed-vitals-organ-{slot}` (`WolfmedOrganReading.Name`), so the sac in the stomach slot reads "Deep-blue
+sac impaired" and a human stomach still "Stomach impaired". With toxin in a body and no clearing organ, the report
+carries the slot the body's prototype keeps for one (`WolfmedVitalsReport.ClearanceSlot`, from `GetClearanceSlot`),
+and the text uses `wolfmed-vitals-item-clearance-missing-{slot}` when the locale has it, else "No liver"; only the
+Moyo defines one ("No filtration organ"). Human organs and wording are untouched. `wolfmed-cause-toxin-help` and the
+Downed toxin alert still say "liver" to everyone: the alert is one prototype for all species and the help card is
+worded from the cause alone.
+
+## A species' own medical words (2026-11-24)
+
+Complaint (Moyo playtest): a Moyo in cardiac arrest from blood loss read "no oxygen" and "Not breathing" on the
+analyzer, and the card told the medic to transfuse a body no blood pack can fill. The words were wrong, not the model:
+the Moyo's brain line is the deep-blue the macrochondria gets to the deep-core, and the arrest's hypoxia branch is the
+right branch for it. New cause or alert prototypes for one species would have forked the state machine's text in two
+places, so the fix is one field. `WolfmedConsciousnessComponent.Words` (networked, `words:` in the species prototype)
+names a suffix, and `WolfmedVitalsText.Worded(key, words, args)` reads `"{key}-{words}"` where the locale has it and
+the plain key otherwise; `Silenced(key, words)` is true where the species left its string empty on purpose
+(`{ "" }`), which hides the line. The analyzer's cause, source, aid, transfuse and no-blood verdict strings and the
+card's title, source and breathing row all go through it; `WolfmedVitalsReport.Words` carries the suffix to the
+client. Only the Moyo defines strings (`-moyo`: "deep-blue starved", "transfuse deep-blue", an empty "Not breathing").
+Alerts and the client's brain line are unchanged: the alert prototypes are shared by every species and the brain line
+is literal for a Moyo. `MoyoMedicineTest` reads both bodies in arrest side by side.
+
+## A new brain in a debrained body (2026-11-24)
+
+Complaint (Moyo playtest): a Moyo whose deep-core was removed and a fresh one put in stayed dead, the defibrillator
+reporting the vital organ missing, even after a regenerate. `BrainSystem.HandleAddition` called `CheckOtherBrains`
+after the new brain was already in the body's organ list, so the walk found the brain itself, counted it as a rival
+with `Active` true, and left `Debrained` and `DelayedDeath` on the body; `MobStateSystem` then refused every
+Dead-to-alive change while `Debrained` stood. The marked edit passes the brain just added as the one to skip, so
+a body with no other active brain is debrained no longer. Human brains took the same road; the bug was species-blind
+and only the Moyo playtest ran that surgery. `MoyoTransplantTest` puts a fresh core into a debrained Moyo and a
+debrained human and brings both back.
+
+## The return-to-body prompt follows the heart (2026-11-24)
+
+Complaint (Moyo playtest): a shock the defibrillator accepted raised the return-to-body prompt, and accepting it put
+the player into a body still in arrest, twice. `DefibrillatorSystem.Zap` offers the prompt to any ghost whose body
+was zapped, before Wolfmed's revival decides whether the heart restarts. The marked edit keeps the prompt for a body
+Wolfmed does not own and, for one it does, offers it only once the body is no longer dead, so a refused roll leaves
+the ghost where it is and the next shock asks again.
