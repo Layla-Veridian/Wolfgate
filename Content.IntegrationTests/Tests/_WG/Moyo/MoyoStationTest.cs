@@ -125,7 +125,7 @@ public sealed class MoyoStationTest : WolfmedGameTest
         var senses = server.System<WGMoyoSensesSystem>();
         var alerts = server.System<AlertsSystem>();
 
-        EntityUid moyo = default;
+        EntityUid moyo = default, source = default;
         await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
@@ -154,7 +154,9 @@ public sealed class MoyoStationTest : WolfmedGameTest
                     Assert.That(loc.HasString($"wg-moyo-sense-temperature-{WGMoyoSensesSystem.TemperatureBand(celsius)}"), $"No string for the temperature word at {celsius} C.");
             });
 
-            var source = SEntMan.SpawnEntity(null, map.GridCoords);
+            // A long hold, so the first reading can be checked before the antennae speak of it.
+            comp.HoldSeconds = 30f;
+            source = SEntMan.SpawnEntity(null, map.GridCoords);
             SEntMan.AddComponent<RadiationSourceComponent>(source).Intensity = 20f;
         });
 
@@ -166,6 +168,34 @@ public sealed class MoyoStationTest : WolfmedGameTest
             {
                 Assert.That(comp.Level, Is.GreaterThan(GeigerDangerLevel.None), "The antennae felt nothing standing on a radiation source.");
                 Assert.That(alerts.IsShowingAlert(moyo, comp.RadiationAlert), "The radiation alert did not show.");
+                Assert.That(comp.Announced, Is.EqualTo(GeigerDangerLevel.None), "The antennae spoke of the radiation before the level had held.");
+            });
+
+            // No hold at all: the next reading is put into words.
+            comp.HoldSeconds = 0f;
+        });
+
+        await Pair.RunSeconds(2);
+        await server.WaitAssertion(() =>
+        {
+            var comp = SEntMan.GetComponent<WGMoyoSensesComponent>(moyo);
+            Assert.That(comp.Announced, Is.EqualTo(comp.Level), "The antennae did not put the held level into words.");
+
+            // Stilled, the antennae keep the alert and keep count of the level, and say nothing when the source goes.
+            senses.SetReporting((moyo, comp), false);
+            Assert.That(comp.Reporting, Is.False, "The antennae would not be stilled.");
+            SEntMan.DeleteEntity(source);
+        });
+
+        await Pair.RunSeconds(4);
+        await server.WaitAssertion(() =>
+        {
+            var comp = SEntMan.GetComponent<WGMoyoSensesComponent>(moyo);
+            Assert.Multiple(() =>
+            {
+                Assert.That(comp.Level, Is.EqualTo(GeigerDangerLevel.None), "The antennae still feel a source that is gone.");
+                Assert.That(alerts.IsShowingAlert(moyo, comp.RadiationAlert), Is.False, "The radiation alert stayed after the source went.");
+                Assert.That(comp.Announced, Is.EqualTo(GeigerDangerLevel.None), "Stilled antennae lost count of the level.");
             });
 
             var before = SEntMan.GetComponent<TemperatureComponent>(moyo).CurrentTemperature;

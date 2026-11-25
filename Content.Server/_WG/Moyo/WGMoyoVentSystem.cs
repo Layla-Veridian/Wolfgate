@@ -16,14 +16,14 @@ using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Popups;
 using Content.Shared.Temperature;
 using Robust.Shared.Player;
-using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._WG.Moyo;
 
 /// <summary>
 /// A fitted vent breathes systemic Radiation out of its body, the full rate healthy, less impaired, nothing failed,
-/// and past the exhaust line sheds the body's heat into the air on its tile, or throws it into vacuum as water.
+/// and past the exhaust line sheds the body's heat into the air on its tile. In vacuum there is no air to shed into
+/// and the vent keeps quiet: the sealed membrane radiates the body's heat there (WGSealedMembraneSystem).
 /// </summary>
 // Wolfmed clears Poison through the liver and nothing clears Radiation; the vent is the Moyo's answer, and it works
 // in any body with a vent organ slot, which only the Moyo torso declares. The purge it grants is WGMoyoPurgeSystem.
@@ -31,8 +31,6 @@ public sealed partial class WGMoyoVentSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmosphere = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private WGSealedMembraneSystem _membrane = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
@@ -43,7 +41,7 @@ public sealed partial class WGMoyoVentSystem : EntitySystem
 
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
 
-    /// <summary>Under this many moles the tile is vacuum: no air to shed heat into, so the heat goes out as water.</summary>
+    /// <summary>Under this many moles the tile is vacuum: no air to shed heat into, so the vent keeps quiet.</summary>
     private const float VacuumMoles = 0.5f;
 
     /// <summary>Kelvin under the exhaust line the body has to fall for the spell to end and the next to be announced.</summary>
@@ -97,8 +95,7 @@ public sealed partial class WGMoyoVentSystem : EntitySystem
     /// The exhaust. Over the line the vent sheds the skin's heat into the air on the body's tile and pulls an overheated
     /// core down with it, and the air warms by what the body gave up. Whatever covers the back takes its share first, as
     /// it does of the skin's own exchange, so a hardsuit holds the heat in; air as hot as the body takes none. In vacuum
-    /// there is no air to warm, so the vent throws the heat out as water instead: several times the water for the same
-    /// heat, and a spray that freezes on the way out can bite the back it leaves.
+    /// there is no air to warm and the vent does nothing: the sealed membrane radiates the body's heat there on its own.
     /// </summary>
     private void Exhaust(EntityUid body, WGMoyoVentComponent vent, float factor, float seconds)
     {
@@ -120,23 +117,22 @@ public sealed partial class WGMoyoVentSystem : EntitySystem
             return;
         }
 
+        // Nothing to shed into: out here the membrane radiates the heat, and the vent has nothing to say.
+        var air = _atmosphere.GetContainingMixture(body, excite: true);
+        if (air == null || air.TotalMoles < VacuumMoles)
+        {
+            vent.Exhausting = false;
+            return;
+        }
+
         // What covers the back takes its share, read off the same event the skin's exchange goes through.
         var probe = new ModifyChangedTemperatureEvent(-1f);
         RaiseLocalEvent(body, probe);
         var share = Math.Clamp(-probe.TemperatureDelta, 0f, 1f);
-
-        var air = _atmosphere.GetContainingMixture(body, excite: true);
-        var vacuum = air == null || air.TotalMoles < VacuumMoles;
-        var open = vacuum || air!.Temperature < surface;
-
-        // The seal cuts what the skin exchanges with its surroundings, not what the vent throws out: in vacuum the
-        // membrane is sealed and the vent still opens through it, so the share the seal took comes back.
-        if (vacuum && TryComp(body, out WGSealedMembraneComponent? membrane))
-            share = MathF.Min(1f, share / _membrane.HeatFactor(membrane));
-
+        var open = air.Temperature < surface;
         var through = share * factor;
 
-        // The heat leaves as steam, or in vacuum as thrown water: a Parched body has little of either.
+        // The heat leaves as steam: a Parched body has little to make it with.
         ThirstComponent? thirst = null;
         var watered = !TryComp(body, out thirst) || thirst.CurrentThirst > thirst.ThirstThresholds[ThirstThreshold.Parched];
         if (!watered)
@@ -144,7 +140,7 @@ public sealed partial class WGMoyoVentSystem : EntitySystem
         if (!vent.Exhausting)
         {
             vent.Exhausting = true;
-            Announce(body, open && through >= OpenShare, vacuum);
+            Announce(body, open && through >= OpenShare);
         }
 
         if (!open || through <= 0f)
@@ -154,26 +150,16 @@ public sealed partial class WGMoyoVentSystem : EntitySystem
         var shed = 0f;
         if (surface > line)
         {
-            // Never under the line in one step, and in air never past the point where it is as warm as the skin.
-            var most = (surface - line) * bodyCapacity;
-            if (!vacuum)
-            {
-                var airCapacity = _atmosphere.GetHeatCapacity(air!, true);
-                most = MathF.Min(most, (surface - air!.Temperature) * airCapacity * bodyCapacity / (airCapacity + bodyCapacity));
-            }
-
+            // Never under the line in one step, and never past the point where the air is as warm as the skin.
+            var airCapacity = _atmosphere.GetHeatCapacity(air, true);
+            var most = MathF.Min((surface - line) * bodyCapacity,
+                (surface - air.Temperature) * airCapacity * bodyCapacity / (airCapacity + bodyCapacity));
             shed = MathF.Min(vent.ExhaustWatts * seconds * through, most);
             if (shed > 0f)
             {
                 _temperature.ChangeHeat(body, -shed, ignoreHeatResistance: true, temperature);
                 if (watered && thirst != null)
-                {
-                    var perKilojoule = vacuum ? vent.VacuumThirstPerKilojoule : vent.ThirstPerKilojoule;
-                    _thirst.ModifyThirst(body, thirst, -shed / 1000f * perKilojoule);
-                }
-
-                if (vacuum && _random.Prob(Math.Clamp(vent.VacuumBiteChance * seconds, 0f, 1f)))
-                    Bite(body, vent);
+                    _thirst.ModifyThirst(body, thirst, -shed / 1000f * vent.ThirstPerKilojoule);
             }
         }
 
@@ -186,18 +172,11 @@ public sealed partial class WGMoyoVentSystem : EntitySystem
             shed += MathF.Max(0f, core - after) * bodyCapacity;
         }
 
-        if (shed > 0f && !vacuum)
-            _atmosphere.AddHeat(air!, shed);
+        if (shed > 0f)
+            _atmosphere.AddHeat(air, shed);
     }
 
-    /// <summary>The spray froze before it cleared the back: the vent's own cold, through the skin it sits in.</summary>
-    private void Bite(EntityUid body, WGMoyoVentComponent vent)
-    {
-        _popup.PopupEntity(Loc.GetString("wg-moyo-vent-vacuum-bite"), body, body, PopupType.SmallCaution);
-        _damageable.ChangeDamage(body, vent.VacuumBiteDamage, ignoreResistances: true, interruptsDoAfters: false);
-    }
-
-    private void Announce(EntityUid body, bool open, bool vacuum)
+    private void Announce(EntityUid body, bool open)
     {
         if (!open)
         {
@@ -205,10 +184,9 @@ public sealed partial class WGMoyoVentSystem : EntitySystem
             return;
         }
 
-        var way = vacuum ? "vacuum" : "open";
-        _popup.PopupEntity(Loc.GetString($"wg-moyo-vent-exhaust-{way}"), body, body, vacuum ? PopupType.MediumCaution : PopupType.Small);
+        _popup.PopupEntity(Loc.GetString("wg-moyo-vent-exhaust-open"), body, body);
         _popup.PopupEntity(
-            Loc.GetString($"wg-moyo-vent-exhaust-{way}-others", ("target", Identity.Entity(body, EntityManager))),
+            Loc.GetString("wg-moyo-vent-exhaust-open-others", ("target", Identity.Entity(body, EntityManager))),
             body, Filter.PvsExcept(body), true);
     }
 }

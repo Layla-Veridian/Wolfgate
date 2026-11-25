@@ -1,5 +1,3 @@
-using Content.Shared.Damage;
-using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared._WG.Moyo;
@@ -38,21 +36,6 @@ public sealed partial class WGMoyoVentComponent : Component
     /// <summary>Multiplier on the exhaust once the body is Parched and has no water left to shed heat with.</summary>
     [DataField]
     public float ParchedFactor = 0.25f;
-
-    /// <summary>
-    /// Thirst the body spends per kilojoule it sheds in vacuum, where there is no air to warm and the heat leaves as
-    /// thrown water: five times the steam rate.
-    /// </summary>
-    [DataField]
-    public float VacuumThirstPerKilojoule = 1f;
-
-    /// <summary>Chance, each second the vent sheds into vacuum, that the spray freezes before it clears the back and bites it.</summary>
-    [DataField]
-    public float VacuumBiteChance = 0.05f;
-
-    /// <summary>What one bite does to the body.</summary>
-    [DataField]
-    public DamageSpecifier VacuumBiteDamage = new() { DamageDict = { ["Cold"] = FixedPoint2.New(3) } };
 
     /// <summary>Server: the body was over the exhaust line at the last tick. The popup comes once per spell.</summary>
     [ViewVariables]

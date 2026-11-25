@@ -161,7 +161,8 @@
     state: deep_blue_sac
 
 # The vent: a pair of gill-like slits on the back that breathe radiation out of the body and shed its heat into the
-# air once it runs hot (WGMoyoVentSystem), filter toxin out of the deep-blue as a liver would (WolfmedToxinSystem)
+# air once it runs hot (WGMoyoVentSystem; in vacuum there is no air and it keeps quiet, the sealed membrane radiates
+# instead), filter toxin out of the deep-blue as a liver would (WolfmedToxinSystem)
 # and, while fitted, give the body the Purge action (WGMoyoPurgeSystem, granted through onAdd; it fires by itself in
 # a toxic coma). Wolfmed organ data in the lungs' range: it sits on the surface of the torso, so it is easier to hit
 # than the heart. Two slate plates in the art, left and right, where the lungs it stands in for would be.

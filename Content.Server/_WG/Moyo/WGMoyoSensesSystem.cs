@@ -21,8 +21,9 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Moyo;
 
 /// <summary>
-/// A Moyo's station senses: an alert for the radiation it stands in, an action that reads pressure, temperature and
-/// an artifact beside it, and the price of that last one, a deep-core that a node unlocking nearby can shake loose.
+/// A Moyo's station senses: an alert for the radiation it stands in, with words for each change of band that holds
+/// and a toggle that stills them, an action that reads pressure, temperature and an artifact beside it, and the
+/// price of that last one, a deep-core that a node unlocking nearby can shake loose.
 /// </summary>
 public sealed partial class WGMoyoSensesSystem : EntitySystem
 {
@@ -54,6 +55,7 @@ public sealed partial class WGMoyoSensesSystem : EntitySystem
         SubscribeLocalEvent<WGMoyoSensesComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<WGMoyoSensesComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<WGMoyoSensesComponent, WGMoyoSenseActionEvent>(OnSense);
+        SubscribeLocalEvent<WGMoyoSensesComponent, WGMoyoAntennaeActionEvent>(OnAntennae);
         SubscribeLocalEvent<XenoArtifactComponent, ArtifactUnlockingFinishedEvent>(OnUnlockingFinished);
     }
 
@@ -70,12 +72,14 @@ public sealed partial class WGMoyoSensesSystem : EntitySystem
             // The purge takes the receiver away for its burst; the antennae read nothing through it.
             var rads = !_mobState.IsDead(uid) && TryComp(uid, out RadiationReceiverComponent? receiver) ? receiver.CurrentRadiation : 0f;
             SetLevel((uid, senses), GeigerSystem.RadsToLevel(rads));
+            Report((uid, senses));
         }
     }
 
     private void OnStartup(Entity<WGMoyoSensesComponent> ent, ref ComponentStartup args)
     {
         _actions.AddAction(ent, ref ent.Comp.ActionEntity, ent.Comp.Action);
+        _actions.AddAction(ent, ref ent.Comp.AntennaeActionEntity, ent.Comp.AntennaeAction);
     }
 
     private void OnShutdown(Entity<WGMoyoSensesComponent> ent, ref ComponentShutdown args)
@@ -84,37 +88,95 @@ public sealed partial class WGMoyoSensesSystem : EntitySystem
             return;
 
         // Deleted server-side, as the purge's action is.
-        if (ent.Comp.ActionEntity is { } action)
+        foreach (var action in new[] { ent.Comp.ActionEntity, ent.Comp.AntennaeActionEntity })
         {
-            _actions.RemoveAction(ent, action);
-            QueueDel(action);
+            if (action is not { } uid)
+                continue;
+
+            _actions.RemoveAction(ent, uid);
+            QueueDel(uid);
         }
 
         ent.Comp.ActionEntity = null;
+        ent.Comp.AntennaeActionEntity = null;
         _alerts.ClearAlert(ent, ent.Comp.RadiationAlert);
     }
 
+    /// <summary>The alert follows the field at once; the words wait for the level to hold (Report).</summary>
     private void SetLevel(Entity<WGMoyoSensesComponent> ent, GeigerDangerLevel level)
     {
-        var old = ent.Comp.Level;
-        if (level == old)
+        if (level == ent.Comp.Level)
             return;
 
         ent.Comp.Level = level;
         if (level == GeigerDangerLevel.None)
-        {
             _alerts.ClearAlert(ent, ent.Comp.RadiationAlert);
+        else
+            _alerts.ShowAlert(ent, ent.Comp.RadiationAlert, (short) level);
+    }
+
+    /// <summary>
+    /// Puts a change of level into words once it has held: a reactor's field flickers across the bands from one second
+    /// to the next, and the words are for arriving and for leaving. The level last spoken of follows the field whether
+    /// or not the antennae are stilled, so loosing them never dumps a stale message.
+    /// </summary>
+    private void Report(Entity<WGMoyoSensesComponent> ent)
+    {
+        var senses = ent.Comp;
+        if (senses.Level == senses.Announced)
+        {
+            senses.PendingSince = null;
             return;
         }
 
-        _alerts.ShowAlert(ent, ent.Comp.RadiationAlert, (short) level);
-        if (level < old)
+        senses.PendingSince ??= _timing.CurTime;
+        if (_timing.CurTime - senses.PendingSince.Value < TimeSpan.FromSeconds(senses.HoldSeconds))
             return;
 
+        var old = senses.Announced;
+        var level = senses.Level;
+        senses.Announced = level;
+        senses.PendingSince = null;
+        if (!senses.Reporting || _mobState.IsDead(ent))
+            return;
+
+        if (level == GeigerDangerLevel.None)
+        {
+            _popup.PopupEntity(Loc.GetString("wg-moyo-radiation-gone"), ent, ent);
+            return;
+        }
+
+        var band = Loc.GetString($"wg-moyo-radiation-band-{(int) level}");
+        if (level < old)
+        {
+            _popup.PopupEntity(Loc.GetString("wg-moyo-radiation-fall", ("band", band)), ent, ent);
+            return;
+        }
+
         var message = FindSource(ent) is { } direction
-            ? Loc.GetString("wg-moyo-radiation-rise-from", ("direction", ContentLocalizationManager.FormatDirection(direction)))
-            : Loc.GetString("wg-moyo-radiation-rise");
+            ? Loc.GetString("wg-moyo-radiation-rise-from", ("band", band), ("direction", ContentLocalizationManager.FormatDirection(direction)))
+            : Loc.GetString("wg-moyo-radiation-rise", ("band", band));
         _popup.PopupEntity(message, ent, ent, level >= GeigerDangerLevel.High ? PopupType.MediumCaution : PopupType.Small);
+    }
+
+    private void OnAntennae(Entity<WGMoyoSensesComponent> ent, ref WGMoyoAntennaeActionEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        SetReporting(ent, !ent.Comp.Reporting);
+    }
+
+    /// <summary>Lets the antennae speak of the radiation they feel, or stills them. The alert shows either way.</summary>
+    public void SetReporting(Entity<WGMoyoSensesComponent> ent, bool reporting)
+    {
+        if (ent.Comp.Reporting == reporting)
+            return;
+
+        ent.Comp.Reporting = reporting;
+        _actions.SetToggled(ent.Comp.AntennaeActionEntity, !reporting);
+        _popup.PopupEntity(Loc.GetString(reporting ? "wg-moyo-antennae-loosed" : "wg-moyo-antennae-stilled"), ent, ent);
     }
 
     /// <summary>The way to the source that weighs most on the body: intensity over distance, on its own map.</summary>

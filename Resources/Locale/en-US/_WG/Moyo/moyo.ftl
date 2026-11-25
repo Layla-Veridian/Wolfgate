@@ -105,7 +105,7 @@ alerts-wg-moyo-membrane-name = { $severity ->
     }
 alerts-wg-moyo-membrane-desc = { $severity ->
         [1] You are parched and the seal is failing. The cold is getting in: find water, or air.
-       *[other] Your membrane is sealed against the void. It holds the cold off and costs you water every second.
+       *[other] Your membrane is sealed against the void. It holds the cold off, sheds your heat, and costs you water every second.
     }
 wg-moyo-membrane-sealed = Your membrane tightens against the void. You feel the water in you begin to go.
 wg-moyo-membrane-parched = Your membrane is drying out, and the cold is getting in.
@@ -126,14 +126,10 @@ wg-moyo-purge-reflex = Your vent heaves open on its own and lets it all out in a
 wg-moyo-purge-others = { CAPITALIZE($name) } vents a shimmering cloud of deep-blue from the slits on their back!
 
 # The vent's exhaust (WGMoyoVentSystem): over the line it sheds heat into the air, through whatever covers it. In
-# vacuum there is no air to warm, so it throws the heat out as water instead, at several times the water, and the spray
-# can freeze before it clears the back.
+# vacuum it has no air to warm and keeps quiet; the sealed membrane radiates the heat there instead.
 wg-moyo-vent-exhaust-open = Your vent flares open and the heat pours off your back.
 wg-moyo-vent-exhaust-open-others = { CAPITALIZE(THE($target)) } flares { POSS-ADJ($target) } vent, and heat shimmers off { POSS-ADJ($target) } back.
 wg-moyo-vent-exhaust-blocked = Your vent flares, but the heat has nowhere to go.
-wg-moyo-vent-exhaust-vacuum = Your vent flares open and throws your heat into the void as a plume of frost. It is costing you water.
-wg-moyo-vent-exhaust-vacuum-others = { CAPITALIZE(THE($target)) } flares { POSS-ADJ($target) } vent, and a plume of glittering frost streams off { POSS-ADJ($target) } back.
-wg-moyo-vent-vacuum-bite = The spray freezes before it clears your back and bites into it.
 
 # Abyssal eyes (WGMoyoAbyssalSightSystem): a flash lasts longer on them.
 wg-moyo-flash-dazzled = The light sears eyes that were made for the dark.
@@ -174,9 +170,23 @@ wg-moyo-rejection-end = The burning around the foreign tissue fades.
 # Clothing cut for one species (WGSpeciesWearSystem).
 wg-species-wear-refused = That was cut for another body. It will not fit.
 
-# Regrowth (WGMoyoRegrowthSystem): a lost limb starts to grow back, and the grown part takes its place.
-wg-moyo-regrowth-start = The membrane over your stump tightens and begins to bud. It is drawing on your deep-blue.
-wg-moyo-regrowth-done = The new growth firms up and takes your weight. It is yours again.
+# Regrowth (WGMoyoRegrowthSystem): a lost limb starts to grow back, stalls and resumes with the deep-blue, and the
+# grown part takes its place; the membrane seals a stump that has stopped bleeding, so it cannot go bad. The part
+# words are keyed by the body prototype's slot id.
+wg-moyo-regrowth-part-left-arm = left arm
+wg-moyo-regrowth-part-right-arm = right arm
+wg-moyo-regrowth-part-left-leg = left leg
+wg-moyo-regrowth-part-right-leg = right leg
+wg-moyo-regrowth-part-left-hand = left hand
+wg-moyo-regrowth-part-right-hand = right hand
+wg-moyo-regrowth-part-left-foot = left foot
+wg-moyo-regrowth-part-right-foot = right foot
+wg-moyo-regrowth-start = The membrane over the stump of your { $part } tightens and begins to bud. A new { $part } takes about { $minutes } minutes to grow, and it draws on your deep-blue.
+wg-moyo-regrowth-starved = Nothing buds over the stump of your { $part }: you are short of deep-blue. The growth will start once your body has made it back.
+wg-moyo-regrowth-stalled = The bud over the stump of your { $part } stops growing: you are short of deep-blue. It will go on once your body has made it back.
+wg-moyo-regrowth-resumed = The bud over the stump of your { $part } takes up its growth again.
+wg-moyo-regrowth-done = Your new { $part } firms up and flexes. It is yours again.
+wg-moyo-stump-sealed = Your membrane closes over the stump. Nothing will get into it now.
 
 # Heat warnings in a Moyo's words: the Warmth module reads these off WGWarmthComponent in place of its sweat lines.
 wg-moyo-warmth-heat-start = You're overheating. Your vent cannot shed it fast enough: get out of the heat, or out of whatever is holding it in.
@@ -265,12 +275,25 @@ alerts-wg-moyo-radiation-name = { $severity ->
     }
 alerts-wg-moyo-radiation-desc = { $severity ->
         [1] There is a little radiation here. Your vent will keep up with it.
-        [2] There is radiation here, more than your vent clears. Do not linger.
-        [3] The radiation here is strong. It is building in you faster than you can breathe it out.
+        [2] The radiation here is strong, more than your vent clears. Do not linger.
+        [3] The radiation here is dangerous. It is building in you faster than you can breathe it out.
        *[other] The radiation here is overwhelming. Leave now.
     }
-wg-moyo-radiation-rise = Your antennae flutter. The radiation here is rising.
-wg-moyo-radiation-rise-from = Your antennae flutter and lean { $direction }. The radiation is rising, and that is where it comes from.
+# The antennae put a change of band into words only once the new level has held for a few seconds (WGMoyoSenses
+# holdSeconds), so a reactor's flickering field does not talk all shift: one message on arriving, one on leaving. The
+# alert follows the field at once. The Still Antennae toggle silences the words and leaves the alert.
+wg-moyo-radiation-band-1 = faint
+wg-moyo-radiation-band-2 = strong
+wg-moyo-radiation-band-3 = dangerous
+wg-moyo-radiation-band-4 = overwhelming
+wg-moyo-radiation-rise = Your antennae flutter. The radiation here is { $band }.
+wg-moyo-radiation-rise-from = Your antennae flutter and lean { $direction }. The radiation here is { $band }, and that is where it comes from.
+wg-moyo-radiation-fall = Your antennae ease. The radiation here is only { $band } now.
+wg-moyo-radiation-gone = Your antennae go still. The radiation is gone.
+ent-WGActionMoyoAntennae = Still antennae
+    .desc = Quiet your antennae. The radiation alert stays; the words about it stop. Press again to let them speak.
+wg-moyo-antennae-stilled = You still your antennae. They will show you the radiation and say nothing of it.
+wg-moyo-antennae-loosed = You let your antennae loose. They will tell you when the radiation changes.
 ent-WGActionMoyoSense = Sense
     .desc = Hold still and let your antennae read what surrounds you: how hard it presses and how warm it is. An artifact within a few steps will show you how much of it is open.
 wg-moyo-sense-void = Your antennae twitch for a moment... nothing presses on them at all. This is the void.

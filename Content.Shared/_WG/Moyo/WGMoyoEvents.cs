@@ -10,6 +10,9 @@ public sealed partial class WGMoyoPurgeActionEvent : InstantActionEvent;
 /// <summary>Feels the pressure and the temperature around the body, and any artifact beside it.</summary>
 public sealed partial class WGMoyoSenseActionEvent : InstantActionEvent;
 
+/// <summary>Stills the antennae or lets them loose: whether they put the radiation they feel into words.</summary>
+public sealed partial class WGMoyoAntennaeActionEvent : InstantActionEvent;
+
 /// <summary>Opens or banks the deep-core over whatever the body holds that has a battery.</summary>
 public sealed partial class WGMoyoChargeActionEvent : InstantActionEvent;
 

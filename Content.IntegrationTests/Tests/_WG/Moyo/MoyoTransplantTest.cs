@@ -8,6 +8,7 @@ using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Administration.Systems;
 using Content.Shared._Shitmed.Body.Organ;
 using Content.Shared._WG.Moyo;
+using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
@@ -22,7 +23,8 @@ namespace Content.IntegrationTests.Tests._WG.Moyo;
 /// Moyo tissue in and out of bodies. The playtest of 2026-11-24: a deep-core put into a body the surgeon had emptied
 /// left the paddles refusing ("required vital organs are not present") and a rejuvenate doing nothing, so a fresh
 /// brain has to count as the brain it is. The organ art follows the life of the body an organ sits in. Moyo tissue in
-/// a body without deep-blue is rejected, and a Moyo rejects another species' flesh the same way.
+/// a body without deep-blue is rejected, and a Moyo rejects another species' flesh the same way; bio-synthetic tissue
+/// adapts to any host and is spared.
 /// </summary>
 [TestFixture]
 public sealed class MoyoTransplantTest : WolfmedGameTest
@@ -141,6 +143,60 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.HasComponent<WGMoyoRejectionComponent>(moyo), Is.False, "The Moyo is still rejecting an arm it no longer has.");
+        });
+    }
+
+    /// <summary>
+    /// Bio-synthetic tissue adapts to any host, a Moyo's included (playtest 2026-11-25: a bio-synthetic limb sewn on
+    /// poisoned the Moyo as a human one does). The Shitmed and Avali bio-synthetic parts and organs all carry the
+    /// marker, and a bio-synthetic arm costs the Moyo no toxin and starts no rejection.
+    /// </summary>
+    [Test]
+    public async Task BioSyntheticLimbIsNotRejectedTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var body = server.System<SharedBodySystem>();
+        var wolfmedBody = server.System<WolfmedBodySystem>();
+        var toxin = server.System<WolfmedToxinSystem>();
+
+        EntityUid moyo = default;
+        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await Pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            foreach (var id in new[]
+                     {
+                         "BioSynthHeadEmpty", "BioSynthLeftArm", "BioSynthRightArm", "BioSynthLeftHand", "BioSynthRightHand",
+                         "BioSynthLeftLeg", "BioSynthRightLeg", "BioSynthLeftFoot", "BioSynthRightFoot",
+                         "BioSynthHeart", "BioSynthLiver", "BioSynthLungs", "BioSynthEyes",
+                         "WGBioSynthAvaliHeadEmpty", "WGBioSynthAvaliLeftArm", "WGBioSynthAvaliRightArm",
+                         "WGBioSynthAvaliLeftHand", "WGBioSynthAvaliRightHand", "WGBioSynthAvaliLeftLeg",
+                         "WGBioSynthAvaliRightLeg", "WGBioSynthAvaliLeftFoot", "WGBioSynthAvaliRightFoot",
+                     })
+            {
+                var piece = SEntMan.SpawnEntity(id, map.GridCoords);
+                Assert.That(SEntMan.HasComponent<WolfmedBioSyntheticComponent>(piece), $"{id} is not marked bio-synthetic.");
+                SEntMan.DeleteEntity(piece);
+            }
+
+            var arm = body.GetBodyChildrenOfType(moyo, BodyPartType.Arm, symmetry: BodyPartSymmetry.Left).First().Id;
+            var torso = body.GetBodyChildrenOfType(moyo, BodyPartType.Torso).First().Id;
+            Assert.That(wolfmedBody.TryDetachPart(arm), "The Moyo's arm would not come off.");
+            var synthetic = SEntMan.SpawnEntity("BioSynthLeftArm", map.GridCoords);
+            Assert.That(body.AttachPart(torso, "left arm", synthetic), "The bio-synthetic arm would not go on.");
+        });
+
+        await Pair.RunSeconds(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(toxin.GetLoad(moyo), Is.LessThan(0.5f), $"A bio-synthetic arm cost the Moyo {toxin.GetLoad(moyo)} toxin; it adapts to any host.");
+                Assert.That(SEntMan.HasComponent<WGMoyoRejectionComponent>(moyo), Is.False, "The Moyo is rejecting a bio-synthetic arm.");
+            });
         });
     }
 

@@ -103,7 +103,8 @@
   - type: PressureImmunity
   - type: NoSlip
   # Under 20 kPa the membrane seals (WGSealedMembraneSystem): the body spends water instead of heat, 1 thirst a
-  # second, and freezes only once Parched. A suit that holds pressure keeps it open; so does a failed or missing
+  # second, and freezes only once Parched. Sealed and watered it also radiates whatever the body is over normal, 3 kW,
+  # so the void never overheats a Moyo. A suit that holds pressure keeps it open; so does a failed or missing
   # macrochondria.
   - type: WGSealedMembrane
   # Abyssal cold is home; warmth is the problem. Damage starts at -73 C and at 42 C. Temperature damage ignores the
@@ -167,9 +168,18 @@
     lightingColor: "#FFFFFF32"
   # Arms, legs, hands and feet grow back (WGMoyoRegrowthSystem), six minutes a limb and three a hand or foot, only
   # while the body holds 95 % of its deep-blue, and the growth uses deep-blue up almost as fast as the body makes it.
+  # The body says when a part starts, stalls for deep-blue and finishes; the membrane seals a stump once it stops
+  # bleeding (WolfmedSealedWound, so it cannot go bad); a regrown part wears the lost one's markings, fading in over a
+  # minute.
   - type: WGMoyoRegrowth
-  # Station senses (WGMoyoSensesSystem): the antennae flutter in radiation (the WGMoyoRadiationSense alert, with the
-  # way to the source when the field rises), and the Sense action reads the pressure and temperature around the body
+  # The membrane knits itself (WGMoyoRegenerationSystem): 0.1 Brute and 0.1 Burn a second and the wounds behind them,
+  # for 0.5 thirst a point; nothing while the body bleeds or once it is Parched, and never deep-blue. Less than Platelet
+  # Factories, which a Moyo cannot take on top.
+  - type: WGMoyoRegeneration
+  # Station senses (WGMoyoSensesSystem): the antennae flutter in radiation: the WGMoyoRadiationSense alert, and a word
+  # once the level has sat in a new band (faint, strong, dangerous, overwhelming) for three seconds, with the way to the
+  # source when it rose; the Still Antennae action mutes the words, never the alert. The Sense action reads the
+  # pressure and temperature around the body
   # and how much of an artifact within three tiles is open. That closeness has a price: a node unlocking within
   # those three tiles has a 5 % chance, 3 more for every node already open and 5 more for every level of depth, 60
   # at most, to shake the deep-core's field: three seconds on the floor and 20 kJ of the core's heat in the body.

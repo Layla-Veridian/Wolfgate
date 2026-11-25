@@ -3,17 +3,23 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
+using Content.Shared._Onyx.Wounds;
 using Content.Server._WG.Moyo;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Medical;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
+using Content.Shared._Mono.Traits.Physical;
+using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared._WG.Wolfmed.Life;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Stacks;
+using Content.Shared.Traits;
 using NUnit.Framework;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -24,7 +30,7 @@ namespace Content.IntegrationTests.Tests._WG.Moyo;
 /// Moyo medicine, from the playtest of 2026-11-24: the analyzer told the medic to transfuse a patient no blood pack
 /// could refill, and read "no oxygen" and "Not breathing" off a body that never breathed. The deep-blue pack refills
 /// a Moyo and heals the Bloodloss the gap stood for and refuses anyone else; the analyzer and the explanation card
-/// say it all in Moyo words.
+/// say it all in Moyo words. The membrane knits its own Brute and Burn for water, never deep-blue.
 /// </summary>
 [TestFixture]
 public sealed class MoyoMedicineTest : WolfmedGameTest
@@ -82,6 +88,93 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
             deepBlue.Refill(moyo, 1000f);
             Assert.That(deepBlue.CanTransfuse(moyo, null, false), Is.False, "A pack found room in a full Moyo.");
         });
+    }
+
+    /// <summary>
+    /// The membrane knits itself: a hurt Moyo heals a little Brute and Burn a second for water, nothing while it bleeds,
+    /// nothing once Parched, and never the Bloodloss its deep-blue gap stands for. The Platelet Factories trait is
+    /// refused to the species, and taken off a Moyo that somehow has it.
+    /// </summary>
+    [Test]
+    public async Task MembraneKnitsItselfForWaterTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var bleeding = server.System<WoundBleedingSystem>();
+        var damageable = server.System<WolfmedDamageableSystem>();
+        var upstreamDamage = server.System<DamageableSystem>();
+        var life = server.System<WolfmedLifeSystem>();
+        var regeneration = server.System<WGMoyoRegenerationSystem>();
+        var thirstSystem = server.System<ThirstSystem>();
+        var prototypes = server.ResolveDependency<IPrototypeManager>();
+
+        EntityUid moyo = default;
+        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await Pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(prototypes.Index<TraitPrototype>("PlateletFactories").SpeciesBlacklist.Contains("WGMoyo"),
+                "Platelet Factories is still offered to a Moyo.");
+
+            var comp = SEntMan.GetComponent<WGMoyoRegenerationComponent>(moyo);
+            var damage = SEntMan.GetComponent<DamageableComponent>(moyo);
+            var thirst = SEntMan.GetComponent<ThirstComponent>(moyo);
+
+            // A bruise, a burn and the Bloodloss of a deep-blue gap. Half a minute of knitting.
+            damageable.ChangeDamage(moyo, new DamageSpecifier { DamageDict = { ["Blunt"] = FixedPoint2.New(20), ["Heat"] = FixedPoint2.New(20), ["Bloodloss"] = FixedPoint2.New(10) } },
+                ignoreResistances: true);
+            Assert.That(life.GetBleedRate(moyo), Is.EqualTo(0f), "A bruise and a burn should not bleed.");
+            var totalBefore = damage.TotalDamage;
+            var thirstBefore = thirst.CurrentThirst;
+            for (var second = 0; second < 30; second++)
+                regeneration.Heal((moyo, comp), damage, 1f);
+
+            var blunt = damage.Damage.DamageDict.GetValueOrDefault("Blunt");
+            var heat = damage.Damage.DamageDict.GetValueOrDefault("Heat");
+            var points = (totalBefore - damage.TotalDamage).Float();
+            Assert.Multiple(() =>
+            {
+                Assert.That(blunt.Float(), Is.InRange(8f, 19f), $"Blunt is at {blunt} after half a minute; the membrane should knit about 3 of it.");
+                Assert.That(heat.Float(), Is.InRange(8f, 19f), $"Heat is at {heat} after half a minute; the membrane should knit about 3 of it.");
+                Assert.That(damage.Damage.DamageDict.GetValueOrDefault("Bloodloss"), Is.EqualTo(FixedPoint2.New(10)), "Knitting restored deep-blue; only a pack and the body's own making do that.");
+                Assert.That(thirstBefore - thirst.CurrentThirst, Is.EqualTo(points * 0.5f).Within(0.3f), $"Knitting {points} points cost {thirstBefore - thirst.CurrentThirst} thirst; it should cost half a point of water each.");
+            });
+
+            // Bleeding, nothing knits: the deep-blue has to stay in first.
+            upstreamDamage.TryChangeDamage(moyo, new DamageSpecifier { DamageDict = { ["Slash"] = FixedPoint2.New(30) } },
+                ignoreResistances: true, origin: null, targetPart: TargetBodyPart.Torso);
+            Assert.That(life.GetBleedRate(moyo), Is.GreaterThan(0f), "A deep cut to the trunk should bleed.");
+            for (var second = 0; second < 10; second++)
+                regeneration.Heal((moyo, comp), damage, 1f);
+            Assert.That(damage.Damage.DamageDict.GetValueOrDefault("Blunt"), Is.EqualTo(blunt), "The membrane knitted while the body bled.");
+            Assert.That(bleeding.StopBodyBleeding(moyo), "The bleeding would not stop.");
+        });
+
+        await Pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            var comp = SEntMan.GetComponent<WGMoyoRegenerationComponent>(moyo);
+            var damage = SEntMan.GetComponent<DamageableComponent>(moyo);
+            var thirst = SEntMan.GetComponent<ThirstComponent>(moyo);
+            Assert.That(life.GetBleedRate(moyo), Is.EqualTo(0f), "The bleeding did not stop.");
+            var blunt = damage.Damage.DamageDict.GetValueOrDefault("Blunt");
+            regeneration.Heal((moyo, comp), damage, 1f);
+            Assert.That(damage.Damage.DamageDict.GetValueOrDefault("Blunt"), Is.LessThan(blunt), "The membrane did not take up knitting once the bleeding stopped.");
+
+            // Parched, there is no water to knit with.
+            thirstSystem.SetThirst(moyo, thirst, thirst.ThirstThresholds[ThirstThreshold.Parched] - 1f);
+            var heat = damage.Damage.DamageDict.GetValueOrDefault("Heat");
+            regeneration.Heal((moyo, comp), damage, 1f);
+            Assert.That(damage.Damage.DamageDict.GetValueOrDefault("Heat"), Is.EqualTo(heat), "A Parched membrane knitted.");
+
+            SEntMan.AddComponent<PlateletFactoriesComponent>(moyo);
+        });
+
+        await Pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+            Assert.That(SEntMan.HasComponent<PlateletFactoriesComponent>(moyo), Is.False, "A Moyo kept Platelet Factories on top of its own knitting."));
     }
 
     [Test]

@@ -28,6 +28,24 @@
       state: sense
     event: !type:WGMoyoSenseActionEvent
 
+# Still Antennae (WGMoyoSensesSystem): a toggle; on while the antennae keep quiet about the radiation they feel. The
+# alert shows either way.
+- type: entity
+  id: WGActionMoyoAntennae
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Moyo/Interface/Actions/antennae.rsi
+      state: antennae
+    iconOn:
+      sprite: _WG/Moyo/Interface/Actions/antennae.rsi
+      state: antennae-off
+    event: !type:WGMoyoAntennaeActionEvent
+
 # Open Core (WGMoyoCoreChargeSystem): a toggle; on while the deep-core is charging what the hand holds.
 - type: entity
   id: WGActionMoyoCharge

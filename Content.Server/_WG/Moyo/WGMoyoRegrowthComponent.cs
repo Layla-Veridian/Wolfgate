@@ -1,9 +1,12 @@
+using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
+
 namespace Content.Server._WG.Moyo;
 
 /// <summary>
 /// A Moyo grows back what it loses at the edges, one part at a time and paid for in deep-blue: nothing grows while
-/// the body is short of it, so never in a fight. The head and the trunk do not come back. Driven by
-/// WGMoyoRegrowthSystem.
+/// the body is short of it, so never in a fight. The head and the trunk do not come back. The membrane seals a stump
+/// once it stops bleeding, and a regrown part wears the markings the lost one did. Driven by WGMoyoRegrowthSystem.
 /// </summary>
 [RegisterComponent]
 public sealed partial class WGMoyoRegrowthComponent : Component
@@ -30,6 +33,10 @@ public sealed partial class WGMoyoRegrowthComponent : Component
     [DataField]
     public float BloodPerSecond = 0.3f;
 
+    /// <summary>Seconds a regrown part's markings take to fade back in to their full colour.</summary>
+    [DataField]
+    public float MarkingFadeSeconds = 60f;
+
     /// <summary>The slot growing back now, if any.</summary>
     [ViewVariables]
     public string? Growing;
@@ -37,4 +44,29 @@ public sealed partial class WGMoyoRegrowthComponent : Component
     /// <summary>Seconds of growth put into that slot so far.</summary>
     [ViewVariables]
     public float Progress;
+
+    /// <summary>Whether the growth is waiting on deep-blue the body does not have; the stall is announced once.</summary>
+    [ViewVariables]
+    public bool Starved;
+
+    /// <summary>
+    /// The markings on each layer of the body while its part was there, so a part grown back can wear them: a fresh
+    /// part knows nothing of the body it grows on, and the part that was lost took its own record with it.
+    /// </summary>
+    [ViewVariables]
+    public Dictionary<HumanoidVisualLayers, List<Marking>> Markings = new();
+
+    /// <summary>Markings fading back in on regrown parts.</summary>
+    [ViewVariables]
+    public List<WGMoyoMarkingFade> Fading = new();
+}
+
+/// <summary>A marking a regrown part wears, fading from clear to its own colours.</summary>
+public sealed class WGMoyoMarkingFade
+{
+    public MarkingCategories Category;
+    public string Id = string.Empty;
+    public HumanoidVisualLayers Layer;
+    public List<Color> Colors = new();
+    public float Elapsed;
 }

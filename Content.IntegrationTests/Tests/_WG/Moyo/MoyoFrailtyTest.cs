@@ -1,13 +1,18 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
+using Content.Shared._Onyx.Wounds;
 using Content.Server._WG.Moyo;
+using Content.Server._WG.Wolfmed.Wounds;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Electrocution;
 using Content.Server.Temperature.Components;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._Shitmed.Body.Part;
 using Content.Shared._WG.Moyo;
+using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
@@ -15,6 +20,8 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Flash;
+using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Overlays;
@@ -211,9 +218,12 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
         await server.WaitIdleAsync();
         var map = await CreateTestMap();
         var bodies = server.System<SharedBodySystem>();
+        var bleeding = server.System<WoundBleedingSystem>();
         var blood = server.System<BloodstreamSystem>();
+        var infection = server.System<WolfmedInfectionSystem>();
         var regrowth = server.System<WGMoyoRegrowthSystem>();
         var wounds = server.System<WoundSystem>();
+        const string marking = "WGMoyoMembraneRimLArm";
 
         EntityUid moyo = default;
         await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
@@ -231,8 +241,32 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
             var arm = bodies.GetBodyChildren(moyo, body)
                 .Single(part => part.Component is { PartType: BodyPartType.Arm, Symmetry: BodyPartSymmetry.Left }).Id;
 
+            // A marking on the arm, carried by the arm as a profile's would be, and on the body's record of its layers.
+            var humanoid = SEntMan.GetComponent<HumanoidAppearanceComponent>(moyo);
+            SEntMan.EnsureComponent<BodyPartAppearanceComponent>(arm);
+            bodies.ModifyMarkings(moyo, arm, humanoid, HumanoidVisualLayers.LArm, marking);
+            Assert.That(humanoid.MarkingSet.TryGetMarking(MarkingCategories.Arms, marking, out _), "The arm marking did not go on.");
+            regrowth.Snapshot((moyo, growth), body);
+            Assert.That(growth.Markings.GetValueOrDefault(HumanoidVisualLayers.LArm)?.Select(m => m.MarkingId), Does.Contain(marking),
+                "The body's record of the arm's layer does not carry the marking.");
+
             Assert.That(SEntMan.System<AmputationSystem>().TryAmputate(moyo, arm), "The arm did not come off.");
             Assert.That((Count(BodyPartType.Arm), Count(BodyPartType.Hand)), Is.EqualTo((1, 1)), "The arm did not take its hand with it.");
+            Assert.That(humanoid.MarkingSet.TryGetMarking(MarkingCategories.Arms, marking, out _), Is.False, "The lost arm left its marking on the body.");
+
+            // The stump: a dismemberment wound that bleeds and can go bad, until the bleeding stops and the membrane seals it.
+            var stump = wounds.GetWounds(torso).Single(wound => wound.Comp.Prototype == host.DismembermentWound).Owner;
+            Assert.That(SEntMan.HasComponent<WolfmedInfectionComponent>(stump), "A fresh stump should be open to infection.");
+            regrowth.SealStumps((moyo, growth), body);
+            Assert.That(SEntMan.HasComponent<WolfmedSealedWoundComponent>(stump), Is.False, "The membrane sealed a stump that was still bleeding.");
+            Assert.That(bleeding.StopBodyBleeding(moyo), "The stump was not bleeding to begin with.");
+            regrowth.SealStumps((moyo, growth), body);
+            infection.Contaminate(stump);
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.HasComponent<WolfmedSealedWoundComponent>(stump), "The membrane did not seal the stump once it stopped bleeding.");
+                Assert.That(SEntMan.HasComponent<WolfmedInfectionComponent>(stump), Is.False, "A sealed stump still carries an infection.");
+            });
 
             void Fill()
             {
@@ -261,6 +295,17 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
                     Does.Not.Contain(host.AmputationConsequenceWound).And.Not.Contain(host.DismembermentWound),
                     "The regrown arm left its stump on the torso.");
             });
+
+            // The new arm wears the marking the lost one did, from clear, and it fades back in over a minute.
+            var grown = bodies.GetBodyChildren(moyo, body)
+                .Single(part => part.Component is { PartType: BodyPartType.Arm, Symmetry: BodyPartSymmetry.Left }).Id;
+            Assert.That(humanoid.MarkingSet.TryGetMarking(MarkingCategories.Arms, marking, out var worn), "The regrown arm came back bare.");
+            Assert.That(worn!.MarkingColors[0].A, Is.EqualTo(0f).Within(0.001f), "The regrown arm's marking should start clear and fade in.");
+            Assert.That(SEntMan.GetComponent<BodyPartAppearanceComponent>(grown).Markings.GetValueOrDefault(HumanoidVisualLayers.LArm)?.Select(m => m.MarkingId),
+                Does.Contain(marking), "The regrown arm does not carry its marking as its own.");
+            regrowth.Fade((moyo, growth), 60f);
+            Assert.That(worn.MarkingColors[0].A, Is.EqualTo(1f).Within(0.001f), "A minute on, the marking should be back to its full colour.");
+            Assert.That(growth.Fading, Is.Empty, "The fade did not end with the minute.");
 
             for (var second = 0; second < 180; second++)
             {

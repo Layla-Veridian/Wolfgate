@@ -5,8 +5,8 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Server._WG.Moyo;
 
 /// <summary>
-/// A Moyo's membrane seals against low pressure: the body then spends water instead of heat, and freezes only once
-/// it has dried out. Driven by WGSealedMembraneSystem.
+/// A Moyo's membrane seals against low pressure: the body then spends water instead of heat, radiates whatever heat
+/// it has over normal into the void, and freezes only once it has dried out. Driven by WGSealedMembraneSystem.
 /// </summary>
 [RegisterComponent]
 public sealed partial class WGSealedMembraneComponent : Component
@@ -30,6 +30,18 @@ public sealed partial class WGSealedMembraneComponent : Component
     /// <summary>The share once the body is Parched: the seal is failing and the cold comes in.</summary>
     [DataField]
     public float ParchedHeatFactor = 0.25f;
+
+    /// <summary>
+    /// Joules a second a sealed, hydrated membrane radiates into the void once the skin is over the body's normal
+    /// temperature: the regulator's surplus, a core left open, a suit's heat brought outside. More than the regulator
+    /// can leave in the body in a second, so the void never overheats a Moyo. Nothing in air, where the vent does this.
+    /// </summary>
+    [DataField]
+    public float RadiatedWatts = 3000f;
+
+    /// <summary>Seconds for the radiating membrane to close about two thirds of an overheated core's gap to the skin.</summary>
+    [DataField]
+    public float CoreRadiateSeconds = 10f;
 
     /// <summary>Alert shown while sealed: severity 0 holding, 1 drying out.</summary>
     [DataField]

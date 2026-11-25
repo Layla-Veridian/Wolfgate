@@ -7,6 +7,8 @@ membrane.rsi  sealed: a deep-blue drop on the dark backing the Crescent health a
               (read off bleed.rsi/bleed3, as Tools/_WG/Wolfmed/gen_wolfmed_overlays.py does); parched: the same drop
               drained to its bottom third, with the pain HUD's red border.
 purge.rsi     the Purge action: a deep-blue cloud with three pale radiation specks, on a transparent frame.
+radiation.rsi the radiation sense alert, sense.rsi the Sense action, charge.rsi the Open Core toggle, antennae.rsi the
+              Still Antennae toggle.
 
 Deterministic; rerunning rewrites both RSIs byte for byte.
 """
@@ -190,6 +192,26 @@ def build_sense():
     write_rsi(os.path.join(OUT, "Actions", "sense.rsi"), [("sense", image)])
 
 
+def build_antennae():
+    """The Still Antennae toggle: antennae awake, with flutter marks beside the tips; and stilled, dim under a bar."""
+    awake = Image.new("RGBA", (FRAME, FRAME), (0, 0, 0, 0))
+    antenna(awake, PALE, GLINT)
+    for side in (-1, 1):
+        for radius in (4.0, 6.0):
+            for index in range(5):
+                angle = (index - 2) * 0.35 + (0 if side > 0 else math.pi)
+                x = int(15.5 + side * 8.6 + math.cos(angle) * radius)
+                y = int(12.5 + math.sin(angle) * radius)
+                if 0 <= x < FRAME and 0 <= y < FRAME and awake.getpixel((x, y))[3] == 0:
+                    awake.putpixel((x, y), MID)
+    still = Image.new("RGBA", (FRAME, FRAME), (0, 0, 0, 0))
+    antenna(still, DEEP, MID)
+    for x in range(6, 26):
+        for y in (18, 19):
+            still.putpixel((x, y), RED)
+    write_rsi(os.path.join(OUT, "Actions", "antennae.rsi"), [("antennae", awake), ("antennae-off", still)])
+
+
 def build_charge():
     """The Open Core action: a banked core, a dim disc; and an open one, bright with a bolt through it."""
     states = []
@@ -213,6 +235,7 @@ def main():
     build_purge()
     build_radiation()
     build_sense()
+    build_antennae()
     build_charge()
 
 

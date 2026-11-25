@@ -20,12 +20,31 @@ public sealed partial class WGMoyoSensesComponent : Component
     [DataField]
     public float SourceRange = 20f;
 
+    /// <summary>
+    /// Seconds a new danger level has to hold before the antennae put it into words. A reactor's field flickers across
+    /// the bands from one second to the next; the words are for arriving and for leaving, and the alert follows the
+    /// field at once.
+    /// </summary>
+    [DataField]
+    public float HoldSeconds = 3f;
+
+    /// <summary>Whether the antennae put the radiation they feel into words. The alert shows either way.</summary>
+    [DataField]
+    public bool Reporting = true;
+
     /// <summary>The action that reads pressure, temperature and a nearby artifact.</summary>
     [DataField]
     public EntProtoId Action = "WGActionMoyoSense";
 
     [DataField]
     public EntityUid? ActionEntity;
+
+    /// <summary>The toggle that stills the antennae: the radiation alert stays, the words about it stop.</summary>
+    [DataField]
+    public EntProtoId AntennaeAction = "WGActionMoyoAntennae";
+
+    [DataField]
+    public EntityUid? AntennaeActionEntity;
 
     /// <summary>Tiles within which an artifact is felt, and within which its unlocking can shake the deep-core.</summary>
     [DataField]
@@ -58,4 +77,12 @@ public sealed partial class WGMoyoSensesComponent : Component
     /// <summary>The danger level the alert shows now.</summary>
     [ViewVariables]
     public GeigerDangerLevel Level;
+
+    /// <summary>The danger level the antennae last put into words, or would have had they not been stilled.</summary>
+    [ViewVariables]
+    public GeigerDangerLevel Announced;
+
+    /// <summary>When the level first differed from the one announced; the words come once it has held.</summary>
+    [ViewVariables]
+    public TimeSpan? PendingSince;
 }

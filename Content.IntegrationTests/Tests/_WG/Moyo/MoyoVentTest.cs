@@ -37,7 +37,7 @@ namespace Content.IntegrationTests.Tests._WG.Moyo;
 
 /// <summary>
 /// The Moyo diet and vent: uranium feeds a Moyo and irradiates a human, the vent clears radiation on its own, clears
-/// toxin in the liver's place, sheds heat into the air and throws it into vacuum for water, the purge dumps the load
+/// toxin in the liver's place, sheds heat into the air and keeps quiet in vacuum, the purge dumps the load
 /// on whoever stands nearby without dosing the Moyo back and fires by itself in a toxic coma, and heat stroke cooks
 /// the deep-core rather than draining an oxygen a Moyo never had.
 /// </summary>
@@ -373,74 +373,6 @@ public sealed class MoyoVentTest : WolfmedGameTest
                     $"The tile's air is at {air?.Temperature} K after eight seconds; the exhaust should have warmed it by ten or so.");
                 Assert.That(core, Is.LessThan(controlCore - 3f),
                     $"The vented core is at {core} K against the control's {controlCore} K; the exhaust should pull it toward the skin over about ten seconds.");
-            });
-        });
-    }
-
-    [Test]
-    public async Task VentThrowsHeatIntoTheVoidTest()
-    {
-        var server = Pair.Server;
-        await server.WaitIdleAsync();
-        var map = await CreateVacuumTestMap();
-        var atmosphere = server.System<AtmosphereSystem>();
-        var bodyTemperature = server.System<WolfmedBodyTemperatureSystem>();
-        var temperature = server.System<TemperatureSystem>();
-
-        // Hard vacuum (a Moyo takes no pressure damage). Two Moyo fresh out of a hardsuit, one with its vent switched
-        // off as a control, and the vented one's spray freezing on every throw so the bite is certain.
-        EntityUid moyo = default, control = default;
-        await server.WaitPost(() =>
-        {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            control = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-        });
-        await Pair.RunTicksSync(5);
-
-        float thirstBefore = 0f, controlThirstBefore = 0f;
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(atmosphere.GetContainingMixture(moyo)?.TotalMoles ?? 0f, Is.LessThan(0.5f), "The vacuum test map is not vacuum.");
-            var vents = SEntMan.EntityQueryEnumerator<WGMoyoVentComponent, OrganComponent>();
-            var found = 0;
-            while (vents.MoveNext(out _, out var vent, out var organ))
-            {
-                if (organ.Body == control)
-                    vent.ExhaustAbove = 1000f;
-                else if (organ.Body == moyo)
-                    vent.VacuumBiteChance = 1f;
-                else
-                    continue;
-
-                found++;
-            }
-
-            Assert.That(found, Is.EqualTo(2), "The two Moyo do not have a vent each.");
-            foreach (var body in new[] { moyo, control })
-            {
-                temperature.ForceChangeTemperature(body, 326f);
-                bodyTemperature.SetCore(body, 326f);
-            }
-
-            thirstBefore = SEntMan.GetComponent<ThirstComponent>(moyo).CurrentThirst;
-            controlThirstBefore = SEntMan.GetComponent<ThirstComponent>(control).CurrentThirst;
-        });
-
-        await Pair.RunSeconds(8);
-        await server.WaitAssertion(() =>
-        {
-            var skin = SEntMan.GetComponent<TemperatureComponent>(moyo).CurrentTemperature;
-            var controlSkin = SEntMan.GetComponent<TemperatureComponent>(control).CurrentTemperature;
-            var spent = thirstBefore - SEntMan.GetComponent<ThirstComponent>(moyo).CurrentThirst;
-            var controlSpent = controlThirstBefore - SEntMan.GetComponent<ThirstComponent>(control).CurrentThirst;
-            var cold = SEntMan.GetComponent<DamageableComponent>(moyo).Damage.DamageDict.GetValueOrDefault("Cold");
-            Assert.Multiple(() =>
-            {
-                Assert.That(skin, Is.LessThan(controlSkin - 5f),
-                    $"The vented skin is at {skin} K against the control's {controlSkin} K; in vacuum the vent should throw the heat out.");
-                Assert.That(spent - controlSpent, Is.GreaterThan(10f),
-                    $"The vented Moyo spent {spent} thirst against the control's {controlSpent}; venting into vacuum should cost water.");
-                Assert.That(cold, Is.GreaterThan(FixedPoint2.Zero), "A spray that freezes on every throw bit nothing.");
             });
         });
     }

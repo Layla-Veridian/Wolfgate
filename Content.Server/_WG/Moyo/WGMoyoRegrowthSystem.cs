@@ -2,12 +2,16 @@ using System.Linq;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._Shitmed.Body.Part;
+using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Prototypes;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
+using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Robust.Shared.Containers;
@@ -18,16 +22,20 @@ namespace Content.Server._WG.Moyo;
 
 /// <summary>
 /// Grows a Moyo's lost limbs back. The missing slot nearest the trunk grows first, only while the body is full of
-/// deep-blue, and the growth uses deep-blue up as it goes; the finished part closes its stump.
+/// deep-blue, and the growth uses deep-blue up as it goes; the body says when a part starts, stalls and finishes. The
+/// membrane seals a stump once it stops bleeding, so no stump goes bad, and a regrown part wears the markings the lost
+/// one did, fading in over a minute.
 /// </summary>
 public sealed partial class WGMoyoRegrowthSystem : EntitySystem
 {
     [Dependency] private BloodstreamSystem _blood = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private MarkingManager _markingManager = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private SharedHumanoidAppearanceSystem _humanoid = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private WoundSystem _wounds = default!;
@@ -48,8 +56,13 @@ public sealed partial class WGMoyoRegrowthSystem : EntitySystem
         var query = EntityQueryEnumerator<WGMoyoRegrowthComponent, BodyComponent, BloodstreamComponent>();
         while (query.MoveNext(out var uid, out var regrowth, out var body, out var blood))
         {
-            if (_mobState.IsAlive(uid))
-                Grow((uid, regrowth), body, blood, seconds);
+            if (!_mobState.IsAlive(uid))
+                continue;
+
+            Snapshot((uid, regrowth), body);
+            SealStumps((uid, regrowth), body);
+            Grow((uid, regrowth), body, blood, seconds);
+            Fade((uid, regrowth), seconds);
         }
     }
 
@@ -61,6 +74,7 @@ public sealed partial class WGMoyoRegrowthSystem : EntitySystem
         {
             regrowth.Growing = null;
             regrowth.Progress = 0f;
+            regrowth.Starved = false;
             return;
         }
 
@@ -68,14 +82,33 @@ public sealed partial class WGMoyoRegrowthSystem : EntitySystem
         {
             regrowth.Growing = missing.Slot;
             regrowth.Progress = 0f;
+            regrowth.Starved = false;
         }
 
+        var part = Loc.GetString($"wg-moyo-regrowth-part-{missing.Slot.Replace(' ', '-')}");
         if (_blood.GetBloodLevelPercentage(ent, blood) < regrowth.MinBloodLevel ||
             !_solutions.ResolveSolution(ent.Owner, blood.BloodSolutionName, ref blood.BloodSolution))
+        {
+            // Said once per stall, so a body that bled out knows the growth is waiting and not broken.
+            if (!regrowth.Starved)
+            {
+                regrowth.Starved = true;
+                _popup.PopupEntity(Loc.GetString(regrowth.Progress > 0f ? "wg-moyo-regrowth-stalled" : "wg-moyo-regrowth-starved", ("part", part)),
+                    ent, ent, PopupType.SmallCaution);
+            }
+
             return;
+        }
 
         if (regrowth.Progress <= 0f)
-            _popup.PopupEntity(Loc.GetString("wg-moyo-regrowth-start"), ent, ent);
+        {
+            _popup.PopupEntity(Loc.GetString("wg-moyo-regrowth-start", ("part", part),
+                ("minutes", (int) MathF.Round(regrowth.Slots[missing.Slot] / 60f))), ent, ent);
+        }
+        else if (regrowth.Starved)
+            _popup.PopupEntity(Loc.GetString("wg-moyo-regrowth-resumed", ("part", part)), ent, ent);
+
+        regrowth.Starved = false;
 
         // Used up, not spilled: the deep-blue goes into the new tissue.
         _solutions.SplitSolution(blood.BloodSolution.Value, FixedPoint2.New(regrowth.BloodPerSecond * seconds));
@@ -85,7 +118,7 @@ public sealed partial class WGMoyoRegrowthSystem : EntitySystem
 
         regrowth.Growing = null;
         regrowth.Progress = 0f;
-        Finish(ent, missing.Parent, missing.Slot, missing.Part);
+        Finish(ent, missing.Parent, missing.Slot, missing.Part, part);
     }
 
     /// <summary>The first regrowable slot with nothing in it whose parent part is there, the trunk's own first.</summary>
@@ -123,8 +156,9 @@ public sealed partial class WGMoyoRegrowthSystem : EntitySystem
         return null;
     }
 
-    private void Finish(EntityUid body, EntityUid parent, string slot, EntProtoId prototype)
+    private void Finish(Entity<WGMoyoRegrowthComponent> ent, EntityUid parent, string slot, EntProtoId prototype, string partName)
     {
+        var body = ent.Owner;
         var part = Spawn(prototype, Transform(body).Coordinates);
         if (!TryComp(part, out BodyPartComponent? component) ||
             !_body.TryCreatePartSlotAndAttach(parent, slot, part, component.PartType, child: component))
@@ -141,6 +175,119 @@ public sealed partial class WGMoyoRegrowthSystem : EntitySystem
                 _wounds.RemoveWound((consequence.Owner, consequence.Comp));
         }
 
-        _popup.PopupEntity(Loc.GetString("wg-moyo-regrowth-done"), body, body, PopupType.Medium);
+        Restore(ent, part, component);
+        _popup.PopupEntity(Loc.GetString("wg-moyo-regrowth-done", ("part", partName)), body, body, PopupType.Medium);
+    }
+
+    /// <summary>
+    /// The membrane closes over every stump that has stopped bleeding: the wound is marked sealed, so Wolfmed's
+    /// infection never takes hold in it (WolfmedSealedWoundComponent), and any that had is gone with the seal.
+    /// </summary>
+    public void SealStumps(Entity<WGMoyoRegrowthComponent> ent, BodyComponent body)
+    {
+        if (!TryComp(ent, out WoundHostComponent? host))
+            return;
+
+        foreach (var (part, _) in _body.GetBodyChildren(ent, body))
+        {
+            foreach (var wound in _wounds.GetWounds(part))
+            {
+                if (wound.Comp.Prototype != host.DismembermentWound || HasComp<WolfmedSealedWoundComponent>(wound) ||
+                    TryComp(wound, out WoundBleedingComponent? bleeding) && bleeding.CurrentRate > 0f &&
+                    bleeding.BleedingSeverity > FixedPoint2.Zero)
+                    continue;
+
+                AddComp<WolfmedSealedWoundComponent>(wound);
+                RemComp<WolfmedInfectionComponent>(wound);
+                _popup.PopupEntity(Loc.GetString("wg-moyo-stump-sealed"), ent, ent);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Records the markings on the layer of every part that is there, so a part grown back can wear them: the part
+    /// that is lost takes its own record with it, and a fresh part reads a body that no longer shows them.
+    /// </summary>
+    public void Snapshot(Entity<WGMoyoRegrowthComponent> ent, BodyComponent body)
+    {
+        if (!TryComp(ent, out HumanoidAppearanceComponent? humanoid))
+            return;
+
+        foreach (var (_, part) in _body.GetBodyChildren(ent, body))
+        {
+            // A layer still fading in is on record already, with its full colours.
+            if (part.ToHumanoidLayers() is not { } layer || ent.Comp.Fading.Any(fade => fade.Layer == layer))
+                continue;
+
+            var markings = new List<Marking>();
+            foreach (var list in humanoid.MarkingSet.Markings.Values)
+            {
+                foreach (var marking in list)
+                {
+                    if (_markingManager.Markings.TryGetValue(marking.MarkingId, out var prototype) && prototype.BodyPart == layer)
+                        markings.Add(new Marking(marking.MarkingId, marking.MarkingColors.ToList()));
+                }
+            }
+
+            ent.Comp.Markings[layer] = markings;
+        }
+    }
+
+    /// <summary>The regrown part wears the markings its layer had, from clear, and the part carries them as its own.</summary>
+    private void Restore(Entity<WGMoyoRegrowthComponent> ent, EntityUid part, BodyPartComponent partComp)
+    {
+        if (partComp.ToHumanoidLayers() is not { } layer || !ent.Comp.Markings.TryGetValue(layer, out var markings) ||
+            markings.Count == 0 || !TryComp(ent, out HumanoidAppearanceComponent? humanoid))
+            return;
+
+        var appearance = EnsureComp<BodyPartAppearanceComponent>(part);
+        appearance.Markings[layer] = markings.Select(marking => new Marking(marking.MarkingId, marking.MarkingColors.ToList())).ToList();
+        Dirty(part, appearance);
+        _humanoid.SetLayerVisibility((ent.Owner, humanoid), layer, true, null);
+        foreach (var marking in markings)
+        {
+            if (!_markingManager.Markings.TryGetValue(marking.MarkingId, out var prototype))
+                continue;
+
+            if (!humanoid.MarkingSet.TryGetMarking(prototype.MarkingCategory, marking.MarkingId, out _))
+            {
+                var clear = marking.MarkingColors.Select(color => color.WithAlpha(0f)).ToList();
+                _humanoid.AddMarking(ent, marking.MarkingId, clear, sync: true, forced: true, humanoid);
+            }
+
+            ent.Comp.Fading.RemoveAll(fade => fade.Id == marking.MarkingId);
+            ent.Comp.Fading.Add(new WGMoyoMarkingFade
+            {
+                Category = prototype.MarkingCategory,
+                Id = marking.MarkingId,
+                Layer = layer,
+                Colors = marking.MarkingColors.ToList(),
+            });
+        }
+    }
+
+    /// <summary>Brings a regrown part's markings back from clear to their own colours over the fade time.</summary>
+    public void Fade(Entity<WGMoyoRegrowthComponent> ent, float seconds)
+    {
+        if (ent.Comp.Fading.Count == 0 || !TryComp(ent, out HumanoidAppearanceComponent? humanoid))
+            return;
+
+        for (var i = ent.Comp.Fading.Count - 1; i >= 0; i--)
+        {
+            var fade = ent.Comp.Fading[i];
+            fade.Elapsed += seconds;
+            var alpha = Math.Clamp(fade.Elapsed / ent.Comp.MarkingFadeSeconds, 0f, 1f);
+            humanoid.MarkingSet.TryGetMarking(fade.Category, fade.Id, out var marking);
+            if (marking != null)
+            {
+                for (var index = 0; index < fade.Colors.Count && index < marking.MarkingColors.Count; index++)
+                    marking.SetColor(index, fade.Colors[index].WithAlpha(fade.Colors[index].A * alpha));
+            }
+
+            if (marking == null || alpha >= 1f)
+                ent.Comp.Fading.RemoveAt(i);
+        }
+
+        Dirty(ent, humanoid);
     }
 }

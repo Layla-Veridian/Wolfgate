@@ -1,8 +1,12 @@
+# Each carries WolfmedBioSynthetic (Content.Shared/_WG/Wolfmed/Body): tissue that adapts to any host, which a
+# species that rejects foreign flesh spares.
 - type: entity
   parent: HeadAvali
   id: WGBioSynthAvaliHeadEmpty
   name: bio-synthetic hollow avali head
   description: This synthetic head can be transplanted into any living organism and it will adapt to its recipient, does not contain a brain or eyes though.
+  components:
+  - type: WolfmedBioSynthetic
 
 - type: entity
   parent: LeftArmAvali
@@ -15,6 +19,7 @@
       left hand:
         id: "left hand"
         type: Hand
+  - type: WolfmedBioSynthetic
 
 - type: entity
   parent: RightArmAvali
@@ -27,6 +32,7 @@
       right hand:
         id: "right hand"
         type: Hand
+  - type: WolfmedBioSynthetic
 
 - type: entity
   parent: [PartAvali, BaseLeftHand]
@@ -37,6 +43,7 @@
   - type: Sprite
     sprite: _Starlight/Mobs/Species/Avali/parts.rsi
     state: "l_hand"
+  - type: WolfmedBioSynthetic
 
 - type: entity
   parent: [PartAvali, BaseRightHand]
@@ -47,6 +54,7 @@
   - type: Sprite
     sprite: _Starlight/Mobs/Species/Avali/parts.rsi
     state: "r_hand"
+  - type: WolfmedBioSynthetic
 
 - type: entity
   parent: LeftLegAvali
@@ -59,6 +67,7 @@
       left foot:
         id: "left foot"
         type: Foot
+  - type: WolfmedBioSynthetic
 
 - type: entity
   parent: RightLegAvali
@@ -71,15 +80,20 @@
       right foot:
         id: "right foot"
         type: Foot
+  - type: WolfmedBioSynthetic
 
 - type: entity
   parent: LeftFootAvali
   id: WGBioSynthAvaliLeftFoot
   name: bio-synthetic avali left foot
   description: This left foot can be transplanted into any living organism and it will adapt to its recipient.
+  components:
+  - type: WolfmedBioSynthetic
 
 - type: entity
   parent: RightFootAvali
   id: WGBioSynthAvaliRightFoot
   name: bio-synthetic avali right foot
   description: This right foot can be transplanted into any living organism and it will adapt to its recipient.
+  components:
+  - type: WolfmedBioSynthetic

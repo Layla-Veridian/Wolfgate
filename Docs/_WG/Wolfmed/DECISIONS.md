@@ -5213,3 +5213,22 @@ the player into a body still in arrest, twice. `DefibrillatorSystem.Zap` offers 
 was zapped, before Wolfmed's revival decides whether the heart restarts. The marked edit keeps the prompt for a body
 Wolfmed does not own and, for one it does, offers it only once the body is no longer dead, so a refused roll leaves
 the ghost where it is and the next shock asks again.
+
+## A sealed wound cannot go bad (2026-11-25)
+
+Complaint (Moyo playtest): the analyzer kept infection markers on the stumps of a Moyo whose limbs were growing back.
+A stump is a dismemberment wound with the highest infection risk in the set, which is right for flesh; a Moyo's
+membrane closes over the stump once it has stopped bleeding, and nothing gets in. Rather than a Moyo stump wound of
+its own (the gore, treatment and stump lists all name `DismembermentWound`), the hook is one marker:
+`WolfmedSealedWoundComponent` on a wound keeps `WolfmedInfectionSystem` from attaching to it, drops any infection it
+carried at the next tick and makes `Contaminate` a no-op. Nothing in Wolfmed puts it on; `WGMoyoRegrowthSystem` does,
+on every stump whose bleeding has stopped. `MoyoFrailtyTest` checks the stump's infection goes with the seal.
+
+## Bio-synthetic tissue is marked (2026-11-25)
+
+The Shitmed and Avali bio-synthetic parts and organs say they adapt to any host, but nothing in the data said so: they
+inherit the human or Avali species and metabolizer types, so a species that rejects foreign flesh (the Moyo,
+`WGMoyoRejectionSystem`) poisoned a body that took one. `WolfmedBioSyntheticComponent` marks them, with a
+`WOLFGATE(Wolfmed)` marker on each prototype. Wolfmed reads nothing off it; it lives here rather than in a species
+module because the Avali module's parts carry it too, and every species' medicine already rests on Wolfmed.
+`MoyoTransplantTest` checks every marked prototype and that a bio-synthetic arm costs a Moyo nothing.
