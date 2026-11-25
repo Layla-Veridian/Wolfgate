@@ -1,15 +1,18 @@
 using Content.Server._WG.Wolfmed.Life;
+using Content.Server.Body.Components;
 using Content.Shared._Shitmed.Cybernetics;
 using Content.Shared._WG.Moyo;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
+using Content.Shared.Body.Prototypes;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._WG.Moyo;
@@ -18,7 +21,8 @@ namespace Content.Server._WG.Moyo;
 /// Tissue rejection. Moyo tissue is grown in deep-blue and poisons a body that has none, and a Moyo's deep-blue does
 /// the same to flesh from any other species. Every foreign piece adds its systemic Poison each second for as long as
 /// it stays, so a human given a macrochondria for its immunities is down inside a minute and out not long after, and
-/// a Moyo with a human arm sewn on fares no better. Cybernetics are no one's flesh and are left alone.
+/// a Moyo with a human arm sewn on fares no better. Cybernetics are no one's flesh and are left alone, and so is what
+/// the Moyo's own body grew: an organ that names no species and never left another body.
 /// </summary>
 public sealed partial class WGMoyoRejectionSystem : EntitySystem
 {
@@ -30,8 +34,10 @@ public sealed partial class WGMoyoRejectionSystem : EntitySystem
 
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
 
-    /// <summary>The species whose flesh is at home in deep-blue.</summary>
+    /// <summary>The species whose flesh is at home in deep-blue, and the metabolism its organs carry.</summary>
     private const string MoyoSpecies = "WGMoyo";
+
+    private static readonly ProtoId<MetabolizerTypePrototype> MoyoMetabolism = "WGMoyo";
 
     private readonly Dictionary<EntityUid, float> _loads = new();
     private TimeSpan _next;
@@ -64,9 +70,9 @@ public sealed partial class WGMoyoRejectionSystem : EntitySystem
                     _loads[body] = _loads.GetValueOrDefault(body) + ForeignRate(part, 1f);
             }
 
-            foreach (var (organ, _) in _body.GetBodyOrgans(body, bodyComp))
+            foreach (var (organ, organComp) in _body.GetBodyOrgans(body, bodyComp))
             {
-                if (IsForeignFlesh(organ, null))
+                if (IsForeignOrgan(body, organ, organComp))
                     _loads[body] = _loads.GetValueOrDefault(body) + ForeignRate(organ, 2f);
             }
         }
@@ -112,17 +118,30 @@ public sealed partial class WGMoyoRejectionSystem : EntitySystem
     private EntityUid? HostOf(EntityUid piece) =>
         CompOrNull<OrganComponent>(piece)?.Body ?? CompOrNull<BodyPartComponent>(piece)?.Body;
 
-    /// <summary>
-    /// Flesh that is not Moyo flesh: a part whose species is another's, or an organ with no Moyo tissue on it, and
-    /// neither a cybernetic.
-    /// </summary>
-    private bool IsForeignFlesh(EntityUid piece, BodyPartComponent? part)
+    /// <summary>A part of another species' flesh: its species is set and not Moyo, and it is neither Moyo tissue nor a cybernetic.</summary>
+    private bool IsForeignFlesh(EntityUid part, BodyPartComponent partComp)
     {
-        if (HasComp<WGMoyoTissueComponent>(piece) || HasComp<CyberneticsComponent>(piece))
+        if (HasComp<WGMoyoTissueComponent>(part) || HasComp<CyberneticsComponent>(part))
             return false;
 
         // A part says which species it came from; one that says nothing is taken for a prosthetic or a stand-in.
-        return part == null || !string.IsNullOrEmpty(part.Species) && part.Species != MoyoSpecies;
+        return !string.IsNullOrEmpty(partComp.Species) && partComp.Species != MoyoSpecies;
+    }
+
+    /// <summary>
+    /// An organ of another species' flesh. An organ names no species, so its metabolism stands in: one that metabolises
+    /// as another species is foreign, and one that metabolises nothing is foreign only if it was last in a body without
+    /// deep-blue. An organ with neither, built in this body by its profile or a trait, is the body's own.
+    /// </summary>
+    private bool IsForeignOrgan(EntityUid body, EntityUid organ, OrganComponent organComp)
+    {
+        if (HasComp<WGMoyoTissueComponent>(organ) || HasComp<CyberneticsComponent>(organ))
+            return false;
+
+        if (TryComp(organ, out MetabolizerComponent? metabolizer) && metabolizer.MetabolizerTypes is { Count: > 0 } types)
+            return !types.Contains(MoyoMetabolism);
+
+        return organComp.OriginalBody is { } origin && origin != body && !HasComp<WGMoyoDeepBlueComponent>(origin);
     }
 
     /// <summary>A foreign piece costs what the Moyo piece in its place would have cost a human: the default rate for its kind.</summary>

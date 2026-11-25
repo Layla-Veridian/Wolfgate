@@ -208,12 +208,18 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
 - **Tissue** (`WGMoyoTissueComponent` on every Moyo part and organ, `WGMoyoRejectionSystem`,
   `WGMoyoRejectionComponent` on the host). Moyo tissue only lives in deep-blue, and deep-blue only lives with Moyo
   tissue. Once a second, a Moyo part or organ in a body without `WGMoyoDeepBlue` poisons that body for as long as it
-  stays (1 Poison a second a limb, 2 an organ, `poisonPerSecond`), and a part or organ of another flesh in a Moyo
-  does the same to the Moyo (by the same rates; `BodyPart.Species` set and not `WGMoyo`, or an organ without the
-  marker). Cybernetics (`CyberneticsComponent`) and species-less parts are spared; nothing poisons a dead body. The
-  host gets a popup and the marker when the load starts and another when the last foreign piece is out. The Moyo
-  side was the playtest's exploit (a human with a transplanted macrochondria eats plasma and uranium for free); the
-  reverse is the same rule read the other way, so a Moyo with a human arm is a sick Moyo until it regrows its own.
+  stays (1 Poison a second a limb, 2 an organ, `poisonPerSecond`), and a part or organ of another species' flesh in a
+  Moyo does the same to the Moyo, by the same rates. A part is another's when `BodyPart.Species` is set and not
+  `WGMoyo`. An organ names no species, so its metabolism stands in: `Metabolizer.metabolizerTypes` without `WGMoyo`
+  is another's, and an organ that metabolises nothing is another's only if it was last in a body without deep-blue
+  (`Organ.OriginalBody`, written when an organ leaves a body). Cybernetics (`CyberneticsComponent`), species-less
+  parts and organs with neither mark (what the body's own profile or traits built: an anatomy organ, a tumour, an
+  implant) are spared; nothing poisons a dead body. The host gets a popup and the marker when the load starts and
+  another when the last foreign piece is out. The Moyo side was the playtest's exploit (a human with a transplanted
+  macrochondria eats plasma and uranium for free); the reverse is the same rule read the other way, so a Moyo with a
+  human arm is a sick Moyo until it regrows its own. Playtest 2026-11-25: the first reading took every organ without
+  Moyo tissue for another's, so the breasts organ a Moyo's own anatomy profile built poisoned it from the first
+  second, 2 Poison a second, down inside a minute.
 - **Senses** (`WGMoyoSensesSystem`, `WGMoyoSensesComponent`). Once a second the body's `RadiationReceiver` field
   strength becomes a Geiger danger level and the `WGMoyoRadiationSense` alert shows it, severity 1 to 4; when the
   level rises a popup names the direction of the source that weighs most (intensity over distance, 20 tiles). The
@@ -282,7 +288,10 @@ the analyzer's lines and the card read "deep-blue starved" and nothing about bre
 human and defibrillates both (the Moyo clean, the human poisoned by the core), gives a Moyo a human arm and checks
 the poison and the marker come and go with it, and checks the deep-core and macrochondria art follows life: alive in
 a live body, inert out of it, in a corpse and in a dead body it is put into, alive again on rejuvenation.
-`MoyoMembraneTest` puts a Moyo in vacuum and checks that thirst falls while the temperature
+`MoyoPlayerSpawnTest` spawns a Moyo the way a player is spawned, from a profile with a job, once plain and once as
+the playtest character (Organic biotype, three traits, a breasts organ built from the anatomy profile), and checks
+that neither rejects its own body or carries toxin; then it checks that a human liver, and human eyes taken out of a
+human head, still poison a Moyo at 2 a second. `MoyoMembraneTest` puts a Moyo in vacuum and checks that thirst falls while the temperature
 holds, that a parched Moyo cools, and that air leaves the membrane open. `MoyoVentTest` feeds uranium to a Moyo
 and a human, checks the vent's radiation and toxin clearance rates (the toxin one whole, impaired and with the vent
 out of the body, when the analyzer reads "No filtration organ"), fires a purge next to a human, checks that a toxic coma fires it
@@ -343,6 +352,7 @@ core cooks.
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoFrailtyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoFrailtyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMembraneTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMembraneTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoPlayerSpawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoPlayerSpawnTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoRevivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoRevivalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoSpeciesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoSpeciesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoStationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoStationTest.cs)
