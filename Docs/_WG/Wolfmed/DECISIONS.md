@@ -5226,9 +5226,10 @@ on every stump whose bleeding has stopped. `MoyoFrailtyTest` checks the stump's 
 
 ## Bio-synthetic tissue is marked (2026-11-25)
 
-The Shitmed and Avali bio-synthetic parts and organs say they adapt to any host, but nothing in the data said so: they
-inherit the human or Avali species and metabolizer types, so a species that rejects foreign flesh (the Moyo,
-`WGMoyoRejectionSystem`) poisoned a body that took one. `WolfmedBioSyntheticComponent` marks them, with a
-`WOLFGATE(Wolfmed)` marker on each prototype. Wolfmed reads nothing off it; it lives here rather than in a species
-module because the Avali module's parts carry it too, and every species' medicine already rests on Wolfmed.
-`MoyoTransplantTest` checks every marked prototype and that a bio-synthetic arm costs a Moyo nothing.
+The Shitmed bio-synthetic parts and organs say they adapt to any host, but nothing in the data said so: they inherit
+the human species and metabolizer types, so a species that rejects foreign flesh (the Moyo, `WGMoyoRejectionSystem`)
+poisoned a body that took one. `WolfmedBioSyntheticComponent` marks them, with a `WOLFGATE(Wolfmed)` marker on each
+prototype. Wolfmed reads nothing off it; it lives here rather than in a species module because bio-synthetics are for
+every species and every species' medicine already rests on Wolfmed. The Avali module's own `WGBioSynthAvali*` limbs
+are an Avali shape, not general tissue, and are left as they are (owner, 2026-11-25). `MoyoTransplantTest` checks
+every marked prototype and that a bio-synthetic arm costs a Moyo nothing.

@@ -148,8 +148,9 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
 
     /// <summary>
     /// Bio-synthetic tissue adapts to any host, a Moyo's included (playtest 2026-11-25: a bio-synthetic limb sewn on
-    /// poisoned the Moyo as a human one does). The Shitmed and Avali bio-synthetic parts and organs all carry the
-    /// marker, and a bio-synthetic arm costs the Moyo no toxin and starts no rejection.
+    /// poisoned the Moyo as a human one does). The Shitmed bio-synthetic parts and organs all carry the marker; the
+    /// Avali module's own synth limbs are an Avali shape and are left alone. A bio-synthetic arm costs the Moyo no
+    /// toxin and starts no rejection.
     /// </summary>
     [Test]
     public async Task BioSyntheticLimbIsNotRejectedTest()
@@ -172,9 +173,6 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
                          "BioSynthHeadEmpty", "BioSynthLeftArm", "BioSynthRightArm", "BioSynthLeftHand", "BioSynthRightHand",
                          "BioSynthLeftLeg", "BioSynthRightLeg", "BioSynthLeftFoot", "BioSynthRightFoot",
                          "BioSynthHeart", "BioSynthLiver", "BioSynthLungs", "BioSynthEyes",
-                         "WGBioSynthAvaliHeadEmpty", "WGBioSynthAvaliLeftArm", "WGBioSynthAvaliRightArm",
-                         "WGBioSynthAvaliLeftHand", "WGBioSynthAvaliRightHand", "WGBioSynthAvaliLeftLeg",
-                         "WGBioSynthAvaliRightLeg", "WGBioSynthAvaliLeftFoot", "WGBioSynthAvaliRightFoot",
                      })
             {
                 var piece = SEntMan.SpawnEntity(id, map.GridCoords);
