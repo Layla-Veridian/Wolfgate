@@ -73,6 +73,10 @@ public sealed partial class WolfmedBrainComponent : Component
         new WolfmedBrainColdStep { Below = 303.15f, Factor = 0.5f },
     };
 
+    /// <summary>Normal body temperature the cold steps are written for; a species' reading shifts by its own normal.</summary>
+    [DataField]
+    public float ColdStepsNormal = 310.15f;
+
     /// <summary>
     /// Heat stroke drains this brain's oxygenation. Off, heat stroke cooks the organ itself at
     /// <see cref="HeatStrokeDamageRate"/> instead and runs no clock: a body that does not breathe has no oxygen to
