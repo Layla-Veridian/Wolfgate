@@ -49,7 +49,7 @@
   parent: ClothingOuterArmorBase
   id: WGClothingOuterArmorAbyssScout
   name: abyssal scout armour
-  description: Scout armour that trades protection for mobility, cut for a Moyo and no one else. Do not get shot in this. Made in the Abyss.
+  description: Scout armour that trades protection for mobility, cut for a Moyo and not intended for other species. Do not get shot in this. Made in the Abyss.
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi
