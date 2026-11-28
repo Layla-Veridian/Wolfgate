@@ -287,8 +287,8 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   already carries it, and shoes that carried it were a free pair of galoshes for everyone else.
 - **Surgery and death** (marked edits under `WOLFGATE(Wolfmed)`, Wolfmed DECISIONS 2026-11-24). A fresh deep-core,
   or any brain, put into a debrained body now clears `Debrained` and `DelayedDeath`, so the defibrillator finds its
-  vital organ and the Moyo comes back (`BrainSystem.CheckOtherBrains` no longer counts the brain just added as a
-  rival of itself); and the defibrillator's return-to-body prompt is only offered when the heart restarted, so a
+  vital organ and the Moyo comes back (`BrainSystem.CheckOtherBrains` skips the brain just added, on a
+  debrained body only); and the defibrillator's return-to-body prompt is only offered when the heart restarted, so a
   shock that Wolfmed's revival roll refused no longer drops the player into a body still in arrest.
 - **Light-speech** (language `WGMoyoLight`, `ChatSystem.Moyo.cs`). A second language every Moyo knows, prefix
   `^lux`: no voice needed, so it works muted, among the deaf and in vacuum, and never over radio. A marked line in

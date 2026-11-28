@@ -137,6 +137,8 @@ public sealed partial class WGMoyoCoreChargeSystem : EntitySystem
             return 0f;
 
         var over = temperature.CurrentTemperature - regulator.NormalBodyTemperature - ent.Comp.ThrottleStart;
+        if (ent.Comp.ThrottleSpan <= 0f)
+            return over <= 0f ? 1f : 0f;
         return Math.Clamp(1f - over / ent.Comp.ThrottleSpan, 0f, 1f);
     }
 

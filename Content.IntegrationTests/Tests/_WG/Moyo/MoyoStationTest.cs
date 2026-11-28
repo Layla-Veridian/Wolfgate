@@ -294,6 +294,14 @@ public sealed class MoyoStationTest : WolfmedGameTest
                 Assert.That(charge.GetThrottle((warm, comp)), Is.EqualTo(0f), "A body a kelvin over normal should bank the core.");
             });
 
+            // A span of nothing is a switch, not a division: shut past the start, wide open at it, never NaN.
+            var span = comp.ThrottleSpan;
+            comp.ThrottleSpan = 0f;
+            Assert.That(charge.GetThrottle((warm, comp)), Is.EqualTo(0f), "With no span a body over the start should bank the core.");
+            temperature.ForceChangeTemperature(warm, normal - 0.5f);
+            Assert.That(charge.GetThrottle((warm, comp)), Is.EqualTo(1f), "With no span a body at the start should open the core wide.");
+            comp.ThrottleSpan = span;
+
             battery.SetCharge(warmCell, 0f);
             temperature.ForceChangeTemperature(warm, normal);
             comp.Charging = true;

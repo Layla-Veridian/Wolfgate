@@ -426,10 +426,9 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         if (now >= comp.NextSign)
         {
             comp.NextSign = now + TimeSpan.FromSeconds(_random.NextFloat(20f, 35f));
-            var id = strain == WGWarmthStrain.Cold
-                ? _random.Pick(comp.ColdSigns)
-                : _random.Pick(comp.HeatSigns);
-            _popup.PopupEntity(Loc.GetString(id), body, body, PopupType.SmallCaution);
+            var signs = strain == WGWarmthStrain.Cold ? comp.ColdSigns : comp.HeatSigns;
+            if (signs.Count > 0)
+                _popup.PopupEntity(Loc.GetString(_random.Pick(signs)), body, body, PopupType.SmallCaution);
         }
 
         if (now < comp.NextVisibleSign)

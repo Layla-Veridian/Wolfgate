@@ -50,8 +50,10 @@ namespace Content.Server.Body.Systems
             // The organ is already in its slot when this runs, and a brain that was never removed is Active, so the
             // check below found the brain being inserted and left the body debrained: paddles refused, rejuvenate
             // blocked, the mind left in the old brain. Only the original brain, inactive since its removal, worked.
+            // Only a debrained body leaves it out: a body spawned with its brain is not debrained, and excluding the
+            // brain there would hand the mind over at every spawn and give every body a ghost-on-move.
             // if (!CheckOtherBrains(args.Body))
-            if (!CheckOtherBrains(args.Body, uid))
+            if (!CheckOtherBrains(args.Body, HasComp<DebrainedComponent>(args.Body) ? uid : null))
             // WOLFGATE END
             {
                 RemComp<DebrainedComponent>(args.Body);

@@ -5206,6 +5206,12 @@ a body with no other active brain is debrained no longer. Human brains took the 
 and only the Moyo playtest ran that surgery. `MoyoTransplantTest` puts a fresh core into a debrained Moyo and a
 debrained human and brings both back.
 
+Tightened 2026-11-28, from the review before the pull request: the skip applies only while the body is debrained. A
+body spawns with its brain already in its slot and nothing debrained; skipping that brain found no other, so
+`HandleMind` ran at every spawn and gave every body a `GhostOnMove`. Two handlers then answered a dead body's first
+move, and only `BodySystem`'s records the mind's time of death, which votekicks and the larva queue read.
+`WolfmedBrainTest` checks that a spawned human carries none.
+
 ## The return-to-body prompt follows the heart (2026-11-24)
 
 Complaint (Moyo playtest): a shock the defibrillator accepted raised the return-to-body prompt, and accepting it put
