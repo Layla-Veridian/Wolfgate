@@ -155,16 +155,15 @@
   corridor that is a trickle. Somewhere cold it runs three times as fast, and the colder the better. It stops
   on its own when the battery is full or you run dry.
 
-  ## Speaking in light
-
-  Moyo have a second language made of light, flashed from the antennae and the membrane. Pick it from the
-  language menu or start a message with ^lux. It needs no voice and no air, so it works out on a hull, but only
-  those who can see you receive it, it does not go over radio, and only Moyo can read it.
-
   ## The light
 
-  The antennae are a weak torch. Toggle them from the action bar when the lights go out. They can
-  also be set to glow in character setup, like any marking.
+  The rhinophores are bioluminescent like much of the Moyo, causing them to emit a low light.
+  Due to superb internal control, this light can be increased or diminished at will.
+
+  Moyo have long since developed a means of communication suitable to the dark, silent expanse of the abyss.
+  Lux. A second language made purely of light and code, flashed or pulsed from their rhinophores and photophores to communicate with anyone in visual range.
+  Due to the nature of light, it is near instantaneous, does not transmit over radio, and cannot be muffled.
+  It can be selected from the language menu or start a message with ^lux.
 
   <Box>
     <GuideEntityEmbed Entity="WGMobMoyo" Caption="Moyo"/>

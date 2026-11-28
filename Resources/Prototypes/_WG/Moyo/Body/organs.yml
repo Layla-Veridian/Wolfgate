@@ -1,9 +1,10 @@
 # Moyo organs: five, under abyssal names. The deep-core (brain) and the eyes sit in the head; the macrochondria, the
-# deep-blue sac and the vent in the torso (prototype.yml). No lungs, liver or kidneys: the vent is the filter
+# deep-blue sac (stomach) and the vent (liver/kindeys) in the torso (prototype.yml). No lungs, liver or kidneys.
 # (WolfmedOrgan clearsToxins, the liver's clearance), and the macrochondria metabolises what the heart and the liver
 # did and drops what nothing metabolises, the kidneys' stopgap. Only the macrochondria carries the Moyo metabolizer
 # type: it is the organ that processes the Poison group, where deep-blue, plasma and uranium all live, so a Moyo given
-# a human heart loses the plasma and uranium diet, and anyone given a macrochondria gains it.
+# a human heart loses the plasma and uranium diet, and anyone given a macrochondria gains it. Except any species not a
+# moyo will suffer consistent poison damage for it. Outpaces dylovene.
 #
 # Art: moyo_organs.rsi, the art project's game-ready export. The light pixels of the deep-core, the eyes and the
 # macrochondria sit on a second, unshaded layer, so they glow in the dark as the markings do. The in-hands come with
