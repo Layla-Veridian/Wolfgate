@@ -15,7 +15,9 @@ heat, lasers, shocks and blades hurt more, and a hardsuit cooks them; plasma and
 clears radiation on its own, sheds the body's heat into the air once it runs hot, and gives them the Purge
 action, which dumps their radiation and toxin load on everyone in a 3 tile radius and fires by itself in a toxic coma. The
 membrane knits its own wounds for water but not when bleeding, and a lost arm, leg, hand or foot grows back. The antennae are a weak torch
-on the action bar, and the antennae and tail are coloured per layer in the creator.
+on the action bar, and the antennae and tail are coloured per layer in the creator. The tail is the default but can be
+taken off, as for every species. The body is matched to the human female's, so a Moyo wears every undergarment a human
+can and takes the default anatomy preset.
 
 The body is the Moyo's own art, copied from the art project's game-ready masters. `Mobs/Species/moyo_parts.rsi`
 holds the ten greyscale parts on the human female outline without ears (so every jumpsuit, the `jumpsuit-female`
@@ -284,7 +286,8 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
 - **Clothing cut for a Moyo** (`WGSpeciesWearComponent`, `WGSpeciesWearSystem` in Shared). An item with the
   component lists the species that can wear it and refuses the `BeingEquippedAttemptEvent` of anyone else with a
   popup. The Abyss scout armour carries it: at 1.1 speed it is faster than any stock armour, so it stays on the body
-  it was cut for; its price and loadout are an open balance note. The Abyss thigh-highs lost their `NoSlip`: the mob
+  it was cut for; its price and loadout are an open balance note. It recycles as 300 durathread and 100 steel, not the
+  armour vest's plasteel plates, so it never scraps for more than its light protection sells for. The Abyss thigh-highs lost their `NoSlip`: the mob
   already carries it, and shoes that carried it were a free pair of galoshes for everyone else.
 - **Surgery and death** (marked edits under `WOLFGATE(Wolfmed)`, Wolfmed DECISIONS 2026-11-24). A fresh deep-core,
   or any brain, put into a debrained body now clears `Debrained` and `DelayedDeath`, so the defibrillator finds its
@@ -491,7 +494,10 @@ with the arm and comes back clear on the regrown one, fading in over a minute.
 - [`Resources/Prototypes/_NF/Loadouts/prisoner_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/prisoner_loadout_groups.yml): the Moyo wardrobe, Moyo only
 - [`Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml): the Moyo wardrobe, Moyo only
 - [`Resources/Prototypes/_NF/Loadouts/valet_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/valet_loadout_groups.yml): the Moyo wardrobe, Moyo only
+- [`Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/undershirt.yml`](../../../Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/undershirt.yml): a Moyo wears every undergarment a human can
+- [`Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/underwear.yml`](../../../Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/underwear.yml): a Moyo wears every undergarment a human can
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/medical.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/medical.yml): the Moyo's blood pack; a blood pack does nothing for one
+- [`Resources/Prototypes/Entities/Mobs/Customization/Markings/undergarments.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/undergarments.yml): a Moyo wears every undergarment a human can
 - [`Resources/Prototypes/Guidebook/species.yml`](../../../Resources/Prototypes/Guidebook/species.yml)
 - [`Resources/Prototypes/Loadouts/loadout_groups.yml`](../../../Resources/Prototypes/Loadouts/loadout_groups.yml): the Moyo wardrobe, Moyo only
 - [`Resources/Prototypes/Reagents/elements.yml`](../../../Resources/Prototypes/Reagents/elements.yml)

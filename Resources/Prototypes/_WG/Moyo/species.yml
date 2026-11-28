@@ -150,7 +150,7 @@
       defaultMarkings: [ WGMoyoAntennae ]
     Tail:
       points: 1
-      required: true
+      required: false # the default tail can be taken off, as for every species (OptionalDefaultMarkingsTest)
       defaultMarkings: [ WGMoyoTail ]
     Head:
       points: 4

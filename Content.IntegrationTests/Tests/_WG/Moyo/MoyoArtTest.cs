@@ -42,7 +42,9 @@ public sealed class MoyoArtTest
         {
             var species = prototypes.Index<SpeciesPrototype>(Species);
             var sprites = prototypes.Index<HumanoidSpeciesBaseSpritesPrototype>(species.SpriteSet);
-            var points = prototypes.Index<MarkingPointsPrototype>(species.MarkingPoints).Points;
+            // The budgets a character gets, as the creator builds them: MarkingSet adds one slot per undergarment
+            // category to every species, whatever its points prototype lists.
+            var points = new MarkingSet(species.MarkingPoints, client.ResolveDependency<MarkingManager>(), prototypes).Points;
 
             Assert.Multiple(() =>
             {

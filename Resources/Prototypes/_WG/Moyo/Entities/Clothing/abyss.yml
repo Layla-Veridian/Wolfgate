@@ -69,3 +69,9 @@
   - type: ClothingSpeedModifier
     walkModifier: 1.1
     sprintModifier: 1.1
+  # Light armour recycles as cloth and a little steel, without the vest's plasteel plates, so it never scraps for more
+  # than its protection sells for (MaterialArbitrageTest).
+  - type: PhysicalComposition
+    materialComposition:
+      Durathread: 300
+      Steel: 100
