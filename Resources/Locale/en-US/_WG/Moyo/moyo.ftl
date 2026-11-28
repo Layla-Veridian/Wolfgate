@@ -1,18 +1,18 @@
 species-name-wg-moyo = Moyo
 # The species tab card (WolfgateSpeciesPicker reads species-summary-<id>): the warning first, then what a Moyo is.
-species-summary-wgmoyo = [color=#ff5555]Advanced. Read the guide first.[/color] Deep-sea people. No air or suit needed, but water is life and heat kills.
+species-summary-wgmoyo = [color=#ff5555]Advanced. Please read the guide first.[/color] Abyssal ocean people. No air or suit needed, but water is essential and heat cooks you.
 
 metabolizer-type-wg-moyo = Moyo
 
 reagent-name-wg-deep-blue = deep-blue
-reagent-desc-wg-deep-blue = The viscous blue fluid a Moyo has instead of blood. It carries their energy around the body and interferes with everyone else's.
+reagent-desc-wg-deep-blue = The viscous deep-blue carrier fluid of a Moyo. As an energy carrier it replaces blood functions by delivering energy directly and indiscriminately, making it toxic to other species.
 
 language-WGMoyan-name = Moyan
-language-WGMoyan-description = The rolling tongue of the Moyo, shaped by the pressures of the abyss.
+language-WGMoyan-description = The rolling tongue of the Moyo, shaped by abyssal pressures.
 chat-language-WGMoyan-name = Moyan
 
-marking-WGMoyoAntennae = Moyo Antennae
-marking-WGMoyoAntennae-antennae = Antennae
+marking-WGMoyoAntennae = Moyo Rhinophores
+marking-WGMoyoAntennae-antennae = Rhinophores
 marking-WGMoyoAntennae-antennae_tips = Tips
 
 marking-WGMoyoTail = Moyo Tail
@@ -96,19 +96,19 @@ marking-WGMoyoMembraneRimRFoot = Moyo Membrane Rim (Right Foot)
 marking-WGMoyoMembraneRimRFoot-membrane_rim_r_foot = Membrane Rim
 
 reagent-name-wg-moyo-ink = deep-blue ink
-reagent-desc-wg-moyo-ink = The haze a Moyo leaves behind when it purges its vent. Harmless, and very blue.
+reagent-desc-wg-moyo-ink = The vaporized deep-blue left behind by a Moyo's vent.
 
 # The sealed membrane (WGSealedMembraneSystem).
 alerts-wg-moyo-membrane-name = { $severity ->
-        [1] Membrane drying out
-       *[other] Membrane sealed
+        [1] Membrane is drying out
+       *[other] Membrane is sealed
     }
 alerts-wg-moyo-membrane-desc = { $severity ->
-        [1] You are parched and the seal is failing. The cold is getting in: find water, or air.
-       *[other] Your membrane is sealed against the void. It holds the cold off, sheds your heat, and costs you water every second.
+        [1] You are dehydrating and the membrane is failing. Cold burn is soon to follow, seek shelter or water.
+       *[other] Your membrane is sealed against the vacuum of space. Keep it hydrated with internal water reserves.
     }
-wg-moyo-membrane-sealed = Your membrane tightens against the void. You feel the water in you begin to go.
-wg-moyo-membrane-parched = Your membrane is drying out, and the cold is getting in.
+wg-moyo-membrane-sealed = Your membrane tightens against the vacuum of space.
+wg-moyo-membrane-parched = Your membrane is drying out, you can feel the protective mucus layers begin to stiffen and crack.
 wg-moyo-membrane-opened = Your membrane relaxes.
 
 # The deep-blue sac (WGOrganMoyoStomach): the analyzer's name for what sits in a Moyo's stomach slot (WolfmedOrgan name).
@@ -119,14 +119,14 @@ wg-moyo-vitals-organ-sac = Deep-blue sac
 wolfmed-vitals-organ-vent = Vent
 wolfmed-vitals-item-clearance-missing-vent = No filtration organ
 ent-WGActionMoyoPurge = Purge
-    .desc = Open your vent and dump the radiation and toxins in you into the air around you. Everyone nearby gets a dose, and a cloud of ink.
+    .desc = Open your vent and purge the radiation and half your toxin levels into the air around you in a dark cloud of vaporized deep-blue. In Moyo culture, doing this to your friends is considered a dick move.
 wg-moyo-purge-nothing = There is nothing in you worth venting.
-wg-moyo-purge-self = You open your vent and let it all out in a cloud of deep-blue.
-wg-moyo-purge-reflex = Your vent heaves open on its own and lets it all out in a cloud of deep-blue.
+wg-moyo-purge-self = You open your vent's membrane and flush your core, vaporizing deep-blue into a toxic cloud.
+wg-moyo-purge-reflex = Your vent heaves open on its own and ejects vaporized deep-blue in a thick haze.
 wg-moyo-purge-others = { CAPITALIZE($name) } vents a shimmering cloud of deep-blue from the slits on their back!
 
 # The vent's exhaust (WGMoyoVentSystem): over the line it sheds heat into the air, through whatever covers it. In
-# vacuum it has no air to warm and keeps quiet; the sealed membrane radiates the heat there instead.
+# vacuum there is no air to warm.
 wg-moyo-vent-exhaust-open = Your vent flares open and the heat pours off your back.
 wg-moyo-vent-exhaust-open-others = { CAPITALIZE(THE($target)) } flares { POSS-ADJ($target) } vent, and heat shimmers off { POSS-ADJ($target) } back.
 wg-moyo-vent-exhaust-blocked = Your vent flares, but the heat has nowhere to go.
@@ -189,10 +189,10 @@ wg-moyo-regrowth-done = Your new { $part } firms up and flexes. It is yours agai
 wg-moyo-stump-sealed = Your membrane closes over the stump. Nothing will get into it now.
 
 # Heat warnings in a Moyo's words: the Warmth module reads these off WGWarmthComponent in place of its sweat lines.
-wg-moyo-warmth-heat-start = You're overheating. Your vent cannot shed it fast enough: get out of the heat, or out of whatever is holding it in.
-wg-moyo-warmth-heat-sign-1 = Your membrane is taut and hot, and the deep-blue under it is simmering.
-wg-moyo-warmth-heat-sign-2 = The heat makes your antennae droop and your head swim.
-wg-moyo-warmth-heat-sign-3 = Steam curls off your membrane wherever it meets the air.
+wg-moyo-warmth-heat-start = You are overheating, your vent cannot shed it fast enough. Get someplace cold and shed any insulation!
+wg-moyo-warmth-heat-sign-1 = Your membrane is taut, hot, and dry. You can feel your deep-blue beginning to simmer.
+wg-moyo-warmth-heat-sign-2 = The heat makes your Rhinophores droop and your head swim. You feel sick.
+wg-moyo-warmth-heat-sign-3 = Steam curls off your membrane wherever it meets the air. It's starting to smell like cooked fish..
 wg-moyo-warmth-heat-others = Heat shimmers off { THE($target) }, and { POSS-ADJ($target) } membrane has gone glassy.
 
 surgery-popup-step-WGSurgeryStepHealVent = {$user} is clearing {$target}'s vent.
@@ -205,20 +205,20 @@ wg-moyo-wound-piercing = moyo puncture
 wg-moyo-wound-burn = moyo burn
 
 # The medic's advice for them (Wounds/treatment_procedures.yml). The short keys follow WolfmedTreatmentAdvice.ShortKey.
-wolfmed-treatment-short-moyo-blunt-wound = A blunt hit on Moyo tissue. A bruise pack works exactly as it does on flesh.
+wolfmed-treatment-short-moyo-blunt-wound = A blunt hit on Moyo membrane. A bruise pack helps patch the membrane.
 wolfmed-treatment-step-moyo-blunt-wound-1 = Select the injured part on the doll.
-wolfmed-treatment-step-moyo-blunt-wound-2 = Apply a bruise pack until the wound stops being listed.
+wolfmed-treatment-step-moyo-blunt-wound-2 = Apply a bruise pack until the wound stops bleeding.
 
-wolfmed-treatment-short-moyo-slash-wound = A cut in Moyo tissue, weeping deep-blue. Gauze, then sutures.
+wolfmed-treatment-short-moyo-slash-wound = A cut in Moyo membrane, weeping a thick, gel-like deep-blue. Gauze, then sutures.
 wolfmed-treatment-step-moyo-slash-wound-1 = Press gauze on the part until the bleeding stops.
 wolfmed-treatment-step-moyo-slash-wound-2 = Suture it closed.
 
-wolfmed-treatment-short-moyo-piercing-wound = A puncture in Moyo tissue. Gauze, then sutures.
-wolfmed-treatment-step-moyo-piercing-wound-1 = Check for an embedded object and pull it out first.
+wolfmed-treatment-short-moyo-piercing-wound = A puncture in Moyo membrane. Gauze, then sutures.
+wolfmed-treatment-step-moyo-piercing-wound-1 = Check for an embedded object and pull it out first. Gently.
 wolfmed-treatment-step-moyo-piercing-wound-2 = Press gauze on the part, then close it with sutures.
 
-wolfmed-treatment-short-moyo-burn-wound = A burn on Moyo tissue. Ointment or regenerative mesh, and get them out of the heat: it is what hurts them most.
-wolfmed-treatment-step-moyo-burn-wound-1 = Wash the patient first if acid caused it.
+wolfmed-treatment-short-moyo-burn-wound = A burn on Moyo tissue. Ointment or regenerative mesh, and get them out of the heat urgently.
+wolfmed-treatment-step-moyo-burn-wound-1 = Wash the patient first if caused by acid or detergent.
 wolfmed-treatment-step-moyo-burn-wound-2 = Apply ointment, or regenerative mesh for a deep burn.
 
 # What an examine sees of them (Wounds/look.yml).
@@ -227,16 +227,16 @@ wg-moyo-look-blunt-moderate = a deep dent in the membrane
 wg-moyo-look-blunt-severe = the membrane collapsed inward
 wg-moyo-look-blunt-critical = the membrane caved in
 wg-moyo-look-slash-minor = a shallow split in the membrane
-wg-moyo-look-slash-moderate = a deep split in the membrane
-wg-moyo-look-slash-severe = a gaping split leaking deep-blue
-wg-moyo-look-slash-critical = the membrane laid open
+wg-moyo-look-slash-moderate = a deep laceration in the membrane
+wg-moyo-look-slash-severe = a gaping wound oozing thick deep-blue
+wg-moyo-look-slash-critical = the gel beneath is completely exposed
 wg-moyo-look-piercing-minor = a small hole in the membrane
 wg-moyo-look-piercing-moderate = a deep hole in the membrane
-wg-moyo-look-piercing-severe = a wide hole leaking deep-blue
+wg-moyo-look-piercing-severe = a wide puncture oozing deep-blue
 wg-moyo-look-piercing-critical = a hole punched clean through
 wg-moyo-look-burn-minor = clouded membrane
 wg-moyo-look-burn-moderate = blistered membrane
-wg-moyo-look-burn-severe = curdled membrane
+wg-moyo-look-burn-severe = curdled, steaming membrane
 wg-moyo-look-burn-critical = membrane burned away
 
 wg-moyo-look-blunt-minor-short = dented membrane
@@ -257,27 +257,27 @@ wg-moyo-look-burn-severe-short = curdled membrane
 wg-moyo-look-burn-critical-short = membrane burned away
 
 # Speech in light (the WGMoyoLight language): silent, by line of sight.
-language-WGMoyoLight-name = Moyo Light-speech
-language-WGMoyoLight-description = Patterns flashed from the antennae and the lights under a Moyo's membrane. Silent, so it carries through vacuum, and only to those who can see the speaker.
-chat-language-WGMoyoLight-name = Light-speech
+language-WGMoyoLight-name = Lux
+language-WGMoyoLight-description = Moyo light-speech. Patterns flashed from the Rhinophores and photophores under a Moyo's membrane. Silent but visible, it is an ancient language born from the blackest abyss.
+chat-language-WGMoyoLight-name = Lux
 wg-moyo-light-message-wrap = [italic][BubbleHeader][Name]{$entityName}[/Name][/BubbleHeader] [BubbleContent]{$verb} "[font="{$fontType}" size={$fontSize}][color={$color}]{$message}[/color][/font]"[/italic][/BubbleContent]
 wg-moyo-light-whisper-wrap = [italic][BubbleHeader][Name]{$entityName}[/Name][/BubbleHeader] [BubbleContent]flickers faintly "[font="{$fontType}" size={$fontSize}][color={$color}]{$message}[/color][/font]"[/italic][/BubbleContent]
 wg-moyo-light-verb-1 = flashes
 wg-moyo-light-verb-2 = pulses
 wg-moyo-light-verb-3 = glimmers
 
-# Station senses (WGMoyoSensesSystem): radiation in the antennae, the Sense action, and an artifact shaking the deep-core.
+# Station senses (WGMoyoSensesSystem): radiation in the Rhinophores, the Sense action, and an artifact shaking the deep-core.
 alerts-wg-moyo-radiation-name = { $severity ->
-        [1] Antennae stirring
-        [2] Antennae fluttering
-        [3] Antennae thrashing
-       *[other] Antennae rigid
+        [1] Rhinophores stirring
+        [2] Rhinophores fluttering
+        [3] Rhinophores thrashing
+       *[other] Rhinophores rigid
     }
 alerts-wg-moyo-radiation-desc = { $severity ->
-        [1] There is a little radiation here. Your vent will keep up with it.
-        [2] The radiation here is strong, more than your vent clears. Do not linger.
-        [3] The radiation here is dangerous. It is building in you faster than you can breathe it out.
-       *[other] The radiation here is overwhelming. Leave now.
+        [1] There is a little radiation here but nothing your body cannot handle.
+        [2] There is moderate radiation here, more than your vent can cope with.
+        [3] The radiation here is strong. It is building faster than you can vent, leave!
+       *[other] The radiation here is overwhelming. Run!
     }
 # The antennae put a change of band into words only once the new level has held for a few seconds (WGMoyoSenses
 # holdSeconds), so a reactor's flickering field does not talk all shift: one message on arriving, one on leaving. The
@@ -295,9 +295,9 @@ ent-WGActionMoyoAntennae = Still antennae
 wg-moyo-antennae-stilled = You still your antennae. They will show you the radiation and say nothing of it.
 wg-moyo-antennae-loosed = You let your antennae loose. They will tell you when the radiation changes.
 ent-WGActionMoyoSense = Sense
-    .desc = Hold still and let your antennae read what surrounds you: how hard it presses and how warm it is. An artifact within a few steps will show you how much of it is open.
-wg-moyo-sense-void = Your antennae twitch for a moment... nothing presses on them at all. This is the void.
-wg-moyo-sense-air = Your antennae twitch for a moment... the air feels { $pressureBand } at { $pressure } kPa and { $temperatureBand } at { $temperature } C.
+    .desc = Hold still and let your Rhinophores read the atmosphere. Sese how hard it presses and how warm it is.
+wg-moyo-sense-void = Your Rhinophores twitch for a moment... nothing presses on them at all. This is the void.
+wg-moyo-sense-air = Your Rhinophores twitch for a moment... the air feels { $pressureBand } at { $pressure } kPa and { $temperatureBand } at { $temperature } C.
 # The bands behind the two words (WGMoyoSensesSystem.PressureBand and TemperatureBand): pressure in kPa under 1, 20,
 # 50, 120 and 550, then crushing; temperature in C from 42 (the Moyo heat line), 30, 23, 13, 0 and -73 (the cold line).
 wg-moyo-sense-pressure-empty = empty
@@ -323,18 +323,18 @@ wg-moyo-sense-artifact-stirring = Something beside you has a field of its own: {
         [1] one node open
        *[other] { $nodes } nodes open, the deepest at depth { $depth }
     }, and it is stirring. Your deep-core can feel it pull.
-wg-moyo-core-flare = The field around your deep-core slips! Heat floods through you and your legs go.
+wg-moyo-core-flare = The field around your deep-core slips! Heat floods your body and energy fluctuates... you collapse.
 
 # Open Core (WGMoyoCoreChargeSystem): charging what the hand holds from the deep-core.
-ent-WGActionMoyoCharge = Open Core
-    .desc = Open your deep-core over whatever you are holding that has a battery, and charge it. Every unit is heat in your body and a little water, and the core only opens as far as you are cool: a trickle in a warm corridor, a flood somewhere cold.
-wg-moyo-charge-start = You open your deep-core, and the power runs down your arm.
-wg-moyo-charge-stop = You bank your deep-core.
+ent-WGActionMoyoCharge = Open Deep-Core
+    .desc = Open your deep-core to send charge down an arm and begin recharging the capacitor in hand. Putting load on your core heats it up and requires more cooling, draining water.
+wg-moyo-charge-start = You open your deep-core, and a surge of power runs down your arm.
+wg-moyo-charge-stop = You bank your deep-core and feel the heat subside.
 wg-moyo-charge-nothing = You are holding nothing that takes a charge.
 wg-moyo-charge-full = It is full. You bank your deep-core.
-wg-moyo-charge-parched = You are too dry to open your deep-core.
+wg-moyo-charge-parched = You are too dehydrated to risk opening your deep-core.
 
-# Tasting (WGMoyoTasteSystem): the verb, and what the antennae report.
+# Tasting (WGMoyoTasteSystem): the verb, and what the Rhinophores report.
 wg-moyo-taste-verb = Taste
 wg-moyo-taste-empty = There is nothing in it to taste.
 wg-moyo-taste-header = You dip your membrane in, and some of it soaks into you. It holds:
