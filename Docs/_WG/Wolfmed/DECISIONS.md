@@ -5238,4 +5238,5 @@ poisoned a body that took one. `WolfmedBioSyntheticComponent` marks them, with a
 prototype. Wolfmed reads nothing off it; it lives here rather than in a species module because bio-synthetics are for
 every species and every species' medicine already rests on Wolfmed. The Avali module's own `WGBioSynthAvali*` limbs
 are an Avali shape, not general tissue, and are left as they are (owner, 2026-11-25). `MoyoTransplantTest` checks
-every marked prototype and that a bio-synthetic arm costs a Moyo nothing.
+every marked prototype and that a bio-synthetic arm costs a Moyo nothing. Wolfmed's own `WGBioSynthKidneys` and
+`WGBioSynthStomach` (the biofabricator's, 2026-11-28) carry the marker too.

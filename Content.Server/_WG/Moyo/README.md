@@ -245,10 +245,11 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   macrochondria eats plasma and uranium for free); the reverse is the same rule read the other way, so a Moyo with a
   human arm is a sick Moyo until it regrows its own. Playtest 2026-11-25: the first reading took every organ without
   Moyo tissue for another's, so the breasts organ a Moyo's own anatomy profile built poisoned it from the first
-  second, 2 Poison a second, down inside a minute. Bio-synthetic parts and organs (Shitmed's `BioSynth*`) are for
-  every species: they carry `WolfmedBioSyntheticComponent` (a Wolfmed marker, DECISIONS 2026-11-25) and the
-  rejection spares them as it spares cybernetics; the Avali module's own `WGBioSynthAvali*` are an Avali shape and
-  stay as they are. Playtest 2026-11-25: a bio-synthetic limb sewn on poisoned the Moyo like a human one.
+  second, 2 Poison a second, down inside a minute. Bio-synthetic parts and organs (Shitmed's `BioSynth*` and
+  Wolfmed's `WGBioSynthKidneys` and `WGBioSynthStomach`) are for every species: they carry
+  `WolfmedBioSyntheticComponent` (a Wolfmed marker, DECISIONS 2026-11-25) and the rejection spares them as it spares
+  cybernetics; the Avali module's own `WGBioSynthAvali*` are an Avali shape and stay as they are. Playtest
+  2026-11-25: a bio-synthetic limb sewn on poisoned the Moyo like a human one.
 - **Senses** (`WGMoyoSensesSystem`, `WGMoyoSensesComponent`). Once a second the body's `RadiationReceiver` field
   strength (radiation, never heat) becomes a Geiger danger level and the `WGMoyoRadiationSense` alert shows it,
   severity 1 to 4. Words come only on a band change that has held for `holdSeconds` (3): one popup when the level
@@ -326,7 +327,7 @@ Burn come off and Bloodloss does not, that the water is paid, that nothing knits
 and that Platelet Factories is refused to the species and taken off a Moyo given it. `MoyoTransplantTest` puts a fresh deep-core into a debrained Moyo and a debrained
 human and defibrillates both (the Moyo clean, the human poisoned by the core), gives a Moyo a human arm and checks
 the poison and the marker come and go with it, gives it a bio-synthetic arm and checks it costs no toxin (and that
-every Shitmed bio-synthetic part and organ carries the marker), and checks the deep-core and macrochondria
+every Shitmed and Wolfmed bio-synthetic part and organ carries the marker), and checks the deep-core and macrochondria
 art follows life: alive in
 a live body, inert out of it, in a corpse and in a dead body it is put into, alive again on rejuvenation.
 `MoyoPlayerSpawnTest` spawns a Moyo the way a player is spawned, from a profile with a job, once plain and once as

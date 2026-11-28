@@ -173,6 +173,7 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
                          "BioSynthHeadEmpty", "BioSynthLeftArm", "BioSynthRightArm", "BioSynthLeftHand", "BioSynthRightHand",
                          "BioSynthLeftLeg", "BioSynthRightLeg", "BioSynthLeftFoot", "BioSynthRightFoot",
                          "BioSynthHeart", "BioSynthLiver", "BioSynthLungs", "BioSynthEyes",
+                         "WGBioSynthKidneys", "WGBioSynthStomach",
                      })
             {
                 var piece = SEntMan.SpawnEntity(id, map.GridCoords);
