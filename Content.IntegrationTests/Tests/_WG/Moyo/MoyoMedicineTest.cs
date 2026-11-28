@@ -35,6 +35,8 @@ namespace Content.IntegrationTests.Tests._WG.Moyo;
 [TestFixture]
 public sealed class MoyoMedicineTest : WolfmedGameTest
 {
+    private static readonly ProtoId<TraitPrototype> PlateletFactories = "PlateletFactories";
+
     [Test]
     public async Task DeepBluePackRefillsAMoyoOnlyTest()
     {
@@ -115,7 +117,7 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(prototypes.Index<TraitPrototype>("PlateletFactories").SpeciesBlacklist.Contains("WGMoyo"),
+            Assert.That(prototypes.Index(PlateletFactories).SpeciesBlacklist.Contains("WGMoyo"),
                 "Platelet Factories is still offered to a Moyo.");
 
             var comp = SEntMan.GetComponent<WGMoyoRegenerationComponent>(moyo);

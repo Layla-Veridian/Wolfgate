@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
-using Content.Shared._Onyx.Wounds;
 using Content.Server._WG.Moyo;
 using Content.Server._WG.Wolfmed.Wounds;
 using Content.Server.Body.Components;

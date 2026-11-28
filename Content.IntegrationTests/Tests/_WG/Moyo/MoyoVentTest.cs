@@ -366,12 +366,13 @@ public sealed class MoyoVentTest : WolfmedGameTest
         {
             var core = bodyTemperature.GetCore(moyo);
             var controlCore = bodyTemperature.GetCore(control);
+            Assert.That(controlCore, Is.Not.Null, "The control Moyo has no core temperature.");
             var air = atmosphere.GetTileMixture(map.Grid.Owner, map.MapUid, centre);
             Assert.Multiple(() =>
             {
                 Assert.That(air?.Temperature, Is.GreaterThan(Atmospherics.T20C + 4f),
                     $"The tile's air is at {air?.Temperature} K after eight seconds; the exhaust should have warmed it by ten or so.");
-                Assert.That(core, Is.LessThan(controlCore - 3f),
+                Assert.That(core, Is.LessThan(controlCore!.Value - 3f),
                     $"The vented core is at {core} K against the control's {controlCore} K; the exhaust should pull it toward the skin over about ten seconds.");
             });
         });
