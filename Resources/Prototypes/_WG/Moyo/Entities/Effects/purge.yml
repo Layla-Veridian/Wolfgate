@@ -5,7 +5,7 @@
   id: WGMoyoPurgeBurst
   name: deep-blue shimmer
   categories: [ HideSpawnMenu ]
-  description: The air shivers with everything a Moyo just breathed out. Stand back.
+  description: The air shivers with everything a Moyo just vented. Stand back.
   components:
   # The client draws the ring from these prototype values (RadiationPulse snapshots range and duration at startup and
   # none of the three is networked), so they match what the system sets: three tiles for four seconds.
@@ -20,4 +20,4 @@
   id: WGMoyoInkCloud
   name: deep-blue haze
   categories: [ HideSpawnMenu ]
-  description: A thick blue haze, the way a squid leaves the scene.
+  description: A thick blue haze covers the area.

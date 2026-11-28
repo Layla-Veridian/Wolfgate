@@ -24,142 +24,94 @@
   [bold]Moyo Biology[/bold]
   [italic] Moyology [/italic]
 
-  - They do not breathe. Smoke and strange atmospheres mean nothing to a Moyo.
-  - Pressure means nothing either. No suit is needed to step outside: see below for what it costs.
-  - They cannot slip. Wet floors and lube are a spectator sport.
-  - Deep-blue runs through them instead of blood. It is a poison to every other species, so keep
-    it out of other people's drinks and IVs.
-  - Cold barely touches them: frost damage only starts at -73 C, a third as hard as it hits a human,
-    and they stay on their feet far below the point where a human has fallen over. Heat, lasers and
-    electricity all hurt them more than most, and anything over 42 C burns.
-  - A blow spreads through the gel, but a cut or a hole in the taut membrane runs: blades and bullets
-    hurt them a fifth more than they hurt a human. The bare body is fragile, and armour is not optional.
-  - Current runs through all of a wet body. Stun batons and disabler bolts wear a Moyo down half again
-    as fast, a taser holds one half again as long, and a shock from a door or a wire staggers as well
-    as burns.
-  - Their eyes were made for the dark. A flash blinds and slows them half again as long; in return the
-    action bar has their dark sight, which shows an unlit room in the blue of their own antennae.
-  - Plasma and uranium are food to them, and do them no harm. A sheet of uranium is a snack.
-  - Five organs and no more: the deep-core and the eyes in the head, the macrochondria, the deep-blue
-    sac and the vent in the torso. There is no liver and there are no kidneys, and a surgeon looking
-    for either will find nothing to take out.
+  - They do not contain air nor oxygen, thus do not need to breathe.
+  - Their membrane is capable of tightening and holding itself against low pressure environments.
+  - Lubricating mucus coating their outer layer is the default. Wet floors and lube are a spectator sport.
+  - Deep-blue makes up 90% of their gel body, pale towards the outside and richer blue the closer to the core.
+  - Deep-blue is a pure ATP carrier that does not discriminate between friend or foe. It will suck the energy right out
+  of normal cells, making it toxic to every other species.
+  - Cold barely touches them, their fusion reactor keep them warm in all but the most extreme negatives.
+  However, they run hot on land and in vacuum where heat transfer is less efficient or nonexistent.
+  - A gel body accepts blunt force trauma like a water cushion, reducing overal impact.
+  - A gel body is also a fancy water balloon with only a membrane to cover it, causing piercing and slashing to be a major threat.
+  - Similarly, current travels through their body naturally and is easier to disrupt. Stun batons and disabler bolts will be much harder to recover from.
+  - Their eyes have regress evolved in the abyss to conserve energy and enhance other sensory organs, most notably their rhinophores.
+  This leave them vulnerable to bright flashes and will remain blinded for longer.
+  - Rhinophores are their primary sensing organ, the antennae atop their head are evolved to sense pressure, temperature, and radiation.
+  In the abyss, they would use the magnetic fields to navigate and radiation to quickly identify themselves at a distance.
+  - They are natural lithovores, taking boron from rock to stabilize the fusion reaction. Similarly, plasma is a snack.
+  - They have only five organs: the deep-core and eyes are in the head, while the macrochondria, deep-blue
+  sac, and vent are all in the torso.
+  - Temperature regulation occurs primarily through the vent on their dorsal which connects directly to their core.
+  Secondarily it occurs at a slow rate through evaporation and drying out their mucus layer, which is how they stay cool in space.
+  However, they are a cold enzyme adapted race used to -10c (14f) and find 22c (72) warm. They are uniquely vulnerable to lasers.
+  (core is kept in the head for code and gameplay purposes, this is deliberate).
 
-  ## The membrane and the void
-
+  ## The Moyo Membrane and you
+  [italic]What's that? You want MORE Moyo lore?[/italic]
   Under about 20 kPa the membrane seals, and the body becomes its own pressure suit. Space does not
-  chill a sealed Moyo; it dries them out. Every second outside costs a point of thirst: between two
-  and a half and five minutes of walking in the void from a normal start, seven from a full stomach of
-  water. Once Parched the seal fails and the cold comes in fast; the skin freezes within half a minute
-  and the core follows over the next ten. Drink before you go out, and come in before you are thirsty.
+  immediately flash-freeze or boil them due to their unique ability to control the pressure density of their biology.
+  Mucus coats every layer, and in space this forms a natural barrier against vacuum.
+  The first, outermost layer flash-freezes into dry foam, becoming white and flaky. This provides and insulating layer and slows
+  down escaping vapour from the second layer. This is the frozen layer, subjected to the heat loss of the outer layer
+  it slowly vaporizes to replace the foam on top, carrying heat away from the body through sublimation.
+  The final layer is the wet mucus layer which remains liquid due to it's proximity to the deep-core and thus, heat.
+  This layer keeps the membrane hydrated and supple, allowing motion. Much like a space comet, this process slows down moisture loss.
+  However, it is not without cost. Every motion causes cracks that flash-freeze and the outer layer is constantly peeling away,
+  resulting in a loss of hydration that must be replaced, meaning every second in vacuum costs a moyo their water reserves.
+  Once parched, the seal starts to fail as it can no longer be replaced and the cold creeps deeper, until the skin freezes within half a minute
+  and the core follows over the next ten.
 
-  A suit that holds pressure keeps the membrane open, so a Moyo in a hardsuit loses no water. It also
-  cooks: a Moyo runs hot, and inside anything insulated the heat has nowhere to go. Expect the Hot
-  alert within half a minute, burns at two and a half and heat exhaustion at about five, with heat
-  stroke right behind it. A Moyo does not breathe, so heat stroke neither starves the brain nor stops
-  the heart: it cooks the deep-core instead, slowly, and the damage stays until a doctor mends it.
-  Cool off in time and it stops where it is; five minutes of it is fatal. Out of the suit the vent on
-  the back takes over and the heat pours off within seconds, into the room. In the void there is no
-  room to warm and the vent keeps quiet: the sealed membrane sheds the heat itself, for no water beyond
-  what the seal already costs, so space never overheats a Moyo. A leaky survival softsuit
-  is the other way round: in space it runs a Moyo cold, never cold enough to hurt. The Abyss clothing
-  has no insulation at all and is safe.
+  A pressured environment allows the membrane to relax, lowering it's density and becoming paler and more transparent.
+  In space, a suit prevents water loss and keeps insulation as it does for other species. However, a normal space suit is not designed
+  with Moyo in mind and insulates her vents too, preventing them from opening and trapping the heat within.
+  This will very quickly result in cooked Moyo.
 
-  ## The banked fire
+  ## The Banked Fire
+  [italics]Moyore lore![/italics]
+  The deep-core is a z-pinch stable hydrogen-boron reactor. It has no known upper limit on heat or energy so a Moyo's body regulates it diligntly.
+  This is their Banked Fire. Limited by how cold their environment is and how quickly they can transfer heat away.
+  Down in the abyss where -10c brine water flows through her gills and washes directly over the deep-core, they can operate at full power.
+  Up in atmosphere where the air is a poor conductor and sits at room temperature, they drop in efficiency massively,
+  to where even running will heat them up and require steam to be vented. Drink plenty of water!
+  Fun fact, a Moyo that runs everywhere drinks four times as much as one that walks.
 
-  The deep-core can make far more heat than a body in air can lose, so a Moyo on land keeps it banked.
-  Walking costs nothing. Running opens it up, and the heat has to leave as steam, which is water: a
-  Moyo that runs everywhere drinks four times as much as one that walks. Somewhere properly cold, 10 C
-  or under, the air takes the heat and running is free. Out in the void, sealed, running costs the
-  same water on top of what the seal already takes. Parched, there is no steam to make and a running
-  Moyo overheats. And never run in a hardsuit: the heat that took minutes to build while standing
-  takes seconds.
+  ## Regenerative Anatomy
+  [italics]You're still reading? Nerd~[/italics]
+  A Moyo has evolved around a reactor constantly emitting radiation, their cells are simplified and streamlined to be as efficient as possible,
+  such that they can be repaired easily and with less risk of genetic drift or mutations.
+  With only five major organs, fibrous muscle issue and cartilage in place of bones, even a lost limb is not permanent for a Moyo.
+  At a cost of deep-blue and significant water, limbs will slowly regenerate themselves over time.
+  Their body mends itself slowly, piece by piece. A hurt Moyo heals its bruises, cuts and burns a little every second, for
+  water, and as long as it is not bleeding and or dehydrated. Deep cuts rip open the membrane far worse than skin, and must be sutured shut
+  before natural regeneration kicks in.
+  This occurs at a significantly slower rate than the trait version and cannot be stacked together.
 
-  ## What grows back
+  ## The Macrochondria is the Powerhouse of the Moyo
+  [italics]The joke writes itself really.[/italics]
+  This powerhouse of the Moyo is effectively it's heart by human standards.
+  A tight fist of fusing plasma, pumping deep-blue out into the body on a regular basis.
+  It carries the whole Moyo metabolism mechanism by taking charged particles from the deep-core and recharging deep-blue with it.
+  Similarly it is responsible for the membrane and regulation of hydration. Do not damage it, you will lose the ability to space walk.
 
-  A Moyo regrows what it loses at the edges: arms, legs, hands and feet, nearest the trunk first. A
-  limb takes about six minutes and a hand or a foot three. The head and the trunk do not come back.
-  Growth is paid for in deep-blue: nothing grows unless the body is all but full of it, and while a
-  limb is growing the body makes almost none to spare, so a Moyo that is still bleeding grows nothing
-  and one that is growing recovers from blood loss very slowly. Stop the bleeding, drink, eat, wait.
-
-  The body tells you how it goes: a message when a part starts, with the minutes it will take, one if the
-  growth stalls for want of deep-blue, one when it resumes and one when the part is done, so you know when
-  the arm is finished and the hand has begun. Once a stump has stopped bleeding the membrane closes over
-  it and nothing gets in: a sealed stump cannot go bad. A regrown limb comes back bare, and its markings
-  fade in over the next minute.
-
-  The membrane also knits itself. A hurt Moyo heals its bruises, cuts and burns a little every second, for
-  water, as long as it is not bleeding and not Parched. It never makes deep-blue, so blood loss is still
-  the medic's job, and a Moyo cannot take the Platelet Factories trait on top of it.
-
-  ## The macrochondria
-
-  The organ a Moyo has for a heart is a fist of fusing plasma. It carries the whole Moyo metabolism:
-  a Moyo given a human heart in surgery can no longer eat plasma or uranium, and anyone given a
-  macrochondria gains both. It also holds the seal: damaged, the void costs twice the water; destroyed
-  or missing, the membrane stays open and the Moyo freezes like anyone else. Out of the body it glows;
-  it is worth a great deal, and ground up it is plasma. It does the liver's and the kidneys' quiet work
-  too: alcohol burns off in it, slowly, and whatever the body has no use for leaves through it.
-
-  ## The vent and the purge
-
-  Two rows of gill-like slits on the back breathe radiation out of the body all the time, about one
-  point every two seconds while healthy and half that when damaged. Nothing else in the sector clears
-  radiation on its own. The vent is also the filter a Moyo has in place of a liver: toxin leaves
-  through it at the pace a human liver manages, half that while the vent is damaged, and not at all
-  once it is out of the body, when the analyzer reads "No filtration organ" and only antitoxin will
-  do. And it is the exhaust: once a Moyo runs hot it flares and sheds the
-  heat into the air around it, fast enough to warm a small room, and straight through the Abyss
-  clothing. A hardsuit holds the heat in, vent or no vent. Past forty points of radiation or toxin
-  the Purge action on the action bar opens: it dumps the radiation and half the toxin into the air in
-  one go, as a burst that doses everyone within three tiles, under a cloud of deep-blue ink. Once a
-  minute, and not next to friends. A Moyo in a toxic coma cannot reach the action bar, so the body
-  does it on its own, once a minute, until the toxin is down or the Moyo is up.
-
-  ## Deep-blue
-
-  A Moyo's body makes its own deep-blue, slowly and steadily, and only one thing a medic carries adds to it: the
-  deep-blue pack, stocked in the NanoMed beside the blood packs. Press one to a Moyo for three seconds and thirty
-  units go in, and the weakness the missing deep-blue left goes with them. Blood packs, drips, saline, iron and the
-  autodoc's reservoir all do nothing. Deep-blue a Moyo swallows or is injected with becomes blood too. The health
-  analyzer knows all this: on a Moyo it says "deep-blue starved" and "transfuse deep-blue" where it would say "no
-  oxygen" and "transfuse" over anyone else, and it never says a Moyo is not breathing.
-
-  ## Not yours
-
-  Moyo tissue lives in deep-blue and nothing else does. A Moyo organ or limb put into anyone else poisons them for as
-  long as it stays, and a limb or an organ of another species' flesh poisons the Moyo it is sewn into. Cybernetics
-  are fine, bio-synthetic limbs and organs are grown to fit anyone and are fine too, and so is anything your own
-  body grew.
-  A Moyo that loses an arm had better wait for its own to grow back. Out of a body, the deep-core and the
-  macrochondria go dark, and light up again once a live body holds them.
-
-  ## Senses
-
-  The antennae flutter in radiation: an alert shows how strong the field is, and a message tells you when it
-  settles in a new band, faint, strong, dangerous or overwhelming, with the way it comes from when it rose, and
-  when it is gone. Standing by a reactor you hear it once on the way in and once on the way out. Still Antennae
-  on the action bar mutes the messages; the alert stays. The Sense action tells you how hard your surroundings press and how warm they are, in words
-  and numbers: steady and neutral is a station corridor, empty is the void, searing is where you burn. Next to
-  an artifact it also tells you how much of it is open. Be careful there: each time an artifact opens a node
-  while you stand within three steps, its field can shake the one around your deep-core. The more of the
-  artifact is open and the deeper the node, the likelier it is. You drop, and the core's heat goes through you.
-
-  The antennae also taste. Use the Taste verb on a beaker, a bottle or a drink to learn exactly what is in it.
-  It takes a moment, and you take a little of it in when you do, so think before you taste the unlabelled one.
-
-  ## The open core
-
-  The Open Core action charges whatever you hold that has a battery, straight from the deep-core. Every bit of
-  charge is heat in your body and a little water, and the core only opens as far as you are cool. In a warm
-  corridor that is a trickle. Somewhere cold it runs three times as fast, and the colder the better. It stops
-  on its own when the battery is full or you run dry.
+  ## The Vent Purge
+  [italics]In Moyo culture, venting your friends is considered a dick move.[/italics]
+  Two rows of gill-like slits sit on their dorsal and slowly vent radiation out of the body at all times.
+  Like any waste pipe in organic creatures, it is where anything toxic or harmful to the Moyo is ejected from.
+  This goes for heat as well, being directly connected to the deep-core and primarily responsible for regulating body heat.
+  Specialized membrane flaps adjust flow rate underwater, ensuring smooth, laminar throughput. In atmosphere it
+  frequently opens fully to vent heat when a Moyo is actively burning energy. In some cases, this is enough to heat a room.
+  In more extreme situations such as toxic overload or high radiation damage, the body 'vomits',
+  using it's deep-blue to bond with the toxins before shunting it directly into the core to be vaporized and vented.
+  This results in a toxic cloud of thick, dark blue ink that can iradiate and toxify those too close.
+  As a defense mechanism, it allows a few brief seconds of cover for the Moyo to escape, much like a squid inking itself.
+  Even when unconscious, if the body is intoxicated or iradiated enough, this reflex fires on it's own.
+  Medics, beware of overdosing your Moyo.
 
   ## The light
-
-  The rhinophores are bioluminescent like much of the Moyo, causing them to emit a low light.
+  [italics]You made it to the bottom![/italics]
+  Their rhinophores are bioluminescent like much of the Moyo, causing them to emit a low light.
   Due to superb internal control, this light can be increased or diminished at will.
-
   Moyo have long since developed a means of communication suitable to the dark, silent expanse of the abyss.
   Lux. A second language made purely of light and code, flashed or pulsed from their rhinophores and photophores to communicate with anyone in visual range.
   Due to the nature of light, it is near instantaneous, does not transmit over radio, and cannot be muffled.

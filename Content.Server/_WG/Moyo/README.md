@@ -3,18 +3,18 @@
 > **Advanced species.** A Moyo breaks most of the habits other species teach, and a player who has not read the
 > guidebook page runs a real risk of dying early and easily, veterans included: a hardsuit cooks them, water is
 > spent by the void, by running and by their own core, the bare body takes more from blades, bullets, lasers, shocks
-> and flashes, and only a deep-blue pack refills their deep-blue. The guidebook page opens with the same warning;
-> keep the two in step when the mechanics change.
+> and flashes, and only a deep-blue pack refills their deep-blue outside of natural regeneration.
+> The guidebook page opens with the same warning; keep the two in step when the mechanics change.
 
 A playable species from the abyssal plains of an ocean world. Pick it in character setup like any other; the
-guidebook page under Species says what the body does. In short: Moyo do not breathe and ignore pressure; in
+guidebook page under Species says what the body does. In short: Moyo do not breathe and ignores pressure; in
 vacuum their membrane seals and they spend water instead of heat, freezing only once Parched and never overheating;
 they cannot slip;
 deep-blue runs through them instead of blood and poisons anyone else it gets into; cold barely touches them while
 heat, lasers, shocks and blades hurt more, and a hardsuit cooks them; plasma and uranium feed them. A vent on their back
 clears radiation on its own, sheds the body's heat into the air once it runs hot, and gives them the Purge
-action, which dumps their radiation and toxin load on everyone nearby and fires by itself in a toxic coma. The
-membrane knits its own wounds for water, and a lost arm, leg, hand or foot grows back. The antennae are a weak torch
+action, which dumps their radiation and toxin load on everyone in a 3 tile radius and fires by itself in a toxic coma. The
+membrane knits its own wounds for water but not when bleeding, and a lost arm, leg, hand or foot grows back. The antennae are a weak torch
 on the action bar, and the antennae and tail are coloured per layer in the creator.
 
 The body is the Moyo's own art, copied from the art project's game-ready masters. `Mobs/Species/moyo_parts.rsi`
@@ -119,9 +119,9 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   `GenericVisualizer` swaps the base layer to `deep_core_dead` / `macrochondria-off` and hides the glow layer, so a
   core on a tray or in a corpse is inert and lights up again when its body does. Every Moyo organ and part carries
   `WGMoyoTissue` (see **Tissue** below).
-- **Macrochondria** (`WGOrganMoyoMacrochondria`, marker `WGMoyoMacrochondria`). The heart's Wolfmed data at 40
-  health (the positronic core's: three torso organs now share the hits five did, and this one stands for three of
-  them), a metabolizer with the heart's groups, the liver's `Alcohol` at 0.1 and `removeEmpty` over three reagents
+- **Macrochondria** (`WGOrganMoyoMacrochondria`, marker `WGMoyoMacrochondria`). The heart's Wolfmed data at 35
+  health (five torso organs now share the hits and this one stands for three of them),
+  a metabolizer with the heart's groups, the liver's `Alcohol` at 0.1 and `removeEmpty` over three reagents
   a tick, the Moyo metabolizer type, a glow, a 9000 price and a 30 u plasma `fuel` solution for the grinder.
 - **Vent** (`WGOrganMoyoVent`, `WGMoyoVentComponent`, `WGMoyoVentSystem`). Torso slot `vent`, 20 organ health,
   internal bleeding when destroyed. Clears 0.5 systemic Radiation a second, half that impaired, nothing failed
@@ -303,6 +303,7 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
 - Gradual pressure adaptation (they are simply immune for now).
 - The Octopus and Red subspecies from the design notes, as marking and colour sets.
 - A hydration pack: the Moyo equivalent of an oxygen tank for long walks outside.
+- Sprites for the sidebar abilities are placeholders still.
 
 ## Verification
 

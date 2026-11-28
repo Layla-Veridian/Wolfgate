@@ -13,13 +13,13 @@
 # layer hidden) the moment they leave one or their owner dies (WGMoyoOrganVisualsSystem, through GenericVisualizer).
 #
 # Every organ is Moyo tissue (WGMoyoTissue): in a body without deep-blue of its own it is rejected, two Poison a second
-# an organ (WGMoyoRejectionSystem), so a human given a macrochondria for its immunities is down inside a minute.
+# per organ (WGMoyoRejectionSystem), so a human given a macrochondria for its immunities is downed inside a minute.
 - type: entity
   id: WGOrganMoyoDeepCore
   parent: OrganHumanBrain
   name: deep-core
   suffix: "moyo"
-  description: "A self-contained knot of super-dense plasma. It goes inert the instant its owner dies."
+  description: "A self-contained knot of super-dense plasma. Without constant regulation, the fusion reaction fails instantaneously and goes inert."
   components:
   - type: WGMoyoTissue
     poisonPerSecond: 2
@@ -54,7 +54,7 @@
   parent: OrganHumanEyes
   name: abyssal eyes
   suffix: "moyo"
-  description: "Large, dark and built for a world without light."
+  description: "Enlarged eyes built for the abyss."
   components:
   - type: WGMoyoTissue
     poisonPerSecond: 2
@@ -75,7 +75,7 @@
   parent: OrganHumanHeart
   name: macrochondria
   suffix: "moyo"
-  description: "The powerhouse of the Moyo: a fist of fusing plasma that pumps deep-blue, not blood. It glows, and it is warm to hold."
+  description: "The powerhouse of the Moyo: a fist of fusing plasma that pumps deep-blue. It glows, and it is warm to hold."
   components:
   - type: WGMoyoTissue
     poisonPerSecond: 2
@@ -100,11 +100,11 @@
         enum.WGMoyoOrganLayers.Glow:
           True: { visible: true }
           False: { visible: false }
-  # 40 health, the positronic core's, over the heart's 25: a hit that reaches an organ in a torso with three organs
-  # instead of five lands on this one more often, and it is the heart, the liver and the kidneys in one.
+  # 35 health, the positronic core's, over the heart's 25: a hit that reaches an organ in a torso with five organs
+  # instead of six lands on this one more often, and it is the heart, the liver and the kidneys in one.
   - type: WolfmedOrgan
-    health: 40
-    maxHealth: 40
+    health: 35
+    maxHealth: 35
   # The heart's groups, the liver's slow alcohol and the kidneys' stopgap (removeEmpty drops a reagent nothing
   # metabolises) in one organ, with the heart's two reagents a tick and the liver's one.
   - type: Metabolizer
@@ -151,7 +151,7 @@
   parent: OrganHumanStomach
   name: deep-blue sac
   suffix: "moyo"
-  description: "A pouch of denser deep-blue that holds whatever a Moyo eats, plasma and the odd sheet of uranium included."
+  description: "A pouch of denser deep-blue that holds whatever a Moyo eats and their hydration."
   components:
   - type: WGMoyoTissue
     poisonPerSecond: 2
@@ -172,7 +172,7 @@
   parent: BaseHumanOrgan
   name: abyssal vent
   suffix: "moyo"
-  description: "Two rows of gill-like slits from a Moyo's back, and the filter its deep-blue runs through. They flutter when held near anything radioactive."
+  description: "Two rows of gill-like slits from a Moyo's dorsal. They flutter when held near anything radioactive."
   components:
   - type: WGMoyoTissue
     poisonPerSecond: 2
