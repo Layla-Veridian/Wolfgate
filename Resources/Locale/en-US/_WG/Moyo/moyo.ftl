@@ -146,6 +146,11 @@ reagent-effect-guidebook-wg-moyo-deep-blue-refill =
         [1] Refills
         *[other] refill
     } a Moyo's deep-blue, a unit for a unit
+reagent-effect-guidebook-wg-moyo-deep-blue-rebuild =
+    { $chance ->
+        [1] Rebuilds
+        *[other] rebuild
+    } a living Moyo's deep-blue, slowly
 
 # Medical words for a lungless body (WolfmedConsciousness words: moyo, read through WolfmedVitalsText.Worded). The
 # deep-core's "oxygenation" is the deep-blue the macrochondria gets to it, so the analyzer and the card say so where

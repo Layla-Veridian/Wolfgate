@@ -23,9 +23,10 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Moyo;
 
 /// <summary>
-/// A Moyo's deep-blue: refilled at its flat rate while the body lives, by a deep-blue pack pressed to it, or by deep-blue
-/// its chem stream metabolises (WGMoyoDeepBlueRefill), and by nothing else. Every road in goes through
-/// <see cref="Refill"/>, which heals the Bloodloss the missing deep-blue stood for, a unit for a unit.
+/// A Moyo's deep-blue: refilled at its flat rate while the body lives, by a deep-blue pack pressed to it, by deep-blue
+/// hung on an IV drip, or by deep-blue its chem stream metabolises (WGMoyoDeepBlueRefill), and by nothing else. The
+/// pack and the drip reach a dead body too. Every road in goes through <see cref="Refill"/>, which heals the Bloodloss
+/// the missing deep-blue stood for, a unit for a unit.
 /// </summary>
 public sealed partial class WGMoyoDeepBlueSystem : EntitySystem
 {
@@ -104,6 +105,10 @@ public sealed partial class WGMoyoDeepBlueSystem : EntitySystem
 
         return added.Float();
     }
+
+    /// <summary>Deep-blue from an IV drip into a Moyo, alive or dead. False for any other body and for a full one.</summary>
+    public bool TryGive(EntityUid uid, FixedPoint2 amount) =>
+        HasComp<WGMoyoDeepBlueComponent>(uid) && Refill(uid, amount.Float()) > 0f;
 
     private void OnPackUseInHand(Entity<WGMoyoDeepBluePackComponent> ent, ref UseInHandEvent args)
     {

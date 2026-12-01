@@ -190,8 +190,9 @@
   - type: WGMoyoCoreCharge
   # The antennae taste (WGMoyoTasteSystem): the Taste verb reads an open container, 1.5 s, and takes a unit of it in.
   - type: WGMoyoTaste
-  # Deep-blue comes back at a flat third of a unit a second (WGMoyoDeepBlueSystem), from a deep-blue pack, or as
-  # deep-blue the chem stream takes in; blood packs, drips, the autodoc, iron and saline all do nothing for a Moyo.
+  # Deep-blue comes back at a flat third of a unit a second (WGMoyoDeepBlueSystem), from a deep-blue pack, from
+  # deep-blue hung on an IV drip, or as deep-blue the chem stream takes in. Copper helps a living body rebuild it,
+  # 0.4 u a second (elements.yml); blood packs, the autodoc, iron and saline all do nothing for a Moyo.
   - type: WGMoyoDeepBlue
   # Medical words for a body with no lungs (moyo.ftl, the -moyo keys): the analyzer and the explanation card read
   # "deep-blue starved" where a human reads "no oxygen", and say nothing about breathing.

@@ -3,7 +3,8 @@
 > **Advanced species.** A Moyo breaks most of the habits other species teach, and a player who has not read the
 > guidebook page runs a real risk of dying early and easily, veterans included: a hardsuit cooks them, water is
 > spent by the void, by running and by their own core, the bare body takes more from blades, bullets, lasers, shocks
-> and flashes, and only a deep-blue pack refills their deep-blue outside of natural regeneration.
+> and flashes, and only deep-blue refills their deep-blue outside of natural regeneration: a deep-blue pack, or
+> deep-blue hung on a drip. No blood pack does, and copper only helps a living body rebuild it.
 > The guidebook page opens with the same warning; keep the two in step when the mechanics change.
 
 A playable species from the abyssal plains of an ocean world. Pick it in character setup like any other; the
@@ -239,14 +240,26 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   used on a Moyo is still used up; nothing tells the medic it did nothing. Every road in goes through
   `Refill(uid, amount)`, which also heals the Bloodloss the gap stood for, a unit for a unit: the bloodstream only heals
   Bloodloss above its own threshold, and a body that fills from inside at 0.33 u a second sat at 200 Bloodloss with
-  three quarters of its blood back (playtest). Two roads besides the body's own: the **deep-blue pack**
+  three quarters of its blood back (playtest). Four roads besides the body's own: the **deep-blue pack**
   (`WGDeepBluePack`, `WGMoyoDeepBluePackComponent`, stack `WGDeepBluePack`, beside the blood packs in the NanoMed
   Plus, 3, the wall NanoMed, 2, and the CiviMed, unlimited as its blood packs are; `WGDeepBluePack1` is a single one),
   a three-second do-after on a Moyo in reach or on oneself that puts 30 u in and spends one pack, refused with a
-  popup on anyone without the component ("a poison to anyone but a Moyo") and on a full Moyo; and the reagent itself,
+  popup on anyone without the component ("a poison to anyone but a Moyo") and on a full Moyo; the reagent itself,
   whose `WGMoyoDeepBlueRefill` effect runs for the `WGMoyo` metabolizer type, so deep-blue tasted, drunk or injected
-  comes back as blood (Kiki: self-dosing is fine). The pack wears the medical set's blue blood pack until the art
-  project draws one. Rejuvenation refills through the system.
+  comes back as blood (Kiki: self-dosing is fine); **deep-blue hung on an IV drip**, drawn from a donor Moyo by the
+  drip's take mode or a syringe, which `WolfmedIvDripSystem.InjectSolution` hands to `TryGive` once the bloodstream
+  has refused it (bug report 2026-12-01: the drip sorted a Moyo's own blood out of the beaker, offered it to
+  `TryModifyBloodLevel`, and left it hanging there; the drip's five units a second now go in); and **copper**
+  (`elements.yml`, two marked edits), the substitute asked for in the same report and what deep-blue is built on:
+  the same effect with `amount: 0.4` gives a living Moyo 0.4 u a second while a dose lasts, the figure copper gives
+  an arachnid and iron a human, and copper's Poison is conditioned off the `WGMoyo` type. The metabolizer takes a
+  reagent at the rate of the last of the organ's groups that handles it, the Poison group's 0.1 u a second here as
+  for iron in a human heart, so a unit of copper lasts ten seconds and makes 4 u of deep-blue. Kiki 2026-12-01: copper
+  at 0.4, and no replacement blood type. **A dead Moyo** takes the pack and the drip, neither of which asks whether
+  the body lives; it metabolises nothing, so injected deep-blue and copper are used up for nothing in it, as any
+  chemical is in any dead body (Kiki 2026-12-01: leave it). A blood pack hung on a drip still gives a Moyo nothing;
+  the drip opens one and holds it. The pack wears the medical set's blue blood pack until the art project draws
+  one. Rejuvenation refills through the system.
 - **Lungless words** (`WolfmedConsciousness words: moyo` on the mob). Wolfmed reads the analyzer's and the explanation
   card's strings through `WolfmedVitalsText.Worded`, which prefers a `-moyo` key where the locale has one: the arrest
   a Moyo falls into from blood loss reads "deep-blue starved" where a human reads "no oxygen", the transfuse aid says
@@ -370,7 +383,10 @@ lists by that name, that deep-blue poisons a human but not a Moyo, and that ever
 part, the deep-blue pack and the creator dummy spawn. `MoyoStationTest` covers the senses, the Sense bands and their
 strings among them, that a radiation band is spoken only once it has held and once per change, and that Still
 Antennae mutes the words and not the alert. `MoyoMedicineTest` bleeds a Moyo, checks that the pack refuses a human, fills a Moyo by 30 u and
-heals 30 Bloodloss for one pack, and refuses a full one; then stops a Moyo's and a human's hearts for blood and checks
+heals 30 Bloodloss for one pack, and refuses a full one; has a medic click a pack onto a dead Moyo and checks the
+same 30 u and 30 Bloodloss; hangs 50 u of deep-blue on a drip for a living and a dead Moyo that make none of their
+own and checks that all of it arrives with its Bloodloss, and that a hung blood pack gives nothing; doses a living
+and a dead Moyo with copper and checks 0.4 u a second and no Poison in the first and nothing in the second; then stops a Moyo's and a human's hearts for blood and checks
 the analyzer's lines and the card read "deep-blue starved" and nothing about breathing for the Moyo and "oxygen" and
 "Not breathing" for the human. It also knits a bruised and burnt Moyo for half a minute and checks that Brute and
 Burn come off and Bloodloss does not, that the water is paid, that nothing knits while the body bleeds or is Parched,
@@ -572,6 +588,8 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
   - a Moyo's kit, in place of the breather boxes
   - the Moyo wardrobe, Moyo only
 - [`Resources/Prototypes/Reagents/elements.yml`](../../../Resources/Prototypes/Reagents/elements.yml)
+  - copper is what a Moyo builds deep-blue from, and no poison to one
+  - copper rebuilds a living Moyo's deep-blue, at the rate it rebuilds an arachnid's blood
   - uranium is food to a Moyo, and does not irradiate one; Radium inherits this
   - uranium does not irradiate a Moyo
 - [`Resources/Prototypes/Reagents/gases.yml`](../../../Resources/Prototypes/Reagents/gases.yml)
