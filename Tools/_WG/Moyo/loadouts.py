@@ -68,6 +68,9 @@ def subgroups_of(doc):
     for i, l in enumerate(doc):
         if l.strip() == "subgroups:":
             for s in doc[i + 1:]:
+                # A commented-out subgroup does not end the list.
+                if s.lstrip().startswith("#"):
+                    continue
                 m = re.match(r"\s*- (\S+)", s)
                 if not m:
                     break

@@ -20,6 +20,7 @@ using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared._WG.Wolfmed.Life;
 using Content.Shared.Actions;
+using Content.Shared.Alert;
 using Content.Shared.Atmos;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Systems;
@@ -32,6 +33,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Moyo;
 
@@ -47,6 +49,8 @@ public sealed class MoyoVentTest : WolfmedGameTest
 {
     private static DamageSpecifier Radiation(float amount) =>
         new() { DamageDict = { [WolfmedRadiationSystem.Radiation] = FixedPoint2.New(amount) } };
+
+    private static readonly ProtoId<AlertPrototype> ToxinsAlert = "Toxins";
 
     private static DamageSpecifier Poison(float amount) =>
         new() { DamageDict = { [WolfmedToxinSystem.Poison] = FixedPoint2.New(amount) } };
@@ -96,6 +100,59 @@ public sealed class MoyoVentTest : WolfmedGameTest
                     $"Uranium fed the Moyo {hungerAfter - hungerBefore} hunger; a sheet should be a snack.");
                 Assert.That(humanDamage.GetValueOrDefault("Radiation"), Is.GreaterThan(FixedPoint2.Zero),
                     "Uranium stopped irradiating the human.");
+            });
+        });
+    }
+
+    /// <summary>
+    /// The vent took over the lungs' gas reagents, and plasma's gas effects had no Moyo exemption: the vent poisoned
+    /// the Moyo with every unit it handled and fed it nothing (playtest of 2026-11-30). A dose now feeds a Moyo the
+    /// same whichever organ takes it and raises no toxin alert, and still poisons a human.
+    /// </summary>
+    [Test]
+    public async Task PlasmaFeedsMoyoThroughTheVentTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var alerts = server.System<AlertsSystem>();
+        var blood = server.System<BloodstreamSystem>();
+        var hunger = server.System<HungerSystem>();
+
+        EntityUid moyo = default, human = default;
+        var hungerBefore = 0f;
+        await server.WaitPost(() =>
+        {
+            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+        });
+        await Pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+        {
+            hungerBefore = hunger.GetHunger(SEntMan.GetComponent<HungerComponent>(moyo));
+            // A sheet's worth, or one plasma ration.
+            foreach (var mob in new[] { moyo, human })
+            {
+                var dose = new Solution();
+                dose.AddReagent("Plasma", 10);
+                Assert.That(blood.TryAddToChemicals(mob, dose), $"Could not feed plasma to {mob}.");
+            }
+        });
+
+        await Pair.RunSeconds(14);
+        await server.WaitAssertion(() =>
+        {
+            var fed = hunger.GetHunger(SEntMan.GetComponent<HungerComponent>(moyo)) - hungerBefore;
+            var moyoDamage = SEntMan.GetComponent<DamageableComponent>(moyo).Damage.DamageDict;
+            var humanDamage = SEntMan.GetComponent<DamageableComponent>(human).Damage.DamageDict;
+            Assert.Multiple(() =>
+            {
+                Assert.That(moyoDamage.GetValueOrDefault("Poison"), Is.EqualTo(FixedPoint2.Zero), "Plasma poisoned the Moyo.");
+                Assert.That(alerts.IsShowingAlert(moyo, ToxinsAlert), Is.False, "Plasma raised the toxin alert on the Moyo.");
+                Assert.That(fed, Is.InRange(13f, 16.5f),
+                    $"10 u of plasma fed the Moyo {fed} hunger; at 1.5 a unit through either organ it should be 15.");
+                Assert.That(humanDamage.GetValueOrDefault("Poison"), Is.GreaterThan(FixedPoint2.Zero),
+                    "Plasma stopped poisoning the human.");
             });
         });
     }

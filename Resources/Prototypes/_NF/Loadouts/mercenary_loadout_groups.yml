@@ -169,9 +169,6 @@
   - WGMeridianLoadoutClothingUnderTrekMedsci
   - WGMeridianLoadoutClothingUnderTrekQ
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
-  - WGLoadoutMoyoAbyssSuit
-  # WOLFGATE END
   subgroups:
   - MonoMercenaryJumpsuit # Mono
   # - MonoUSSPJumpsuit # Mono
@@ -346,10 +343,6 @@
   - WGMeridianLoadoutClothingSuitWarmSweater
   - WGMeridianLoadoutClothingSuitWoolcoat
   - WGMeridianLoadoutClothingSuitWornshirt
-  # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
-  - WGLoadoutMoyoAbyssFormal
-  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
   subgroups:
   - MonoMercenaryOuterClothing # Mono

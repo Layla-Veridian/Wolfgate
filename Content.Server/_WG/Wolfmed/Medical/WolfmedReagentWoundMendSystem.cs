@@ -29,17 +29,18 @@ public sealed partial class WolfmedReagentWoundMendSystem : EntitySystem
 
     /// <summary>
     /// Closes up to <paramref name="healed"/> times the mend factor of severity across the body's wounds, then takes up
-    /// to as much stored damage of the healed types off the parts whose wounds no longer account for it.
+    /// to as much stored damage of the healed types off the parts whose wounds no longer account for it. Returns the
+    /// severity it closed.
     /// </summary>
-    public void Mend(EntityUid body, IReadOnlyCollection<string> types, FixedPoint2 healed,
+    public FixedPoint2 Mend(EntityUid body, IReadOnlyCollection<string> types, FixedPoint2 healed,
         IReadOnlySet<TreatmentCapability> capabilities)
     {
         if (healed <= FixedPoint2.Zero || types.Count == 0 || !HasComp<WoundHostComponent>(body))
-            return;
+            return FixedPoint2.Zero;
 
         var budget = healed * _cfg.GetCVar(WolfmedCVars.ReagentWoundMend);
         if (budget <= FixedPoint2.Zero)
-            return;
+            return FixedPoint2.Zero;
 
         var parts = new List<Entity<WoundableComponent>>();
         var candidates = new List<Entity<WoundComponent>>();
@@ -81,6 +82,7 @@ public sealed partial class WolfmedReagentWoundMendSystem : EntitySystem
         }
 
         Reconcile(body, parts, types, budget);
+        return budget - remaining;
     }
 
     /// <summary>

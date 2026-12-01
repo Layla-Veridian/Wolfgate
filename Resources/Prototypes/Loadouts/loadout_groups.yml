@@ -122,6 +122,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: GroupEVATank
@@ -1404,6 +1405,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: MimeHead
@@ -1483,6 +1485,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: MusicianJumpsuit
@@ -2304,6 +2307,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 # Science
 - type: loadoutGroup
@@ -2943,6 +2947,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: SecurityStar
@@ -3442,6 +3447,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 # Wildcards
 - type: loadoutGroup
@@ -3836,6 +3842,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: GroupSpeciesBreathTool

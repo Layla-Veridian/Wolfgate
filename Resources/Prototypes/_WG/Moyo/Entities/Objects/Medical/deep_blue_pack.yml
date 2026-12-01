@@ -17,3 +17,16 @@
     count: 15
   - type: StackPrice
     price: 40
+  # Fits a survival box, as a medipen does.
+  - type: Tag
+    tags: [ SurvivalBox ]
+
+# One pack, for the abyssal survival kit.
+- type: entity
+  parent: WGDeepBluePack
+  id: WGDeepBluePack1
+  suffix: Single
+  components:
+  - type: Stack
+    stackType: WGDeepBluePack
+    count: 1

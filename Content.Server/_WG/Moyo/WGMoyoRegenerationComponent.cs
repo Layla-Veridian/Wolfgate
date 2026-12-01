@@ -19,7 +19,7 @@ public sealed partial class WGMoyoRegenerationComponent : Component
         ["Burn"] = 0.1f,
     };
 
-    /// <summary>Thirst spent for every point of damage that comes off.</summary>
+    /// <summary>Thirst spent for every point of damage that comes off, or of wound that closes once no damage is left.</summary>
     [DataField]
     public float ThirstPerPoint = 0.5f;
 

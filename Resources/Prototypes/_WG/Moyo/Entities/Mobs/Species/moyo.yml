@@ -205,6 +205,10 @@
     softness: 5
     color: "#5ad7ff"
     autoRot: true
+  # The torch takes the colour the player gave the antenna tips, a dark pick brightened until it lights something,
+  # and speech in light shows as a short pulse of the torch's colour (WGMoyoGlowSystem). The cyan above is what a
+  # body without the antennae keeps.
+  - type: WGMoyoGlow
   - type: Inventory
     femaleDisplacements:
       jumpsuit:

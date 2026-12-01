@@ -192,7 +192,7 @@ wg-moyo-stump-sealed = Your membrane closes over the stump. Nothing will get int
 wg-moyo-warmth-heat-start = You are overheating, your vent cannot shed it fast enough. Get someplace cold and shed any insulation!
 wg-moyo-warmth-heat-sign-1 = Your membrane is taut, hot, and dry. You can feel your deep-blue beginning to simmer.
 wg-moyo-warmth-heat-sign-2 = The heat makes your Rhinophores droop and your head swim. You feel sick.
-wg-moyo-warmth-heat-sign-3 = Steam curls off your membrane wherever it meets the air. It's starting to smell like cooked fish..
+wg-moyo-warmth-heat-sign-3 = Steam curls off your membrane wherever it meets the air. It's starting to smell like cooked fish.
 wg-moyo-warmth-heat-others = Heat shimmers off { THE($target) }, and { POSS-ADJ($target) } membrane has gone glassy.
 
 surgery-popup-step-WGSurgeryStepHealVent = {$user} is clearing {$target}'s vent.
@@ -295,7 +295,7 @@ ent-WGActionMoyoAntennae = Still antennae
 wg-moyo-antennae-stilled = You still your antennae. They will show you the radiation and say nothing of it.
 wg-moyo-antennae-loosed = You let your antennae loose. They will tell you when the radiation changes.
 ent-WGActionMoyoSense = Sense
-    .desc = Hold still and let your Rhinophores read the atmosphere. Sese how hard it presses and how warm it is.
+    .desc = Hold still and let your Rhinophores read the atmosphere. Sense how hard it presses and how warm it is.
 wg-moyo-sense-void = Your Rhinophores twitch for a moment... nothing presses on them at all. This is the void.
 wg-moyo-sense-air = Your Rhinophores twitch for a moment... the air feels { $pressureBand } at { $pressure } kPa and { $temperatureBand } at { $temperature } C.
 # The bands behind the two words (WGMoyoSensesSystem.PressureBand and TemperatureBand): pressure in kPa under 1, 20,

@@ -16,7 +16,8 @@ namespace Content.Server._WG.Moyo;
 
 /// <summary>
 /// The membrane knits itself. Once a second a live Moyo that is not bleeding heals a little Brute and Burn, spread
-/// over the damage of each group it has, and closes the wounds behind it, for water. Nothing knits while the body
+/// over the damage of each group it has, and closes the wounds behind it, for water. The wounds outlast the damage,
+/// so it goes on closing them once the damage is gone. Nothing knits while the body
 /// bleeds or once it is Parched, and deep-blue never comes back this way: the Bloodloss of a deep-blue gap stays
 /// until a pack or the body's own making fills it. Less than the Platelet Factories trait, which a Moyo cannot take
 /// on top: the editor refuses it to the species, and the body sheds it.
@@ -65,10 +66,14 @@ public sealed partial class WGMoyoRegenerationSystem : EntitySystem
         }
     }
 
-    /// <summary>Puts this many seconds of knitting into the body, if it is hurt, not bleeding and has the water.</summary>
+    /// <summary>
+    /// Puts this many seconds of knitting into the body, if it is not bleeding and has the water. There is no check
+    /// for damage: the mend takes damage off faster than it closes wounds, so a body at zero damage can still have
+    /// wounds to close, as under the Platelet Factories.
+    /// </summary>
     public void Heal(Entity<WGMoyoRegenerationComponent> ent, DamageableComponent damage, float seconds)
     {
-        if (damage.TotalDamage <= FixedPoint2.Zero || _life.GetBleedRate(ent) > 0f ||
+        if (_life.GetBleedRate(ent) > 0f ||
             !TryComp(ent, out ThirstComponent? thirst) ||
             thirst.CurrentThirst <= thirst.ThirstThresholds[ThirstThreshold.Parched])
             return;
@@ -82,16 +87,19 @@ public sealed partial class WGMoyoRegenerationSystem : EntitySystem
                 continue;
 
             var amount = FixedPoint2.New(perSecond * seconds);
-            _damageable.HealEvenly((ent.Owner, damage), -amount, group);
+            if (before > FixedPoint2.Zero)
+                _damageable.HealEvenly((ent.Owner, damage), -amount, group);
             types.AddRange(prototype.DamageTypes);
             healed += amount;
         }
 
-        // The wounds behind the damage close with it, as they do under a healing chemical.
-        _mend.Mend(ent, types, healed, ent.Comp.MendCapabilities);
+        // The wounds behind the damage close with it, as they do under a healing chemical, and after it.
+        var closed = _mend.Mend(ent, types, healed, ent.Comp.MendCapabilities);
 
-        // Paid for in water, by what actually came off.
+        // Paid for in water: by the damage that came off, or once none does, by the wound that closed.
         var points = (before - damage.TotalDamage).Float();
+        if (points <= 0f)
+            points = closed.Float();
         if (points > 0f)
             _thirst.ModifyThirst(ent, thirst, -points * ent.Comp.ThirstPerPoint);
     }

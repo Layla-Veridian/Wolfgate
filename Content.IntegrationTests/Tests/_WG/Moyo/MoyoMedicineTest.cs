@@ -14,6 +14,8 @@ using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared._WG.Wolfmed.Life;
+using Content.Shared.Body.Part;
+using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Nutrition.Components;
@@ -237,5 +239,96 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
                     "A key with no Moyo string should fall back to the plain one.");
             });
         });
+    }
+
+    /// <summary>
+    /// Wounds outlast the damage behind them: the knitting takes damage off faster than it closes wounds, and it used
+    /// to stop at zero damage with Minor wounds left on every limb (playtest of 2026-11-30). It goes on, for the same
+    /// water, until the last wound it can close has closed, and then costs nothing.
+    /// </summary>
+    [Test]
+    public async Task MembraneKnitsUntilTheWoundsCloseTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var bleeding = server.System<WoundBleedingSystem>();
+        var upstreamDamage = server.System<DamageableSystem>();
+        var life = server.System<WolfmedLifeSystem>();
+        var regeneration = server.System<WGMoyoRegenerationSystem>();
+        var thirstSystem = server.System<ThirstSystem>();
+
+        EntityUid moyo = default;
+        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await Pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            // Bruises and a burn over three parts, as a few hits leave them, and the bleeding staunched.
+            foreach (var (part, type) in new[] { (TargetBodyPart.LeftArm, "Blunt"), (TargetBodyPart.RightLeg, "Blunt"), (TargetBodyPart.Torso, "Heat") })
+            {
+                upstreamDamage.TryChangeDamage(moyo, new DamageSpecifier { DamageDict = { [type] = FixedPoint2.New(15) } },
+                    ignoreResistances: true, origin: null, targetPart: part);
+            }
+
+            if (life.GetBleedRate(moyo) > 0f)
+                Assert.That(bleeding.StopBodyBleeding(moyo), "The bleeding would not stop.");
+        });
+
+        await Pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            var comp = SEntMan.GetComponent<WGMoyoRegenerationComponent>(moyo);
+            var damage = SEntMan.GetComponent<DamageableComponent>(moyo);
+            var thirst = SEntMan.GetComponent<ThirstComponent>(moyo);
+            thirstSystem.SetThirst(moyo, thirst, thirst.ThirstThresholds[ThirstThreshold.Okay]);
+
+            Assert.That(life.GetBleedRate(moyo), Is.EqualTo(0f), "The bleeding did not stop.");
+            Assert.That(OpenWoundSeverity(moyo), Is.GreaterThan(FixedPoint2.Zero), "The hits left no wounds to close.");
+
+            var seconds = 0;
+            for (; seconds < 900 && damage.TotalDamage > FixedPoint2.Zero; seconds++)
+                regeneration.Heal((moyo, comp), damage, 1f);
+            Assert.That(damage.TotalDamage, Is.EqualTo(FixedPoint2.Zero), $"The damage did not knit away in {seconds} seconds.");
+
+            // What the damage left behind, and a bruise with no damage behind it at all, as a damage-only heal leaves.
+            var arm = SEntMan.System<SharedBodySystem>().GetBodyChildren(moyo)
+                .First(part => part.Component.PartType == BodyPartType.Arm).Id;
+            Assert.That(SEntMan.System<WoundSystem>().CreateOrMergeWound(arm, "WGMoyoBluntWound", 4), Is.Not.Null,
+                "The arm took no bruise.");
+            var left = OpenWoundSeverity(moyo);
+            var thirstAtZero = thirst.CurrentThirst;
+            for (var second = 0; second < 600 && OpenWoundSeverity(moyo) > FixedPoint2.Zero; second++)
+                regeneration.Heal((moyo, comp), damage, 1f);
+
+            Assert.That(OpenWoundSeverity(moyo), Is.EqualTo(FixedPoint2.Zero),
+                $"{left} of wound severity was left when the damage reached zero after {seconds} seconds, and {OpenWoundSeverity(moyo)} never closed.");
+            Assert.That(thirstAtZero - thirst.CurrentThirst, Is.EqualTo(left.Float() * comp.ThirstPerPoint).Within(0.3f),
+                $"Closing {left} of wound severity with no damage left cost {thirstAtZero - thirst.CurrentThirst} thirst; it should cost half a point of water each.");
+
+            // Whole again: nothing to knit, nothing to pay.
+            var thirstWhole = thirst.CurrentThirst;
+            regeneration.Heal((moyo, comp), damage, 1f);
+            Assert.That(thirst.CurrentThirst, Is.EqualTo(thirstWhole), "A whole Moyo paid water for knitting nothing.");
+        });
+    }
+
+    /// <summary>The severity of every wound on the body the knitting can close: open flesh wounds that heal at all.</summary>
+    private FixedPoint2 OpenWoundSeverity(EntityUid body)
+    {
+        var prototypes = Pair.Server.ResolveDependency<IPrototypeManager>();
+        var wounds = SEntMan.System<WoundSystem>();
+        var total = FixedPoint2.Zero;
+        foreach (var (part, _) in SEntMan.System<SharedBodySystem>().GetBodyChildren(body))
+        {
+            foreach (var wound in wounds.GetWounds(part))
+            {
+                if (wound.Comp.State is WoundState.Open or WoundState.Stabilized &&
+                    prototypes.Index(wound.Comp.Prototype).HealingMultiplier > 0f)
+                    total += wound.Comp.Severity;
+            }
+        }
+
+        return total;
     }
 }
