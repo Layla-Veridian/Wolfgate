@@ -5136,8 +5136,10 @@ severity; a blast still leaves three small wounds per part, one of each kind.
 ## Chest compressions without lungs (2026-12-02)
 
 Kiki's rule: every species gives CPR, and lungs decide what it is worth, not whether it happens.
-`WolfmedRevivalSystem.GetCprKind(rescuer, body)` is the one place that says so. Rescue breaths need a `Respirator` at
-both ends (`Full`); with one missing it is chest compressions alone (`Compressions`). A body with no lungs takes
+`WolfmedRevivalSystem.GetCprKind(rescuer, body)` is the one place that says so. Rescue breaths need lungs at both
+ends (`Full`): a `Respirator` and at least one lung organ in the body, counted the way `WolfmedBreathingSystem` counts
+them, because a surgeon who takes the lungs out leaves the `Respirator` behind. With lungs missing at either end it is
+chest compressions alone (`Compressions`). A body with no lungs takes
 compressions when it was built with a heart and its brain runs the oxygenation clock: the Shadekin today, the Moyo when
 they land. A machine (IPC, Synth, a synthetic body) runs no such clock and a skeleton has no organs, so they take
 nothing (`None`) and the verb refuses. `CPRTraining` sits on `BaseMobSpecies` and `MobIPC` now, and the synthetic
@@ -5164,6 +5166,19 @@ hundredths. So tissue is lost in steps of 0.01 a second, and the hold line moves
 nothing is lost, 0.25 to 0.32 is the 29 minutes, 0.17 to 0.24 is 1009 s (about 17 minutes), 0.09 to 0.16 is 773 s and
 0.08 or under 663 s. The same cut turns the bare arrest's 0.05 a second into 0.04. Left as it is: every clock test is
 calibrated on it.
+
+Review of the pull request, 2026-12-02, four points and all four held:
+
+- The rule read the `Respirator` alone, so a human with the lungs taken out was still given CPR with breaths, which
+  answered for an airway with no lungs behind it and healed Asphyxiation. The lung organs are counted now, at both
+  ends. Such a patient takes compressions, and the airway's drain keeps its rate under them, so they buy little.
+- A patient who stopped qualifying mid-cycle (a brain taken out) was still marked as under CPR when the cycle ended,
+  and the rescuer went on to the next one. `OnCPRDoAfter` ends there, as the start refuses.
+- `DrainRate` named the drain that was largest before the hands slowed it. Under compressions the airway's drain is
+  not slowed and can come out on top, and the hypoxia cause now names it (ruined lungs over a stopped heart: 0.005 a
+  second against the halved arrest's 0.0028).
+- `GetBrainDeathSeconds` summed the unrounded loss, so the analyzer said 723 s where the brain had 1354 s left under
+  compressions. It takes a second's loss cut to hundredths, as `UpdateBrainDamage` does.
 
 ## Arrest collapse (2026-11-17)
 

@@ -4,10 +4,16 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._WG.Wolfmed.Life;
+using Content.Server.Body.Components;
 using Content.Server.Medical.CPR;
+using Content.Shared._Onyx.Body.Systems;
 using Content.Shared._WG.Biotype;
+using Content.Shared._WG.Wolfmed.Body;
+using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared._WG.Wolfmed.Life;
+using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
+using Content.Shared.DoAfter;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Mobs.Systems;
@@ -148,7 +154,12 @@ public sealed class WolfmedCompressionCprTest : WolfmedGameTest
                 Assert.That(s.Life.InArrest(body), Is.True, "compressions restarted the heart.");
             });
 
-            var dead = toHold + 120 + s.Advance(body, 3600, _ => s.Life.IsBrainDead(body));
+            // The analyzer's countdown is the brain's own clock: tissue goes a hundredth at a time, and an estimate
+            // that summed the unrounded loss said 17 minutes of the 29 (review of 2026-12-02).
+            var estimate = s.Life.GetBrainDeathSeconds(body)!.Value;
+            var left = s.Advance(body, 3600, _ => s.Life.IsBrainDead(body));
+            Assert.That(estimate, Is.EqualTo(left).Within(left * 0.05f), "the analyzer's brain-death estimate is not the time the brain had left.");
+            var dead = toHold + 120 + left;
             TestContext.Out.WriteLine($"CompressionsHoldTheBrainUnderTheLineTest({prototype}): a {whole} brain, damage line at {toLine} s, " +
                                       $"the hold at {toHold} s, brain dead at {dead} s.");
             Assert.That(s.Life.IsBrainDead(body), Is.True, "the brain never died under compressions alone.");
@@ -196,6 +207,130 @@ public sealed class WolfmedCompressionCprTest : WolfmedGameTest
                 Assert.That(pressed, Is.EqualTo(bare).Within(0.0001f), "chest compressions slowed a drain that is the airway's.");
                 Assert.That(breathed, Is.EqualTo(0f), "rescue breaths did not answer for the airway.");
             });
+        });
+    }
+
+    /// <summary>
+    /// The lungs in the body decide, not the species. A human whose lungs a surgeon took out keeps the Respirator
+    /// component, and still neither takes rescue breaths nor gives them (review of 2026-12-02: the rule read the
+    /// component, so CPR with breaths answered for an airway that had no lungs behind it).
+    /// </summary>
+    [Test]
+    public async Task LungsTakenOutLeaveCompressionsTest()
+    {
+        var (s, bodies) = await Ward(true, Human, Human, Human);
+        var (whole, lungless, rescuer) = (bodies[0], bodies[1], bodies[2]);
+        var mobState = SEntMan.System<MobStateSystem>();
+
+        await Server.WaitAssertion(() =>
+        {
+            var body = SEntMan.System<SharedBodySystem>();
+            var breathing = SEntMan.System<WolfmedBreathingSystem>();
+            Assert.That(s.Revival.GetCprKind(rescuer, lungless), Is.EqualTo(WolfmedCprKind.Full), "a whole human is not given CPR with breaths.");
+
+            var lungs = breathing.CollectLungs(lungless)!.ToList();
+            Assert.That(lungs, Is.Not.Empty, "a human has no lungs to take out.");
+            foreach (var lung in lungs)
+            {
+                Assert.That(body.RemoveOrgan(lung), "a lung would not come out.");
+            }
+
+            Assert.That(SEntMan.HasComponent<RespiratorComponent>(lungless),
+                "taking the lungs out now takes the Respirator too; this test is about a body that keeps it.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(s.Revival.GetCprKind(rescuer, lungless), Is.EqualTo(WolfmedCprKind.Compressions),
+                    "a patient with no lungs in the body is given rescue breaths.");
+                Assert.That(s.Revival.GetCprKind(lungless, whole), Is.EqualTo(WolfmedCprKind.Compressions),
+                    "a rescuer with no lungs in the body gives rescue breaths.");
+            });
+
+            Assert.That(s.Life.StartArrest(lungless, "oxygen", atOnce: true), Is.True);
+            s.Advance(lungless, 5);
+            Assert.That(mobState.IsAlive(lungless), Is.False, "an arrested body is still up.");
+            Press(rescuer, lungless);
+        });
+
+        // One cycle of the do-after: hands on the chest, and no breaths in it.
+        await RunSeconds(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(s.Life.InCpr(lungless), Is.True, "the rescuer's hands did nothing.");
+            Assert.That(s.Life.InCprWithBreaths(lungless), Is.False, "the verb gave rescue breaths to a body with no lungs.");
+        });
+    }
+
+    /// <summary>
+    /// Under compressions alone the airway's drain is not slowed, so it can come out on top of a drain that was the
+    /// larger one before the hands halved it, and the hypoxia cause then names the airway's side: here ruined lungs
+    /// over a stopped heart (review of 2026-12-02: the cause kept naming the drain that was largest unslowed).
+    /// </summary>
+    [Test]
+    public async Task CompressionsNameTheDrainThatIsLeftTest()
+    {
+        var (s, bodies) = await Ward(true, Human);
+        var body = bodies[0];
+
+        await Server.WaitAssertion(() =>
+        {
+            var organs = SEntMan.System<OrganHealthSystem>();
+            foreach (var lung in s.Breathing.CollectLungs(body)!.ToList())
+            {
+                var organ = SEntMan.GetComponent<WolfmedOrganComponent>(lung);
+                organs.ChangeHealth((lung, organ), organ.MaxHealth * 0.05f - organ.Health);
+            }
+
+            Assert.That(s.Life.StartArrest(body, "oxygen", atOnce: true), Is.True);
+            var brain = s.Life.GetBrain(body);
+            Assert.That(brain, Is.Not.Null);
+
+            var bare = s.Life.DrainRate(body, brain!.Value, out var bareSource);
+            Assert.That(s.Revival.StartCpr(body, TimeSpan.FromMinutes(10), breaths: false), Is.True);
+            var pressed = s.Life.DrainRate(body, brain.Value, out var pressedSource);
+            Assert.That(s.Revival.StartCpr(body, TimeSpan.FromMinutes(10)), Is.True);
+            s.Life.DrainRate(body, brain.Value, out var breathedSource);
+
+            TestContext.Out.WriteLine($"CompressionsNameTheDrainThatIsLeftTest: {bare}/s ({bareSource}) bare, {pressed}/s ({pressedSource}) " +
+                                      $"under compressions, {breathedSource} under CPR with breaths.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(bareSource, Is.Not.EqualTo(WolfmedCauseSource.Lungs), "the lungs outran the arrest before any hands; the test shows nothing.");
+                Assert.That(pressed, Is.GreaterThan(bare * 0.5f + 0.0001f), "the lungs' drain did not come out over the halved arrest; the test shows nothing.");
+                Assert.That(pressedSource, Is.EqualTo(WolfmedCauseSource.Lungs), "the cause does not name the drain compressions left standing.");
+                Assert.That(breathedSource, Is.Not.EqualTo(WolfmedCauseSource.Lungs), "rescue breaths answer for the lungs, and the cause still names them.");
+            });
+        });
+    }
+
+    /// <summary>
+    /// A patient who stops being one hands can help, here a Shadekin whose brain comes out mid-cycle, ends the CPR:
+    /// nothing is marked on the body and the rescuer does not start another cycle (review of 2026-12-02).
+    /// </summary>
+    [Test]
+    public async Task CprEndsWhenThePatientStopsQualifyingTest()
+    {
+        var (s, bodies) = await Ward(true, Shadekin, Human);
+        var (patient, rescuer) = (bodies[0], bodies[1]);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(s.Life.StartArrest(patient, "oxygen", atOnce: true), Is.True);
+            s.Advance(patient, 5);
+            Press(rescuer, patient);
+            Assert.That(SEntMan.HasComponent<ActiveDoAfterComponent>(rescuer), "the rescuer never started.");
+
+            var brain = s.Life.GetBrainOrgan(patient);
+            Assert.That(brain, Is.Not.Null);
+            Assert.That(SEntMan.System<SharedBodySystem>().RemoveOrgan(brain!.Value.Owner), "the brain would not come out.");
+            Assert.That(s.Revival.GetCprKind(rescuer, patient), Is.EqualTo(WolfmedCprKind.None));
+        });
+
+        // Past the end of the cycle that was running, and well into the next one had it repeated.
+        await RunSeconds(6);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(s.Life.InCpr(patient), Is.False, "the cycle that ended on a body past help still marked it.");
+            Assert.That(SEntMan.HasComponent<ActiveDoAfterComponent>(rescuer), Is.False, "the rescuer went on to another cycle.");
         });
     }
 

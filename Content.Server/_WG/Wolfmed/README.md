@@ -1080,6 +1080,7 @@ Skipped ("dirty-disposed").
   - chest compressions alone go past a covered mouth
   - chest compressions alone say so
   - the healing is the rescue breaths', and chest compressions alone give none
+  - a body that stopped being one hands can help ends the CPR, as the start refuses it
   - BRAIN: on a wound host, CPR marks the chest as being worked on for the do-after's
 - [`Content.Server/_EinsteinEngines/Silicon/BlindHealing/BlindHealingSystem.cs`](../../_EinsteinEngines/Silicon/BlindHealing/BlindHealingSystem.cs)
   - the repaired body, not the glass

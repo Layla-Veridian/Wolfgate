@@ -50,6 +50,7 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
     [Dependency] private SharedRottingSystem _rotting = default!;
     [Dependency] private WolfmedConsciousnessSystem _consciousness = default!;
     [Dependency] private WolfmedLifeSystem _life = default!;
+    [Dependency] private WolfmedBreathingSystem _breathing = default!;
     [Dependency] private PopupSystem _popup = default!; // M2
     [Dependency] private SharedAudioSystem _audio = default!; // M2
     [Dependency] private SharedBodySystem _body = default!; // M2
@@ -380,13 +381,21 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
     /// </summary>
     public WolfmedCprKind GetCprKind(EntityUid rescuer, EntityUid body)
     {
-        if (HasComp<RespiratorComponent>(body))
-            return HasComp<RespiratorComponent>(rescuer) ? WolfmedCprKind.Full : WolfmedCprKind.Compressions;
+        if (HasLungs(body))
+            return HasLungs(rescuer) ? WolfmedCprKind.Full : WolfmedCprKind.Compressions;
 
         return OwnsRevival(body) && _life.GetBrain(body) != null && !_life.IsHeartless(body)
             ? WolfmedCprKind.Compressions
             : WolfmedCprKind.None;
     }
+
+    /// <summary>
+    /// Lungs to give or take a rescue breath with: a body that breathes and still has a lung in it. A surgeon who
+    /// takes the lungs out leaves the Respirator behind, so the organs are counted; an entity with no body to count
+    /// them in is taken at its Respirator's word.
+    /// </summary>
+    private bool HasLungs(EntityUid uid) =>
+        HasComp<RespiratorComponent>(uid) && _breathing.CollectLungs(uid) is not { Count: 0 };
 
     private bool Roll(float chance)
     {

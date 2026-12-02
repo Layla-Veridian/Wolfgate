@@ -137,6 +137,13 @@ public sealed partial class CPRSystem : EntitySystem
 
         // WOLFGATE(Wolfmed): the healing is the rescue breaths', and chest compressions alone give none
         var cprKind = _wolfmedRevival.GetCprKind(performer, target);
+        // WOLFGATE(Wolfmed) START: a body that stopped being one hands can help ends the CPR, as the start refuses it
+        if (cprKind == WolfmedCprKind.None)
+        {
+            performer.Comp.CPRPlayingStream = _audio.Stop(performer.Comp.CPRPlayingStream);
+            return;
+        }
+        // WOLFGATE END
         if (cprKind == WolfmedCprKind.Full && !performer.Comp.CPRHealing.Empty)
             _damageable.TryChangeDamage(target, performer.Comp.CPRHealing, true, origin: performer);
 

@@ -664,6 +664,7 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
         var breaths = cpr && InCprWithBreaths(body);
         var worst = 0f;
         var airway = 0f; // What chest compressions alone cannot slow.
+        var airwaySource = WolfmedCauseSource.None;
         source = WolfmedCauseSource.None;
 
         var arrest = InArrest(body);
@@ -687,16 +688,18 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
             var lungRate = lungs * weak;
             var depressionRate = depression * weak;
             var rate = MathF.Max(noAir, MathF.Max(lungRate, depressionRate));
-            if (cpr)
-                airway = rate;
-
-            if (rate > worst)
+            if (rate > worst || cpr && rate > 0f)
             {
-                worst = rate;
-                source = lungRate > noAir && lungRate >= depressionRate ? WolfmedCauseSource.Lungs
+                var named = lungRate > noAir && lungRate >= depressionRate ? WolfmedCauseSource.Lungs
                     : depressionRate > noAir ? WolfmedCauseSource.Sedation
                     : AssessBreathing(body).Source == WolfmedBreathingSource.Lungs ? WolfmedCauseSource.Lungs
                     : WolfmedCauseSource.Airway;
+
+                if (cpr)
+                    (airway, airwaySource) = (rate, named);
+
+                if (rate > worst)
+                    (worst, source) = (rate, named);
             }
         }
 
@@ -708,8 +711,8 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
                 ? 1f
                 : Math.Clamp(_brainVacuumBreathingFactor, 0f, 1f);
             var rate = level * Per(_brainVacuumSeconds);
-            if (cpr && !breaths)
-                airway = MathF.Max(airway, rate); // Air gone from the lungs is the airway's too.
+            if (cpr && !breaths && rate > airway)
+                (airway, airwaySource) = (rate, WolfmedCauseSource.Vacuum); // Air gone from the lungs is the airway's too.
 
             if (rate > worst)
             {
@@ -767,7 +770,15 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
         worst *= cold;
 
         if (cpr)
-            worst = MathF.Max(worst * (breaths ? _brainCprFactor : _brainCprCompressionFactor), airway * cold);
+        {
+            // The hands slow every drain but the airway's, so that one can come out on top and is then the cause.
+            var slowed = worst * (breaths ? _brainCprFactor : _brainCprCompressionFactor);
+            var unslowed = airway * cold;
+            if (unslowed > slowed)
+                source = airwaySource;
+
+            worst = MathF.Max(slowed, unslowed);
+        }
 
         if (_relief.GetTier(body) == WolfmedPainReliefTier.Stimulant)
             worst *= _brainStimulantFactor;
@@ -1622,8 +1633,12 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
         if (floor >= threshold)
             return null;
 
+        // Tissue is lost as UpdateBrainDamage takes it: a second's loss at a time, cut to the organ's hundredths. A
+        // slow loss is cut by a large share, so an unrounded sum ran well ahead of the brain (12 minutes said for the
+        // 22 left under compressions alone). The health is kept as the organ keeps it, a FixedPoint2, and each float
+        // taken off it below is converted on the way, which is that cut.
         var oxygen = brain.Comp.Oxygenation;
-        var health = organ.Health.Float();
+        var health = organ.Health;
         for (var second = 0; second < 3600; second++)
         {
             oxygen = MathF.Max(floor, oxygen - rate);
