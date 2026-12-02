@@ -65895,6 +65895,8 @@ entities:
           ent: 10895
           showEnts: False
           occludes: True
+    missingComponents:
+    - EntityTableContainerFill
 - proto: VoreTableRackGlamour
   entities:
   - uid: 388
