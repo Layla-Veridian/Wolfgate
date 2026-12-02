@@ -3,6 +3,7 @@ using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Body.Part;
+using Content.Shared._WG.Moyo;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
@@ -24,7 +25,8 @@ namespace Content.Server._WG.Moyo;
 /// Grows a Moyo's lost limbs back. The missing slot nearest the trunk grows first, only while the body is full of
 /// deep-blue, and the growth uses deep-blue up as it goes; the body says when a part starts, stalls and finishes. The
 /// membrane seals a stump once it stops bleeding, so no stump goes bad, and a regrown part wears the markings the lost
-/// one did, fading in over a minute.
+/// one did, fading in over a minute. A Moyo part put on by hand with none of its own, such as a head grown hollow,
+/// wears them at once.
 /// </summary>
 public sealed partial class WGMoyoRegrowthSystem : EntitySystem
 {
@@ -44,6 +46,30 @@ public sealed partial class WGMoyoRegrowthSystem : EntitySystem
 
     private TimeSpan _next;
 
+    /// <summary>Set while a regrown part goes on: the growth dresses it itself, and fades it in.</summary>
+    private bool _finishing;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<WGMoyoRegrowthComponent, BodyPartRemovedEvent>(OnPartRemoved);
+        SubscribeLocalEvent<WGMoyoRegrowthComponent, BodyPartAddedEvent>(OnPartAdded);
+    }
+
+    private void OnPartRemoved(Entity<WGMoyoRegrowthComponent> ent, ref BodyPartRemovedEvent args)
+    {
+        ent.Comp.Lost.Add(args.Slot);
+    }
+
+    /// <summary>Notes a Moyo part put back by hand where one was lost; <see cref="Dress"/> gives it its markings.</summary>
+    private void OnPartAdded(Entity<WGMoyoRegrowthComponent> ent, ref BodyPartAddedEvent args)
+    {
+        if (!ent.Comp.Lost.Remove(args.Slot) || _finishing || !HasComp<WGMoyoTissueComponent>(args.Part))
+            return;
+
+        ent.Comp.Attached.Add(args.Part);
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -56,6 +82,8 @@ public sealed partial class WGMoyoRegrowthSystem : EntitySystem
         var query = EntityQueryEnumerator<WGMoyoRegrowthComponent, BodyComponent, BloodstreamComponent>();
         while (query.MoveNext(out var uid, out var regrowth, out var body, out var blood))
         {
+            // Dead or alive: a head goes back onto a dead body.
+            Dress((uid, regrowth));
             if (!_mobState.IsAlive(uid))
                 continue;
 
@@ -160,8 +188,11 @@ public sealed partial class WGMoyoRegrowthSystem : EntitySystem
     {
         var body = ent.Owner;
         var part = Spawn(prototype, Transform(body).Coordinates);
-        if (!TryComp(part, out BodyPartComponent? component) ||
-            !_body.TryCreatePartSlotAndAttach(parent, slot, part, component.PartType, child: component))
+        _finishing = true;
+        var attached = TryComp(part, out BodyPartComponent? component) &&
+                       _body.TryCreatePartSlotAndAttach(parent, slot, part, component.PartType, child: component);
+        _finishing = false;
+        if (!attached || component == null)
         {
             QueueDel(part);
             return;
@@ -175,7 +206,7 @@ public sealed partial class WGMoyoRegrowthSystem : EntitySystem
                 _wounds.RemoveWound((consequence.Owner, consequence.Comp));
         }
 
-        Restore(ent, part, component);
+        Restore(ent, part, component, fade: true);
         _popup.PopupEntity(Loc.GetString("wg-moyo-regrowth-done", ("part", partName)), body, body, PopupType.Medium);
     }
 
@@ -215,54 +246,106 @@ public sealed partial class WGMoyoRegrowthSystem : EntitySystem
 
         foreach (var (_, part) in _body.GetBodyChildren(ent, body))
         {
-            // A layer still fading in is on record already, with its full colours.
-            if (part.ToHumanoidLayers() is not { } layer || ent.Comp.Fading.Any(fade => fade.Layer == layer))
-                continue;
-
-            var markings = new List<Marking>();
-            foreach (var list in humanoid.MarkingSet.Markings.Values)
+            foreach (var layer in Layers(part))
             {
-                foreach (var marking in list)
-                {
-                    if (_markingManager.Markings.TryGetValue(marking.MarkingId, out var prototype) && prototype.BodyPart == layer)
-                        markings.Add(new Marking(marking.MarkingId, marking.MarkingColors.ToList()));
-                }
-            }
+                // A layer still fading in is on record already, with its full colours.
+                if (ent.Comp.Fading.Any(fade => fade.Layer == layer))
+                    continue;
 
-            ent.Comp.Markings[layer] = markings;
+                var markings = new List<Marking>();
+                foreach (var list in humanoid.MarkingSet.Markings.Values)
+                {
+                    foreach (var marking in list)
+                    {
+                        if (_markingManager.Markings.TryGetValue(marking.MarkingId, out var prototype) && prototype.BodyPart == layer)
+                            markings.Add(new Marking(marking.MarkingId, marking.MarkingColors.ToList()));
+                    }
+                }
+
+                ent.Comp.Markings[layer] = markings;
+            }
         }
     }
 
-    /// <summary>The regrown part wears the markings its layer had, from clear, and the part carries them as its own.</summary>
-    private void Restore(Entity<WGMoyoRegrowthComponent> ent, EntityUid part, BodyPartComponent partComp)
+    /// <summary>The sprite layers a part answers for: its own, and for a head everything drawn on one (antennae, hair).</summary>
+    private static IEnumerable<HumanoidVisualLayers> Layers(BodyPartComponent part)
     {
-        if (partComp.ToHumanoidLayers() is not { } layer || !ent.Comp.Markings.TryGetValue(layer, out var markings) ||
-            markings.Count == 0 || !TryComp(ent, out HumanoidAppearanceComponent? humanoid))
+        if (part.ToHumanoidLayers() is not { } layer)
+            return Enumerable.Empty<HumanoidVisualLayers>();
+
+        return part.PartType == BodyPartType.Head ? HumanoidVisualLayersExtension.Sublayers(layer) : new[] { layer };
+    }
+
+    /// <summary>
+    /// A Moyo part put on bare where one was lost, such as a head grown hollow, wears what its layers had, at once. A
+    /// part that brings markings of its own, the Moyo's own head sewn back or another Moyo's limb, keeps those.
+    /// </summary>
+    public void Dress(Entity<WGMoyoRegrowthComponent> ent)
+    {
+        if (ent.Comp.Attached.Count == 0)
             return;
 
-        var appearance = EnsureComp<BodyPartAppearanceComponent>(part);
-        appearance.Markings[layer] = markings.Select(marking => new Marking(marking.MarkingId, marking.MarkingColors.ToList())).ToList();
-        Dirty(part, appearance);
-        _humanoid.SetLayerVisibility((ent.Owner, humanoid), layer, true, null);
-        foreach (var marking in markings)
+        foreach (var part in ent.Comp.Attached)
         {
-            if (!_markingManager.Markings.TryGetValue(marking.MarkingId, out var prototype))
+            if (!TryComp(part, out BodyPartComponent? component) || component.Body != ent.Owner ||
+                TryComp(part, out BodyPartAppearanceComponent? worn) && worn.Markings.Values.Any(list => list.Count > 0))
                 continue;
 
-            if (!humanoid.MarkingSet.TryGetMarking(prototype.MarkingCategory, marking.MarkingId, out _))
-            {
-                var clear = marking.MarkingColors.Select(color => color.WithAlpha(0f)).ToList();
-                _humanoid.AddMarking(ent, marking.MarkingId, clear, sync: true, forced: true, humanoid);
-            }
+            Restore(ent, part, component, fade: false);
+        }
 
-            ent.Comp.Fading.RemoveAll(fade => fade.Id == marking.MarkingId);
-            ent.Comp.Fading.Add(new WGMoyoMarkingFade
+        ent.Comp.Attached.Clear();
+    }
+
+    /// <summary>
+    /// The part wears the markings its layers had and carries them as its own: a regrown one from clear, fading in, a
+    /// part put on by hand at once. A head put on by hand has its eyes drawn again too, which losing a head hides.
+    /// </summary>
+    private void Restore(Entity<WGMoyoRegrowthComponent> ent, EntityUid part, BodyPartComponent partComp, bool fade)
+    {
+        if (!TryComp(ent, out HumanoidAppearanceComponent? humanoid))
+            return;
+
+        if (!fade && partComp.PartType == BodyPartType.Head)
+        {
+            var head = EnsureComp<BodyPartAppearanceComponent>(part);
+            head.EyeColor = humanoid.EyeColor;
+            Dirty(part, head);
+            _humanoid.SetLayerVisibility((ent.Owner, humanoid), HumanoidVisualLayers.Eyes, true, null);
+        }
+
+        foreach (var layer in Layers(partComp))
+        {
+            if (!ent.Comp.Markings.TryGetValue(layer, out var markings) || markings.Count == 0)
+                continue;
+
+            var appearance = EnsureComp<BodyPartAppearanceComponent>(part);
+            appearance.Markings[layer] = markings.Select(marking => new Marking(marking.MarkingId, marking.MarkingColors.ToList())).ToList();
+            Dirty(part, appearance);
+            _humanoid.SetLayerVisibility((ent.Owner, humanoid), layer, true, null);
+            foreach (var marking in markings)
             {
-                Category = prototype.MarkingCategory,
-                Id = marking.MarkingId,
-                Layer = layer,
-                Colors = marking.MarkingColors.ToList(),
-            });
+                if (!_markingManager.Markings.TryGetValue(marking.MarkingId, out var prototype))
+                    continue;
+
+                if (!humanoid.MarkingSet.TryGetMarking(prototype.MarkingCategory, marking.MarkingId, out _))
+                {
+                    var colors = marking.MarkingColors.Select(color => fade ? color.WithAlpha(0f) : color).ToList();
+                    _humanoid.AddMarking(ent, marking.MarkingId, colors, sync: true, forced: true, humanoid);
+                }
+
+                if (!fade)
+                    continue;
+
+                ent.Comp.Fading.RemoveAll(fading => fading.Id == marking.MarkingId);
+                ent.Comp.Fading.Add(new WGMoyoMarkingFade
+                {
+                    Category = prototype.MarkingCategory,
+                    Id = marking.MarkingId,
+                    Layer = layer,
+                    Colors = marking.MarkingColors.ToList(),
+                });
+            }
         }
     }
 

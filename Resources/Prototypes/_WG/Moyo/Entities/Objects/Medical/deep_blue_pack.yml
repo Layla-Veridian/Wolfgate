@@ -20,6 +20,10 @@
   # Fits a survival box, as a medipen does.
   - type: Tag
     tags: [ SurvivalBox ]
+  # Examining a pack offers the medic's page on the patient it is for.
+  - type: GuideHelp
+    guides:
+    - WGMoyoMedical
 
 # One pack, for the abyssal survival kit.
 - type: entity

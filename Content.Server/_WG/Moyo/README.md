@@ -8,7 +8,8 @@
 > The guidebook page opens with the same warning; keep the two in step when the mechanics change.
 
 A playable species from the abyssal plains of an ocean world. Pick it in character setup like any other; the
-guidebook page under Species says what the body does. In short: Moyo do not breathe and ignores pressure; in
+guidebook page under Species says what the body does, and the page under Medical (Treating a Moyo) says what a medic
+needs. In short: Moyo do not breathe and ignores pressure; in
 vacuum their membrane seals and they spend water instead of heat, freezing only once Parched and never overheating;
 they cannot slip;
 deep-blue runs through them instead of blood and poisons anyone else it gets into; cold barely touches them while
@@ -215,6 +216,12 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   present, the body's markings for that layer (`Markings`; a part grown from its prototype knows nothing of the body,
   and the lost part took its `BodyPartAppearance` with it); `Finish` writes the record onto the new part and into the
   body's `MarkingSet` at alpha 0, forced, and `Fade` brings the colours up over 60 s (`markingFadeSeconds`).
+  A Moyo part put on by hand where one was lost, with no markings of its own, is dressed the same way but at once and
+  on a dead body too (`Dress`, from `BodyPartRemovedEvent` and `BodyPartAddedEvent` on the component): this is the
+  hollow head below. For the head the record covers every layer drawn on one (`Sublayers`: the antennae on `HeadTop`,
+  hair, snout), and the eyes are drawn again, which losing a head hides and nothing upstream shows again for a part
+  that brings no eye colour. A part that brings markings of its own, the Moyo's own head sewn back or another Moyo's
+  limb, keeps them; a bio-synthetic part is anyone's and is left bare.
 - **Regeneration** (`WGMoyoRegenerationSystem`, `WGMoyoRegenerationComponent`). The membrane knits itself: once a
   second a live Moyo heals 0.1 Brute and 0.1 Burn (`groups`), spread over the damage of each group it has
   (`WolfmedDamageableSystem.HealEvenly`), and closes the flesh wounds behind them
@@ -358,6 +365,22 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   equivalent, `WGPrisonerWaterMoyo`: a water bottle in the tank's pocket and one in hand. The box overlay and the
   ration are stock sprites until the art project's are in.
 
+- **Grown in the biofabricator** (`Body/grown.yml`, `Recipes/biofabricator.yml`, a marked block in the
+  `MedicalSynthLimbsStatic` pack). Asked for by a medic on 2026-12-02: no organ grows back and neither does the head,
+  a bio-synthetic heart keeps a Moyo alive but is no macrochondria (no seal in vacuum, no Moyo metabolism), and nothing
+  stood in for a vent. The medical biofabricator grows the macrochondria, the vent, the deep-blue sac and the eyes at
+  the bio-synthetic organs' price (7 biomass) and a hollow Moyo head at the hollow heads' (5). They are the real
+  organs, Moyo tissue, so the rejection rule keeps them out of every other species. The grown macrochondria
+  (`WGOrganMoyoMacrochondriaGrown`) has an empty `fuel` solution, or a grinder would turn 7 biomass into 30 u of
+  plasma; the biofabricator's `productValueModifier` already cuts what a grown organ sells for. The hollow head
+  (`WGPartMoyoHeadHollow`) is the Moyo head under its own name: a part spawned loose has no organs, and the patient's
+  deep-core and a pair of eyes go in by surgery. No limbs (they grow back, and a bio-synthetic one serves meanwhile),
+  no torso (it is the body) and no deep-core (it is the patient).
+- **The medic's page** (`Guidebook/medical.yml`, `ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.xml`). A child
+  of the Medical guide, as the synthetic repair guide is, with what a medic has to know and nothing else: the purge,
+  deep-blue, the wounds, heat, the five organs, regrowth, rejection, death and cloning. `GuideHelp` on the mob and on
+  the deep-blue pack offers it from an examine. Keep it in step with the mechanics, as the species page is.
+
 ## Not done yet
 
 - Sprites for the typing indicator, the meat and the deep-blue pack, which still wear Slime or medical art, and the
@@ -370,6 +393,13 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   tinted ration wrapper.
 
 ## Verification
+
+`MoyoFabricatorTest` checks that the biofabricator has a recipe for every organ of the Moyo body prototype but the
+deep-core, that everything it grows for a Moyo is Moyo tissue, that the grown macrochondria holds no plasma, that a
+grown vent and macrochondria take in a Moyo, and that a hollow head sewn onto a headless Moyo wears the antennae and
+markings the lost one did at once, with the eyes drawn, takes the deep-core and the eyes, and brings the Moyo back,
+while a bio-synthetic head stays bare. `MoyoCloningTest` scans a Moyo, deletes the body and clones it from the
+record: a Moyo with deep-blue, ten parts and five organs.
 
 The Wolfmed range map (`Resources/Maps/_WG/Wolfmed/wolfmed_range.yml`) carries one mob per playable species, so it was
 regenerated with `WolfmedRangeMapGenerator` once Moyo joined the round-start species; `WolfmedRangeMapTest` checks it.
@@ -472,6 +502,8 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoArtTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoArtTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoCloningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoCloningTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoFabricatorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoFabricatorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoFrailtyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoFrailtyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoGlowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoGlowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs)
@@ -488,6 +520,7 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 
 - [`Resources/Prototypes/_WG/Moyo/Actions/purge.yml`](../../../Resources/Prototypes/_WG/Moyo/Actions/purge.yml)
 - [`Resources/Prototypes/_WG/Moyo/Alerts/alerts.yml`](../../../Resources/Prototypes/_WG/Moyo/Alerts/alerts.yml)
+- [`Resources/Prototypes/_WG/Moyo/Body/grown.yml`](../../../Resources/Prototypes/_WG/Moyo/Body/grown.yml)
 - [`Resources/Prototypes/_WG/Moyo/Body/organs.yml`](../../../Resources/Prototypes/_WG/Moyo/Body/organs.yml)
 - [`Resources/Prototypes/_WG/Moyo/Body/parts.yml`](../../../Resources/Prototypes/_WG/Moyo/Body/parts.yml)
 - [`Resources/Prototypes/_WG/Moyo/Body/prototype.yml`](../../../Resources/Prototypes/_WG/Moyo/Body/prototype.yml)
@@ -504,10 +537,12 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 - [`Resources/Prototypes/_WG/Moyo/Entities/Mobs/Species/moyo.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Mobs/Species/moyo.yml)
 - [`Resources/Prototypes/_WG/Moyo/Entities/Objects/Medical/deep_blue_pack.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Objects/Medical/deep_blue_pack.yml)
 - [`Resources/Prototypes/_WG/Moyo/Entities/Objects/Survival/survival_kit.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Objects/Survival/survival_kit.yml)
+- [`Resources/Prototypes/_WG/Moyo/Guidebook/medical.yml`](../../../Resources/Prototypes/_WG/Moyo/Guidebook/medical.yml)
 - [`Resources/Prototypes/_WG/Moyo/Guidebook/species.yml`](../../../Resources/Prototypes/_WG/Moyo/Guidebook/species.yml)
 - [`Resources/Prototypes/_WG/Moyo/Language/moyan.yml`](../../../Resources/Prototypes/_WG/Moyo/Language/moyan.yml)
 - [`Resources/Prototypes/_WG/Moyo/Loadouts/moyo.yml`](../../../Resources/Prototypes/_WG/Moyo/Loadouts/moyo.yml)
 - [`Resources/Prototypes/_WG/Moyo/Loadouts/survival.yml`](../../../Resources/Prototypes/_WG/Moyo/Loadouts/survival.yml)
+- [`Resources/Prototypes/_WG/Moyo/Recipes/biofabricator.yml`](../../../Resources/Prototypes/_WG/Moyo/Recipes/biofabricator.yml)
 - [`Resources/Prototypes/_WG/Moyo/species.yml`](../../../Resources/Prototypes/_WG/Moyo/species.yml)
 - [`Resources/Prototypes/_WG/Moyo/Stacks/stacks.yml`](../../../Resources/Prototypes/_WG/Moyo/Stacks/stacks.yml)
 - [`Resources/Prototypes/_WG/Moyo/Surgery/surgeries.yml`](../../../Resources/Prototypes/_WG/Moyo/Surgery/surgeries.yml)
@@ -540,6 +575,7 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 
 ### Guidebook
 
+- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.xml`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.xml)
 - [`Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.xml`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.xml)
 
 ### Tools
@@ -583,6 +619,7 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/medical.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/medical.yml): the Moyo's blood pack; a blood pack does nothing for one
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/wallmed.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/wallmed.yml): the Moyo's blood pack, beside the blood packs; a blood pack does nothing for one
 - [`Resources/Prototypes/Entities/Mobs/Customization/Markings/undergarments.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/undergarments.yml): a Moyo wears every undergarment a human can
+- [`Resources/Prototypes/Guidebook/medical.yml`](../../../Resources/Prototypes/Guidebook/medical.yml): what a medic needs to know about a Moyo
 - [`Resources/Prototypes/Guidebook/species.yml`](../../../Resources/Prototypes/Guidebook/species.yml)
 - [`Resources/Prototypes/Loadouts/loadout_groups.yml`](../../../Resources/Prototypes/Loadouts/loadout_groups.yml)
   - a Moyo's kit, in place of the breather boxes
@@ -598,6 +635,7 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
   - the vent's share of plasma feeds a Moyo, as the macrochondria's share does
   - plasma does not poison a Moyo through the vent either
   - plasma is food to a Moyo, so the vent raises no toxin alert
+- [`Resources/Prototypes/Recipes/Lathes/Packs/medical.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/medical.yml): Moyo organs and a hollow Moyo head
 - [`Resources/Prototypes/Species/species_weights.yml`](../../../Resources/Prototypes/Species/species_weights.yml): Wolfgate's own species
 
 <!-- WOLFGATE-GENERATED END -->

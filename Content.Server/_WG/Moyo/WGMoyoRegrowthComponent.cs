@@ -6,7 +6,8 @@ namespace Content.Server._WG.Moyo;
 /// <summary>
 /// A Moyo grows back what it loses at the edges, one part at a time and paid for in deep-blue: nothing grows while
 /// the body is short of it, so never in a fight. The head and the trunk do not come back. The membrane seals a stump
-/// once it stops bleeding, and a regrown part wears the markings the lost one did. Driven by WGMoyoRegrowthSystem.
+/// once it stops bleeding, and a regrown part wears the markings the lost one did, as does a Moyo part put on by hand
+/// with none of its own. Driven by WGMoyoRegrowthSystem.
 /// </summary>
 [RegisterComponent]
 public sealed partial class WGMoyoRegrowthComponent : Component
@@ -59,6 +60,14 @@ public sealed partial class WGMoyoRegrowthComponent : Component
     /// <summary>Markings fading back in on regrown parts.</summary>
     [ViewVariables]
     public List<WGMoyoMarkingFade> Fading = new();
+
+    /// <summary>Slots whose part has come off, which tells a part put back by hand from the body being built.</summary>
+    [ViewVariables]
+    public HashSet<string> Lost = new();
+
+    /// <summary>Moyo parts put on by hand since the last look, waiting for the markings their layers had.</summary>
+    [ViewVariables]
+    public List<EntityUid> Attached = new();
 }
 
 /// <summary>A marking a regrown part wears, fading from clear to its own colours.</summary>

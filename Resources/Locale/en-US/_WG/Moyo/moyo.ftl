@@ -175,6 +175,14 @@ wg-moyo-rejection-end = The burning around the foreign tissue fades.
 # Clothing cut for one species (WGSpeciesWearSystem).
 wg-species-wear-refused = That was cut for another body. It will not fit.
 
+# The medic's page under Guidebook, Medical (Guidebook/medical.yml).
+guide-entry-wg-moyo-medical = Treating a Moyo
+
+# The hollow head the biofabricator grows (Body/grown.yml).
+ent-WGPartMoyoHeadHollow = hollow moyo head
+    .desc = A Moyo head grown in a biofabricator. It holds no deep-core and no eyes; a surgeon puts those in.
+    .suffix = moyo, hollow
+
 # Regrowth (WGMoyoRegrowthSystem): a lost limb starts to grow back, stalls and resumes with the deep-blue, and the
 # grown part takes its place; the membrane seals a stump that has stopped bleeding, so it cannot go bad. The part
 # words are keyed by the body prototype's slot id.

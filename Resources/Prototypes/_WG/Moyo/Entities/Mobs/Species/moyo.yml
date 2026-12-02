@@ -198,6 +198,11 @@
   # "deep-blue starved" where a human reads "no oxygen", and say nothing about breathing.
   - type: WolfmedConsciousness
     words: moyo
+  # Examining a Moyo offers the medic's page, and the species page after it.
+  - type: GuideHelp
+    guides:
+    - WGMoyoMedical
+    - WGMoyo
   # The antennae double as a weak torch, toggled from the action bar, as a Chitinid's glow is.
   - type: UnpoweredFlashlight
   - type: PointLight
