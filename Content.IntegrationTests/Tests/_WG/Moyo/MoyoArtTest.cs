@@ -102,7 +102,7 @@ public sealed class MoyoArtTest
                 .Where(proto => !proto.Abstract && proto.ID.StartsWith("WGPartMoyo"))
                 .Select(proto => proto.ID)
                 .ToList();
-            Assert.That(parts, Has.Count.EqualTo(10), "ten Moyo parts.");
+            Assert.That(parts, Has.Count.EqualTo(11), "ten Moyo parts and the hollow head the biofabricator grows.");
 
             Assert.Multiple(() =>
             {
@@ -144,7 +144,7 @@ public sealed class MoyoArtTest
                 .Where(proto => !proto.Abstract && proto.ID.StartsWith("WGOrganMoyo"))
                 .Select(proto => proto.ID)
                 .ToList();
-            Assert.That(organs, Has.Count.EqualTo(5), "five Moyo organs.");
+            Assert.That(organs, Has.Count.EqualTo(6), "five Moyo organs and the grown macrochondria.");
 
             Assert.Multiple(() =>
             {
