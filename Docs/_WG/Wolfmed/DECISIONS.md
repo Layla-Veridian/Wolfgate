@@ -5143,3 +5143,35 @@ actions and the ghost command's Dying dialog wait for the collapse (`ArrestColla
 the stop, so the window is part of the 7.5 minutes to brain death. A pulled heart and a shock (electrocution or pain
 shock) collapse at once. The client view fades from 0.15 to the crit level over the collapse instead of jumping
 straight to it.
+
+## Chest compressions without lungs (2026-12-02)
+
+Kiki's rule: every species gives CPR, and lungs decide what it is worth, not whether it happens.
+`WolfmedRevivalSystem.GetCprKind(rescuer, body)` is the one place that says so. Rescue breaths need a `Respirator` at
+both ends (`Full`); with one missing it is chest compressions alone (`Compressions`). A body with no lungs takes
+compressions when it was built with a heart and its brain runs the oxygenation clock: the Shadekin today, the Moyo when
+they land. A machine (IPC, Synth, a synthetic body) runs no such clock and a skeleton has no organs, so they take
+nothing (`None`) and the verb refuses. `CPRTraining` sits on `BaseMobSpecies` and `MobIPC` now, and the synthetic
+biotype no longer strips it. Monkey, kobold and the cyborg chassis picker are left without it.
+
+Compressions alone (`WolfmedCprComponent.BreathsEnd` not running), against CPR with breaths:
+
+- the arrest and blood drains run at `wolfmed.brain_cpr_compression_factor` (0.5, against 0.25);
+- the airway's drains (no air, damaged lungs, sedation) keep their rate, where breaths answer for them;
+- a living arrested brain is held at `wolfmed.brain_cpr_compression_floor` (0.25, against 0.4), under the damage line;
+- a corpse's brain refills in 180 s, against 90;
+- no Asphyxiation is healed, a covered mouth does not stop it, and off a wound host the upstream resuscitation roll is
+  halved.
+
+Two rescuers: breaths last as long as their giver's cycle, and a rescuer without lungs joining in does not take them
+away. The crew medic NPC follows the same rule.
+
+Measured in `WolfmedCompressionCprTest`, human and Shadekin alike, from a full brain with compressions from the stop:
+the damage line at 217 s (a bare arrest: 108 s), the hold at 270 s, blur and slur at 394 s, half the brain at 994 s,
+brain death at 1744 s, about 29 minutes (a bare arrest: 451 s).
+
+Organ health is a `FixedPoint2`, and `UpdateBrainDamage` hands it one second's loss at a time, which is cut down to
+hundredths. So tissue is lost in steps of 0.01 a second, and the hold line moves brain death in steps too: over 0.32
+nothing is lost, 0.25 to 0.32 is the 29 minutes, 0.17 to 0.24 is 1009 s (about 17 minutes), 0.09 to 0.16 is 773 s and
+0.08 or under 663 s. The same cut turns the bare arrest's 0.05 a second into 0.04. Left as it is: every clock test is
+calibrated on it.

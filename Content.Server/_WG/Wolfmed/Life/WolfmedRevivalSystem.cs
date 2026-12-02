@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._WG.Wolfmed.Consciousness;
+using Content.Server.Body.Components;
 using Content.Server.EUI;
 using Content.Server.Ghost;
 using Content.Server.Popups;
@@ -55,6 +56,9 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
     [Dependency] private WolfmedShutdownSystem _shutdown = default!; // M2
     [Dependency] private WolfmedBodyTemperatureSystem _temperature = default!; // M5
     [Dependency] private OrganHealthSystem _organs = default!; // Playtest 5
+
+    /// <summary>The share of upstream CPR's resuscitation chance chest compressions alone keep, off a wound host.</summary>
+    public const float CompressionChanceShare = 0.5f;
 
     /// <summary>Test seam, mirroring <c>WolfmedEviscerationSystem.ForcedRoll</c>: a forced chance roll.</summary>
     public float? ForcedRoll;
@@ -349,16 +353,39 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
 
     /// <summary>
     /// CPR: hands on the chest for the duration of the do-after. It buys time on the oxygenation clock and
-    /// moves a little blood; it never restarts the heart and it never revives anybody on its own.
+    /// moves a little blood; it never restarts the heart and it never revives anybody on its own. With
+    /// <paramref name="breaths"/> off it is chest compressions alone (<see cref="GetCprKind"/>).
     /// </summary>
-    public bool StartCpr(EntityUid body, TimeSpan duration)
+    public bool StartCpr(EntityUid body, TimeSpan duration, bool breaths = true)
     {
         if (TerminatingOrDeleted(body) || !OwnsRevival(body))
             return false;
 
+        // Two rescuers: neither cuts the other's cycle short, and breaths last only as long as their giver's.
         var cpr = EnsureComp<WolfmedCprComponent>(body);
-        cpr.Ends = _timing.CurTime + duration;
+        var ends = _timing.CurTime + duration;
+        if (ends > cpr.Ends)
+            cpr.Ends = ends;
+
+        if (breaths && ends > cpr.BreathsEnd)
+            cpr.BreathsEnd = ends;
+
         return true;
+    }
+
+    /// <summary>
+    /// What a rescuer's hands are worth to a body. Rescue breaths need lungs at both ends; without them it is
+    /// chest compressions alone. A body with no lungs can still use those when it was built with a heart to press
+    /// on and its brain runs the oxygenation clock. A machine has no such clock, and gets nothing.
+    /// </summary>
+    public WolfmedCprKind GetCprKind(EntityUid rescuer, EntityUid body)
+    {
+        if (HasComp<RespiratorComponent>(body))
+            return HasComp<RespiratorComponent>(rescuer) ? WolfmedCprKind.Full : WolfmedCprKind.Compressions;
+
+        return OwnsRevival(body) && _life.GetBrain(body) != null && !_life.IsHeartless(body)
+            ? WolfmedCprKind.Compressions
+            : WolfmedCprKind.None;
     }
 
     private bool Roll(float chance)
@@ -366,4 +393,17 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
         var clamped = Math.Clamp(chance, 0f, 1f);
         return ForcedRoll is { } forced ? forced < clamped : _random.Prob(clamped);
     }
+}
+
+/// <summary>What CPR is worth between one rescuer and one patient.</summary>
+public enum WolfmedCprKind : byte
+{
+    /// <summary>Nothing to press on and nothing to breathe into.</summary>
+    None,
+
+    /// <summary>Chest compressions alone: the rescuer or the patient has no lungs.</summary>
+    Compressions,
+
+    /// <summary>Compressions and rescue breaths.</summary>
+    Full,
 }
