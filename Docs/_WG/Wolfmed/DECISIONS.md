@@ -5133,17 +5133,6 @@ pain), blasts 107 / 411, thigh cut 50 / 109. Every revive held. Not yet re-measu
 Changed feel to watch in playtest: one thigh cut with an artery downs in about two minutes (was four), the artery now carrying the cut's
 severity; a blast still leaves three small wounds per part, one of each kind.
 
-## Arrest collapse (2026-11-17)
-
-A stopped heart no longer drops the patient at once. The arrest pressure climbs from 0 to 1 over
-`wolfmed.arrest_collapse_seconds` (45), counted on the life tick (`WolfmedCardiacArrestComponent.CollapseElapsed`),
-so the patient knows and can call for help: slowed and unable to sprint from the stop, shaking and dropping held items
-from a third in, Downed at 0.7 (the pressure's Downed share, about 31 s), Unconscious and Dying at 45 s. The Dying
-actions and the ghost command's Dying dialog wait for the collapse (`ArrestCollapsed`). The brain clock still runs from
-the stop, so the window is part of the 7.5 minutes to brain death. A pulled heart and a shock (electrocution or pain
-shock) collapse at once. The client view fades from 0.15 to the crit level over the collapse instead of jumping
-straight to it.
-
 ## Chest compressions without lungs (2026-12-02)
 
 Kiki's rule: every species gives CPR, and lungs decide what it is worth, not whether it happens.
@@ -5175,3 +5164,14 @@ hundredths. So tissue is lost in steps of 0.01 a second, and the hold line moves
 nothing is lost, 0.25 to 0.32 is the 29 minutes, 0.17 to 0.24 is 1009 s (about 17 minutes), 0.09 to 0.16 is 773 s and
 0.08 or under 663 s. The same cut turns the bare arrest's 0.05 a second into 0.04. Left as it is: every clock test is
 calibrated on it.
+
+## Arrest collapse (2026-11-17)
+
+A stopped heart no longer drops the patient at once. The arrest pressure climbs from 0 to 1 over
+`wolfmed.arrest_collapse_seconds` (45), counted on the life tick (`WolfmedCardiacArrestComponent.CollapseElapsed`),
+so the patient knows and can call for help: slowed and unable to sprint from the stop, shaking and dropping held items
+from a third in, Downed at 0.7 (the pressure's Downed share, about 31 s), Unconscious and Dying at 45 s. The Dying
+actions and the ghost command's Dying dialog wait for the collapse (`ArrestCollapsed`). The brain clock still runs from
+the stop, so the window is part of the 7.5 minutes to brain death. A pulled heart and a shock (electrocution or pain
+shock) collapse at once. The client view fades from 0.15 to the crit level over the collapse instead of jumping
+straight to it.
