@@ -76,7 +76,7 @@ wolfmed-vacuum-exposed = Vacuum! Without a pressure suit you will black out in s
 wolfmed-dormant-route-sepsisorgans = sepsis is damaging your organs
 
 # CPR with no lungs at one end (WolfmedRevivalSystem.GetCprKind): chest compressions alone, and the refusal for a
-# body with nothing to press on. Placeholder wording, waiting for Kiki's pass.
-wolfmed-cpr-refused = { CAPITALIZE(THE($entity)) } has no heartbeat for your hands to keep going.
-wolfmed-cpr-start-compressions = You start chest compressions on { THE($target) }. There are no rescue breaths in it.
+# body with nothing to press on.
+wolfmed-cpr-refused = { CAPITALIZE(THE($entity)) } has no circulatory system to compress, try something else!
+wolfmed-cpr-start-compressions = You begin compression only CPR on { THE($target) }. It is less effective.
 wolfmed-cpr-start-compressions-patient = { CAPITALIZE(THE($user)) } starts chest compressions on you.
