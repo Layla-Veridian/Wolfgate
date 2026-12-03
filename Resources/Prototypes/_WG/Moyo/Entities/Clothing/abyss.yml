@@ -55,9 +55,6 @@
     sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi
   - type: Clothing
     sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi
-  # Faster than any stock armour, so only the body it was cut for wears it (WGSpeciesWearSystem).
-  - type: WGSpeciesWear
-    species: [ WGMoyo ]
   - type: Armor
     coverage: [ Torso, Leg ]
     modifiers:
