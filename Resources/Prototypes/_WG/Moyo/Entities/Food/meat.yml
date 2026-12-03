@@ -3,7 +3,7 @@
   parent: FoodMeatSlime
   id: WGFoodMeatMoyo
   name: moyo meat
-  description: A quivering, translucent slab cut from a Moyo. The deep-blue in it never quite settles.
+  description: A quivering, translucent slab cut from a Moyo. The Deep-Blue in it never quite settles.
   components:
   - type: Extractable
     juiceSolution:
