@@ -20,22 +20,24 @@ membrane knits its own wounds for water but not when bleeding, and a lost arm, l
 on the action bar, and the antennae and tail are coloured per layer in the creator; the torch takes the antenna tips'
 colour, and speech in light shows as a short pulse of it. A Moyo is issued the abyssal survival kit in place of a
 breather box. The tail is the default but can be
-taken off, as for every species. The body is matched to the human female's, so a Moyo wears every undergarment a human
-can and takes the default anatomy preset.
+taken off, as for every species. The body is matched to the human female's (a male Moyo's head and torso to the human
+male's), so a Moyo wears every undergarment a human can and takes the default anatomy preset.
 
 The body is the Moyo's own art, copied from the art project's game-ready masters. `Mobs/Species/moyo_parts.rsi`
 holds the ten greyscale parts on the human female outline without ears (so every jumpsuit, the `jumpsuit-female`
 displacement map and the held-item positions fit as they do a human) and the `full` icon; the game tints the parts
-with the skin colour. Every sex wears the same `_f` head and torso: the Head and Chest layers look up a `Male`/`Female`
-variant of their base sprite by name, with no fallback, so `species.yml` declares those variants pointing at the same
-states. `Mobs/Customization/moyo_markings.rsi` holds the sixteen body markings as white masters split per body part,
+with the skin colour. A male profile wears `head_m` and `torso_m`, the human male head and torso reshaded the same way
+(Kiki, 2026-12-06; no male clothing variants are promised), and every other profile the `_f` pair: the Head and Chest
+layers look up a `Male`/`Female` variant of their base sprite by name, with no fallback, so `species.yml` declares both. `Mobs/Customization/moyo_markings.rsi` holds the sixteen body markings as white masters split per body part,
 and `Markings/moyo.yml` makes one marking prototype per part, so each draws on its own limb's layer and goes with the
 limb; the player picks a marking per part, as a lizard's stripes work. The defaults are the art project's colours.
 Every body marking is `unshaded`: the body is bioluminescent, so they show in the dark (the creator's Glow switch is
 therefore absent on them). The antennae and tail are lit like the skin they grow from and only their tips glow:
 `layerShaders`, a per-sprite shader this module adds to `MarkingPrototype` (marked edits there and in the client's
 `HumanoidAppearanceSystem`), puts `unshaded` on the tip states alone. With no marking-wide shader the two get the Glow
-switch, which lights the whole of either (playtest of 2026-12-03; until then both glowed whole). The parts, wounds and meat are Moyo's own (see **Parts and
+switch, which lights the whole of either (playtest of 2026-12-03; until then both glowed whole). By default the tips
+are a bright cyan (`#5ae2ff`) and the rest takes the skin colour, and the antenna tips are redrawn with opaque pixels,
+since their faint fade read as a smudge once the stalk stopped glowing (Kiki, 2026-12-06). The parts, wounds and meat are Moyo's own (see **Parts and
 wounds** below). The antennae, tail and the five pieces of Abyss clothing
 (suit, gloves, thigh-highs, formal dress, scout armour) are the commissioned Equinox SS13 art, converted by
 `Tools/_WG/Moyo/dmi_to_rsi.py` from the `.dmi` files; run it again to refresh the RSIs when the art changes. A
@@ -102,7 +104,9 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   Shivering is 3000 so a leaky softsuit in space settles near 250 K (a level-1 Cold alert, no slowdown)
   instead of 209 K; shivering never runs above normal, so the hardsuit case is unchanged. A Moyo does not sweat:
   `WGWarmth` on the mob names Moyo strings (`wg-moyo-warmth-*`) for the Warmth module's first warning, its
-  signs and the popup others see, through the fields the Warmth module exposes for that.
+  signs and the popup others see, through the fields the Warmth module exposes for that. Clothing that lets less than
+  half the heat through (`ownHeatBelow`, the banked fire's `openShare`) tells a Moyo on examine "Holds your own heat
+  in: you will cook in this." in place of "Shields you from heat" (Kiki, 2026-12-06), since running in it cooks one.
 - **Heat death.** A Moyo does not breathe, so heat stroke has no oxygen to drain: the deep-core
   (`WGOrganMoyoDeepCore`) sets `WolfmedBrain.heatStrokeDrains: false`, and Wolfmed cooks the organ itself at
   0.05 health a second instead (`heatStrokeDamageRate`), 15 health in five minutes past the heat line, with no

@@ -60,6 +60,10 @@ public sealed class MoyoGlowTest : WolfmedGameTest
                 "A freshly spawned Moyo has no antennae.");
             Assert.That(torch!.Color, Is.EqualTo(antennae!.MarkingColors[1]),
                 "A freshly spawned Moyo's torch is not the colour of its antenna tips.");
+            // By default the stalk takes the skin colour and the tips a bright cyan (Kiki, 2026-12-06).
+            Assert.That(antennae.MarkingColors[0], Is.EqualTo(SEntMan.GetComponent<HumanoidAppearanceComponent>(moyo).SkinColor),
+                "A fresh Moyo's antenna stalks are not its skin colour.");
+            Assert.That(antennae.MarkingColors[1], Is.EqualTo(Color.FromHex("#5ae2ff")), "A fresh Moyo's antenna tips are not cyan.");
 
             humanoids.LoadProfile(moyo, WithTips(Orange));
             Assert.That(torch.Color, Is.EqualTo(Orange), "The torch did not take the antenna tips' colour.");

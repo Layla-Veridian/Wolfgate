@@ -207,6 +207,8 @@ wg-moyo-warmth-heat-sign-1 = Your membrane is taut, hot, and dry. You can feel y
 wg-moyo-warmth-heat-sign-2 = The heat makes your Rhinophores droop and your head swim. You feel sick.
 wg-moyo-warmth-heat-sign-3 = Steam curls off your membrane wherever it meets the air. It's starting to smell like cooked fish.
 wg-moyo-warmth-heat-others = Heat shimmers off { THE($target) }, and { POSS-ADJ($target) } membrane has gone glassy.
+# What clothing that holds a Moyo's heat in says on examine to a Moyo (WGWarmthComponent.OwnHeatTrapped).
+wg-moyo-warmth-clothing-own-heat = [color=orange]Holds your own heat in: you will cook in this.[/color]
 
 surgery-popup-step-WGSurgeryStepHealVent = {$user} is clearing {$target}'s vent.
 surgery-popup-step-WGSurgeryStepInsertVent = {$user} is fitting a vent into {$target}'s {$part}!
