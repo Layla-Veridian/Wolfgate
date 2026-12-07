@@ -358,9 +358,9 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
 - **Glow** (`WGMoyoGlowSystem`, `WGMoyoGlowComponent` on the mob). The antenna torch takes the colour the player gave
   the antenna tips: on `ProfileLoadFinishedEvent` the system reads colour layer 1 of the `WGMoyoAntennae` marking off
   the body and sets the torch's `PointLight` to it, opaque, with a dark pick's brightness (HSV value) raised to 0.6
-  (`minimumBrightness`) and its hue kept, so near-black tips still make a torch. The tips have no default colour of
-  their own, so an untouched character's torch is its skin colour, brightened. A bare spawn loads the species'
-  default profile, as every humanoid does, so its torch is its default tips' colour too; only a body without the
+  (`minimumBrightness`) and its hue kept, so near-black tips still make a torch. The tips default to a bright cyan
+  (`#5ae2ff`, Kiki, 2026-12-06), so an untouched character's torch is that cyan. A bare spawn loads the species'
+  default profile, as every humanoid does, so its torch is its default tips' colour too; a body without the
   marking keeps the prototype's cyan. The emag's random colour still lands on top. The colour follows the profile
   at spawn only; markings changed mid-round would need their own event. Speech in light shows: on `EntitySpokeEvent`
   in `WGMoyoLight` the system spawns `WGMoyoLightSpeechFlash` on the speaker, a 0.4 s fading light of radius 1.5 in
@@ -423,7 +423,7 @@ regenerated with `WolfmedRangeMapGenerator` once Moyo joined the round-start spe
 `MoyoArtTest` loads, on a client, every base sprite of the species with the `Male`/`Female` variants the head and torso
 look up, every Moyo marking (checking its category has points and its `layerShaders` name its own states), every Moyo
 part's sprite, every Moyo organ's sprite with its in-hand states, and the kit, ration and Deep-Blue pack art with the
-opened pouch and their in-hands, and fails on a state the RSI lacks, which nothing server-side would notice. `MoyoSpeciesTest` spawns the mob and checks the no-breathing, no-slip, pressure, blood, five-organ body (no
+opened pouch and the ration's and the pack's in-hands (the kit is held as the stock box is), and fails on a state the RSI lacks, which nothing server-side would notice. `MoyoSpeciesTest` spawns the mob and checks the no-breathing, no-slip, pressure, blood, five-organ body (no
 liver or kidneys, the sac in the stomach slot), membrane, vent
 and purge setup, that every part is a Moyo part on the Moyo profile and a burn on one is a Moyo burn the analyzer
 lists by that name, that deep-blue poisons a human but not a Moyo, and that every clothing prototype, the meat, a
@@ -464,7 +464,7 @@ loses it for good once the bleeding is stopped and the membrane seals it, and th
 with the arm and comes back clear on the regrown one, fading in over a minute. `MoyoGlowTest` loads a profile with
 orange antenna tips and one with near-black tips and checks the torch's colour, brightness and hue, then speaks in
 Moyan (no pulse), in light (one pulse in the torch's colour, a second message held back by the cooldown, gone within a
-second) and whispers in light (the small pulse); on a client doll it checks that only the antennae and tail tips are
+second) and whispers in light (the small pulse); on a client doll it checks every layer of the antennae and tail: only the tips are
 unshaded, and the whole of both once the Glow switch is on. `MoyoSurvivalKitTest` spawns a Moyo and a human as a Passenger and as
 a Contractor, the plain and the hidden survival group, and checks the Moyo carries one kit packed as listed and the
 human none, then spawns both as prisoners and checks the Moyo's two bottles of water.

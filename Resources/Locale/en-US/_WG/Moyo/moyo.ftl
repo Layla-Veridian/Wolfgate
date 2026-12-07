@@ -113,6 +113,21 @@ wg-moyo-membrane-opened = Your membrane relaxes.
 
 # The deep-blue sac (WGOrganMoyoStomach): the analyzer's name for what sits in a Moyo's stomach slot (WolfmedOrgan name).
 wg-moyo-vitals-organ-sac = Deep-Blue sac
+ent-WGOrganMoyoStomach = Deep-Blue sac
+    .desc = A pouch of denser Deep-Blue that holds whatever a Moyo eats and their hydration.
+    .suffix = moyo
+
+# The macrochondria (Body/organs.yml) and the one the biofabricator grows (Body/grown.yml), which reads the same.
+ent-WGOrganMoyoMacrochondria = macrochondria
+    .desc = The powerhouse of the Moyo: a fist of fusing plasma that pumps Deep-Blue. It glows, and it is warm to hold.
+    .suffix = moyo
+ent-WGOrganMoyoMacrochondriaGrown = { ent-WGOrganMoyoMacrochondria }
+    .desc = { ent-WGOrganMoyoMacrochondria.desc }
+    .suffix = moyo, grown
+
+# What a butchered Moyo leaves (Entities/Food/meat.yml).
+ent-WGFoodMeatMoyo = moyo meat
+    .desc = A quivering, translucent slab cut from a Moyo. The Deep-Blue in it never quite settles.
 
 # The vent and its purge (WGMoyoVentSystem, WGMoyoPurgeSystem). It is also the filter: with toxin in the body and no
 # vent in it, the analyzer says this where a human reads Wolfmed's "No liver".
@@ -124,6 +139,10 @@ wg-moyo-purge-nothing = There is nothing in you worth venting.
 wg-moyo-purge-self = You open your vent's membrane and flush your core, vaporizing Deep-Blue into a toxic cloud.
 wg-moyo-purge-reflex = Your vent heaves open on its own and ejects vaporized Deep-Blue in a thick haze.
 wg-moyo-purge-others = { CAPITALIZE($name) } vents a shimmering cloud of Deep-Blue from the slits on their back!
+ent-WGMoyoPurgeBurst = Deep-Blue shimmer
+    .desc = The air shivers with everything a Moyo just vented. Stand back.
+ent-WGMoyoInkCloud = Deep-Blue haze
+    .desc = A thick blue haze covers the area.
 
 # The vent's exhaust (WGMoyoVentSystem): over the line it sheds heat into the air, through whatever covers it. In
 # vacuum there is no air to warm.
@@ -134,7 +153,15 @@ wg-moyo-vent-exhaust-blocked = Your vent flares, but the heat has nowhere to go.
 # Abyssal eyes (WGMoyoAbyssalSightSystem): a flash lasts longer on them.
 wg-moyo-flash-dazzled = The light sears eyes that were made for the dark.
 
-# The deep-blue pack (WGMoyoDeepBluePackComponent): a transfusion for a Moyo, refused for anyone else.
+# The deep-blue pack (WGMoyoDeepBluePackComponent): a transfusion for a Moyo, refused for anyone else. The single
+# pack is the survival kit's, and the stack reads as the pack does.
+ent-WGDeepBluePack = Deep-Blue pack
+    .desc = A pack of Deep-Blue drawn from a Moyo, for a Moyo. A cell poison to anyone else.
+    .suffix = Full
+ent-WGDeepBluePack1 = { ent-WGDeepBluePack }
+    .desc = { ent-WGDeepBluePack.desc }
+    .suffix = Single
+stack-wg-deep-blue-pack = Deep-Blue pack
 wg-moyo-deep-blue-pack-wrong-body = Deep-Blue is a poison to anyone but a Moyo.
 wg-moyo-deep-blue-pack-full = { CAPITALIZE(THE($target)) } is already full of Deep-Blue.
 wg-moyo-deep-blue-pack-full-self = You are already full of Deep-Blue.
@@ -171,6 +198,15 @@ wolfmed-card-breathing-none-moyo = { "" }
 # the body it sits in for as long as it stays.
 wg-moyo-rejection-start = Something in you is not yours. Your body burns around it.
 wg-moyo-rejection-end = The burning around the foreign tissue fades.
+
+# The abyssal survival kit (Entities/Objects/Survival/survival_kit.yml).
+ent-WGBoxSurvivalMoyo = abyssal survival kit
+    .desc = A survival box packed for a Moyo. Water for the membrane, Deep-Blue for the body, a plasma ration for the core, and the standard flare gun and tools.
+    .suffix = Moyo
+
+# The Abyss wardrobe (Entities/Clothing/abyss.yml).
+ent-WGClothingOuterArmorAbyssScout = abyssal scout armour
+    .desc = Scout armour that trades protection for mobility, cut for a Moyo with a large open midriff for cooling. Other species will find it breezy. Do not get shot in this. Made in the Abyss.
 
 # Clothing cut for one species (WGSpeciesWearSystem).
 wg-species-wear-refused = That was cut for another body. It will not fit.

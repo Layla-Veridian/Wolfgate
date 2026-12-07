@@ -11,6 +11,7 @@ using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using NUnit.Framework;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 
 namespace Content.IntegrationTests.Tests._WG.Moyo;
 
@@ -110,6 +111,19 @@ public sealed class MoyoSurvivalKitTest : WolfmedGameTest
             var medkit = SEntMan.SpawnEntity(kit, map.GridCoords);
             var pack = SEntMan.SpawnEntity("WGDeepBluePack1", map.GridCoords);
             Assert.That(storage.CanInsert(medkit, pack, out var reason), $"A Deep-Blue pack does not go in a {kit}: {reason}");
+        });
+
+        // The client decides for itself before it asks the server, and it has none of the server-only components.
+        var client = Pair.Client;
+        await client.WaitAssertion(() =>
+        {
+            var entities = client.EntMan;
+            var medkit = entities.SpawnEntity(kit, MapCoordinates.Nullspace);
+            var pack = entities.SpawnEntity("WGDeepBluePack1", MapCoordinates.Nullspace);
+            Assert.That(entities.System<SharedStorageSystem>().CanInsert(medkit, pack, out var reason),
+                $"A client refuses a Deep-Blue pack in a {kit}: {reason}");
+            entities.DeleteEntity(medkit);
+            entities.DeleteEntity(pack);
         });
     }
 

@@ -171,16 +171,19 @@ public sealed class MoyoGlowTest : WolfmedGameTest
     private static void AssertTips(IEntityManager entMan, EntityUid doll, bool whole)
     {
         var sprites = entMan.System<SpriteSystem>();
-        var sprite = new Entity<SpriteComponent>(doll, entMan.GetComponent<SpriteComponent>(doll));
+        var sprite = entMan.GetComponent<SpriteComponent>(doll);
         ProtoId<ShaderPrototype>? unshaded = SpriteSystem.UnshadedId;
         var rest = whole ? unshaded : null;
+        // Every layer of both markings, so a shader on the wrong one cannot slip through.
         var expected = new Dictionary<string, ProtoId<ShaderPrototype>?>
         {
             ["WGMoyoAntennae-antennae"] = rest,
             ["WGMoyoAntennae-antennae_tips"] = unshaded,
             ["WGMoyoTail-tail_FRONT"] = rest,
-            ["WGMoyoTail-tail_inner_BEHIND"] = rest,
+            ["WGMoyoTail-tail_inner_FRONT"] = rest,
             ["WGMoyoTail-tail_tips_FRONT"] = unshaded,
+            ["WGMoyoTail-tail_BEHIND"] = rest,
+            ["WGMoyoTail-tail_inner_BEHIND"] = rest,
             ["WGMoyoTail-tail_tips_BEHIND"] = unshaded,
         };
 
@@ -188,13 +191,13 @@ public sealed class MoyoGlowTest : WolfmedGameTest
         {
             foreach (var (layer, shader) in expected)
             {
-                if (!sprites.LayerMapTryGet(sprite, layer, out var index, false))
+                if (!sprites.LayerMapTryGet((doll, sprite), layer, out var index, false))
                 {
                     Assert.Fail($"The doll has no {layer} layer.");
                     continue;
                 }
 
-                Assert.That(((SpriteComponent.Layer) sprite.Comp[index]).ShaderPrototype, Is.EqualTo(shader),
+                Assert.That(((SpriteComponent.Layer) sprite[index]).ShaderPrototype, Is.EqualTo(shader),
                     $"{layer} has the wrong shader, with the Glow switch {(whole ? "on" : "off")}.");
             }
         });

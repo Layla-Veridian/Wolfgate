@@ -48,8 +48,7 @@
 - type: entity
   parent: ClothingOuterArmorBase
   id: WGClothingOuterArmorAbyssScout
-  name: abyssal scout armour
-  description: Scout armour that trades protection for mobility, cut for a Moyo with a large open midriff for cooling. Other species will find it breezy. Do not get shot in this. Made in the Abyss.
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi

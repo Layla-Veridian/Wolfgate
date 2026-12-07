@@ -5,9 +5,7 @@
 - type: entity
   parent: BoxBaseSurvivalMono
   id: WGBoxSurvivalMoyo
-  name: abyssal survival kit
-  description: A survival box packed for a Moyo. Water for the membrane, Deep-Blue for the body, a plasma ration for the core, and the standard flare gun and tools.
-  suffix: Moyo
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
   components:
   - type: StorageFill
     contents:
