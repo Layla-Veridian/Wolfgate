@@ -208,6 +208,30 @@ ent-WGBoxSurvivalMoyo = abyssal survival kit
 ent-WGClothingOuterArmorAbyssScout = abyssal scout armour
     .desc = Scout armour that trades protection for mobility, cut for a Moyo with a large open midriff for cooling. Other species will find it breezy. Do not get shot in this. Made in the Abyss.
 
+# The art project's outfits (Entities/Clothing/outfits.yml), sold by the ClothesMate.
+ent-WGClothingUniformAbyssBasic = abyss basic bodysuit
+    .desc = A navy high-cut bodysuit with a cyan collar. Made in the Abyss.
+ent-WGClothingUniformAbyssCommoner = abyss commoner bodysuit
+    .desc = The basic bodysuit in black, with a violet collar. Made in the Abyss.
+ent-WGClothingUniformAbyssHolo = abyss holo suit
+    .desc = A white full-body suit with blue holo panels down the front and back. Made in the Abyss.
+ent-WGClothingUniformAbyssRoyal = abyss royal suit
+    .desc = A white full-body suit with a black centre panel and cyan trim. Made in the Abyss.
+ent-WGClothingUniformAbyssCartel = abyss cartel suit
+    .desc = A black full-body suit with violet trim and an open back. Made in the Abyss.
+ent-WGClothingUniformAbyssCartelRoyal = abyss cartel royal suit
+    .desc = A black suit with a wide violet belt and violet buttons, over white thigh-high legs. Made in the Abyss.
+ent-WGClothingUniformAbyssSailor = abyss sailor uniform
+    .desc = A white cropped top with a navy sailor collar and a red neckerchief, over a dark pleated skirt. Made in the Abyss.
+ent-WGClothingOuterAbyssRoyalGown = abyss royal gown
+    .desc = A black bodice over a long white skirt, with cyan lines running down to the hem. Made in the Abyss.
+ent-WGClothingOuterAbyssCartelOvercoat = abyss cartel overcoat
+    .desc = A black open coat with grey shoulder pads and a violet pattern down the front and across the back. Made in the Abyss.
+ent-WGClothingNeckAbyssHoodedCloak = abyss hooded cloak
+    .desc = A black cloak with a grey buckled collar band and a peaked hood. Made in the Abyss.
+ent-WGClothingHeadHatHoodAbyssCloak = abyss cloak hood
+    .desc = The peaked hood of an abyss cloak. It covers hair and antennae.
+
 # Clothing cut for one species (WGSpeciesWearSystem).
 wg-species-wear-refused = That was cut for another body. It will not fit.
 

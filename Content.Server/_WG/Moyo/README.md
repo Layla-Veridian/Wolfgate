@@ -59,6 +59,16 @@ groups in `_WG/RoundSetup/loadout_groups.yml`, copies of the jobs' outer groups 
 `Tools/_WG/Moyo/gen_moyo_icons.py` draws the module's alert and action icons, the
 Still Antennae toggle among them.
 
+Eleven more outfits come from the Moyo art project (Kiki, 2026-12-07; `Entities/Clothing/outfits.yml`): seven
+jumpsuits (basic and commoner bodysuits, holo, royal, cartel and cartel royal suits, sailor uniform), the royal gown
+and the cartel overcoat as outer clothing, and a hooded cloak for the neck whose hood toggles up as the stock hooded
+cloaks' do and hides hair and antennae. They are plain clothing for any species, with no armour, warmth or speed, and
+the ClothesMate sells them (a marked block in `clothesmate.yml`); they are not in the loadouts. The art is pixel art
+drawn with Claude and approved by Kiki, the cartel overcoat hand-drawn by Kiki, after the RimWorld mod "Moyo - From
+the Depth" by Nemonian (used with permission) and Kiki's reference images, CC-BY-SA-3.0.
+`Tools/_WG/Moyo/outfits_to_rsi.py` packs the art project's worn sheets into the RSIs and makes each icon from the
+south facing, since no icons were drawn; run it again when a sheet changes.
+
 Entry points: `WGMoyo` (species), `WGMobMoyo` (the mob, where every number sits), `WGDeepBlue` (the blood),
 `WGDeepBluePack` (the medic's pack for it), `WGMoyan` (the language), `WGOrganMoyoMacrochondria` and `WGOrganMoyoVent`
 (the two organs that matter). The mob
@@ -465,7 +475,9 @@ with the arm and comes back clear on the regrown one, fading in over a minute. `
 orange antenna tips and one with near-black tips and checks the torch's colour, brightness and hue, then speaks in
 Moyan (no pulse), in light (one pulse in the torch's colour, a second message held back by the cooldown, gone within a
 second) and whispers in light (the small pulse); on a client doll it checks every layer of the antennae and tail: only the tips are
-unshaded, and the whole of both once the Glow switch is on. `MoyoSurvivalKitTest` spawns a Moyo and a human as a Passenger and as
+unshaded, and the whole of both once the Glow switch is on. `MoyoOutfitsTest` checks that the ClothesMate
+sells each outfit, that each has a name, a description, its slot, an icon and four worn facings, and that the cloak
+worn on the neck puts its hood up. `MoyoSurvivalKitTest` spawns a Moyo and a human as a Passenger and as
 a Contractor, the plain and the hidden survival group, and checks the Moyo carries one kit packed as listed and the
 human none, then spawns both as prisoners and checks the Moyo's two bottles of water.
 
@@ -527,6 +539,7 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoGlowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoGlowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMembraneTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMembraneTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoOutfitsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoOutfitsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoPlayerSpawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoPlayerSpawnTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoRevivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoRevivalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoSpeciesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoSpeciesTest.cs)
@@ -548,6 +561,7 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 - [`Resources/Prototypes/_WG/Moyo/Damage/modifier_sets.yml`](../../../Resources/Prototypes/_WG/Moyo/Damage/modifier_sets.yml)
 - [`Resources/Prototypes/_WG/Moyo/Datasets/names.yml`](../../../Resources/Prototypes/_WG/Moyo/Datasets/names.yml)
 - [`Resources/Prototypes/_WG/Moyo/Entities/Clothing/abyss.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Clothing/abyss.yml)
+- [`Resources/Prototypes/_WG/Moyo/Entities/Clothing/outfits.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Clothing/outfits.yml)
 - [`Resources/Prototypes/_WG/Moyo/Entities/Effects/light_speech.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Effects/light_speech.yml)
 - [`Resources/Prototypes/_WG/Moyo/Entities/Effects/purge.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Effects/purge.yml)
 - [`Resources/Prototypes/_WG/Moyo/Entities/Food/meat.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Food/meat.yml)
@@ -577,10 +591,21 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 ### Textures
 
 - [`Resources/Textures/_WG/Moyo/Clothing/Hands/abyss_gloves.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Hands/abyss_gloves.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Head/cloak_hood.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Head/cloak_hood.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Neck/hooded_cloak.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Neck/hooded_cloak.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/cartel_overcoat.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/cartel_overcoat.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/royal_gown.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/royal_gown.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/Shoes/abyss_thighhighs.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Shoes/abyss_thighhighs.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/abyss_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/abyss_suit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/basic_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/basic_suit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/cartel_royal_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/cartel_royal_suit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/cartel_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/cartel_suit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/commoner_bodysuit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/commoner_bodysuit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/holo_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/holo_suit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/royal_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/royal_suit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/sailor_uniform.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/sailor_uniform.rsi/)
 - [`Resources/Textures/_WG/Moyo/Interface/Actions/antennae.rsi/`](../../../Resources/Textures/_WG/Moyo/Interface/Actions/antennae.rsi/)
 - [`Resources/Textures/_WG/Moyo/Interface/Actions/charge.rsi/`](../../../Resources/Textures/_WG/Moyo/Interface/Actions/charge.rsi/)
 - [`Resources/Textures/_WG/Moyo/Interface/Actions/purge.rsi/`](../../../Resources/Textures/_WG/Moyo/Interface/Actions/purge.rsi/)
@@ -606,6 +631,7 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 - [`Tools/_WG/Moyo/dmi_to_rsi.py`](../../../Tools/_WG/Moyo/dmi_to_rsi.py)
 - [`Tools/_WG/Moyo/gen_moyo_icons.py`](../../../Tools/_WG/Moyo/gen_moyo_icons.py)
 - [`Tools/_WG/Moyo/loadouts.py`](../../../Tools/_WG/Moyo/loadouts.py)
+- [`Tools/_WG/Moyo/outfits_to_rsi.py`](../../../Tools/_WG/Moyo/outfits_to_rsi.py)
 
 ## Non-modular edits
 
@@ -641,6 +667,7 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 - [`Resources/Prototypes/_NF/Loadouts/valet_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/valet_loadout_groups.yml): the Moyo wardrobe, for every species
 - [`Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/undershirt.yml`](../../../Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/undershirt.yml): a Moyo wears every undergarment a human can
 - [`Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/underwear.yml`](../../../Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/underwear.yml): a Moyo wears every undergarment a human can
+- [`Resources/Prototypes/Catalog/VendingMachines/Inventories/clothesmate.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/clothesmate.yml): the Moyo art project's Abyss outfits
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/medical.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/medical.yml): the Moyo's blood pack; a blood pack does nothing for one
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/wallmed.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/wallmed.yml): the Moyo's blood pack, beside the blood packs; a blood pack does nothing for one
 - [`Resources/Prototypes/Entities/Mobs/Customization/Markings/undergarments.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/undergarments.yml): a Moyo wears every undergarment a human can
