@@ -23,16 +23,13 @@ CREDIT = ("Moyo outfit for Wolfgate, pixel art by the Moyo SS14 art project (dra
 KIKI_CREDIT = ("Moyo outfit for Wolfgate, pixel art by Kiki for the Moyo SS14 art project. " + DESIGN +
                " Icon made from the worn sprite by Tools/_WG/Moyo/outfits_to_rsi.py")
 
-# name -> (folder under Clothing, equipped state)
+# name -> (folder under Clothing, equipped state). The holo suit, royal suit, cartel royal suit and royal gown wait for
+# another art pass, and the composite suit, cartel holo suit, royal overcoat and tribal wrap for approval.
 OUTFITS = {
     "basic_suit": ("Uniforms", "equipped-INNERCLOTHING"),
     "commoner_bodysuit": ("Uniforms", "equipped-INNERCLOTHING"),
-    "holo_suit": ("Uniforms", "equipped-INNERCLOTHING"),
-    "royal_suit": ("Uniforms", "equipped-INNERCLOTHING"),
     "cartel_suit": ("Uniforms", "equipped-INNERCLOTHING"),
-    "cartel_royal_suit": ("Uniforms", "equipped-INNERCLOTHING"),
     "sailor_uniform": ("Uniforms", "equipped-INNERCLOTHING"),
-    "royal_gown": ("OuterClothing", "equipped-OUTERCLOTHING"),
     "cartel_overcoat": ("OuterClothing", "equipped-OUTERCLOTHING"),
     "hooded_cloak": ("Neck", "equipped-NECK"),
     "cloak_hood": ("Head", "equipped-HELMET"),

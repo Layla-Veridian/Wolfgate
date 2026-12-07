@@ -21,39 +21,12 @@
 
 - type: entity
   parent: ClothingUniformBase
-  id: WGClothingUniformAbyssHolo
-  components:
-  - type: Sprite
-    sprite: _WG/Moyo/Clothing/Uniforms/holo_suit.rsi
-  - type: Clothing
-    sprite: _WG/Moyo/Clothing/Uniforms/holo_suit.rsi
-
-- type: entity
-  parent: ClothingUniformBase
-  id: WGClothingUniformAbyssRoyal
-  components:
-  - type: Sprite
-    sprite: _WG/Moyo/Clothing/Uniforms/royal_suit.rsi
-  - type: Clothing
-    sprite: _WG/Moyo/Clothing/Uniforms/royal_suit.rsi
-
-- type: entity
-  parent: ClothingUniformBase
   id: WGClothingUniformAbyssCartel
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/Uniforms/cartel_suit.rsi
   - type: Clothing
     sprite: _WG/Moyo/Clothing/Uniforms/cartel_suit.rsi
-
-- type: entity
-  parent: ClothingUniformBase
-  id: WGClothingUniformAbyssCartelRoyal
-  components:
-  - type: Sprite
-    sprite: _WG/Moyo/Clothing/Uniforms/cartel_royal_suit.rsi
-  - type: Clothing
-    sprite: _WG/Moyo/Clothing/Uniforms/cartel_royal_suit.rsi
 
 - type: entity
   parent: ClothingUniformBase
@@ -64,16 +37,7 @@
   - type: Clothing
     sprite: _WG/Moyo/Clothing/Uniforms/sailor_uniform.rsi
 
-# A gown has no pockets; the overcoat has a coat's.
-- type: entity
-  parent: ClothingOuterBase
-  id: WGClothingOuterAbyssRoyalGown
-  components:
-  - type: Sprite
-    sprite: _WG/Moyo/Clothing/OuterClothing/royal_gown.rsi
-  - type: Clothing
-    sprite: _WG/Moyo/Clothing/OuterClothing/royal_gown.rsi
-
+# The overcoat has a coat's pockets.
 - type: entity
   parent: ClothingOuterStorageBase
   id: WGClothingOuterAbyssCartelOvercoat

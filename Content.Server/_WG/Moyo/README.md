@@ -59,11 +59,12 @@ groups in `_WG/RoundSetup/loadout_groups.yml`, copies of the jobs' outer groups 
 `Tools/_WG/Moyo/gen_moyo_icons.py` draws the module's alert and action icons, the
 Still Antennae toggle among them.
 
-Eleven more outfits come from the Moyo art project (Kiki, 2026-12-07; `Entities/Clothing/outfits.yml`): seven
-jumpsuits (basic and commoner bodysuits, holo, royal, cartel and cartel royal suits, sailor uniform), the royal gown
-and the cartel overcoat as outer clothing, and a hooded cloak for the neck whose hood toggles up as the stock hooded
-cloaks' do and hides hair and antennae. They are plain clothing for any species, with no armour, warmth or speed, and
-the ClothesMate sells them (a marked block in `clothesmate.yml`); they are not in the loadouts. The art is pixel art
+Six more outfits come from the Moyo art project (Kiki, 2026-12-07; `Entities/Clothing/outfits.yml`): four
+jumpsuits (basic and commoner bodysuits, cartel suit, sailor uniform), the cartel overcoat as outer clothing, and a
+hooded cloak for the neck whose hood toggles up as the stock hooded cloaks' do and hides hair and antennae. They are
+plain clothing for any species, with no armour, warmth or speed, and the ClothesMate sells them (a marked block in
+`clothesmate.yml`); they are not in the loadouts. The holo suit, royal suit, cartel royal suit and royal gown were
+packed with them and taken out again the same day: they wait for another art pass. The art is pixel art
 drawn with Claude and approved by Kiki, the cartel overcoat hand-drawn by Kiki, after the RimWorld mod "Moyo - From
 the Depth" by Nemonian (used with permission) and Kiki's reference images, CC-BY-SA-3.0.
 `Tools/_WG/Moyo/outfits_to_rsi.py` packs the art project's worn sheets into the RSIs and makes each icon from the
@@ -596,15 +597,11 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 - [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/cartel_overcoat.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/cartel_overcoat.rsi/)
-- [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/royal_gown.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/royal_gown.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/Shoes/abyss_thighhighs.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Shoes/abyss_thighhighs.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/abyss_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/abyss_suit.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/basic_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/basic_suit.rsi/)
-- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/cartel_royal_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/cartel_royal_suit.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/cartel_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/cartel_suit.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/commoner_bodysuit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/commoner_bodysuit.rsi/)
-- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/holo_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/holo_suit.rsi/)
-- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/royal_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/royal_suit.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/sailor_uniform.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/sailor_uniform.rsi/)
 - [`Resources/Textures/_WG/Moyo/Interface/Actions/antennae.rsi/`](../../../Resources/Textures/_WG/Moyo/Interface/Actions/antennae.rsi/)
 - [`Resources/Textures/_WG/Moyo/Interface/Actions/charge.rsi/`](../../../Resources/Textures/_WG/Moyo/Interface/Actions/charge.rsi/)

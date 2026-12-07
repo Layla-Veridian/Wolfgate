@@ -706,12 +706,8 @@
     # WOLFGATE(Moyo) START: the Moyo art project's Abyss outfits
     WGClothingUniformAbyssBasic: 2
     WGClothingUniformAbyssCommoner: 2
-    WGClothingUniformAbyssHolo: 2
-    WGClothingUniformAbyssRoyal: 2
     WGClothingUniformAbyssCartel: 2
-    WGClothingUniformAbyssCartelRoyal: 2
     WGClothingUniformAbyssSailor: 2
-    WGClothingOuterAbyssRoyalGown: 2
     WGClothingOuterAbyssCartelOvercoat: 2
     WGClothingNeckAbyssHoodedCloak: 2
     # WOLFGATE END

@@ -31,12 +31,8 @@ public sealed class MoyoOutfitsTest : WolfmedGameTest
     {
         ("WGClothingUniformAbyssBasic", SlotFlags.INNERCLOTHING, "equipped-INNERCLOTHING"),
         ("WGClothingUniformAbyssCommoner", SlotFlags.INNERCLOTHING, "equipped-INNERCLOTHING"),
-        ("WGClothingUniformAbyssHolo", SlotFlags.INNERCLOTHING, "equipped-INNERCLOTHING"),
-        ("WGClothingUniformAbyssRoyal", SlotFlags.INNERCLOTHING, "equipped-INNERCLOTHING"),
         ("WGClothingUniformAbyssCartel", SlotFlags.INNERCLOTHING, "equipped-INNERCLOTHING"),
-        ("WGClothingUniformAbyssCartelRoyal", SlotFlags.INNERCLOTHING, "equipped-INNERCLOTHING"),
         ("WGClothingUniformAbyssSailor", SlotFlags.INNERCLOTHING, "equipped-INNERCLOTHING"),
-        ("WGClothingOuterAbyssRoyalGown", SlotFlags.OUTERCLOTHING, "equipped-OUTERCLOTHING"),
         ("WGClothingOuterAbyssCartelOvercoat", SlotFlags.OUTERCLOTHING, "equipped-OUTERCLOTHING"),
         (Cloak, SlotFlags.NECK, "equipped-NECK"),
         (Hood, SlotFlags.HEAD, "equipped-HELMET"),
