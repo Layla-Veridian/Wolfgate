@@ -583,6 +583,7 @@ whole of a probe of its heat, as in no suit.
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoFrailtyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoFrailtyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoGlowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoGlowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoHardsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoHardsuitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoLaminarBladeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoLaminarBladeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMembraneTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMembraneTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoOutfitsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoOutfitsTest.cs)
