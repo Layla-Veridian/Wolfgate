@@ -1,0 +1,139 @@
+using Content.Shared._WG.Psionics;
+
+namespace Content.Server._WG.Psionics.Kinesis;
+
+/// <summary>Grip: hold a loose object at the cursor, swing it, fling it. Bigger things as the psion goes deeper.</summary>
+public sealed partial class WGPsionicGrip : WGPsionicEffect
+{
+    /// <summary>The heaviest thing it holds at each primary depth, from depth 1, in kilograms.</summary>
+    [DataField]
+    public List<float> MaxMass = new() { 10f, 25f, 50f, 120f };
+
+    /// <summary>The primary depth at which it can hold a downed body.</summary>
+    [DataField]
+    public int BodyDepth = 4;
+
+    /// <summary>Holds drained each second while it is held.</summary>
+    [DataField]
+    public float Drain = 0.125f;
+
+    [DataField]
+    public float Range = 6f;
+
+    [DataField]
+    public float MaxSpeed = 12f;
+
+    [DataField]
+    public float ThrowThreshold = 4f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        return args.EntMan.System<WGPsionicKinesisSystem>().Grip(args, this);
+    }
+}
+
+/// <summary>Pull: yank one person to the psion's feet and knock them down.</summary>
+public sealed partial class WGPsionicPull : WGPsionicEffect
+{
+    [DataField]
+    public float Knockdown = 2f;
+
+    [DataField]
+    public float Speed = 12f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        return args.EntMan.System<WGPsionicKinesisSystem>().Pull(args, args.Seconds(Knockdown), Speed);
+    }
+}
+
+/// <summary>
+/// Wrest: on a person, the weapon in their hand comes to the psion's. On a spot, one weapon for each Hold spent
+/// beyond the second, from the armed people nearest it, thrown at the psion's feet.
+/// </summary>
+public sealed partial class WGPsionicWrest : WGPsionicEffect
+{
+    [DataField]
+    public float Radius = 4f;
+
+    /// <summary>A held melee weapon counts if it hits at least this hard. Guns always count.</summary>
+    [DataField]
+    public float MeleeMinimum = 8f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        return args.EntMan.System<WGPsionicKinesisSystem>().Wrest(args, Radius, MeleeMinimum);
+    }
+}
+
+/// <summary>Lift: one person raised off the floor, helpless, for as long as the psion holds them.</summary>
+public sealed partial class WGPsionicLift : WGPsionicEffect
+{
+    [DataField]
+    public float Seconds = 4f;
+
+    [DataField]
+    public float Range = 12f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        return args.EntMan.System<WGPsionicKinesisSystem>().Lift(args, args.Seconds(Seconds), Range);
+    }
+}
+
+/// <summary>Slam: the lifted person driven into the floor.</summary>
+public sealed partial class WGPsionicSlam : WGPsionicEffect
+{
+    [DataField]
+    public float Damage = 15f;
+
+    [DataField]
+    public float Knockdown = 4f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        return args.EntMan.System<WGPsionicKinesisSystem>().Slam(args, Damage, Knockdown);
+    }
+}
+
+/// <summary>Throw: the lifted person thrown at a spot.</summary>
+public sealed partial class WGPsionicThrow : WGPsionicEffect
+{
+    [DataField]
+    public float Speed = 12f;
+
+    /// <summary>The furthest they are thrown, in tiles.</summary>
+    [DataField]
+    public float Distance = 8f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        return args.EntMan.System<WGPsionicKinesisSystem>().Throw(args, Speed, Distance);
+    }
+}
+
+/// <summary>Crush: one person pinned flat, blunt damage climbing every second while the psion holds still.</summary>
+public sealed partial class WGPsionicCrush : WGPsionicEffect
+{
+    [DataField]
+    public float Seconds = 8f;
+
+    [DataField]
+    public float Range = 12f;
+
+    /// <summary>Blunt damage on the first second.</summary>
+    [DataField]
+    public float Start = 3f;
+
+    /// <summary>What each further second adds.</summary>
+    [DataField]
+    public float Step = 1f;
+
+    [DataField]
+    public float Max = 10f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        return args.EntMan.System<WGPsionicKinesisSystem>().Crush(args, this);
+    }
+}

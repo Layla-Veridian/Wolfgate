@@ -12,5 +12,39 @@ public sealed partial class WGPsionicLookingComponent : Component
 }
 
 /// <summary>Someone sunk in the Undertow: half out of the world, and seen only by psion eyes.</summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+public sealed partial class WGPsionicSunkComponent : Component
+{
+    /// <summary>The rim psion eyes see round the dark shape.</summary>
+    [DataField, AutoNetworkedField]
+    public Color Colour = WGPsionics.FleetBlue;
+
+    /// <summary>When they break the surface, once they have chosen to rise.</summary>
+    [ViewVariables]
+    public TimeSpan? RiseAt;
+
+    /// <summary>Whether they were on the ordinary layer before they sank.</summary>
+    [ViewVariables]
+    public bool HadNormal = true;
+
+    /// <summary>The collision layers taken off each fixture so shots pass through, given back on the way up.</summary>
+    [ViewVariables]
+    public Dictionary<string, int> Stripped = new();
+
+    [ViewVariables]
+    public bool AddedPressureImmunity;
+
+    /// <summary>Tiles walked since the last Hold paid for moving.</summary>
+    [ViewVariables]
+    public float Moved;
+
+    [ViewVariables]
+    public System.Numerics.Vector2 LastPosition;
+
+    [ViewVariables]
+    public EntityUid? LastMap;
+}
+
+/// <summary>The Deep's map. Its presence tells a client that whoever stands there hears nothing.</summary>
 [RegisterComponent, NetworkedComponent]
-public sealed partial class WGPsionicSunkComponent : Component;
+public sealed partial class WGPsionicDeepMapComponent : Component;

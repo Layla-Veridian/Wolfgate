@@ -82,6 +82,7 @@ namespace Content.Server.Database
         // WOLFGATE END
         public DbSet<WolfgateShipCommandPreset> WolfgateShipCommandPreset { get; set; } = null!; // WOLFGATE(ShipCommand): players' ship presets
         public DbSet<WolfgateNanoChatNumber> WolfgateNanoChatNumber { get; set; } = null!; // WOLFGATE(NanoChat): each character's number
+        public DbSet<WolfgatePsion> WolfgatePsion { get; set; } = null!; // WOLFGATE(Psionics): each saved character's psionics
         public DbSet<WolfgatePainting> WolfgatePainting { get; set; } = null!; // WOLFGATE(Paintings): the art catalogue
         public DbSet<WolfgateAdminObserver> WolfgateAdminObserver { get; set; } = null!; // WOLFGATE(AdminObserver): admins' observer settings
         // WOLFGATE(AHelpTickets) START: ahelp tickets and their messages, kept for good
@@ -667,6 +668,14 @@ namespace Content.Server.Database
             modelBuilder.Entity<WolfgateNanoChatNumber>()
                 .HasIndex(n => n.Number)
                 .IsUnique();
+            // WOLFGATE END
+
+            // WOLFGATE(Psionics) START: a character's psionics, gone with them
+            modelBuilder.Entity<WolfgatePsion>()
+                .HasOne(p => p.Profile)
+                .WithMany()
+                .HasForeignKey(p => p.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
             // WOLFGATE END
 
             // WOLFGATE(AdminObserver) START: one observer document per admin
@@ -2534,6 +2543,38 @@ namespace Content.Server.Database
         public Profile Profile { get; set; } = null!;
 
         public int Number { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(Psionics) START: the psion a character stays from round to round
+    /// <summary>A character's psionics: rank, disciplines, experience and Keystones.</summary>
+    public class WolfgatePsion
+    {
+        [Key, DatabaseGenerated(DatabaseGeneratedOption.None)]
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        public int Rank { get; set; }
+
+        /// <summary>The primary discipline's prototype ID.</summary>
+        [MaxLength(64)]
+        public string? Primary { get; set; }
+
+        /// <summary>The secondary discipline's prototype ID.</summary>
+        [MaxLength(64)]
+        public string? Secondary { get; set; }
+
+        public float Experience { get; set; }
+
+        /// <summary>The psion's colour as hex.</summary>
+        [Required, MaxLength(16)]
+        public string Colour { get; set; } = "";
+
+        /// <summary>Keystone power IDs, comma-separated.</summary>
+        [Required]
+        public string Keystones { get; set; } = "";
+
+        public bool UndercurrentBarred { get; set; }
     }
     // WOLFGATE END
 

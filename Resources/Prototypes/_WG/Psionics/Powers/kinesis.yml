@@ -1,0 +1,271 @@
+# Kinesis: the weight of the deep. Each power is a wgPsionicPower and the action that performs it; the work is done by
+# WGPsionicKinesisSystem.
+
+# Grip: a loose object held at the cursor, swung, flung. 1 Hold, then one every 8 s. Use it again or click to let go.
+- type: wgPsionicPower
+  id: WGPsionicGrip
+  name: wg-psionics-power-grip
+  description: wg-psionics-power-grip-desc
+  discipline: WGPsionicKinesis
+  depth: 1
+  cost: 1
+  order: 0
+  action: WGActionPsionicGrip
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: grip
+  effects:
+  - !type:WGPsionicGrip
+    maxMass: [ 10, 25, 50, 120 ]
+    bodyDepth: 4
+    drain: 0.125
+    range: 6
+    maxSpeed: 12
+    throwThreshold: 4
+
+- type: entity
+  id: WGActionPsionicGrip
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityWorldTargetAction
+    useDelay: 0.5
+    range: 6
+    itemIconStyle: NoItem
+    checkCanAccess: false
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: grip
+    iconOn:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: grip_on
+    event: !type:WGPsionicEntityWorldActionEvent
+      power: WGPsionicGrip
+
+# Pull: one person in sight yanked to the psion's feet and knocked down. Buckled, anchored or magbooted, they hold.
+- type: wgPsionicPower
+  id: WGPsionicPull
+  name: wg-psionics-power-pull
+  description: wg-psionics-power-pull-desc
+  discipline: WGPsionicKinesis
+  depth: 2
+  cost: 2
+  order: 1
+  action: WGActionPsionicPull
+  hostile: true
+  syntheticImmune: true
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: pull
+  effects:
+  - !type:WGPsionicPull
+    knockdown: 2
+    speed: 12
+
+- type: entity
+  id: WGActionPsionicPull
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 3
+    range: 8
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    checkCanAccess: false
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: pull
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicPull
+
+# Wrest: on a person, 3 Holds and their weapon comes to your hand. On a spot, every Hold you carry, and one weapon is
+# torn away for each Hold past the second from the armed people nearest it. A weapon is a held gun, or a held melee
+# weapon that hits for 8 or more.
+- type: wgPsionicPower
+  id: WGPsionicWrest
+  name: wg-psionics-power-wrest
+  description: wg-psionics-power-wrest-desc
+  discipline: WGPsionicKinesis
+  depth: 3
+  cost: 3
+  spendsAllOnSpot: true
+  order: 2
+  action: WGActionPsionicWrest
+  hostile: true
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: wrest
+  effects:
+  - !type:WGPsionicWrest
+    radius: 4
+    meleeMinimum: 8
+
+- type: entity
+  id: WGActionPsionicWrest
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityWorldTargetAction
+    useDelay: 4
+    range: 10
+    itemIconStyle: NoItem
+    checkCanAccess: false
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: wrest
+    event: !type:WGPsionicEntityWorldActionEvent
+      power: WGPsionicWrest
+
+# Lift: one person off the floor for 4 s, helpless. A hit on the psion drops them.
+- type: wgPsionicPower
+  id: WGPsionicLift
+  name: wg-psionics-power-lift
+  description: wg-psionics-power-lift-desc
+  discipline: WGPsionicKinesis
+  depth: 3
+  cost: 3
+  order: 3
+  action: WGActionPsionicLift
+  hostile: true
+  chromeResists: true
+  syntheticImmune: true
+  needsMind: true
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: lift
+  effects:
+  - !type:WGPsionicLift
+    seconds: 4
+    range: 12
+
+- type: entity
+  id: WGActionPsionicLift
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 4
+    range: 10
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    checkCanAccess: false
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: lift
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicLift
+
+# Slam, a mode of Lift: the lifted person into the floor. 15 Blunt and 4 s down.
+- type: wgPsionicPower
+  id: WGPsionicSlam
+  name: wg-psionics-power-slam
+  description: wg-psionics-power-slam-desc
+  discipline: WGPsionicKinesis
+  parent: WGPsionicLift
+  depth: 3
+  cost: 1
+  order: 4
+  action: WGActionPsionicSlam
+  hostile: true
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: slam
+  effects:
+  - !type:WGPsionicSlam
+    damage: 15
+    knockdown: 4
+
+- type: entity
+  id: WGActionPsionicSlam
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: slam
+    event: !type:WGPsionicInstantActionEvent
+      power: WGPsionicSlam
+
+# Throw, a mode of Lift: the lifted person thrown at a spot, up to 8 tiles.
+- type: wgPsionicPower
+  id: WGPsionicThrow
+  name: wg-psionics-power-throw
+  description: wg-psionics-power-throw-desc
+  discipline: WGPsionicKinesis
+  parent: WGPsionicLift
+  depth: 3
+  cost: 1
+  order: 5
+  action: WGActionPsionicThrow
+  hostile: true
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: throw
+  effects:
+  - !type:WGPsionicThrow
+    speed: 12
+    distance: 8
+
+- type: entity
+  id: WGActionPsionicThrow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 1
+    range: 12
+    itemIconStyle: NoItem
+    checkCanAccess: false
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: throw
+    event: !type:WGPsionicWorldActionEvent
+      power: WGPsionicThrow
+
+# Crush: one person pinned flat for up to 8 s while the psion stands still and keeps them in sight. Blunt climbs
+# 3, 4, 5... to 10 a second: 52 over the full eight, a beating rather than an execution. Any hit on the psion ends it.
+- type: wgPsionicPower
+  id: WGPsionicCrush
+  name: wg-psionics-power-crush
+  description: wg-psionics-power-crush-desc
+  discipline: WGPsionicKinesis
+  depth: 4
+  cost: 6
+  order: 6
+  tell: Capstone
+  action: WGActionPsionicCrush
+  hostile: true
+  chromeResists: true
+  syntheticImmune: true
+  needsMind: true
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: crush
+  effects:
+  - !type:WGPsionicCrush
+    seconds: 8
+    range: 12
+    start: 3
+    step: 1
+    max: 10
+
+- type: entity
+  id: WGActionPsionicCrush
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 10
+    range: 10
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    checkCanAccess: false
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: crush
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicCrush
