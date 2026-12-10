@@ -21,9 +21,11 @@ ACROSS = 2
 UP = 3
 SUPER = 4
 
+# The floor is lit only by the Deep's own dim light, which takes most of this away again: the seams are drawn
+# brighter than they are meant to look.
 BASE = (9, 11, 16)
-SEAM = (30, 48, 72)
-CORE = (52, 86, 128)
+SEAM = (34, 56, 88)
+CORE = (110, 170, 235)
 
 # Lattice space: hexes of radius 1, pointy side up, squeezed so one repeat is ACROSS by UP tiles.
 SQUEEZE = math.sqrt(3) / ACROSS
@@ -56,7 +58,7 @@ def shade(x: float, y: float, grain: float) -> tuple[int, int, int]:
     core = max(0.0, 1.0 - d / 0.035)
     colour = [BASE[i] + grain for i in range(3)]
     colour = [colour[i] + (SEAM[i] - colour[i]) * seam * 0.6 for i in range(3)]
-    colour = [colour[i] + (CORE[i] - colour[i]) * core * 0.5 for i in range(3)]
+    colour = [colour[i] + (CORE[i] - colour[i]) * core * 0.75 for i in range(3)]
     return tuple(max(0, min(255, round(c))) for c in colour)
 
 

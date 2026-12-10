@@ -4,10 +4,13 @@ using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Noise;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Undertow;
+using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
+using Content.Shared._Crescent.SpaceBiomes;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Undertow;
 using Content.Shared.Damage.Components;
+using Content.Shared.Light.Components;
 using Content.Shared.Physics;
 using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
@@ -199,6 +202,7 @@ public sealed class WGPsionicUndertowTest
         var entMan = server.EntMan;
         var deep = server.System<WGPsionicDeepSystem>();
         var transforms = server.System<SharedTransformSystem>();
+        var atmos = server.System<AtmosphereSystem>();
         var mob = EntityUid.Invalid;
         var other = EntityUid.Invalid;
         var from = EntityCoordinates.Invalid;
@@ -217,6 +221,14 @@ public sealed class WGPsionicUndertowTest
             Assert.That(entMan.HasComponent<WGPsionicDeepMapComponent>(xform.MapUid), "the Deep's map isn't marked for clients.");
             Assert.That(xform.GridUid, Is.Not.EqualTo(entMan.GetComponent<TransformComponent>(other).GridUid), "two exiles share an island.");
             Assert.That((transforms.GetWorldPosition(mob) - transforms.GetWorldPosition(other)).Length(), Is.GreaterThan(100f));
+
+            // The place itself: lit, named, and harmless from the first moment.
+            var island = xform.GridUid!.Value;
+            Assert.That(entMan.HasComponent<ImplicitRoofComponent>(island), Is.False, "the island has a roof, which keeps the Deep's light off its floor.");
+            Assert.That(server.ProtoMan.HasIndex(WGPsionicDeepMapComponent.Biome), "the Deep's biome is missing.");
+            Assert.That(entMan.TryGetComponent<SpaceBiomeSourceComponent>(island, out var source) && source.Id == WGPsionicDeepMapComponent.Biome,
+                "the island doesn't name the Deep.");
+            Assert.That(entMan.HasComponent<PressureImmunityComponent>(mob), "a new arrival isn't kept from the island's first airless moment.");
         });
 
         await pair.RunTicksSync((int) (server.Timing.TickRate * 3f));
@@ -227,7 +239,9 @@ public sealed class WGPsionicUndertowTest
             Assert.That(xform.ParentUid, Is.EqualTo(from.EntityId), "they came back somewhere else.");
             Assert.That((xform.LocalPosition - from.Position).Length(), Is.LessThan(0.01f), "they came back somewhere else.");
             Assert.That(entMan.HasComponent<KnockedDownComponent>(mob), "they came back on their feet.");
+            Assert.That(entMan.HasComponent<PressureImmunityComponent>(mob), Is.False, "what the Deep lent them wasn't taken back.");
             Assert.That(deep.IsInDeep(other), "the other came back early.");
+            Assert.That(atmos.GetContainingMixture(other)?.Pressure ?? 0f, Is.GreaterThan(90f), "the island has no air.");
             deep.Recall(other);
             Assert.That(entMan.GetComponent<TransformComponent>(other).MapID, Is.EqualTo(map.MapId), "Recall didn't bring them home.");
             entMan.DeleteEntity(mob);

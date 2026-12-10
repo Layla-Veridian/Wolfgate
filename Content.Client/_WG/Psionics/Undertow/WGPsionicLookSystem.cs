@@ -1,3 +1,4 @@
+using Content.Client._Crescent.SpaceBiomes;
 using Content.Client._WG.Noise;
 using Content.Shared._WG.Psionics.Undertow;
 using Content.Shared.CCVar;
@@ -62,6 +63,7 @@ public sealed partial class WGPsionicLookSystem : EntitySystem
         SubscribeLocalEvent<WGPsionicSunkComponent, ComponentStartup>(OnSunkStartup);
         SubscribeLocalEvent<WGPsionicSunkComponent, AfterAutoHandleStateEvent>(OnSunkState);
         SubscribeLocalEvent<WGPsionicSunkComponent, ComponentShutdown>(OnSunkShutdown);
+        SubscribeLocalEvent<SpaceBiomeSwapMessage>(OnBiome, after: new[] { typeof(SpaceTextDisplaySystem) });
         _look = new WGPsionicLookOverlay(this);
         _deep = new WGPsionicDeepOverlay();
         Subs.CVar(_cfg, CCVars.ReducedMotion, reduced =>
@@ -102,6 +104,19 @@ public sealed partial class WGPsionicLookSystem : EntitySystem
 
         if (Ripples.Count > 128)
             Ripples.RemoveRange(0, Ripples.Count - 128);
+    }
+
+    /// <summary>The Deep's biome holds Fluent keys, which the banner would show as they are: it is given the words instead.</summary>
+    private void OnBiome(ref SpaceBiomeSwapMessage ev)
+    {
+        if (ev.Id != WGPsionicDeepMapComponent.Biome || !_overlays.TryGetOverlay<SpaceBiomeTextOverlay>(out var banner))
+            return;
+
+        var biome = _proto.Index(ev.Id);
+        banner.Text = Loc.GetString(biome.Name);
+        banner.TextDescription = Loc.GetString(biome.Description);
+        banner.CharInterval = TimeSpan.FromSeconds(2f / banner.Text.Length);
+        banner.CharIntervalDescription = TimeSpan.FromSeconds(2f / banner.TextDescription.Length);
     }
 
     private void OnSunkStartup(Entity<WGPsionicSunkComponent> ent, ref ComponentStartup args)

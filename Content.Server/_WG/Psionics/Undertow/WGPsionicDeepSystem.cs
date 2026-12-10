@@ -3,11 +3,13 @@ using Content.Server._Mono.Cleanup;
 using Content.Server._WG.CodaSites;
 using Content.Server._WG.Psionics.Hooks;
 using Content.Server.Atmos.Components;
+using Content.Shared._Crescent.SpaceBiomes;
 using Content.Shared._WG.Psionics.Undertow;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.Gravity;
+using Content.Shared.Light.Components;
 using Content.Shared.Maps;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
@@ -46,6 +48,12 @@ public sealed partial class WGPsionicDeepSystem : EntitySystem
 
     private const string Edge = "WGPsionicDeepEdge";
 
+    /// <summary>
+    /// The Deep's light, in linear light as the map wants it: dim and cold, enough to see your own hands and the
+    /// hexes underfoot.
+    /// </summary>
+    private static readonly Color Light = new(0.34f, 0.42f, 0.55f);
+
     /// <summary>Tiles across one island, its invisible rim included.</summary>
     private const int Island = 13;
 
@@ -65,6 +73,7 @@ public sealed partial class WGPsionicDeepSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<WGPsionicExileComponent, ComponentShutdown>(OnExileShutdown);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
         {
             _deepMap = null;
@@ -72,6 +81,19 @@ public sealed partial class WGPsionicDeepSystem : EntitySystem
             _islands.Clear();
             _used.Clear();
         });
+    }
+
+    /// <summary>However they leave the Deep, what it lent them goes back.</summary>
+    private void OnExileShutdown(Entity<WGPsionicExileComponent> ent, ref ComponentShutdown args)
+    {
+        if (!ent.Comp.LentPressureImmunity || TerminatingOrDeleted(ent))
+            return;
+
+        // Sunk on the way out, they keep it until they rise.
+        if (TryComp<WGPsionicSunkComponent>(ent, out var sunk))
+            sunk.AddedPressureImmunity = true;
+        else
+            RemComp<PressureImmunityComponent>(ent);
     }
 
     /// <summary>The Deep's map, once it has been made this round.</summary>
@@ -130,6 +152,13 @@ public sealed partial class WGPsionicDeepSystem : EntitySystem
         exile.Until = _timing.CurTime + time;
         exile.Slot = slot;
         exile.HadPlayer = HasComp<ActorComponent>(who);
+
+        // Nothing in the Deep harms a body, not even the moment before a new island's air has settled.
+        if (!HasComp<PressureImmunityComponent>(who))
+        {
+            AddComp<PressureImmunityComponent>(who);
+            exile.LentPressureImmunity = true;
+        }
 
         _transform.SetCoordinates(who, new EntityCoordinates(island, new Vector2(Island / 2f, Island / 2f)));
         _popup.PopupEntity(Loc.GetString("wg-psionics-deep-arrive"), who, who, PopupType.LargeCaution);
@@ -234,8 +263,7 @@ public sealed partial class WGPsionicDeepSystem : EntitySystem
         var mapUid = _map.CreateMap(out var mapId);
         _meta.SetEntityName(mapUid, Loc.GetString("wg-psionics-deep-name"));
         EnsureComp<WGPsionicDeepMapComponent>(mapUid);
-        // No light at all, only enough to see your own hands and the hexes underfoot.
-        _map.SetAmbientLight(mapId, Color.FromHex("#2a3546"));
+        _map.SetAmbientLight(mapId, Light);
         _deepMap = mapUid;
         _deepMapId = mapId;
         _islands.Clear();
@@ -266,6 +294,9 @@ public sealed partial class WGPsionicDeepSystem : EntitySystem
 
         _map.SetTiles(grid, gridEnt.Comp, tiles);
 
+        // Every new grid is given a roof, and a roof keeps the map's light off its floor: the Deep would be black.
+        RemComp<ImplicitRoofComponent>(grid);
+
         // Something to stand on, air that does no harm, and it is never tidied away.
         var gravity = EnsureComp<GravityComponent>(grid);
         gravity.Enabled = true;
@@ -275,7 +306,16 @@ public sealed partial class WGPsionicDeepSystem : EntitySystem
         var air = EnsureComp<WGFixedAtmosphereComponent>(grid);
         air.Pressure = 101.3f;
         air.Temperature = 293.15f;
+        // A new grid has no air to set until atmos has looked at it, so the first fill is tried again soon.
+        air.Interval = TimeSpan.FromSeconds(1);
         EnsureComp<CleanupImmuneComponent>(grid);
+
+        // Without a name of its own the place would be announced as uncharted space.
+        var biome = EnsureComp<SpaceBiomeSourceComponent>(grid);
+        biome.Id = WGPsionicDeepMapComponent.Biome;
+        biome.SwapDistance = null;
+        biome.Priority = 100f;
+        Dirty(grid, biome);
 
         for (var x = 0; x < Island; x++)
         {
@@ -311,6 +351,10 @@ public sealed partial class WGPsionicExileComponent : Component
     /// <summary>Whether a player was in the body when it was sent; if they leave it, it comes home.</summary>
     [ViewVariables]
     public bool HadPlayer;
+
+    /// <summary>Whether the Deep made them proof against pressure, to take back when they leave.</summary>
+    [ViewVariables]
+    public bool LentPressureImmunity;
 }
 
 /// <summary>Raised on someone who has just come back from the Deep.</summary>

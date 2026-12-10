@@ -1019,6 +1019,10 @@ earlier one differ, the code follows this one. The module README lists every fil
   artifact effect that plays the capstone silence and leaves each minded person within four tiles latent on a 15%
   chance. None takes a synthetic or a body with powered implants. Whichever way someone wakes, a storyteller's
   included, they are told once, in one line.
+- **The Deep** is one map made the first time it is needed. Each person held there has an island of their own,
+  thirteen tiles across and five hundred tiles from the next, under a dim cold light with air that harms nobody. An
+  island has no roof, since a roof keeps a map's light off the floor below it. Its air is set a second after it is
+  made, so whoever arrives is kept from the vacuum for as long as they stay. The banner on arrival names the place.
 - **`wg_psion deep`** sends anyone to the Deep for a while, psion or not, for storytellers.
 
 ### Known limits

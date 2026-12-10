@@ -93,8 +93,8 @@ public sealed class WGPsionicWheelSystem : EntitySystem
         if (!IsOpen || _timing.RealTime - _pressedAt < HoldTime)
             return;
 
-        // Let go where it opened, the pointer is still on the centre: that is a tap held too long, not a choice.
-        if (_popup?.HoveredCell is { Power: not null } cell && (cell.Ring != WGPsionicWheelRing.Centre || _popup.Wandered))
+        // Let go where it opened, without the pointer having moved to a cell: that is a tap held too long, not a choice.
+        if (_popup?.HoveredCell is { Power: not null } cell && _popup.Wandered)
             Choose(cell);
         else
             Close();

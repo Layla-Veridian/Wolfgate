@@ -28,5 +28,7 @@ void fragment() {
     // The rim is any pixel on either side of the shape's edge.
     highp float edge = clamp(most - least, 0.0, 1.0);
     highp vec4 dark = vec4(0.02, 0.03, 0.05, own.a * 0.85);
-    COLOR = mix(dark, vec4(rim.rgb, 0.9 * most), edge);
+    highp vec4 shape = mix(dark, vec4(rim.rgb, 0.9 * most), edge);
+    // Nothing where there is no shape: colour left on a clear pixel shows as a pale box round the sprite.
+    COLOR = vec4(shape.rgb * shape.a, shape.a);
 }

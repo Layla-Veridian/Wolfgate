@@ -20,6 +20,9 @@ public sealed class WGPsionicWheelPopup : Popup
     private static readonly Color Panel = Color.FromHex("#05080dE6");
     private static readonly Color Muted = Color.FromHex("#8a9bb0");
 
+    /// <summary>A pointer within this of where the wheel opened has not moved.</summary>
+    private const float Slack = 10f;
+
     private readonly WGPsionicWheelSystem _system;
     private readonly WGPsionicWheelView _view = new();
     private readonly WGPsionicWheelCanvas _canvas;
@@ -35,9 +38,18 @@ public sealed class WGPsionicWheelPopup : Popup
     private readonly PanelContainer _panel;
     private WGPsionicWheelCell? _shown;
     private string _shownKey = string.Empty;
+    private Vector2 _openedAt;
+    private bool _wandered;
 
-    /// <summary>The pointer has left the centre since the wheel opened.</summary>
-    public bool Wandered { get; private set; }
+    /// <summary>Whether the pointer has moved onto a cell off the centre since the wheel opened.</summary>
+    public bool Wandered
+    {
+        get
+        {
+            Track();
+            return _wandered;
+        }
+    }
 
     /// <summary>The cell under the pointer, if any.</summary>
     public WGPsionicWheelCell? HoveredCell => _canvas.Hovered;
@@ -79,8 +91,9 @@ public sealed class WGPsionicWheelPopup : Popup
         };
 
         var width = _canvas.MinSize.X;
-        _name = new Label { HorizontalAlignment = HAlignment.Center, FontColorOverride = WGPsionics.FleetBlue };
-        _cost = new Label { HorizontalAlignment = HAlignment.Center, FontColorOverride = Muted };
+        // Empty, not unset: an unset label has no height, and the readout must not change size.
+        _name = new Label { Text = string.Empty, HorizontalAlignment = HAlignment.Center, FontColorOverride = WGPsionics.FleetBlue };
+        _cost = new Label { Text = string.Empty, HorizontalAlignment = HAlignment.Center, FontColorOverride = Muted };
         _description = new RichTextLabel { HorizontalAlignment = HAlignment.Center, MaxWidth = width };
         _strip = new Label { HorizontalAlignment = HAlignment.Center, FontColorOverride = Muted, Margin = new Thickness(0, 4, 0, 0) };
         _settings = new WGPsionicWheelSettings(system) { Visible = false, MaxWidth = width };
@@ -111,12 +124,14 @@ public sealed class WGPsionicWheelPopup : Popup
             root.ModalRoot.AddChild(this);
         }
 
-        Wandered = false;
+        _wandered = false;
+        _openedAt = UserInterfaceManager.MousePositionScaled.Position;
         _shown = null;
         _shownKey = string.Empty;
         _settingsButton.Pressed = false;
         _settings.Visible = false;
         Refresh();
+        ReserveReadout();
         _panel.Measure(new Vector2(float.PositiveInfinity, float.PositiveInfinity));
 
         var size = _panel.DesiredSize;
@@ -133,11 +148,46 @@ public sealed class WGPsionicWheelPopup : Popup
             return;
 
         Refresh();
-        if (_canvas.Hovered is { Ring: not WGPsionicWheelRing.Centre })
-            Wandered = true;
-
+        Track();
         UpdateReadout(_canvas.Hovered);
         _settings.Update(_view);
+    }
+
+    /// <summary>
+    /// A wheel pushed in from the screen's edge opens with the pointer off its centre: only a pointer that has moved
+    /// has wandered.
+    /// </summary>
+    private void Track()
+    {
+        if (_canvas.Hovered is { Ring: not WGPsionicWheelRing.Centre }
+            && (UserInterfaceManager.MousePositionScaled.Position - _openedAt).LengthSquared() > Slack * Slack)
+            _wandered = true;
+    }
+
+    /// <summary>
+    /// Keeps the readout as tall as the psion's longest description. A wheel that grew with the text would, at the
+    /// foot of the screen, slide under the pointer as it crossed from one cell to the next.
+    /// </summary>
+    private void ReserveReadout()
+    {
+        _description.MinHeight = 0f;
+        var tallest = 0f;
+        if (_view.Psion is { } psion)
+        {
+            var room = new Vector2(_canvas.MinSize.X, float.PositiveInfinity);
+            foreach (var id in psion.Powers)
+            {
+                if (!_proto.TryIndex(id, out var power))
+                    continue;
+
+                _description.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString(power.Description)));
+                _description.Measure(room);
+                tallest = Math.Max(tallest, _description.DesiredSize.Y);
+            }
+        }
+
+        _description.SetMessage(FormattedMessage.FromUnformatted(string.Empty));
+        _description.MinHeight = tallest;
     }
 
     private void Refresh()

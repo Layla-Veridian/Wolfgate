@@ -1,4 +1,6 @@
+using Content.Shared._Crescent.SpaceBiomes;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.Psionics.Undertow;
 
@@ -47,4 +49,8 @@ public sealed partial class WGPsionicSunkComponent : Component
 
 /// <summary>The Deep's map. Its presence tells a client that whoever stands there hears nothing.</summary>
 [RegisterComponent, NetworkedComponent]
-public sealed partial class WGPsionicDeepMapComponent : Component;
+public sealed partial class WGPsionicDeepMapComponent : Component
+{
+    /// <summary>What the arrival banner names the place, in place of uncharted space.</summary>
+    public static readonly ProtoId<SpaceBiomePrototype> Biome = "WGBiomePsionicDeep";
+}

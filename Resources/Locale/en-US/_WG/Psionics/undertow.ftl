@@ -18,6 +18,8 @@ wg-psionics-undertow-thrown-up = The noise throws you up out of the water.
 wg-psionics-undertow-spent = You have nothing left to hold you under.
 
 wg-psionics-deep-name = the Deep
+wg-psionics-deep-banner = The Deep
+wg-psionics-deep-banner-desc = Below the Undertow. Nothing carries here.
 wg-psionics-deep-arrive = You are somewhere very deep. There is no sound at all.
 wg-psionics-deep-return = The world comes back all at once.
 tiles-wg-psionics-deep-floor = deep floor
