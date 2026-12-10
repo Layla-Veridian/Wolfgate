@@ -30,6 +30,120 @@
     },
     {
       "name": "sink_on"
+    },
+    {
+      "name": "hush"
+    },
+    {
+      "name": "stillwater"
+    },
+    {
+      "name": "severance"
+    },
+    {
+      "name": "dead_air"
+    },
+    {
+      "name": "snuff"
+    },
+    {
+      "name": "jam"
+    },
+    {
+      "name": "blackout"
+    },
+    {
+      "name": "dead_ship"
+    },
+    {
+      "name": "dead_calm"
+    },
+    {
+      "name": "catch"
+    },
+    {
+      "name": "barrier"
+    },
+    {
+      "name": "barrier_on"
+    },
+    {
+      "name": "hold"
+    },
+    {
+      "name": "stop"
+    },
+    {
+      "name": "return"
+    },
+    {
+      "name": "grip"
+    },
+    {
+      "name": "grip_on"
+    },
+    {
+      "name": "pull"
+    },
+    {
+      "name": "wrest"
+    },
+    {
+      "name": "lift"
+    },
+    {
+      "name": "slam"
+    },
+    {
+      "name": "throw"
+    },
+    {
+      "name": "crush"
+    },
+    {
+      "name": "blink"
+    },
+    {
+      "name": "entangle"
+    },
+    {
+      "name": "entangle_on"
+    },
+    {
+      "name": "swap"
+    },
+    {
+      "name": "exile"
+    },
+    {
+      "name": "seam"
+    },
+    {
+      "name": "gate"
+    },
+    {
+      "name": "recall"
+    },
+    {
+      "name": "read"
+    },
+    {
+      "name": "read_on"
+    },
+    {
+      "name": "unobserved"
+    },
+    {
+      "name": "dread"
+    },
+    {
+      "name": "summon"
+    },
+    {
+      "name": "lance"
+    },
+    {
+      "name": "lance_on"
     }
   ]
 }

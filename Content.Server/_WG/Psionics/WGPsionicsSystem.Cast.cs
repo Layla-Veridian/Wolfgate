@@ -73,8 +73,8 @@ public sealed partial class WGPsionicsSystem
         if (_bodies.CannotAct(user))
             return false;
 
-        var attempt = new WGPsionicCastAttemptEvent(power, target);
-        RaiseLocalEvent(user, ref attempt);
+        var attempt = new WGPsionicCastAttemptEvent(user, power, target);
+        RaiseLocalEvent(user, ref attempt, true);
         if (attempt.Cancelled)
             return Refuse(user, attempt.Reason ?? "wg-psionics-nothing-to-hold");
 
@@ -118,7 +118,7 @@ public sealed partial class WGPsionicsSystem
         for (var i = 0; i < power.Effects.Count; i++)
         {
             if (!power.Effects[i].Cast(cast) && i == 0)
-                return Refuse(user, "wg-psionics-nothing-to-hold");
+                return RefuseText(user, cast.Refusal ?? Loc.GetString("wg-psionics-nothing-to-hold"));
         }
 
         psion.Holds = holds;
@@ -142,8 +142,8 @@ public sealed partial class WGPsionicsSystem
                 $"{ToPrettyString(user):player} used {power.ID} on {(target is { } t ? ToPrettyString(t) : "a spot")} at {_transform.GetMapCoordinates(user)} for {cost} Holds, {borrowed} of them borrowed");
         }
 
-        var used = new WGPsionicPowerUsedEvent(power, target, cost, borrowed);
-        RaiseLocalEvent(user, ref used);
+        var used = new WGPsionicPowerUsedEvent(user, power, target, cast.Coords, cost, borrowed);
+        RaiseLocalEvent(user, ref used, true);
         UpdateAlert(ent);
         Dirty(ent);
         return true;
@@ -193,15 +193,17 @@ public sealed partial class WGPsionicsSystem
     /// <summary>How loud it is for a psion, after anything in the module that makes a quiet or a din round them.</summary>
     public WGPsionicListenEvent Listen(EntityUid uid)
     {
-        var ev = new WGPsionicListenEvent(_noise.LoudnessFor(uid) + DefconNoise());
-        RaiseLocalEvent(uid, ref ev);
+        var ev = new WGPsionicListenEvent(uid, _noise.LoudnessFor(uid) + DefconNoise());
+        RaiseLocalEvent(uid, ref ev, true);
         return ev;
     }
 }
 
-/// <summary>Raised on a psion before a power is used. Anything in the module that forbids it cancels here.</summary>
+/// <summary>
+/// Raised on a psion, and broadcast, before a power is used. Anything in the module that forbids it cancels here.
+/// </summary>
 [ByRefEvent]
-public record struct WGPsionicCastAttemptEvent(WGPsionicPowerPrototype Power, EntityUid? Target)
+public record struct WGPsionicCastAttemptEvent(EntityUid Psion, WGPsionicPowerPrototype Power, EntityUid? Target)
 {
     public bool Cancelled;
 
@@ -215,16 +217,23 @@ public record struct WGPsionicCastAttemptEvent(WGPsionicPowerPrototype Power, En
     }
 }
 
-/// <summary>Raised on a psion after a power went through.</summary>
+/// <summary>Raised on a psion, and broadcast, after a power went through.</summary>
 [ByRefEvent]
-public readonly record struct WGPsionicPowerUsedEvent(WGPsionicPowerPrototype Power, EntityUid? Target, int Cost, int Borrowed);
+public readonly record struct WGPsionicPowerUsedEvent(
+    EntityUid Psion,
+    WGPsionicPowerPrototype Power,
+    EntityUid? Target,
+    EntityCoordinates Coords,
+    int Cost,
+    int Borrowed);
 
 /// <summary>
-/// Raised on a psion to ask how loud it is for them. A part of the module that makes them a quiet (sunk, inside a
-/// silence) lowers <see cref="Loudness"/> and raises <see cref="Multiplier"/>; a dampener sets <see cref="Dampened"/>.
+/// Raised on a psion, and broadcast, to ask how loud it is for them. A part of the module that makes them a quiet
+/// (sunk, inside a silence) lowers <see cref="Loudness"/> and raises <see cref="Multiplier"/>; a dampener sets
+/// <see cref="Dampened"/>.
 /// </summary>
 [ByRefEvent]
-public record struct WGPsionicListenEvent(float Loudness)
+public record struct WGPsionicListenEvent(EntityUid Psion, float Loudness)
 {
     /// <summary>How much faster than usual they draw.</summary>
     public float Multiplier = 1f;

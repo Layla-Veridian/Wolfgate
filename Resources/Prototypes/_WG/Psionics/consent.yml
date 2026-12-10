@@ -1,0 +1,30 @@
+# Psionic consent. The Undercurrent set sits together straight after the Adult content block in the Consent tab; the
+# gentle half needs nothing else, the thoughts, urges and touch need Adult content for both people. Psionic horror lets
+# a player opt out of Dread and Exile. Names and descriptions are overridden from Fluent (consent-<id>).
+- type: consentToggle
+  id: WGPsionicUndercurrent
+  name: Psions may reach me
+  description: Lets psions use the gentle half of the Undercurrent on you. Nothing takes control of your character, and you can shake it off at any time.
+  sortKey: 0-psionic-0
+
+- type: consentToggle
+  id: WGPsionicAskFirst
+  name: Ask me before a new psion reaches me
+  description: The first time a psion reaches for you in a round, you choose whether to let them.
+  sortKey: 0-psionic-1
+  requires: WGPsionicUndercurrent
+  defaultOn: true
+
+- type: consentToggle
+  id: WGPsionicSuggestions
+  name: Including thoughts, urges and touch
+  description: Lets psions plant thoughts and urges in their own words, and phantom touches. Needs Adult content and "Psions may reach me".
+  sortKey: 0-psionic-2
+  requires: GenitalMarkings
+
+- type: consentToggle
+  id: WGPsionicHorror
+  name: Psionic horror
+  description: Lets psions use Dread and Exile on you.
+  sortKey: 1-psionic-0
+  defaultOn: true

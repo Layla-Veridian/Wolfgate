@@ -42,6 +42,8 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 
 - [`Content.Server/_WG/Psionics/Commands/WGPsionCommand.cs`](Commands/WGPsionCommand.cs)
 - [`Content.Server/_WG/Psionics/Effects/WGPsionicCoreEffects.cs`](Effects/WGPsionicCoreEffects.cs)
+- [`Content.Server/_WG/Psionics/Focus/WGPsionicFocusComponent.cs`](Focus/WGPsionicFocusComponent.cs)
+- [`Content.Server/_WG/Psionics/Focus/WGPsionicFocusSystem.cs`](Focus/WGPsionicFocusSystem.cs)
 - [`Content.Server/_WG/Psionics/Hooks/WGPsionicBodyHooks.cs`](Hooks/WGPsionicBodyHooks.cs)
 - [`Content.Server/_WG/Psionics/Hooks/WGPsionicChatHooks.cs`](Hooks/WGPsionicChatHooks.cs)
 - [`Content.Server/_WG/Psionics/Hush/WGPsionicHushedComponent.cs`](Hush/WGPsionicHushedComponent.cs)
@@ -56,6 +58,7 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 ### Shared
 
 - [`Content.Shared/_WG/Psionics/Null/WGNullEvents.cs`](../../../Content.Shared/_WG/Psionics/Null/WGNullEvents.cs)
+- [`Content.Shared/_WG/Psionics/Undertow/WGPsionicUndertowComponents.cs`](../../../Content.Shared/_WG/Psionics/Undertow/WGPsionicUndertowComponents.cs)
 - [`Content.Shared/_WG/Psionics/WGPsionComponent.cs`](../../../Content.Shared/_WG/Psionics/WGPsionComponent.cs)
 - [`Content.Shared/_WG/Psionics/WGPsionicEvents.cs`](../../../Content.Shared/_WG/Psionics/WGPsionicEvents.cs)
 - [`Content.Shared/_WG/Psionics/WGPsionicPowerPrototype.cs`](../../../Content.Shared/_WG/Psionics/WGPsionicPowerPrototype.cs)
@@ -79,6 +82,7 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Psionics/alerts.yml`](../../../Resources/Prototypes/_WG/Psionics/alerts.yml)
+- [`Resources/Prototypes/_WG/Psionics/consent.yml`](../../../Resources/Prototypes/_WG/Psionics/consent.yml)
 - [`Resources/Prototypes/_WG/Psionics/disciplines.yml`](../../../Resources/Prototypes/_WG/Psionics/disciplines.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/core.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/core.yml)
 - [`Resources/Prototypes/_WG/Psionics/shaders.yml`](../../../Resources/Prototypes/_WG/Psionics/shaders.yml)
@@ -86,6 +90,7 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/Psionics/commands.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/commands.ftl)
+- [`Resources/Locale/en-US/_WG/Psionics/consent.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/consent.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/null.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/null.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/powers.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/powers.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/psionics.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/psionics.ftl)
@@ -95,6 +100,7 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 - [`Resources/Textures/_WG/Psionics/Interface/disciplines.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/disciplines.rsi/)
 - [`Resources/Textures/_WG/Psionics/Interface/holds.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/holds.rsi/)
 - [`Resources/Textures/_WG/Psionics/Interface/powers.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/powers.rsi/)
+- [`Resources/Textures/_WG/Psionics/Interface/undercurrent.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/undercurrent.rsi/)
 - [`Resources/Textures/_WG/Psionics/Shaders/tell.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/tell.swsl)
 
 ### Tools

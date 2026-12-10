@@ -71,6 +71,13 @@ public sealed partial class WGPsionicPowerPrototype : IPrototype
     [DataField]
     public ProtoId<WGPsionicDisciplinePrototype>? Discipline;
 
+    /// <summary>
+    /// The power this one is a mode of, such as Return for Stop. A mode is granted with its power, whatever its own
+    /// page and depth say, and sits beside it on the wheel's outer ring.
+    /// </summary>
+    [DataField]
+    public ProtoId<WGPsionicPowerPrototype>? Parent;
+
     /// <summary>The depth in its discipline that grants it.</summary>
     [DataField]
     public int Depth = 1;
@@ -172,6 +179,12 @@ public sealed class WGPsionicCastArgs
 
     /// <summary>What durations are multiplied by: below 1 on a target with powered implants.</summary>
     public float Scale = 1f;
+
+    /// <summary>
+    /// Set by the first effect before it returns false, to tell the psion why in its own words (already localized).
+    /// Left alone, they are told their reach found nothing to hold.
+    /// </summary>
+    public string? Refusal;
 
     public WGPsionicCastArgs(IEntityManager entMan, EntityUid user, WGPsionComponent psion, WGPsionicPowerPrototype power)
     {

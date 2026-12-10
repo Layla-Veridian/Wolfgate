@@ -88,8 +88,8 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         ent.Comp.Actions.Clear();
         _alerts.ClearAlertCategory(ent, HoldsCategory);
         RemCompDeferred<WGPsionicDrawingComponent>(ent);
-        var ev = new WGPsionRemovedEvent();
-        RaiseLocalEvent(ent, ref ev);
+        var ev = new WGPsionRemovedEvent(ent);
+        RaiseLocalEvent(ent, ref ev, true);
     }
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
@@ -104,8 +104,8 @@ public sealed partial class WGPsionicsSystem : EntitySystem
             return;
 
         EndStill(ent);
-        var ev = new WGPsionHurtEvent(args.Origin);
-        RaiseLocalEvent(ent, ref ev);
+        var ev = new WGPsionHurtEvent(ent, args.Origin);
+        RaiseLocalEvent(ent, ref ev, true);
     }
 
     private void OnMobState(Entity<WGPsionComponent> ent, ref MobStateChangedEvent args)
@@ -296,6 +296,10 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         if (power.Species is { } species && !_bodies.IsSpecies(ent, species))
             return false;
 
+        // A mode of another power comes and goes with it.
+        if (power.Parent is { } parent)
+            return _proto.TryIndex(parent, out var owner) && owner.Parent == null && Earned(ent, owner);
+
         var psion = ent.Comp;
         return power.Page switch
         {
@@ -308,16 +312,23 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         };
     }
 
-    /// <summary>Wheel order: the core, the primary's powers by depth, the secondary's, then Keystones.</summary>
-    private static int Sort(WGPsionComponent psion, WGPsionicPowerPrototype power)
+    /// <summary>Wheel order: the core, the primary's powers by depth, the secondary's, then Keystones. A mode sits after its power.</summary>
+    private int Sort(WGPsionComponent psion, WGPsionicPowerPrototype power)
     {
+        var mode = 0;
+        if (power.Parent is { } parent && _proto.TryIndex(parent, out var owner))
+        {
+            mode = 1 + Math.Clamp(power.Order, 0, 98);
+            power = owner;
+        }
+
         var group = power.Page switch
         {
             WGPsionicPage.Core => 0,
             WGPsionicPage.Keystone => 3,
             _ => power.Discipline == psion.Primary ? 1 : 2,
         };
-        return group * 10000 + power.Depth * 100 + power.Order;
+        return group * 10_000_000 + power.Depth * 1_000_000 + Math.Clamp(power.Order, 0, 9999) * 100 + mode;
     }
 
     public override void Update(float frameTime)
@@ -546,15 +557,21 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     /// <summary>A quiet word to the psion alone on why nothing happened. Always returns false.</summary>
     private bool Refuse(EntityUid uid, string message, params (string, object)[] args)
     {
-        _popup.PopupEntity(Loc.GetString(message, args), uid, uid, PopupType.SmallCaution);
+        return RefuseText(uid, Loc.GetString(message, args));
+    }
+
+    /// <summary>As <see cref="Refuse"/>, with words that are already localized.</summary>
+    private bool RefuseText(EntityUid uid, string text)
+    {
+        _popup.PopupEntity(text, uid, uid, PopupType.SmallCaution);
         return false;
     }
 }
 
-/// <summary>Raised on someone as they stop being a psion, so every part of the module can let go of them.</summary>
+/// <summary>Raised on someone, and broadcast, as they stop being a psion, so every part of the module can let go of them.</summary>
 [ByRefEvent]
-public readonly record struct WGPsionRemovedEvent;
+public readonly record struct WGPsionRemovedEvent(EntityUid Psion);
 
-/// <summary>Raised on a psion who was just hurt. Powers that need concentration break on it.</summary>
+/// <summary>Raised on a psion, and broadcast, when they were just hurt. Powers that need concentration break on it.</summary>
 [ByRefEvent]
-public readonly record struct WGPsionHurtEvent(EntityUid? Origin);
+public readonly record struct WGPsionHurtEvent(EntityUid Psion, EntityUid? Origin);
