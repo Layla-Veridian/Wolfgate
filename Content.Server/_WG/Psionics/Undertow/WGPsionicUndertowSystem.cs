@@ -55,6 +55,9 @@ public sealed partial class WGPsionicUndertowSystem : EntitySystem
     private const ushort Normal = 1;
     private const ushort Layer = WGPsionics.UndertowLayer;
     private const int MaxRipples = 128;
+
+    /// <summary>The layers shots, beams and blades look for, taken off the sunk.</summary>
+    private const int Struck = (int) (CollisionGroup.Opaque | CollisionGroup.BulletImpassable | CollisionGroup.LaserImpassable);
     private static readonly TimeSpan SightPeriod = TimeSpan.FromSeconds(0.5);
     private static readonly TimeSpan CheckPeriod = TimeSpan.FromSeconds(0.2);
 
@@ -208,7 +211,7 @@ public sealed partial class WGPsionicUndertowSystem : EntitySystem
         {
             foreach (var (id, fixture) in fixtures.Fixtures)
             {
-                var strip = fixture.CollisionLayer & (int) CollisionGroup.BulletImpassable;
+                var strip = fixture.CollisionLayer & Struck;
                 if (strip == 0)
                     continue;
 

@@ -15,7 +15,7 @@ namespace Content.Client._WG.Psionics.Undertow;
 /// </summary>
 public sealed class WGPsionicLookOverlay : Overlay
 {
-    private static readonly ProtoId<ShaderPrototype> ShaderId = "WGPsionicLook";
+    private static readonly ProtoId<ShaderPrototype> ShaderId = "WGPsionicLookView";
 
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IPlayerManager _player = default!;

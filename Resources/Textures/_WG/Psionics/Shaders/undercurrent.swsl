@@ -13,7 +13,8 @@ uniform highp float threadStrength;
 uniform highp vec2 threadDir;
 
 void fragment() {
-    highp vec2 c = (UV - 0.5) * 2.0;
+    // A screen rectangle's UV runs up from its bottom edge; turned over here so that c reads y down, as threadDir does.
+    highp vec2 c = vec2(UV.x - 0.5, 0.5 - UV.y) * 2.0;
     highp vec2 p = abs(c);
     // 0 at the edge of the view, 1 at its centre.
     highp float inward = 1.0 - max(p.x, p.y);

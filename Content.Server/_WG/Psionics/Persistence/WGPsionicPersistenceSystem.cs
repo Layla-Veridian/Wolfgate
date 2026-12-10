@@ -1,0 +1,260 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Content.Server._WG.Psionics.Progression;
+using Content.Server.Database;
+using Content.Server.Preferences.Managers;
+using Content.Shared._WG.Psionics;
+using Content.Shared.GameTicking;
+using Robust.Shared.Configuration;
+using Robust.Shared.Network;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
+using static Content.Server.GameTicking.GameTicker;
+
+namespace Content.Server._WG.Psionics.Persistence;
+
+/// <summary>
+/// Keeps a psion a psion between rounds: loads a spawned character's saved psionics, writes them back as they change,
+/// and forgets them when psionics is taken for good.
+/// </summary>
+public sealed class WGPsionicPersistenceSystem : EntitySystem
+{
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IServerDbManager _db = default!;
+    [Dependency] private IServerPreferencesManager _preferences = default!;
+    [Dependency] private WGPsionicsSystem _psionics = default!;
+    [Dependency] private WGPsionicProgressionSystem _progression = default!;
+
+    private static readonly TimeSpan SaveInterval = TimeSpan.FromSeconds(30);
+
+    /// <summary>The last write queued for each character, so a character's writes land in order.</summary>
+    private readonly Dictionary<int, Task> _writes = new();
+
+    private TimeSpan _nextSave;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawn);
+        SubscribeLocalEvent<WGPsionRemovedEvent>(OnRemoved);
+        SubscribeLocalEvent<WGPsionForgottenEvent>(OnForgotten);
+        SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevel);
+    }
+
+    public override void Update(float frameTime)
+    {
+        if (_timing.CurTime < _nextSave)
+            return;
+
+        _nextSave = _timing.CurTime + SaveInterval;
+        SaveAll(unsavedOnly: true);
+
+        foreach (var (profile, task) in _writes.ToList())
+        {
+            if (task.IsCompleted)
+                _writes.Remove(profile);
+        }
+    }
+
+    /// <summary>Finds the spawned character's profile, then makes the body what that character was.</summary>
+    private async void OnPlayerSpawn(PlayerSpawnCompleteEvent args)
+    {
+        if (!_cfg.GetCVar(WGPsionicPersistenceCVars.Persistence))
+            return;
+
+        var mob = args.Mob;
+        var user = args.Player.UserId;
+        if (!_preferences.TryGetCachedPreferences(user, out var preferences)
+            || !preferences.TryIndexOfCharacter(args.Profile, out var slot))
+            return;
+
+        try
+        {
+            var profileIds = await _db.GetProfileIdsAsync(user.UserId);
+            if (!profileIds.TryGetValue(slot, out var profileId) || TerminatingOrDeleted(mob) || !StillTheirs(mob, user))
+                return;
+
+            var character = EnsureComp<WGPsionicCharacterComponent>(mob);
+            character.ProfileId = profileId;
+            character.Loaded = false;
+
+            var row = await _db.GetPsionAsync(profileId);
+            if (TerminatingOrDeleted(mob)
+                || !TryComp<WGPsionicCharacterComponent>(mob, out character)
+                || character.ProfileId != profileId
+                || !StillTheirs(mob, user))
+                return;
+
+            if (row != null)
+                Apply(mob, row);
+
+            character.Loaded = true;
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Loading the psionics of {user} threw: {e}");
+        }
+    }
+
+    /// <summary>False when another player has taken the body since it spawned.</summary>
+    private bool StillTheirs(EntityUid mob, NetUserId user)
+    {
+        return !TryComp<ActorComponent>(mob, out var actor) || actor.PlayerSession.UserId == user;
+    }
+
+    private void OnRemoved(ref WGPsionRemovedEvent args)
+    {
+        if (!TryComp<WGPsionicCharacterComponent>(args.Psion, out var character))
+            return;
+
+        if (character.Forgetting)
+        {
+            character.Forgetting = false;
+            return;
+        }
+
+        if (TryComp<WGPsionComponent>(args.Psion, out var psion) && psion.Unsaved)
+            Save(character, psion);
+    }
+
+    private void OnForgotten(ref WGPsionForgottenEvent args)
+    {
+        if (!TryComp<WGPsionicCharacterComponent>(args.Psion, out var character))
+            return;
+
+        character.Forgetting = true;
+        var profileId = character.ProfileId;
+        Queue(profileId, () => _db.DeletePsionAsync(profileId));
+    }
+
+    private void OnRunLevel(GameRunLevelChangedEvent args)
+    {
+        if (args.New == GameRunLevel.PostRound)
+            SaveAll(unsavedOnly: false);
+    }
+
+    /// <summary>Writes every loaded psion, or only those that changed since their last write.</summary>
+    private void SaveAll(bool unsavedOnly)
+    {
+        if (!_cfg.GetCVar(WGPsionicPersistenceCVars.Persistence))
+            return;
+
+        var query = EntityQueryEnumerator<WGPsionComponent, WGPsionicCharacterComponent>();
+        while (query.MoveNext(out _, out var psion, out var character))
+        {
+            if (!unsavedOnly || psion.Unsaved)
+                Save(character, psion);
+        }
+    }
+
+    /// <summary>Queues a write of one psion. Null when persistence is off or their record hasn't been read yet.</summary>
+    private Task? Save(WGPsionicCharacterComponent character, WGPsionComponent psion)
+    {
+        if (!character.Loaded || !_cfg.GetCVar(WGPsionicPersistenceCVars.Persistence))
+            return null;
+
+        var row = Snapshot(character.ProfileId, psion);
+        psion.Unsaved = false;
+        return Queue(character.ProfileId, () => _db.SavePsionAsync(row));
+    }
+
+    /// <summary>Writes a body's psionics now. Null when it has no saved character, isn't a psion, or isn't loaded yet.</summary>
+    public Task? Save(EntityUid mob)
+    {
+        return TryComp<WGPsionicCharacterComponent>(mob, out var character) && TryComp<WGPsionComponent>(mob, out var psion)
+            ? Save(character, psion)
+            : null;
+    }
+
+    /// <summary>Marks a body as a saved character's, as a spawn does, with its record already read.</summary>
+    public void SetCharacter(EntityUid mob, int profileId)
+    {
+        var character = EnsureComp<WGPsionicCharacterComponent>(mob);
+        character.ProfileId = profileId;
+        character.Loaded = true;
+    }
+
+    /// <summary>The record a psion would be saved as.</summary>
+    public static WolfgatePsion Snapshot(int profileId, WGPsionComponent psion)
+    {
+        return new WolfgatePsion
+        {
+            ProfileId = profileId,
+            Rank = psion.Rank,
+            Primary = psion.Primary?.Id,
+            Secondary = psion.Secondary?.Id,
+            Experience = psion.Experience,
+            Colour = psion.Colour.ToHex(),
+            Keystones = string.Join(',', psion.Keystones.Select(k => k.Id)),
+            UndercurrentBarred = psion.UndercurrentBarred,
+        };
+    }
+
+    /// <summary>Makes a body the psion a saved record describes.</summary>
+    public Entity<WGPsionComponent> Apply(EntityUid mob, WolfgatePsion row)
+    {
+        var primary = Discipline(row.Primary);
+        var secondary = Discipline(row.Secondary);
+        var ent = _psionics.MakePsion(mob, row.Rank, primary, secondary);
+        if (ent.Comp.Primary != primary || ent.Comp.Secondary != secondary)
+            _psionics.SetDisciplines(ent, primary, secondary);
+
+        ent.Comp.Experience = Math.Max(0f, row.Experience);
+        if (Color.TryFromHex(row.Colour) is { } colour)
+            ent.Comp.Colour = colour;
+
+        _psionics.SetUndercurrentBarred(ent, row.UndercurrentBarred);
+        foreach (var keystone in row.Keystones.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (_proto.HasIndex<WGPsionicPowerPrototype>(keystone))
+                _psionics.GrantKeystone(ent, keystone);
+        }
+
+        _progression.Grant(ent, 0f);
+        ent.Comp.Unsaved = false;
+        Dirty(ent);
+        return ent;
+    }
+
+    private ProtoId<WGPsionicDisciplinePrototype>? Discipline(string? id)
+    {
+        return id != null && _proto.HasIndex<WGPsionicDisciplinePrototype>(id) ? id : null;
+    }
+
+    /// <summary>Runs a write after the character's last one.</summary>
+    private Task Queue(int profileId, Func<Task> write)
+    {
+        _writes.TryGetValue(profileId, out var previous);
+        var task = Chain(previous, write);
+        _writes[profileId] = task;
+        return task;
+    }
+
+    private async Task Chain(Task? previous, Func<Task> write)
+    {
+        if (previous != null)
+        {
+            try
+            {
+                await previous;
+            }
+            catch
+            {
+                // The earlier write logged its own failure.
+            }
+        }
+
+        try
+        {
+            await write();
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Writing a psion's record threw: {e}");
+            throw;
+        }
+    }
+}

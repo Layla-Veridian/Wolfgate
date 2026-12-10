@@ -3,13 +3,13 @@
 
 # The world graded to black and fleet blue while a psion looks (WGPsionicLookOverlay).
 - type: shader
-  id: WGPsionicLook
+  id: WGPsionicLookView
   kind: source
   path: "/Textures/_WG/Psionics/Undertow/look.swsl"
 
 # A sunk psion as psion eyes see them: a dark shape rimmed in their colour (WGPsionicLookSystem).
 - type: shader
-  id: WGPsionicSunk
+  id: WGPsionicSunkRim
   kind: source
   path: "/Textures/_WG/Psionics/Undertow/sunk.swsl"
 

@@ -114,7 +114,7 @@ public sealed class WGPsionicMachinesSystem : EntitySystem
     public int KillAround(MapCoordinates at, float radius, TimeSpan time, TimeSpan stagger, bool spareEngines = false, EntityUid? spare = null)
     {
         _found.Clear();
-        _lookup.GetEntitiesInRange(at, radius, _found, Everything);
+        _lookup.GetEntitiesInRange(at.MapId, at.Position, radius, _found, Everything);
         var count = 0;
         foreach (var uid in _found)
         {

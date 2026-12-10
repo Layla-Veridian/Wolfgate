@@ -70,7 +70,8 @@ highp vec4 eyes(highp vec2 c, highp float t) {
 }
 
 void fragment() {
-    highp vec2 c = (UV - vec2(0.5, 0.36)) * vec2(aspect, 1.0);
+    // A screen rectangle's UV runs up from its bottom edge. Her eyes open in the upper third of the view.
+    highp vec2 c = (vec2(UV.x, 1.0 - UV.y) - vec2(0.5, 0.36)) * vec2(aspect, 1.0);
     highp float t = still ? 0.0 : time;
 
     // She is in more than one place until looked at: two faint copies that drift, and now and then collapse.

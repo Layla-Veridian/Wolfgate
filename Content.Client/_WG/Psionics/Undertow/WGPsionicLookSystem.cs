@@ -28,7 +28,7 @@ public sealed partial class WGPsionicLookSystem : EntitySystem
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private WGMasterGainSystem _gain = default!;
 
-    private static readonly ProtoId<ShaderPrototype> SunkShader = "WGPsionicSunk";
+    private static readonly ProtoId<ShaderPrototype> SunkShader = "WGPsionicSunkRim";
     private const string SunkShaderKey = "wg-psionics-sunk";
     private const string LookKey = "psionics-look";
     private const string SunkKey = "psionics-sunk";
