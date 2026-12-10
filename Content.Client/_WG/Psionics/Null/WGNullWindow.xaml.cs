@@ -175,11 +175,16 @@ public sealed partial class WGNullWindow : DefaultWindow
         else
         {
             int? seal = mode == WGNullVoiceMode.Sealed ? 1 : null;
+            var words = mode == WGNullVoiceMode.SilenceCode;
             if (title.Length > 0)
+            {
                 markup += WGSilenceCode.Markup(WGSilenceCode.Encode(title, seal), blue, PreviewSize + 4) + "\n";
+                if (words)
+                    markup += Loc.GetString("wg-null-announce-words", ("words", FormattedMessage.EscapeText(title))) + "\n";
+            }
 
             markup += WGSilenceCode.Markup(WGSilenceCode.Encode(body, seal), blue, PreviewSize);
-            if (mode == WGNullVoiceMode.SilenceCode && body.Length > 0)
+            if (words && body.Length > 0)
                 markup += "\n" + Loc.GetString("wg-null-announce-words", ("words", FormattedMessage.EscapeText(body)));
         }
 
@@ -272,6 +277,7 @@ public sealed partial class WGNullWindow : DefaultWindow
                     ("capacity", player.Capacity),
                     ("attention", MathF.Round(player.Attention)))
                 : Loc.GetString("wg-null-panel-row-plain", ("name", player.Name), ("company", MathF.Round(player.Company)));
+            row.ToolTip = row.Text;
             row.Pressed = player.Entity == _selected;
         }
 
@@ -336,8 +342,8 @@ public sealed partial class WGNullWindow : DefaultWindow
         {
             DetailBody.SetMarkup(Loc.GetString("wg-null-panel-detail-plain",
                 ("company", MathF.Round(player.Company)),
-                ("chrome", player.Chrome ? "yes" : "no"),
-                ("fits", player.Fits ? "yes" : "no")));
+                ("chrome", YesNo(player.Chrome)),
+                ("fits", YesNo(player.Fits))));
         }
         else
         {
@@ -356,8 +362,8 @@ public sealed partial class WGNullWindow : DefaultWindow
                 ("quiet", Loc.GetString($"wg-null-panel-quiet-{player.Quiet.ToString().ToLowerInvariant()}")),
                 ("experience", MathF.Floor(player.Experience)),
                 ("needed", MathF.Round(player.Needed)),
-                ("trial", player.TrialReady ? "yes" : "no"),
-                ("chrome", player.Chrome ? "yes" : "no"),
+                ("trial", YesNo(player.TrialReady)),
+                ("chrome", YesNo(player.Chrome)),
                 ("company", MathF.Round(player.Company)),
                 ("keystones", player.Keystones.Count == 0 ? Loc.GetString("wg-null-panel-none") : string.Join(", ", player.Keystones.Select(KeystoneName)))));
         }
@@ -372,6 +378,11 @@ public sealed partial class WGNullWindow : DefaultWindow
         AttentionEdit.Text = MathF.Round(player.Attention).ToString(CultureInfo.InvariantCulture);
         ExperienceEdit.Text = "25";
         BarCheck.Pressed = player.UndercurrentBarred;
+    }
+
+    private static string YesNo(bool value)
+    {
+        return Loc.GetString(value ? "wg-null-panel-yes" : "wg-null-panel-no");
     }
 
     private string DisciplineName(string? id)

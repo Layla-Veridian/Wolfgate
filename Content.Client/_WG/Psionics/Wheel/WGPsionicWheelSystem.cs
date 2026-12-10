@@ -2,6 +2,7 @@ using Content.Client.Actions;
 using Content.Client.UserInterface.Systems.Actions;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Wheel;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.CCVar;
 using Robust.Client.GameObjects;
@@ -27,6 +28,7 @@ public sealed class WGPsionicWheelSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;
     [Dependency] private ActionsSystem _actions = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
     /// <summary>A press held at least this long chooses the cell it is let go over; a shorter one leaves the wheel open.</summary>
@@ -63,7 +65,7 @@ public sealed class WGPsionicWheelSystem : EntitySystem
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
-        if (IsOpen && LocalPsion() == null)
+        if (IsOpen && !Awake())
             Close();
     }
 
@@ -75,7 +77,7 @@ public sealed class WGPsionicWheelSystem : EntitySystem
             return;
         }
 
-        if (LocalPsion() == null)
+        if (!Awake())
             return;
 
         _popup ??= new WGPsionicWheelPopup(this);
@@ -121,6 +123,12 @@ public sealed class WGPsionicWheelSystem : EntitySystem
     public void SetColour(Color colour)
     {
         RaiseNetworkEvent(new WGPsionicSetColourEvent(colour.WithAlpha(1f)));
+    }
+
+    /// <summary>Whether the local player is a psion who is awake: no power answers one who is out cold or dead.</summary>
+    private bool Awake()
+    {
+        return _player.LocalEntity is { } local && HasComp<WGPsionComponent>(local) && _blocker.CanConsciouslyPerformAction(local);
     }
 
     /// <summary>The local player's psion component, if they are one.</summary>

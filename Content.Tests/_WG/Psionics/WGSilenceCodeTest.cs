@@ -1,6 +1,7 @@
 using Content.Shared._WG.Psionics.Null;
 using NUnit.Framework;
 using Robust.Shared.Maths;
+using Robust.Shared.Utility;
 
 namespace Content.Tests._WG.Psionics;
 
@@ -65,7 +66,10 @@ public sealed class WGSilenceCodeTest
     public void MarkupNamesTheTypeface()
     {
         var markup = WGSilenceCode.Markup(WGSilenceCode.Encode("hi"), Color.White, 22);
-        Assert.That(markup, Does.StartWith("[font=\"WGSilenceCode\" size=22][color=#FFFFFF]").IgnoreCase);
+        Assert.That(markup, Does.Contain("[font=\"WGSilenceCode\" size=22][color=#FFFFFF]").IgnoreCase);
         Assert.That(markup, Does.EndWith("[/color][/font]"));
+        Assert.That(markup, Does.StartWith("[font=\"WGSilenceCode\" size=").And.Contain("]\n[/font][font="),
+            "shapes should open with a line break in their own type, or they stand on the line above them.");
+        Assert.DoesNotThrow(() => FormattedMessage.FromMarkupOrThrow(markup));
     }
 }

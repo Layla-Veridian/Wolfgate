@@ -18,6 +18,9 @@ public static class WGSilenceCode
     private const int HighBase = 0xE000;
     private const int LowBase = 0xE080;
 
+    /// <summary>The size of type the space above a line of shapes is written in.</summary>
+    private const int GapSize = 6;
+
     /// <summary>
     /// Turns words into shapes. Letters alternate between a high and a low form, so a word reads as a strip of
     /// honeycomb. With a seal, every letter and digit is swapped for another at random and nobody can read it back.
@@ -58,9 +61,13 @@ public static class WGSilenceCode
         return builder.ToString();
     }
 
-    /// <summary>Shapes as markup, in a colour.</summary>
+    /// <summary>
+    /// Shapes as markup, in a colour, to start a line with. They open with a sliver of space: a line stands only as
+    /// far below the last as the type its line break was written in, and shapes stand taller than letters.
+    /// </summary>
     public static string Markup(string shapes, Color colour, int size = 18)
     {
-        return $"[font=\"{Font}\" size={size}][color={colour.ToHexNoAlpha()}]{shapes}[/color][/font]";
+        return $"[font=\"{Font}\" size={GapSize}]\n[/font]"
+               + $"[font=\"{Font}\" size={size}][color={colour.ToHexNoAlpha()}]{shapes}[/color][/font]";
     }
 }

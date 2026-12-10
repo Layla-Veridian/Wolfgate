@@ -1,12 +1,12 @@
 <DefaultWindow xmlns="https://spacestation14.io"
                Title="{Loc wg-null-panel-title}"
-               MinSize="860 560"
-               SetSize="940 660">
+               MinSize="920 560"
+               SetSize="1000 660">
     <BoxContainer Orientation="Vertical" SeparationOverride="4">
         <TabContainer Name="Tabs" VerticalExpand="True">
             <!-- Psions -->
             <BoxContainer Orientation="Horizontal" SeparationOverride="10" Margin="4">
-                <BoxContainer Orientation="Vertical" MinWidth="320" SeparationOverride="4">
+                <BoxContainer Orientation="Vertical" MinWidth="370" SeparationOverride="4">
                     <CheckBox Name="PsionsOnlyCheck" Text="{Loc wg-null-panel-psions-only}" Pressed="True" />
                     <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                         <BoxContainer Name="PlayerList" Orientation="Vertical" SeparationOverride="2" />
@@ -15,7 +15,10 @@
                 <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="False">
                     <BoxContainer Name="DetailBox" Orientation="Vertical" SeparationOverride="5">
                         <RichTextLabel Name="DetailTitle" />
-                        <RichTextLabel Name="DetailBody" />
+                        <!-- A set height: what stands under these words must not move, or be written over, as they change. -->
+                        <Control MinHeight="136" RectClipContent="True">
+                            <RichTextLabel Name="DetailBody" VerticalAlignment="Top" />
+                        </Control>
 
                         <PanelContainer StyleClasses="LowDivider" Margin="0 4" />
                         <Label Text="{Loc wg-null-panel-heading-psion}" StyleClasses="LabelHeading" />

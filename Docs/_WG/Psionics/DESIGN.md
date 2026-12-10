@@ -1037,7 +1037,8 @@ earlier one differ, the code follows this one. The module README lists every fil
 - **Not every power has been seen on screen.** Checked in a real client, by one player: the gauge, the wheel and its
   three pages, Look, Sink, the Deep, Null's eyes, BE SILENT, the Stilling, her panel, an announcement in silence
   code, her presence and her offer; Read, the Angler, Entangle and Swap, Exile, Gate and its Seam, the Lance, Barrier,
-  Hold, Stop, Stillwater and Crush; and a trial from its prompt to the rank, at a watcher and at a relic, with the
-  choice of a second discipline. Not yet looked at by a person: Unobserved, Dread, Grip, Pull, Wrest, Lift with Slam
-  and Throw, Severance, Dead Air, Catch, Return, the four Null powers' effect on machines, the scout arriving, and
-  everything in the Undercurrent that needs a second player. Those compile and pass their server tests.
+  Hold, Stop, Stillwater, Dead Air and Crush; Snuff, Jam and Blackout; and a trial from its prompt to the rank, at a
+  watcher and at a relic, with the choice of a second discipline. Not yet looked at by a person: Unobserved, Dread,
+  Grip, Pull, Wrest, Lift with Slam and Throw, Severance, Catch, Return, Dead Ship and Dead Calm, a jammed gun being
+  fired, the scout arriving, and everything in the Undercurrent that needs a second player. Those compile and pass
+  their server tests.

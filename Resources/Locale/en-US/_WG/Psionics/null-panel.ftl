@@ -19,6 +19,8 @@ wg-null-panel-row-psion = { $name } · rank { $rank } · { $holds }/{ $capacity 
 wg-null-panel-row-plain = { $name } · company { $company }
 wg-null-panel-nobody = [color=#8fa3b8]Pick someone from the list.[/color]
 wg-null-panel-none = None
+wg-null-panel-yes = yes
+wg-null-panel-no = no
 wg-null-panel-detail-title = [bold]{ $name }[/bold] [color=#8fa3b8]({ $player })[/color]
 wg-null-panel-detail = Rank { $rank }: { $primary } and { $secondary }.
     Holds [bold]{ $holds }[/bold] of { $capacity }, { $debt } borrowed. Field { $field }, { $quiet }.
@@ -77,8 +79,12 @@ wg-null-panel-mode-words = In words
 wg-null-panel-mode-code = In silence code
 wg-null-panel-mode-sealed = Sealed
 wg-null-panel-mode-words-hint = Everyone reads it.
-wg-null-panel-mode-code-hint = Everyone sees the shapes. Psions are given the words beneath them. The code is a real one: each letter always has the same shape, so it can be learned.
-wg-null-panel-mode-sealed-hint = Everyone sees shapes and nobody is given the words. The letters are scrambled, so it cannot be worked out. The shapes sent will not be these ones.
+wg-null-panel-mode-code-hint =
+    Everyone sees the shapes. Psions are given the words beneath them.
+    The code is a real one: each letter always has the same shape, so it can be learned.
+wg-null-panel-mode-sealed-hint =
+    Everyone sees shapes and nobody is given the words.
+    The letters are scrambled, so it cannot be worked out. The shapes sent will not be these ones.
 wg-null-panel-sender = From
 wg-null-panel-title-placeholder = A title, or nothing
 wg-null-panel-body-placeholder = What she says
@@ -93,7 +99,9 @@ wg-null-panel-presence-weight = A weight
 wg-null-panel-presence-placeholder = One line for everyone, or nothing
 wg-null-panel-presence-send = Let them feel her
 wg-null-panel-heading-scout = The fleet's scout
-wg-null-panel-scout-hint = One vast shape on the sector map, seen only by psion eyes. The field is stronger near it, and it keeps away from ADS patrols unless you hold it somewhere. These buttons act on the map you are on.
+wg-null-panel-scout-hint =
+    One vast shape on the sector map, seen only by psion eyes. The field is stronger near it.
+    It keeps away from ADS patrols unless you hold it somewhere. These buttons act on the map you are on.
 wg-null-panel-scout-nowhere = You are not on a map.
 wg-null-panel-scout-none = There is no scout on this map.
 wg-null-panel-scout-at = It is at { $x }, { $y }, { $distance } tiles from you, { $held ->
