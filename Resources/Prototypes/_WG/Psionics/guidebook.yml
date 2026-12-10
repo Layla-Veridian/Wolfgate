@@ -1,3 +1,10 @@
+# The player guide. It hangs in the guidebook's Frontier list (Resources/Prototypes/_NF/Guidebook/nf14.yml).
+- type: guideEntry
+  id: WGPsionicsGuide
+  name: guide-entry-wg-psionics
+  text: "/ServerInfo/_WG/Psionics/Guidebook/Psionics.xml"
+  priority: 9
+
 # Lore pages. They hang off the lore book's chapters in Resources/Prototypes/_WG/LoreBook/lore.yml.
 - type: guideEntry
   id: WGLorePsions

@@ -1,0 +1,159 @@
+<Document>
+  # Psionics
+
+  Something sleeps in the dark past the anchors, and a few people can hear how quiet it is. A psion borrows that quiet and spends it. For where it comes from, see [lorelink="Psions" link="WGLorePsions"].
+
+  The short version: [bold]draw in silence, spend in the storm[/bold]. Everything a psion does is paid for with stillness, and anything loud takes it away again.
+
+  ## Holds
+
+  Your gauge is a hexagon. Each lit edge is one [bold]Hold[/bold], and every power costs Holds.
+
+  - [bold]Be Still[/bold] (click the gauge, or use the action) to draw. Edges light one by one, about four seconds each at best. Moving, acting or being hurt ends it.
+  - The quieter the place, the faster you draw. Gunfire, alarms, engines, crowds and explosions slow it, then stop it.
+  - Noise also takes Holds you already carry. Stand next to a firefight and they slip away.
+  - A latent psion carries one Hold. Depth brings more: two, three, four, then the full six.
+
+  The field that feeds you is strongest near Caelestinus Central and thins band by band on the way out. Every anchor that falls thins it everywhere. With no anchors left there is almost nothing to draw. If the sleeper's scout is near, you will feel it: the field is half again as strong around it.
+
+  ## Spending
+
+  Hold [keybind="WGOpenPsionicWheel"] to open the wheel, or tap it to keep it open. Every power is an ordinary action too, so it can sit on your hotbar.
+
+  - Every power has a [bold]tell[/bold]. Sound drops out around it, in your colour, and everyone near enough to hear the gap knows what you are.
+  - [bold]Overdraw[/bold] lets your next power borrow up to two Holds you do not have. Each borrowed Hold costs blood and is paid back before you can draw again. Borrow too often and you black out.
+  - Powers that hold someone (a lift, a crush, a grip) last only while you keep your focus. Being hit breaks it.
+
+  ## Chrome
+
+  The quiet does not like machines. Augments make it harder to hear: enough of them and you cannot be a psion at all, and powers thrown at a heavily augmented body last half as long. Borgs and synthetics cannot be gripped by powers that need a living mind.
+
+  ## Null
+
+  The thing that sleeps is called Null, and she does not like being woken. Every Hold you spend is heard. Spend slowly and she forgets you. Spend fast, or pay in blood, and she answers:
+
+  - a headache, then a nosebleed;
+  - a whisper;
+  - a pair of eyes, and a line you will remember;
+  - [bold]Too loud.. BE SILENT.[/bold] You are blind, deaf and rigid for several seconds;
+  - the Stilling: the field closes to you for minutes.
+
+  Sometimes everyone feels her turn over. That is not about you. Probably.
+
+  ## Becoming a psion
+
+  Nobody picks it from a list. Every way in starts you as a [bold]latent[/bold]: one Hold, no discipline, and a long way to go.
+
+  - [bold]A still mind.[/bold] A quirk you can take at character creation, easy to overlook: you are a little quieter than other people, and that is all, to begin with.
+  - [bold]The lobe.[/bold] A small grey organ, found where strange things are found and worth a great deal to the right surgeon. Put into a living head, it wakes.
+  - [bold]A relic.[/bold] Some artifacts leave a stillness behind in whoever is standing nearest when they go off. Not often.
+  - [bold]An offer.[/bold] Null notices people who keep company, keep their own bodies and keep quiet. Sometimes she asks. You may say no.
+  - [bold]A storyteller[/bold] can simply make you one.
+
+  ## Going deeper
+
+  A latent has the core page: Be Still, Overdraw, Look, Sink and the Undercurrent. Everything else is earned.
+
+  You grow by doing three things, and each counts for only so much in one shift: being still, spending Holds you actually had, and keeping company (talk to people; emote near them). None of it can be rushed, and borrowed Holds teach you nothing.
+
+  When you have grown enough you will feel it: [italic]somewhere far off, something is very quiet[/italic]. From then on, while you are still, a thread of light at the edge of your sight points at the nearest shrine. They drift a long way out from the centre. Go and find one.
+
+  - A [bold]humming relic[/bold] wants every cell quiet. Touching a cell turns it and each cell beside it over.
+  - A [bold]pale watcher[/bold] asks questions. Answer one wrongly and it will not speak to you again for a while.
+
+  Pass, and you are a rank deeper on the spot. The first rank asks you to choose a discipline and the third asks for a second. Choose with care: only a storyteller can undo it.
+
+  - [bold]Rank 1[/bold]: your discipline at depth 1. Two Holds.
+  - [bold]Rank 2[/bold]: depth 2. Three Holds.
+  - [bold]Rank 3[/bold]: a second discipline at depth 1.
+  - [bold]Rank 4[/bold]: depth 3. Four Holds.
+  - [bold]Rank 5[/bold]: your second discipline at depth 2.
+  - [bold]Rank 6[/bold]: depth 4, its capstone and all six Holds.
+
+  ## What is kept
+
+  What you are stays with the character from shift to shift: your rank, your disciplines, how far you have grown toward the next rank, your colour and any Keystones. Holds are not kept. Everyone starts a shift empty.
+
+  ## Disciplines
+
+  There are six, and a psion only ever has two. The first depth comes with the discipline and the rest come by rank. The fourth depth is the capstone: it belongs to your first discipline alone, costs all six Holds, and everyone for a long way round hears it.
+
+  ### Hush: silence
+
+  - [bold]Hush[/bold] (1 Hold). One person loses their voice for twelve seconds. Speech, whisper and headset all fail. They can still sign, emote and write.
+  - [bold]Stillwater[/bold] (2). A bubble of silence three tiles across, for fifteen seconds. Nothing inside makes a sound and no voice or radio leaves it. You draw fast inside. Shots and blasts crack it.
+  - [bold]Severance[/bold] (3). One person, or everyone near a spot, is cut off for forty-five seconds: radio, messages and any comms console they touch reach nobody.
+  - [bold]Dead Air[/bold] (6, capstone). Twenty seconds of the fleet's silence on everything round you. No sound, no voice, no radio. Psions inside draw at full speed and everyone else is slowed by how wrong it feels.
+
+  ### Null: the death of machines
+
+  - [bold]Snuff[/bold] (1). One powered thing goes dead for a while: a light, a camera, a door, a turret, a console, a radio, an energy weapon. No sound and no sparks.
+  - [bold]Jam[/bold] (2). Every gun near a spot refuses to fire for a moment.
+  - [bold]Blackout[/bold] (3). Everything powered round you dies. Implants seize and synthetics stagger.
+  - [bold]Dead Ship[/bold] (6, capstone). Lay a hand on a machine aboard a ship and the whole ship goes dark for twenty seconds: thrusters, gyroscopes, guns, shields, lights and doors. You have to be aboard. It will not take a station, or a ship whose engines are burning.
+
+  ### Stasis: stillness of motion
+
+  - [bold]Catch[/bold] (1). For two seconds, the next shot at you stops a hand's breadth away, hangs and drops.
+  - [bold]Barrier[/bold] (2). A shell of hexes round you for twenty seconds. It soaks shots, beams and thrown things until it shatters. Blades walk through it and blasts tear it down.
+  - [bold]Hold[/bold] (3). Freeze one person or thing for four seconds. They cannot move, act or fall, and nothing hurts them. On the dying it lasts a minute and their decline waits with them, which makes it the best thing a medic's friend can know.
+  - [bold]Stop[/bold] (6, capstone). A dome four tiles across for ten seconds. Every round that enters hangs in the air. End it early with [bold]Return[/bold] and every round goes back the way it came.
+
+  ### Kinesis: the weight of the deep
+
+  - [bold]Grip[/bold] (1, and another Hold every few seconds). Take hold of something loose and keep it at your cursor. Swing it and let go, and it flies. Never a standing person.
+  - [bold]Pull[/bold] (2). Yank one person to your feet, and down. Whoever is buckled, bolted or magbooted holds.
+  - [bold]Wrest[/bold] (3). Tear a weapon out of someone's hand and into yours. Aimed at a spot instead, it takes every Hold you carry and disarms the nearest armed people, one for each Hold past the second. That is all you will be doing for a while.
+  - [bold]Lift[/bold] (3). Raise one person off the floor for four seconds, helpless. While they hang you may [bold]Slam[/bold] them down or [bold]Throw[/bold] them.
+  - [bold]Crush[/bold] (6, capstone). One person is pinned flat, and it grows heavier every second you stand still and watch, for up to eight.
+
+  ### Fold: tunnelling
+
+  - [bold]Blink[/bold] (1). You are at a spot you can see, up to six tiles away, at once. Through people and gaps, never through walls, windows or doors.
+  - [bold]Entangle[/bold] (free). Mark one person or loose thing you can see. Nobody is told. While the mark lasts, [bold]Swap[/bold] (2) trades your places from up to twelve tiles away.
+  - [bold]Exile[/bold] (3). After a moment's wind-up, standing still, one person within three tiles is sent to the Deep for ten seconds and comes back where they stood, flat on the floor. They can see it coming and step away. It only works on people who have psionic horror turned on.
+  - [bold]Gate[/bold] (6, capstone). First press a [bold]Seam[/bold] into a floor by hand, which takes three seconds. Then, from anywhere, open a pair of rifts between where you stand and your Seam for twenty seconds. Anyone can walk through, both ways. It will not open to a ship whose engines are burning.
+
+  ### Echo: the observer
+
+  - [bold]Read[/bold]. While you Look, every living mind within ten tiles shows as a small light, through walls, coloured by how it is: calm, afraid, hurt or dying. For 1 Hold, mark one person for a minute and see their light wherever they go.
+  - [bold]Unobserved[/bold] (1). Step to a spot within eight tiles that you could have walked to, if nobody is watching you and nobody is watching it. It has no tell at all.
+  - [bold]Dread[/bold] (3). For twenty seconds the Undertow bleeds into one person's sight and they hear little but their own heart. Their aim shakes and they drop what they hold. Nothing moves them or speaks for them. It only works on people who have psionic horror turned on.
+  - [bold]Summon[/bold] (6, capstone). Calls an Angler for three minutes: a shell of black carbon with one eye, seen only by psions until it strikes. Its touch is cold and takes the voice for a few seconds. A ghost may be offered it. It cannot go far from you, and it ends when you do.
+
+  Two capstones reach across a whole ship. Null decides whether those are allowed. While she has them shut, you carry a smaller power in the same place on the wheel instead: [bold]Dead Calm[/bold] for Dead Ship, which kills everything powered for twelve tiles round you but never engines, shields or gyroscopes, and [bold]Recall[/bold] for Gate, whose rifts open only to a Seam on the hull you are standing on.
+
+  ## The Undertow
+
+  Under the world there is a second one, very close, where the field runs. Every psion can reach it.
+
+  - [bold]Look[/bold] is free. The world goes dark and blue and the sound falls away. You see other psions in their colours, the sunk among them, and where the noise has been.
+  - [bold]Sink[/bold] costs a Hold. You step half out of the world. Nobody sees you but psions. Shots and people pass through you, and walls do not. You can touch nothing and say nothing. Standing still down there draws fastest of all, and walking costs Holds. Rising takes half a second.
+  - Noise drags you up. A shot close by throws you out of the water, and a blast throws you out stunned.
+
+  Deeper still is [bold]the Deep[/bold], where there is no sound at all. Nobody goes there on purpose.
+
+  ## The Undercurrent
+
+  The wheel's second page is for roleplay. Every psion has it, latents included, and nothing on it does anything mechanical.
+
+  It reaches only people who have said yes: [bold]Psions may reach me[/bold], straight after adult content in the consent settings. Unless they turn it off, they are asked the first time each psion reaches for them. [bold]Reach[/bold] for someone, and then:
+
+  - [bold]Tint[/bold] the edge of their sight, send a [bold]Feeling[/bold], or tie a [bold]Thread[/bold] so they know which way you are.
+  - [bold]Thought[/bold], [bold]Urge[/bold] and [bold]Touch[/bold], if both of you have adult content on and they have allowed thoughts, urges and touch. A thought arrives as if it were their own, in a phrase you pick or in your own words. An urge is a button they may press or ignore.
+
+  Nothing takes control of anyone. They can see who is reaching, they can shake you off whenever they like, which shuts you out for the rest of the shift, and a fight ends it for both of you.
+
+  ## Fighting a psion
+
+  A psion is frightening and fragile. Everything they have was drawn in silence, so take the silence away.
+
+  - [bold]Be loud.[/bold] Gunfire and explosions near a psion take their Holds. A psion in a firefight is spending what they brought and getting nothing back.
+  - [bold]Hit them.[/bold] Anything they are holding still, lifting or crushing drops the moment they are hurt.
+  - [bold]Watch for the tell.[/bold] When the sound drops out, someone nearby has just spent a Hold.
+  - [bold]Depth charges.[/bold] A charge that screams for twenty seconds and hurts nobody. No psion near it can draw, and anyone sunk is dragged up.
+  - [bold]Damping cuffs.[/bold] A psion wearing them can use no power and draw nothing.
+  - [bold]A white-noise generator[/bold] keeps its whole hull too loud to draw on, to sink on, or to take with Dead Ship. It drinks power.
+  - [bold]Hebetine[/bold], a grey sedative. A psion on it draws nothing new, and keeps what they carry.
+  - [bold]Chrome.[/bold] Hostile powers last half as long on a heavily augmented body, and synthetics give most of them nothing to hold.
+</Document>

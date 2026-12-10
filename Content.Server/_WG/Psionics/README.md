@@ -302,6 +302,7 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 
 ### Guidebook
 
+- [`Resources/ServerInfo/_WG/Psionics/Guidebook/Psionics.xml`](../../../Resources/ServerInfo/_WG/Psionics/Guidebook/Psionics.xml)
 - [`Resources/ServerInfo/_WG/Psionics/Lore/AbyssalFleet.xml`](../../../Resources/ServerInfo/_WG/Psionics/Lore/AbyssalFleet.xml)
 - [`Resources/ServerInfo/_WG/Psionics/Lore/Arxum.xml`](../../../Resources/ServerInfo/_WG/Psionics/Lore/Arxum.xml)
 - [`Resources/ServerInfo/_WG/Psionics/Lore/BlackHalo.xml`](../../../Resources/ServerInfo/_WG/Psionics/Lore/BlackHalo.xml)
@@ -338,6 +339,7 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 - [`Content.Shared.Database/LogType.cs`](../../../Content.Shared.Database/LogType.cs): powers used, psions made and unmade, and everything Null does
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): hold or tap to open the psionic wheel
 - [`Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml`](../../../Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml): the quiescent lobe, found rarely in salvage
+- [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): Holds, the wheel, the disciplines and how to fight a psion
 - [`Resources/Prototypes/XenoArch/effects.yml`](../../../Resources/Prototypes/XenoArch/effects.yml): the relic that can leave whoever woke it a latent psion
 
 <!-- WOLFGATE-GENERATED END -->

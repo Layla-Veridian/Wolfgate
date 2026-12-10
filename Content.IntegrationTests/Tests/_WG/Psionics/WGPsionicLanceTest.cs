@@ -12,6 +12,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.UnitTesting.Pool;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Psionics;
@@ -74,7 +75,6 @@ public sealed class WGPsionicLanceTest
         var entMan = server.EntMan;
         var psionics = server.System<WGPsionicsSystem>();
         var focus = server.System<WGPsionicFocusSystem>();
-        var maps = server.System<SharedMapSystem>();
         var moyo = EntityUid.Invalid;
         var victim = EntityUid.Invalid;
         var hidden = EntityUid.Invalid;
@@ -82,21 +82,18 @@ public sealed class WGPsionicLanceTest
 
         await server.WaitAssertion(() =>
         {
+            // Out in the open, where the map's air is: a grid made here would be a vacuum, and the cold would hurt.
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            var grid = map.Grid;
-            for (var x = 0; x < 10; x++)
-                maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
-
-            moyo = entMan.SpawnEntity("WGMobMoyo", new EntityCoordinates(grid.Owner, new Vector2(1.5f, 0.5f)));
-            victim = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid.Owner, new Vector2(3.5f, 0.5f)));
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid.Owner, new Vector2(5.5f, 0.5f)));
-            hidden = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid.Owner, new Vector2(7.5f, 0.5f)));
+            moyo = entMan.SpawnEntity("WGMobMoyo", At(map, 1.5f));
+            victim = entMan.SpawnEntity("MobHuman", At(map, 3.5f));
+            entMan.SpawnEntity("WallSolid", At(map, 5.5f));
+            hidden = entMan.SpawnEntity("MobHuman", At(map, 7.5f));
 
             var ent = psionics.MakePsion(moyo, 6, Hush);
             psion = ent.Comp;
             Assert.That(psionics.GrantKeystone(ent, Lance));
             psionics.SetHolds(ent, 6);
-            Assert.That(psionics.TryCast(ent, Lance, null, new EntityCoordinates(grid.Owner, new Vector2(5.5f, 0.5f))),
+            Assert.That(psionics.TryCast(ent, Lance, null, server.System<SharedTransformSystem>().ToCoordinates(At(map, 5.5f))),
                 "the Lance couldn't be used at a wall in plain sight.");
 
             // Keep Null's answer to a capstone from breaking the focus during the test.
@@ -114,7 +111,7 @@ public sealed class WGPsionicLanceTest
             Assert.That(Heat(entMan, hidden), Is.Zero, "the Lance burned through a wall.");
             Assert.That(Heat(entMan, moyo), Is.Zero, "the Lance burned the Moyo.");
             var beam = entMan.GetComponent<WGPsionicLanceBeamComponent>(moyo);
-            var end = server.System<SharedTransformSystem>().GetWorldPosition(map.Grid.Owner) + new Vector2(5f, 0.5f);
+            var end = At(map, 5f).Position;
             Assert.That(Vector2.Distance(beam.End, end), Is.LessThan(0.15f), $"the line ended at {beam.End}, not at the wall's face.");
 
             Assert.That(focus.End(moyo), "the Lance couldn't be let go.");
@@ -134,6 +131,11 @@ public sealed class WGPsionicLanceTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    private static MapCoordinates At(TestMapData map, float x)
+    {
+        return new MapCoordinates(new Vector2(500f + x, 500.5f), map.MapId);
     }
 
     private static float Heat(IEntityManager entMan, EntityUid uid)
