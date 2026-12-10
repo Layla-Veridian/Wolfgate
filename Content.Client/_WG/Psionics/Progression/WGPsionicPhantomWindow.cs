@@ -29,7 +29,7 @@ public sealed class WGPsionicPhantomWindow : DefaultWindow
         };
         _count = new Label { StyleClasses = { "LabelSubText" } };
         box.AddChild(_count);
-        _question = new RichTextLabel { VerticalExpand = true };
+        _question = new RichTextLabel { VerticalExpand = true, MaxWidth = 520 };
         box.AddChild(_question);
         _answers = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
         box.AddChild(_answers);

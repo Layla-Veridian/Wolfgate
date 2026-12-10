@@ -23,6 +23,9 @@ public sealed class WGPsionicWheelPopup : Popup
     /// <summary>A pointer within this of where the wheel opened has not moved.</summary>
     private const float Slack = 10f;
 
+    /// <summary>What an empty line of the readout holds. A label with no text has no height, and the readout must not change size.</summary>
+    private const string Blank = " ";
+
     private readonly WGPsionicWheelSystem _system;
     private readonly WGPsionicWheelView _view = new();
     private readonly WGPsionicWheelCanvas _canvas;
@@ -91,9 +94,8 @@ public sealed class WGPsionicWheelPopup : Popup
         };
 
         var width = _canvas.MinSize.X;
-        // Empty, not unset: an unset label has no height, and the readout must not change size.
-        _name = new Label { Text = string.Empty, HorizontalAlignment = HAlignment.Center, FontColorOverride = WGPsionics.FleetBlue };
-        _cost = new Label { Text = string.Empty, HorizontalAlignment = HAlignment.Center, FontColorOverride = Muted };
+        _name = new Label { Text = Blank, HorizontalAlignment = HAlignment.Center, FontColorOverride = WGPsionics.FleetBlue };
+        _cost = new Label { Text = Blank, HorizontalAlignment = HAlignment.Center, FontColorOverride = Muted };
         _description = new RichTextLabel { HorizontalAlignment = HAlignment.Center, MaxWidth = width };
         _strip = new Label { HorizontalAlignment = HAlignment.Center, FontColorOverride = Muted, Margin = new Thickness(0, 4, 0, 0) };
         _settings = new WGPsionicWheelSettings(system) { Visible = false, MaxWidth = width };
@@ -242,8 +244,8 @@ public sealed class WGPsionicWheelPopup : Popup
             cost = Loc.GetString("wg-psionics-wheel-hidden", ("count", _view.Hidden));
         }
 
-        SetText(_name, name);
-        SetText(_cost, cost);
+        SetText(_name, name.Length == 0 ? Blank : name);
+        SetText(_cost, cost.Length == 0 ? Blank : cost);
         var key = cell?.Power?.ID ?? string.Empty;
         if (cell == _shown && key == _shownKey)
             return;

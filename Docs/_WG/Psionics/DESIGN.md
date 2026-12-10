@@ -1020,9 +1020,10 @@ earlier one differ, the code follows this one. The module README lists every fil
   chance. None takes a synthetic or a body with powered implants. Whichever way someone wakes, a storyteller's
   included, they are told once, in one line.
 - **The Deep** is one map made the first time it is needed. Each person held there has an island of their own,
-  thirteen tiles across and five hundred tiles from the next, under a dim cold light with air that harms nobody. An
-  island has no roof, since a roof keeps a map's light off the floor below it. Its air is set a second after it is
-  made, so whoever arrives is kept from the vacuum for as long as they stay. The banner on arrival names the place.
+  thirteen tiles across and five hundred tiles from the next, under a dim cold light. The air belongs to the map and
+  not to the islands: it is the same everywhere, nothing can vent it, and whoever arrives breathes it from the first
+  moment. An island has no roof, since a roof keeps a map's light off the floor below it, and holds no air of its
+  own, since a new grid's air starts empty. The banner on arrival names the place.
 - **`wg_psion deep`** sends anyone to the Deep for a while, psion or not, for storytellers.
 
 ### Known limits
@@ -1033,6 +1034,10 @@ earlier one differ, the code follows this one. The module README lists every fil
   when its centre comes within about twenty-five tiles, not edge first.
 - **A Gate checks engines once.** The far ship's engines and both hulls' noise are checked when the rifts open. A
   ship that lights its engines afterwards does not close them.
-- **The Stilling and BE SILENT have been seen in a real client; most power visuals have not.** The gauge, the wheel,
-  Null's eyes, the forced stillness, her panel and Look were checked on screen. The overlays for Hush, Stasis, Kinesis,
-  Sink and the Deep compile and pass their server tests but have not been looked at by a person.
+- **Not every power has been seen on screen.** Checked in a real client, by one player: the gauge, the wheel and its
+  three pages, Look, Sink, the Deep, Null's eyes, BE SILENT, the Stilling, her panel, an announcement in silence
+  code, her presence and her offer; Read, the Angler, Entangle and Swap, Exile, Gate and its Seam, the Lance, Barrier,
+  Hold, Stop, Stillwater and Crush; and a trial from its prompt to the rank, at a watcher and at a relic, with the
+  choice of a second discipline. Not yet looked at by a person: Unobserved, Dread, Grip, Pull, Wrest, Lift with Slam
+  and Throw, Severance, Dead Air, Catch, Return, the four Null powers' effect on machines, the scout arriving, and
+  everything in the Undercurrent that needs a second player. Those compile and pass their server tests.

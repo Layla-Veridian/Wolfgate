@@ -37,11 +37,12 @@ public sealed class WGPsionicChoiceWindow : DefaultWindow
             SeparationOverride = 8,
             Margin = new Thickness(8),
         };
-        _intro = new RichTextLabel();
+        // A width to wrap at: a window opens as wide as its longest line.
+        _intro = new RichTextLabel { MaxWidth = 620 };
         box.AddChild(_intro);
         _list = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
         box.AddChild(_list);
-        _about = new RichTextLabel { VerticalExpand = true };
+        _about = new RichTextLabel { VerticalExpand = true, MaxWidth = 620 };
         box.AddChild(_about);
         _confirm = new Button { Disabled = true, Text = Loc.GetString("wg-psionics-choice-confirm-none") };
         _confirm.OnPressed += _ =>

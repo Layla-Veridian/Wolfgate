@@ -25,7 +25,8 @@ public sealed class WGUndercurrentAskWindow : DefaultWindow
             SeparationOverride = 10,
             Margin = new Thickness(6),
         };
-        _text = new RichTextLabel { VerticalExpand = true };
+        // A width to wrap at: a window opens as wide as its longest line, and this is one long paragraph.
+        _text = new RichTextLabel { VerticalExpand = true, MaxWidth = 460 };
         box.AddChild(_text);
 
         var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };

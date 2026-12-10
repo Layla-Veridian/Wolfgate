@@ -24,9 +24,10 @@
         layer:
         - MidImpassable
         - LowImpassable
+  # Enough to show the whole platform it stands on, out to the rim.
   - type: PointLight
-    radius: 3.5
-    energy: 0.9
+    radius: 5
+    energy: 1.5
     color: "#6fb6ff"
     castShadows: false
 

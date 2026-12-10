@@ -6,7 +6,10 @@ using Robust.Shared.Timing;
 
 namespace Content.Client._WG.Psionics.Hush;
 
-/// <summary>A silence's shell: a faint hex in its psion's colour that breathes, flickers as it cracks and fades as it lifts.</summary>
+/// <summary>
+/// A silence's shell: a hex in its psion's colour, bright at the rim and barely tinted within, that breathes,
+/// flickers as it cracks and fades as it lifts.
+/// </summary>
 public sealed class WGPsionicSilenceOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
@@ -14,6 +17,7 @@ public sealed class WGPsionicSilenceOverlay : Overlay
 
     private readonly SharedTransformSystem _transform;
     private readonly Vector2[] _corners = new Vector2[6];
+    private readonly Vector2[] _fan = new Vector2[8];
 
     /// <summary>True with reduced motion: the shell holds still.</summary>
     public bool Still;
@@ -58,23 +62,42 @@ public sealed class WGPsionicSilenceOverlay : Overlay
             if (alpha <= 0.01f)
                 continue;
 
+            // The rim has to read at a glance: whoever stands a step outside it can still be heard.
             var colour = silence.Colour;
-            DrawHex(handle, centre, silence.Radius, colour.WithAlpha(alpha));
+            FillHex(handle, centre, silence.Radius, colour.WithAlpha(alpha * 0.22f));
+            DrawHex(handle, centre, silence.Radius, colour.WithAlpha(MathF.Min(1f, alpha * 2f)));
+            DrawHex(handle, centre, silence.Radius * 0.985f, colour.WithAlpha(alpha));
             DrawHex(handle, centre, silence.Radius * 0.94f, colour.WithAlpha(alpha * 0.4f));
         }
     }
 
-    private void DrawHex(DrawingHandleWorld handle, Vector2 centre, float radius, Color colour)
+    private void Corners(Vector2 centre, float radius)
     {
         for (var i = 0; i < 6; i++)
         {
             var angle = MathF.PI / 2f + i * MathF.PI / 3f;
             _corners[i] = centre + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius;
         }
+    }
 
+    private void DrawHex(DrawingHandleWorld handle, Vector2 centre, float radius, Color colour)
+    {
+        Corners(centre, radius);
         for (var i = 0; i < 6; i++)
         {
             handle.DrawLine(_corners[i], _corners[(i + 1) % 6], colour);
         }
+    }
+
+    private void FillHex(DrawingHandleWorld handle, Vector2 centre, float radius, Color colour)
+    {
+        Corners(centre, radius);
+        _fan[0] = centre;
+        for (var i = 0; i < 7; i++)
+        {
+            _fan[i + 1] = _corners[i % 6];
+        }
+
+        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, _fan, colour);
     }
 }
