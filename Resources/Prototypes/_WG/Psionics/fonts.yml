@@ -1,0 +1,4 @@
+# Silence code, Null's writing (WGSilenceCode). The typeface is drawn by Tools/_WG/Psionics/gen_silence_code.py.
+- type: font
+  id: WGSilenceCode
+  path: /Fonts/_WG/Psionics/silence_code.ttf

@@ -901,6 +901,10 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (checkEmote)
             TryEmoteChatInput(source, typedAction); // WOLFGATE(Emotes): match the trigger on what was typed
         SendInVoiceRange(ChatChannel.Emotes, name, action, wrappedMessage, obfuscated: "", obfuscatedWrappedMessage: "", source, range, author); // Einstein Engines - Language
+        // WOLFGATE(Psionics) START: emoting in company counts towards a psion's growth and Null's regard
+        var wgEmoted = new Content.Server._WG.Psionics.Progression.WGPsionicEmotedEvent(source);
+        RaiseLocalEvent(ref wgEmoted);
+        // WOLFGATE END
         if (!hideLog)
             if (name != Name(source))
                 _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} as {name}: {action}");

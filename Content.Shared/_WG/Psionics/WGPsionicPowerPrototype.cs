@@ -36,6 +36,8 @@ public enum WGPsionicPage : byte
     Power,
     /// <summary>Earned only through events and story.</summary>
     Keystone,
+    /// <summary>The Undercurrent: roleplay between those who consent to it. Every psion has it, latents included.</summary>
+    Undercurrent,
 }
 
 /// <summary>The silence a power makes as it is spent.</summary>
@@ -89,6 +91,10 @@ public sealed partial class WGPsionicPowerPrototype : IPrototype
     /// <summary>Spends every Hold the psion carries, and needs at least <see cref="Cost"/>.</summary>
     [DataField]
     public bool SpendsAll;
+
+    /// <summary>As <see cref="SpendsAll"/>, but only when it is aimed at a spot rather than at someone.</summary>
+    [DataField]
+    public bool SpendsAllOnSpot;
 
     /// <summary>The action entity that performs it.</summary>
     [DataField(required: true)]

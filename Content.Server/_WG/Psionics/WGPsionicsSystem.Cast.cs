@@ -100,7 +100,8 @@ public sealed partial class WGPsionicsSystem
             return Refuse(user, "wg-psionics-refuse-sight");
         }
 
-        var cost = power.SpendsAll ? Math.Max(power.Cost, psion.Holds) : power.Cost;
+        var all = power.SpendsAll || power.SpendsAllOnSpot && target == null;
+        var cost = all ? Math.Max(power.Cost, psion.Holds) : power.Cost;
         var holds = psion.Holds;
         var debt = psion.Debt;
         var maxDebt = _cfg.GetCVar(WGPsionicsCVars.OverdrawMax);

@@ -68,6 +68,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         SubscribeNetworkEvent<WGPsionicSetColourEvent>(OnSetColour);
         InitializeCast();
         Subs.CVar(_cfg, WGPsionicsCVars.ShipScale, _ => RefreshAll());
+        Subs.CVar(_cfg, WGPsionicsCVars.Undercurrent, _ => RefreshAll());
     }
 
     private void OnStartup(Entity<WGPsionComponent> ent, ref ComponentStartup args)
@@ -189,6 +190,35 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         return ent;
     }
 
+    /// <summary>Changes a psion's disciplines. Null clears one, and one discipline cannot be both.</summary>
+    public void SetDisciplines(
+        Entity<WGPsionComponent> ent,
+        ProtoId<WGPsionicDisciplinePrototype>? primary,
+        ProtoId<WGPsionicDisciplinePrototype>? secondary)
+    {
+        var psion = ent.Comp;
+        psion.Primary = primary != null && _proto.HasIndex(primary.Value) ? primary : null;
+        psion.Secondary = secondary != null && _proto.HasIndex(secondary.Value) && secondary != psion.Primary ? secondary : null;
+        (psion.PrimaryDepth, psion.SecondaryDepth) = Depths(psion);
+        psion.Holds = Math.Min(psion.Holds, Capacity(psion));
+        psion.Unsaved = true;
+        RefreshPowers(ent);
+        UpdateAlert(ent);
+        Dirty(ent);
+    }
+
+    /// <summary>Takes the Undercurrent page away from one psion, or gives it back.</summary>
+    public void SetUndercurrentBarred(Entity<WGPsionComponent> ent, bool barred)
+    {
+        if (ent.Comp.UndercurrentBarred == barred)
+            return;
+
+        ent.Comp.UndercurrentBarred = barred;
+        ent.Comp.Unsaved = true;
+        RefreshPowers(ent);
+        Dirty(ent);
+    }
+
     /// <summary>Takes psionics away from someone entirely.</summary>
     public void RemovePsion(EntityUid uid)
     {
@@ -308,6 +338,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
                                    && (power.Discipline == psion.Primary && power.Depth <= psion.PrimaryDepth
                                        || power.Discipline == psion.Secondary && power.Depth <= psion.SecondaryDepth),
             WGPsionicPage.Keystone => psion.Keystones.Contains(power.ID) && _null.KeystoneAllowed(power.ID),
+            WGPsionicPage.Undercurrent => !psion.UndercurrentBarred && _cfg.GetCVar(WGPsionicsCVars.Undercurrent),
             _ => false,
         };
     }
@@ -326,6 +357,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         {
             WGPsionicPage.Core => 0,
             WGPsionicPage.Keystone => 3,
+            WGPsionicPage.Undercurrent => 4,
             _ => power.Discipline == psion.Primary ? 1 : 2,
         };
         return group * 10_000_000 + power.Depth * 1_000_000 + Math.Clamp(power.Order, 0, 9999) * 100 + mode;

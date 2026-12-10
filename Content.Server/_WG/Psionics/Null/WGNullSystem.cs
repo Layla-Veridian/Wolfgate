@@ -34,6 +34,15 @@ public sealed partial class WGNullSystem : EntitySystem
     {
         base.Initialize();
         InitializeLadder();
+        InitializeGifts();
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        var now = _timing.CurTime;
+        UpdateGifts(now);
+        UpdatePanels(now);
     }
 
     /// <summary>Whether Null lets a Keystone be used at the moment.</summary>

@@ -1,0 +1,131 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               Title="{Loc wg-null-panel-title}"
+               MinSize="860 560"
+               SetSize="940 660">
+    <BoxContainer Orientation="Vertical" SeparationOverride="4">
+        <TabContainer Name="Tabs" VerticalExpand="True">
+            <!-- Psions -->
+            <BoxContainer Orientation="Horizontal" SeparationOverride="10" Margin="4">
+                <BoxContainer Orientation="Vertical" MinWidth="320" SeparationOverride="4">
+                    <CheckBox Name="PsionsOnlyCheck" Text="{Loc wg-null-panel-psions-only}" Pressed="True" />
+                    <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                        <BoxContainer Name="PlayerList" Orientation="Vertical" SeparationOverride="2" />
+                    </ScrollContainer>
+                </BoxContainer>
+                <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="False">
+                    <BoxContainer Name="DetailBox" Orientation="Vertical" SeparationOverride="5">
+                        <RichTextLabel Name="DetailTitle" />
+                        <RichTextLabel Name="DetailBody" />
+
+                        <PanelContainer StyleClasses="LowDivider" Margin="0 4" />
+                        <Label Text="{Loc wg-null-panel-heading-psion}" StyleClasses="LabelHeading" />
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                            <Label Text="{Loc wg-null-panel-rank}" />
+                            <OptionButton Name="RankSelect" MinWidth="170" />
+                            <Button Name="RankButton" Text="{Loc wg-null-panel-set}" />
+                            <Control HorizontalExpand="True" />
+                            <Button Name="OfferButton" Text="{Loc wg-null-panel-offer}" ToolTip="{Loc wg-null-panel-offer-tooltip}" />
+                            <Button Name="RemoveButton" Text="{Loc wg-null-panel-remove}" StyleClasses="Caution" />
+                        </BoxContainer>
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                            <Label Text="{Loc wg-null-panel-primary}" />
+                            <OptionButton Name="PrimarySelect" MinWidth="130" />
+                            <Label Text="{Loc wg-null-panel-secondary}" Margin="8 0 0 0" />
+                            <OptionButton Name="SecondarySelect" MinWidth="130" />
+                        </BoxContainer>
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                            <Label Text="{Loc wg-null-panel-holds}" />
+                            <LineEdit Name="HoldsEdit" MinWidth="50" />
+                            <Button Name="HoldsButton" Text="{Loc wg-null-panel-set}" />
+                            <Label Text="{Loc wg-null-panel-attention}" Margin="8 0 0 0" />
+                            <LineEdit Name="AttentionEdit" MinWidth="60" />
+                            <Button Name="AttentionButton" Text="{Loc wg-null-panel-set}" />
+                            <Label Text="{Loc wg-null-panel-experience}" Margin="8 0 0 0" />
+                            <LineEdit Name="ExperienceEdit" MinWidth="60" />
+                            <Button Name="ExperienceButton" Text="{Loc wg-null-panel-give}" />
+                        </BoxContainer>
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                            <Label Text="{Loc wg-null-panel-keystone}" />
+                            <OptionButton Name="KeystoneSelect" MinWidth="170" />
+                            <Button Name="KeystoneGrantButton" Text="{Loc wg-null-panel-grant}" />
+                            <Button Name="KeystoneRevokeButton" Text="{Loc wg-null-panel-revoke}" />
+                            <Control HorizontalExpand="True" />
+                            <CheckBox Name="BarCheck" Text="{Loc wg-null-panel-bar}" ToolTip="{Loc wg-null-panel-bar-tooltip}" />
+                        </BoxContainer>
+
+                        <PanelContainer StyleClasses="LowDivider" Margin="0 4" />
+                        <Label Text="{Loc wg-null-panel-heading-answers}" StyleClasses="LabelHeading" />
+                        <LineEdit Name="WordsEdit" PlaceHolder="{Loc wg-null-panel-words-placeholder}" />
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                            <Button Name="HeadacheButton" Text="{Loc wg-null-panel-headache}" />
+                            <Button Name="NosebleedButton" Text="{Loc wg-null-panel-nosebleed}" />
+                            <Button Name="WhisperButton" Text="{Loc wg-null-panel-whisper}" />
+                            <Button Name="EyesButton" Text="{Loc wg-null-panel-eyes}" />
+                            <Button Name="SilenceButton" Text="{Loc wg-null-panel-silence}" StyleClasses="Caution" />
+                        </BoxContainer>
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                            <Label Text="{Loc wg-null-panel-minutes}" />
+                            <LineEdit Name="MinutesEdit" MinWidth="50" Text="4" />
+                            <Button Name="StillButton" Text="{Loc wg-null-panel-still}" StyleClasses="Caution" />
+                            <Button Name="ReleaseButton" Text="{Loc wg-null-panel-release}" />
+                            <Control HorizontalExpand="True" />
+                            <Button Name="LookThroughButton" Text="{Loc wg-null-panel-look-through}" ToolTip="{Loc wg-null-panel-look-through-tooltip}" />
+                        </BoxContainer>
+                    </BoxContainer>
+                </ScrollContainer>
+            </BoxContainer>
+
+            <!-- Voice -->
+            <ScrollContainer HScrollEnabled="False">
+                <BoxContainer Orientation="Vertical" SeparationOverride="5" Margin="4">
+                    <Label Text="{Loc wg-null-panel-heading-announce}" StyleClasses="LabelHeading" />
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                        <Label Text="{Loc wg-null-panel-mode}" />
+                        <OptionButton Name="ModeSelect" MinWidth="220" />
+                        <Label Text="{Loc wg-null-panel-sender}" Margin="8 0 0 0" />
+                        <LineEdit Name="SenderEdit" HorizontalExpand="True" />
+                    </BoxContainer>
+                    <LineEdit Name="TitleEdit" PlaceHolder="{Loc wg-null-panel-title-placeholder}" />
+                    <TextEdit Name="BodyEdit" MinHeight="110" HorizontalExpand="True" />
+                    <Label Name="ModeHint" StyleClasses="LabelSubText" />
+                    <PanelContainer StyleClasses="AngleRect">
+                        <BoxContainer Orientation="Vertical" Margin="6">
+                            <Label Text="{Loc wg-null-panel-preview}" StyleClasses="LabelSubText" />
+                            <RichTextLabel Name="PreviewLabel" />
+                        </BoxContainer>
+                    </PanelContainer>
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                        <CheckBox Name="ChipCheck" Text="{Loc wg-null-panel-chip}" />
+                        <Control HorizontalExpand="True" />
+                        <Button Name="AnnounceButton" Text="{Loc wg-null-panel-announce}" />
+                    </BoxContainer>
+
+                    <PanelContainer StyleClasses="LowDivider" Margin="0 6" />
+                    <Label Text="{Loc wg-null-panel-heading-presence}" StyleClasses="LabelHeading" />
+                    <Label Text="{Loc wg-null-panel-presence-hint}" StyleClasses="LabelSubText" />
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                        <OptionButton Name="PresenceSelect" MinWidth="150" />
+                        <LineEdit Name="PresenceEdit" HorizontalExpand="True" PlaceHolder="{Loc wg-null-panel-presence-placeholder}" />
+                        <Button Name="PresenceButton" Text="{Loc wg-null-panel-presence-send}" />
+                    </BoxContainer>
+                </BoxContainer>
+            </ScrollContainer>
+
+            <!-- Switches and numbers -->
+            <ScrollContainer HScrollEnabled="False">
+                <BoxContainer Orientation="Vertical" SeparationOverride="5" Margin="4">
+                    <Label Text="{Loc wg-null-panel-heading-switches}" StyleClasses="LabelHeading" />
+                    <BoxContainer Name="SwitchList" Orientation="Vertical" SeparationOverride="2" />
+                    <PanelContainer StyleClasses="LowDivider" Margin="0 4" />
+                    <Label Text="{Loc wg-null-panel-heading-keystones}" StyleClasses="LabelHeading" />
+                    <Label Text="{Loc wg-null-panel-keystones-hint}" StyleClasses="LabelSubText" />
+                    <BoxContainer Name="KeystoneList" Orientation="Vertical" SeparationOverride="2" />
+                    <PanelContainer StyleClasses="LowDivider" Margin="0 4" />
+                    <Label Text="{Loc wg-null-panel-heading-numbers}" StyleClasses="LabelHeading" />
+                    <BoxContainer Name="VariableList" Orientation="Vertical" SeparationOverride="2" />
+                </BoxContainer>
+            </ScrollContainer>
+        </TabContainer>
+        <Label Name="StatusLabel" StyleClasses="LabelSubText" />
+    </BoxContainer>
+</DefaultWindow>

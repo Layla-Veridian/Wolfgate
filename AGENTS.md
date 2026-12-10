@@ -14,7 +14,7 @@ PascalCase name is its folder name in every area:
 | Tests | `Content.IntegrationTests/Tests/_WG/<Module>`, `Content.Tests/_WG/<Module>` |
 | Prototypes | `Resources/Prototypes/_WG/<Module>` |
 | Localization | `Resources/Locale/en-US/_WG/<Module>` |
-| Textures, audio | `Resources/Textures/_WG/<Module>`, `Resources/Audio/_WG/<Module>` |
+| Textures, audio, fonts | `Resources/Textures/_WG/<Module>`, `Resources/Audio/_WG/<Module>`, `Resources/Fonts/_WG/<Module>` |
 | Ship grids (a vessel's `shuttlePath`) | `Resources/SharedMaps/_WG/<Module>` |
 | Other maps (stations, POIs) | `Resources/Maps/_WG/<Module>` |
 | Guidebook pages | `Resources/ServerInfo/_WG/<Module>` |

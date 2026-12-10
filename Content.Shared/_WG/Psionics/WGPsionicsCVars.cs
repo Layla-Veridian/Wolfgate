@@ -118,6 +118,26 @@ public sealed class WGPsionicsCVars
     public static readonly CVarDef<float> SilenceSeconds =
         CVarDef.Create("wg.psionics.null.silence_seconds", 6f, CVar.SERVERONLY);
 
+    /// <summary>Whether Null offers latency by herself to people who fit: no powered implants, and a round spent in company.</summary>
+    public static readonly CVarDef<bool> NullOffers =
+        CVarDef.Create("wg.psionics.null.offers", true, CVar.SERVERONLY);
+
+    /// <summary>Time in company someone needs before Null may make her offer. One is earned about every twenty seconds of talk.</summary>
+    public static readonly CVarDef<float> OfferCompany =
+        CVarDef.Create("wg.psionics.null.offer_company", 45f, CVar.SERVERONLY);
+
+    /// <summary>The chance each minute that Null makes her offer to someone who fits.</summary>
+    public static readonly CVarDef<float> OfferChance =
+        CVarDef.Create("wg.psionics.null.offer_chance", 0.02f, CVar.SERVERONLY);
+
+    /// <summary>The most offers Null makes by herself in a round.</summary>
+    public static readonly CVarDef<int> OfferLimit =
+        CVarDef.Create("wg.psionics.null.offer_limit", 1, CVar.SERVERONLY);
+
+    /// <summary>Seconds the fleet looks through a psion for, before the Stilling that pays for it.</summary>
+    public static readonly CVarDef<float> LookThroughSeconds =
+        CVarDef.Create("wg.psionics.null.look_through_seconds", 60f, CVar.SERVERONLY);
+
     /// <summary>Whether the Undercurrent page can be used at all.</summary>
     public static readonly CVarDef<bool> Undercurrent =
         CVarDef.Create("wg.psionics.undercurrent", true, CVar.SERVER | CVar.REPLICATED);

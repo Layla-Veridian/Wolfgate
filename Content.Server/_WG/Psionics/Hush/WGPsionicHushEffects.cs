@@ -1,0 +1,78 @@
+using Content.Server._WG.Psionics.Hooks;
+using Content.Shared._WG.Psionics;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._WG.Psionics.Hush;
+
+/// <summary>Hush: takes one person's voice for a while.</summary>
+public sealed partial class WGPsionicTakeVoice : WGPsionicEffect
+{
+    /// <summary>How long the voice is gone, before anything in their body shortens it.</summary>
+    [DataField]
+    public float Seconds = 12f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        if (args.Target is not { } target || target == args.User)
+            return false;
+
+        var hush = args.EntMan.System<WGPsionicHushSystem>();
+        hush.Hush(target, args.Seconds(Seconds), args.User);
+        hush.Told(target);
+        return true;
+    }
+}
+
+/// <summary>Stillwater and Dead Air: raises a silence at the chosen spot, or round the psion.</summary>
+public sealed partial class WGPsionicRaiseSilence : WGPsionicEffect
+{
+    /// <summary>The silence to raise. Its size, its cracks and what it does to those inside are its own.</summary>
+    [DataField(required: true)]
+    public EntProtoId Field;
+
+    [DataField]
+    public float Seconds = 15f;
+
+    /// <summary>Raised round the psion and carried with them, rather than left at a spot.</summary>
+    [DataField]
+    public bool OnSelf;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        var silence = args.EntMan.System<WGPsionicSilenceSystem>();
+        var time = TimeSpan.FromSeconds(Seconds);
+        if (OnSelf)
+            return silence.RaiseAround(Field, args.User, time, args.User, args.Colour) != null;
+
+        var at = args.EntMan.System<SharedTransformSystem>().ToMapCoordinates(args.Coords);
+        return silence.Raise(Field, at, time, args.User, args.Colour) != null;
+    }
+}
+
+/// <summary>Severance: cuts one person off from every channel, or everyone near a spot.</summary>
+public sealed partial class WGPsionicSever : WGPsionicEffect
+{
+    [DataField]
+    public float Seconds = 45f;
+
+    /// <summary>How far from a spot it reaches, in tiles.</summary>
+    [DataField]
+    public float Radius = 3f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        var severance = args.EntMan.System<WGPsionicSeveranceSystem>();
+        if (args.Target is { } target && target != args.User && args.EntMan.System<WGPsionicBodyHooks>().IsLivingMind(target))
+        {
+            severance.Sever(target, args.Seconds(Seconds));
+            return true;
+        }
+
+        var at = args.EntMan.System<SharedTransformSystem>().ToMapCoordinates(args.Coords);
+        if (severance.SeverAround(at, Radius, Seconds, args.User) > 0)
+            return true;
+
+        args.Refusal = Loc.GetString("wg-psionics-severance-nobody");
+        return false;
+    }
+}

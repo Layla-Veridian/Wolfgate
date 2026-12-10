@@ -12,7 +12,7 @@ Every feature is a module with a PascalCase name (`Traders`, `ShipPa`, `Tether`)
 | Tests | `Content.IntegrationTests/Tests/_WG/<Module>` |
 | Prototypes | `Resources/Prototypes/_WG/<Module>` |
 | Locale | `Resources/Locale/en-US/_WG/<Module>` |
-| Sprites, audio | `Resources/Textures/_WG/<Module>`, `Resources/Audio/_WG/<Module>` |
+| Sprites, audio, fonts | `Resources/Textures/_WG/<Module>`, `Resources/Audio/_WG/<Module>`, `Resources/Fonts/_WG/<Module>` |
 | Ship grids | `Resources/SharedMaps/_WG/<Module>` |
 | Other maps | `Resources/Maps/_WG/<Module>` |
 | Guidebook | `Resources/ServerInfo/_WG/<Module>` |

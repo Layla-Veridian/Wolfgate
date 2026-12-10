@@ -40,6 +40,7 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 
 ### Server
 
+- [`Content.Server/_WG/Psionics/Commands/WGNullPanelCommand.cs`](Commands/WGNullPanelCommand.cs)
 - [`Content.Server/_WG/Psionics/Commands/WGPsionCommand.cs`](Commands/WGPsionCommand.cs)
 - [`Content.Server/_WG/Psionics/Effects/WGPsionicCoreEffects.cs`](Effects/WGPsionicCoreEffects.cs)
 - [`Content.Server/_WG/Psionics/Focus/WGPsionicFocusComponent.cs`](Focus/WGPsionicFocusComponent.cs)
@@ -47,9 +48,20 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 - [`Content.Server/_WG/Psionics/Hooks/WGPsionicBodyHooks.cs`](Hooks/WGPsionicBodyHooks.cs)
 - [`Content.Server/_WG/Psionics/Hooks/WGPsionicChatHooks.cs`](Hooks/WGPsionicChatHooks.cs)
 - [`Content.Server/_WG/Psionics/Hush/WGPsionicHushedComponent.cs`](Hush/WGPsionicHushedComponent.cs)
+- [`Content.Server/_WG/Psionics/Hush/WGPsionicHushEffects.cs`](Hush/WGPsionicHushEffects.cs)
 - [`Content.Server/_WG/Psionics/Hush/WGPsionicHushSystem.cs`](Hush/WGPsionicHushSystem.cs)
+- [`Content.Server/_WG/Psionics/Hush/WGPsionicSeveranceSystem.cs`](Hush/WGPsionicSeveranceSystem.cs)
+- [`Content.Server/_WG/Psionics/Hush/WGPsionicSeveredComponent.cs`](Hush/WGPsionicSeveredComponent.cs)
+- [`Content.Server/_WG/Psionics/Hush/WGPsionicSilenceSystem.cs`](Hush/WGPsionicSilenceSystem.cs)
+- [`Content.Server/_WG/Psionics/Null/WGNullEui.cs`](Null/WGNullEui.cs)
+- [`Content.Server/_WG/Psionics/Null/WGNullOfferEui.cs`](Null/WGNullOfferEui.cs)
+- [`Content.Server/_WG/Psionics/Null/WGNullRegardComponent.cs`](Null/WGNullRegardComponent.cs)
 - [`Content.Server/_WG/Psionics/Null/WGNullSystem.cs`](Null/WGNullSystem.cs)
+- [`Content.Server/_WG/Psionics/Null/WGNullSystem.Gifts.cs`](Null/WGNullSystem.Gifts.cs)
 - [`Content.Server/_WG/Psionics/Null/WGNullSystem.Ladder.cs`](Null/WGNullSystem.Ladder.cs)
+- [`Content.Server/_WG/Psionics/Null/WGNullSystem.Panel.cs`](Null/WGNullSystem.Panel.cs)
+- [`Content.Server/_WG/Psionics/Null/WGNullSystem.Voice.cs`](Null/WGNullSystem.Voice.cs)
+- [`Content.Server/_WG/Psionics/Progression/WGPsionicCompanySystem.cs`](Progression/WGPsionicCompanySystem.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicProgressionSystem.cs`](Progression/WGPsionicProgressionSystem.cs)
 - [`Content.Server/_WG/Psionics/WGPsionicsSystem.Cast.cs`](WGPsionicsSystem.Cast.cs)
 - [`Content.Server/_WG/Psionics/WGPsionicsSystem.cs`](WGPsionicsSystem.cs)
@@ -57,19 +69,38 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 
 ### Shared
 
+- [`Content.Shared/_WG/Psionics/Counters/WGPsionicDull.cs`](../../../Content.Shared/_WG/Psionics/Counters/WGPsionicDull.cs)
+- [`Content.Shared/_WG/Psionics/Hush/WGPsionicSilenceComponent.cs`](../../../Content.Shared/_WG/Psionics/Hush/WGPsionicSilenceComponent.cs)
+- [`Content.Shared/_WG/Psionics/Hush/WGPsionicSilencedComponent.cs`](../../../Content.Shared/_WG/Psionics/Hush/WGPsionicSilencedComponent.cs)
+- [`Content.Shared/_WG/Psionics/Hush/WGPsionicSilencedSystem.cs`](../../../Content.Shared/_WG/Psionics/Hush/WGPsionicSilencedSystem.cs)
+- [`Content.Shared/_WG/Psionics/Null/WGNullEuiTypes.cs`](../../../Content.Shared/_WG/Psionics/Null/WGNullEuiTypes.cs)
 - [`Content.Shared/_WG/Psionics/Null/WGNullEvents.cs`](../../../Content.Shared/_WG/Psionics/Null/WGNullEvents.cs)
+- [`Content.Shared/_WG/Psionics/Null/WGSilenceCode.cs`](../../../Content.Shared/_WG/Psionics/Null/WGSilenceCode.cs)
 - [`Content.Shared/_WG/Psionics/Undertow/WGPsionicUndertowComponents.cs`](../../../Content.Shared/_WG/Psionics/Undertow/WGPsionicUndertowComponents.cs)
 - [`Content.Shared/_WG/Psionics/WGPsionComponent.cs`](../../../Content.Shared/_WG/Psionics/WGPsionComponent.cs)
 - [`Content.Shared/_WG/Psionics/WGPsionicEvents.cs`](../../../Content.Shared/_WG/Psionics/WGPsionicEvents.cs)
 - [`Content.Shared/_WG/Psionics/WGPsionicPowerPrototype.cs`](../../../Content.Shared/_WG/Psionics/WGPsionicPowerPrototype.cs)
 - [`Content.Shared/_WG/Psionics/WGPsionics.cs`](../../../Content.Shared/_WG/Psionics/WGPsionics.cs)
 - [`Content.Shared/_WG/Psionics/WGPsionicsCVars.cs`](../../../Content.Shared/_WG/Psionics/WGPsionicsCVars.cs)
+- [`Content.Shared/_WG/Psionics/Wheel/WGPsionicWheelKeys.cs`](../../../Content.Shared/_WG/Psionics/Wheel/WGPsionicWheelKeys.cs)
 
 ### Client
 
+- [`Content.Client/_WG/Psionics/Null/WGNullEui.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullEui.cs)
+- [`Content.Client/_WG/Psionics/Null/WGNullOfferEui.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullOfferEui.cs)
+- [`Content.Client/_WG/Psionics/Null/WGNullOfferWindow.xaml`](../../../Content.Client/_WG/Psionics/Null/WGNullOfferWindow.xaml)
+- [`Content.Client/_WG/Psionics/Null/WGNullOfferWindow.xaml.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullOfferWindow.xaml.cs)
+- [`Content.Client/_WG/Psionics/Null/WGNullVisionOverlay.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullVisionOverlay.cs)
+- [`Content.Client/_WG/Psionics/Null/WGNullVisionSystem.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullVisionSystem.cs)
+- [`Content.Client/_WG/Psionics/Null/WGNullWindow.xaml`](../../../Content.Client/_WG/Psionics/Null/WGNullWindow.xaml)
+- [`Content.Client/_WG/Psionics/Null/WGNullWindow.xaml.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullWindow.xaml.cs)
 - [`Content.Client/_WG/Psionics/Tell/WGPsionicShimmerOverlay.cs`](../../../Content.Client/_WG/Psionics/Tell/WGPsionicShimmerOverlay.cs)
 - [`Content.Client/_WG/Psionics/Tell/WGPsionicTellOverlay.cs`](../../../Content.Client/_WG/Psionics/Tell/WGPsionicTellOverlay.cs)
 - [`Content.Client/_WG/Psionics/Tell/WGPsionicTellSystem.cs`](../../../Content.Client/_WG/Psionics/Tell/WGPsionicTellSystem.cs)
+- [`Content.Client/_WG/Psionics/Wheel/ActionUIController.Psionics.cs`](../../../Content.Client/_WG/Psionics/Wheel/ActionUIController.Psionics.cs)
+- [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelCanvas.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelCanvas.cs)
+- [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelLayout.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelLayout.cs)
+- [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelView.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelView.cs)
 
 ### Integration tests
 
@@ -84,6 +115,7 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 - [`Resources/Prototypes/_WG/Psionics/alerts.yml`](../../../Resources/Prototypes/_WG/Psionics/alerts.yml)
 - [`Resources/Prototypes/_WG/Psionics/consent.yml`](../../../Resources/Prototypes/_WG/Psionics/consent.yml)
 - [`Resources/Prototypes/_WG/Psionics/disciplines.yml`](../../../Resources/Prototypes/_WG/Psionics/disciplines.yml)
+- [`Resources/Prototypes/_WG/Psionics/fonts.yml`](../../../Resources/Prototypes/_WG/Psionics/fonts.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/core.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/core.yml)
 - [`Resources/Prototypes/_WG/Psionics/shaders.yml`](../../../Resources/Prototypes/_WG/Psionics/shaders.yml)
 
@@ -91,6 +123,7 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 
 - [`Resources/Locale/en-US/_WG/Psionics/commands.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/commands.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/consent.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/consent.ftl)
+- [`Resources/Locale/en-US/_WG/Psionics/null-panel.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/null-panel.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/null.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/null.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/powers.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/powers.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/psionics.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/psionics.ftl)
@@ -101,11 +134,17 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 - [`Resources/Textures/_WG/Psionics/Interface/holds.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/holds.rsi/)
 - [`Resources/Textures/_WG/Psionics/Interface/powers.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/powers.rsi/)
 - [`Resources/Textures/_WG/Psionics/Interface/undercurrent.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/undercurrent.rsi/)
+- [`Resources/Textures/_WG/Psionics/Shaders/null_eyes.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/null_eyes.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/tell.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/tell.swsl)
+
+### Fonts
+
+- [`Resources/Fonts/_WG/Psionics/silence_code.ttf`](../../../Resources/Fonts/_WG/Psionics/silence_code.ttf)
 
 ### Tools
 
 - [`Tools/_WG/Psionics/gen_icons.py`](../../../Tools/_WG/Psionics/gen_icons.py)
+- [`Tools/_WG/Psionics/gen_silence_code.py`](../../../Tools/_WG/Psionics/gen_silence_code.py)
 
 ### Docs
 
@@ -115,6 +154,7 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 
 ## Non-modular edits
 
+- [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs): emoting in company counts towards a psion's growth and Null's regard
 - [`Content.Shared.Database/LogType.cs`](../../../Content.Shared.Database/LogType.cs): powers used, psions made and unmade, and everything Null does
 
 <!-- WOLFGATE-GENERATED END -->

@@ -3,3 +3,9 @@
   id: WGPsionicTell
   kind: source
   path: "/Textures/_WG/Psionics/Shaders/tell.swsl"
+
+# Null's eyes, the cooling of the view's edges when she is near, and the flash of her order (WGNullVisionOverlay).
+- type: shader
+  id: WGNullEyes
+  kind: source
+  path: "/Textures/_WG/Psionics/Shaders/null_eyes.swsl"

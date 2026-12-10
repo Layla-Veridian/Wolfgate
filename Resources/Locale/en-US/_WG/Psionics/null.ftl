@@ -15,7 +15,30 @@ wg-null-eyes-2 = You are keeping me awake.
 wg-null-eyes-3 = Enough.
 wg-null-eyes-4 = Do not make me look again.
 wg-null-be-silent = Too loud.. BE SILENT.
+wg-null-be-silent-first = Too loud..
+wg-null-be-silent-second = BE SILENT.
 wg-null-be-silent-others = { CAPITALIZE(THE($target)) } goes rigid. For a moment there is no sound at all.
 wg-null-stilling = Rest now.
 wg-null-stilling-popup = The field closes to you. There is nothing there at all.
 wg-null-release = The field opens to you again.
+
+# Her gifts
+wg-null-look-through = I will look through you now. Do not waste it.
+wg-null-look-through-others = { CAPITALIZE(THE($target)) } looks up. Their eyes are entirely black.
+wg-null-offer-title = Something is listening
+wg-null-offer-text = [color=#9cc4e4][italic]You have been easy to hear tonight. Not loud. Clear.
+
+    There is a quiet under everything. It has noticed you, and it is asking whether you would like to hear it too.[/italic][/color]
+
+    If you say yes, your character becomes a latent psion: one Hold, the core powers, and a long way to go.
+wg-null-offer-accept = Listen
+wg-null-offer-decline = Turn away
+wg-null-offer-accepted = Then be still, and listen.
+wg-null-offer-declined = The feeling passes. You are alone in your head again.
+
+# Her voice to everyone
+wg-null-announce-sender = NULL
+wg-null-announce-empty = Null has to say something.
+wg-null-announce-chip-coded = Something is speaking.
+wg-null-announce-words = [color=#9cc4e4][italic]{ $words }[/italic][/color]
+wg-null-voice-presence = [color=#9cc4e4][italic]{ $line }[/italic][/color]

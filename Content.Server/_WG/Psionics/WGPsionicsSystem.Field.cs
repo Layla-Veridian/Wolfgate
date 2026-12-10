@@ -41,6 +41,14 @@ public sealed partial class WGPsionicsSystem
         return byBand * byAnchors;
     }
 
+    /// <summary>Whether something aboard a grid keeps the whole hull too loud for the field: nothing can be drawn, sunk into or reached there.</summary>
+    public bool GridIsLoud(EntityUid grid)
+    {
+        var ev = new WGPsionicGridLoudEvent(grid);
+        RaiseLocalEvent(ref ev);
+        return ev.Loud;
+    }
+
     /// <summary>The sector's mood as noise: a little more everywhere for each DEFCON step below 5.</summary>
     public float DefconNoise()
     {
@@ -58,3 +66,10 @@ public sealed partial class WGPsionicsSystem
 /// </summary>
 [ByRefEvent]
 public record struct WGPsionicFieldEvent(EntityUid Uid, MapCoordinates Sector, float Strength);
+
+/// <summary>Raised broadcast to ask whether a grid is kept loud, as by a running white-noise generator. Whatever does it sets <see cref="Loud"/>.</summary>
+[ByRefEvent]
+public record struct WGPsionicGridLoudEvent(EntityUid Grid)
+{
+    public bool Loud;
+}
