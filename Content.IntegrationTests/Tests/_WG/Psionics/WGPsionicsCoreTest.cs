@@ -4,8 +4,11 @@ using Content.Server._WG.Noise;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Hush;
 using Content.Server._WG.Psionics.Null;
+using Content.Server._WG.Psionics.Scout;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Null;
+using Content.Shared._WG.Psionics.Scout;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Alert;
 using Content.Shared.Stunnable;
@@ -155,6 +158,43 @@ public sealed class WGPsionicsCoreTest
             // A power the psion hasn't earned is refused outright.
             Assert.That(psionics.TryCast(ent, "WGPsionicNoSuchPower", null, null), Is.False);
             entMan.DeleteEntity(mob);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AStorytellerHoldsTheScoutFromThePanel()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var nullSystem = server.System<WGNullSystem>();
+        var scouts = server.System<WGPsionicScoutSystem>();
+        var player = pair.Player!;
+
+        await server.WaitAssertion(() =>
+        {
+            var mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(300f, -200f), map.MapId));
+            server.PlayerMan.SetAttachedEntity(player, mob);
+            Assert.That(scouts.Scout(map.MapId), Is.Null);
+            Assert.That(nullSystem.HandlePanel(player, new WGNullScoutMessage(WGNullScoutOrder.Release)).Error, "releasing a scout that isn't there went through.");
+
+            Assert.That(nullSystem.HandlePanel(player, new WGNullScoutMessage(WGNullScoutOrder.Summon)).Error, Is.False);
+            var scout = scouts.Scout(map.MapId);
+            Assert.That(scout, Is.Not.Null, "the panel summoned no scout.");
+            var comp = entMan.GetComponent<WGPsionicScoutComponent>(scout!.Value);
+            Assert.That(comp.Held, "a scout brought from the panel isn't held where it was put.");
+            var at = server.System<SharedTransformSystem>().GetWorldPosition(scout.Value);
+            Assert.That((at - new Vector2(300f, -200f)).Length(), Is.LessThan(1f));
+            Assert.That(nullSystem.PanelState(null, false, player).Scout, Is.Not.Empty);
+
+            Assert.That(nullSystem.HandlePanel(player, new WGNullScoutMessage(WGNullScoutOrder.Release)).Error, Is.False);
+            Assert.That(comp.Held, Is.False);
+
+            Assert.That(nullSystem.HandlePanel(player, new WGNullScoutMessage(WGNullScoutOrder.Dismiss)).Error, Is.False);
+            Assert.That(scouts.Scout(map.MapId), Is.Null, "the panel didn't send the scout away.");
         });
 
         await pair.CleanReturnAsync();

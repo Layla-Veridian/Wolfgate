@@ -27,6 +27,7 @@ public sealed partial class WGNullWindow : DefaultWindow
     public event Action<NetEntity, WGNullAct, float, string>? OnAct;
     public event Action<WGNullVoiceMode, string, string, string, bool>? OnAnnounce;
     public event Action<WGNullPresence, string>? OnPresence;
+    public event Action<WGNullScoutOrder>? OnScout;
 
     private const int PreviewSize = 18;
 
@@ -109,6 +110,9 @@ public sealed partial class WGNullWindow : DefaultWindow
         PresenceSelect.OnItemSelected += args => PresenceSelect.SelectId(args.Id);
         PresenceEdit.IsValid = text => text.Length <= WGNullLimits.MaxLine;
         PresenceButton.OnPressed += _ => OnPresence?.Invoke((WGNullPresence) PresenceSelect.SelectedId, PresenceEdit.Text);
+        ScoutSummonButton.OnPressed += _ => OnScout?.Invoke(WGNullScoutOrder.Summon);
+        ScoutReleaseButton.OnPressed += _ => OnScout?.Invoke(WGNullScoutOrder.Release);
+        ScoutDismissButton.OnPressed += _ => OnScout?.Invoke(WGNullScoutOrder.Dismiss);
 
         Preview();
         ShowDetail(true);
@@ -183,6 +187,7 @@ public sealed partial class WGNullWindow : DefaultWindow
         _state = state;
         StatusLabel.Text = state.Status ?? string.Empty;
         StatusLabel.FontColorOverride = state.Error ? WGPsionics.Blood : null;
+        ScoutLabel.Text = state.Scout;
 
         if (_disciplineIds.Count != state.Disciplines.Count + 1)
             FillDisciplines(state);

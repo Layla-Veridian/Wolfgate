@@ -44,6 +44,11 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 - [`Content.Server/_WG/Psionics/Commands/WGPsionCommand.cs`](Commands/WGPsionCommand.cs)
 - [`Content.Server/_WG/Psionics/Counters/WGPsionicCounterComponents.cs`](Counters/WGPsionicCounterComponents.cs)
 - [`Content.Server/_WG/Psionics/Counters/WGPsionicCountersSystem.cs`](Counters/WGPsionicCountersSystem.cs)
+- [`Content.Server/_WG/Psionics/Echo/WGPsionicAnglerSystem.cs`](Echo/WGPsionicAnglerSystem.cs)
+- [`Content.Server/_WG/Psionics/Echo/WGPsionicDreadSystem.cs`](Echo/WGPsionicDreadSystem.cs)
+- [`Content.Server/_WG/Psionics/Echo/WGPsionicEchoEffects.cs`](Echo/WGPsionicEchoEffects.cs)
+- [`Content.Server/_WG/Psionics/Echo/WGPsionicReadSystem.cs`](Echo/WGPsionicReadSystem.cs)
+- [`Content.Server/_WG/Psionics/Echo/WGPsionicUnobservedSystem.cs`](Echo/WGPsionicUnobservedSystem.cs)
 - [`Content.Server/_WG/Psionics/Effects/WGPsionicCoreEffects.cs`](Effects/WGPsionicCoreEffects.cs)
 - [`Content.Server/_WG/Psionics/Focus/WGPsionicFocusComponent.cs`](Focus/WGPsionicFocusComponent.cs)
 - [`Content.Server/_WG/Psionics/Focus/WGPsionicFocusSystem.cs`](Focus/WGPsionicFocusSystem.cs)
@@ -106,6 +111,8 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 
 - [`Content.Shared/_WG/Psionics/Counters/WGPsionicDull.cs`](../../../Content.Shared/_WG/Psionics/Counters/WGPsionicDull.cs)
 - [`Content.Shared/_WG/Psionics/Counters/WGPsionicForcedUpEvent.cs`](../../../Content.Shared/_WG/Psionics/Counters/WGPsionicForcedUpEvent.cs)
+- [`Content.Shared/_WG/Psionics/Echo/WGPsionicDreadAimSystem.cs`](../../../Content.Shared/_WG/Psionics/Echo/WGPsionicDreadAimSystem.cs)
+- [`Content.Shared/_WG/Psionics/Echo/WGPsionicEchoComponents.cs`](../../../Content.Shared/_WG/Psionics/Echo/WGPsionicEchoComponents.cs)
 - [`Content.Shared/_WG/Psionics/Fold/WGPsionicFoldComponents.cs`](../../../Content.Shared/_WG/Psionics/Fold/WGPsionicFoldComponents.cs)
 - [`Content.Shared/_WG/Psionics/Hush/WGPsionicSilenceComponent.cs`](../../../Content.Shared/_WG/Psionics/Hush/WGPsionicSilenceComponent.cs)
 - [`Content.Shared/_WG/Psionics/Hush/WGPsionicSilencedComponent.cs`](../../../Content.Shared/_WG/Psionics/Hush/WGPsionicSilencedComponent.cs)
@@ -141,6 +148,8 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 
 ### Client
 
+- [`Content.Client/_WG/Psionics/Echo/WGPsionicDreadOverlay.cs`](../../../Content.Client/_WG/Psionics/Echo/WGPsionicDreadOverlay.cs)
+- [`Content.Client/_WG/Psionics/Echo/WGPsionicEchoSystem.cs`](../../../Content.Client/_WG/Psionics/Echo/WGPsionicEchoSystem.cs)
 - [`Content.Client/_WG/Psionics/Fold/WGPsionicFoldOverlay.cs`](../../../Content.Client/_WG/Psionics/Fold/WGPsionicFoldOverlay.cs)
 - [`Content.Client/_WG/Psionics/Fold/WGPsionicFoldVisualsSystem.cs`](../../../Content.Client/_WG/Psionics/Fold/WGPsionicFoldVisualsSystem.cs)
 - [`Content.Client/_WG/Psionics/Hush/WGPsionicSilenceHearingSystem.cs`](../../../Content.Client/_WG/Psionics/Hush/WGPsionicSilenceHearingSystem.cs)
@@ -219,11 +228,14 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 - [`Resources/Prototypes/_WG/Psionics/Counters/counters.yml`](../../../Resources/Prototypes/_WG/Psionics/Counters/counters.yml)
 - [`Resources/Prototypes/_WG/Psionics/Counters/hebetine.yml`](../../../Resources/Prototypes/_WG/Psionics/Counters/hebetine.yml)
 - [`Resources/Prototypes/_WG/Psionics/disciplines.yml`](../../../Resources/Prototypes/_WG/Psionics/disciplines.yml)
+- [`Resources/Prototypes/_WG/Psionics/Echo/angler.yml`](../../../Resources/Prototypes/_WG/Psionics/Echo/angler.yml)
+- [`Resources/Prototypes/_WG/Psionics/Echo/shaders.yml`](../../../Resources/Prototypes/_WG/Psionics/Echo/shaders.yml)
 - [`Resources/Prototypes/_WG/Psionics/Fold/fold.yml`](../../../Resources/Prototypes/_WG/Psionics/Fold/fold.yml)
 - [`Resources/Prototypes/_WG/Psionics/fonts.yml`](../../../Resources/Prototypes/_WG/Psionics/fonts.yml)
 - [`Resources/Prototypes/_WG/Psionics/guidebook.yml`](../../../Resources/Prototypes/_WG/Psionics/guidebook.yml)
 - [`Resources/Prototypes/_WG/Psionics/Hush/fields.yml`](../../../Resources/Prototypes/_WG/Psionics/Hush/fields.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/core.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/core.yml)
+- [`Resources/Prototypes/_WG/Psionics/Powers/echo.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/echo.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/fold.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/fold.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/hush.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/hush.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/keystones.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/keystones.yml)
@@ -246,6 +258,7 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 - [`Resources/Locale/en-US/_WG/Psionics/commands.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/commands.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/consent.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/consent.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/counters.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/counters.ftl)
+- [`Resources/Locale/en-US/_WG/Psionics/echo.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/echo.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/fold.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/fold.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/guidebook.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/guidebook.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/hush.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/hush.ftl)
@@ -266,6 +279,8 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 
 ### Textures
 
+- [`Resources/Textures/_WG/Psionics/Echo/angler.rsi/`](../../../Resources/Textures/_WG/Psionics/Echo/angler.rsi/)
+- [`Resources/Textures/_WG/Psionics/Echo/dread.swsl`](../../../Resources/Textures/_WG/Psionics/Echo/dread.swsl)
 - [`Resources/Textures/_WG/Psionics/Interface/disciplines.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/disciplines.rsi/)
 - [`Resources/Textures/_WG/Psionics/Interface/holds.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/holds.rsi/)
 - [`Resources/Textures/_WG/Psionics/Interface/powers.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/powers.rsi/)
@@ -294,6 +309,7 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 
 ### Tools
 
+- [`Tools/_WG/Psionics/gen_angler.py`](../../../Tools/_WG/Psionics/gen_angler.py)
 - [`Tools/_WG/Psionics/gen_deep.py`](../../../Tools/_WG/Psionics/gen_deep.py)
 - [`Tools/_WG/Psionics/gen_icons.py`](../../../Tools/_WG/Psionics/gen_icons.py)
 - [`Tools/_WG/Psionics/gen_scout.py`](../../../Tools/_WG/Psionics/gen_scout.py)
@@ -311,7 +327,9 @@ listed in `DESIGN.md`, section 11. The interface art is drawn by `Tools/_WG/Psio
 
 - [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs): opens the psionic wheel
 - [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): opens the psionic wheel
-- [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): shrines are grids other tests' maps don't expect
+- [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs)
+  - shrines are grids other tests' maps don't expect
+  - the scout would change the field under other tests
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - each saved character's psionics
   - a character's psionics, gone with them

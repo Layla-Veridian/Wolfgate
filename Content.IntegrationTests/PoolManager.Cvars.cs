@@ -56,6 +56,7 @@ public static partial class PoolManager
         ("wolfmed.infection_slow_seconds", "5"), // WOLFGATE(Wolfmed): tests watch a corpse's infection over a few seconds of ticks
         ("wg.speech.vacuum_whisper", "false"), // WOLFGATE(Speech): test maps have no air; the vacuum speech test turns it on
         ("wg.psionics.shrine.count", "0"), // WOLFGATE(Psionics): shrines are grids other tests' maps don't expect
+        ("wg.psionics.scout.auto", "false"), // WOLFGATE(Psionics): the scout would change the field under other tests
         (CCVars.StorageLimit.Name, "1")// Frontier: test failures with multiple storage
     };
 }

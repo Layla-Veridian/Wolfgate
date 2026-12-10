@@ -70,6 +70,18 @@ public enum WGNullAct : byte
     Offer,
 }
 
+/// <summary>What a storyteller tells the fleet's scout to do, on the map they are on.</summary>
+[Serializable, NetSerializable]
+public enum WGNullScoutOrder : byte
+{
+    /// <summary>Brings it to where the storyteller is, to stay.</summary>
+    Summon,
+
+    /// <summary>Lets it wander again.</summary>
+    Release,
+    Dismiss,
+}
+
 /// <summary>One player as the panel lists them.</summary>
 [Serializable, NetSerializable]
 public sealed class WGNullPlayerEntry
@@ -137,6 +149,9 @@ public sealed class WGNullEuiState : EuiStateBase
     public List<WGNullNamedEntry> Keystones = new();
     public List<WGNullPlayerEntry> Players = new();
 
+    /// <summary>Where the fleet's scout is on the storyteller's map, already localized.</summary>
+    public string Scout = string.Empty;
+
     /// <summary>What the last thing done from this panel came to, already localized.</summary>
     public string? Status;
     public bool Error;
@@ -190,6 +205,13 @@ public sealed class WGNullPresenceMessage(WGNullPresence strength, string line) 
 {
     public readonly WGNullPresence Strength = strength;
     public readonly string Line = line;
+}
+
+/// <summary>Orders the fleet's scout about.</summary>
+[Serializable, NetSerializable]
+public sealed class WGNullScoutMessage(WGNullScoutOrder order) : EuiMessageBase
+{
+    public readonly WGNullScoutOrder Order = order;
 }
 
 /// <summary>Asks for the state again.</summary>

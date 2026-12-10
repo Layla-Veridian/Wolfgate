@@ -1,0 +1,150 @@
+# Echo: the observer. Minds, fear and summoning. Each power is a wgPsionicPower and the action that performs it.
+
+# Depth 1. While Looking, every living mind within ten tiles shows through walls. Spend 1 to mark one person for a minute.
+- type: wgPsionicPower
+  id: WGPsionicRead
+  name: wg-psionics-power-read
+  description: wg-psionics-power-read-desc
+  discipline: WGPsionicEcho
+  depth: 1
+  cost: 1
+  order: 1
+  action: WGActionPsionicRead
+  needsMind: true
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: read
+  effects:
+  - !type:WGPsionicMarkMind
+    seconds: 60
+
+- type: entity
+  id: WGActionPsionicRead
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 2
+    range: 10
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    whitelist:
+      components:
+      - MobState
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: read
+    iconOn:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: read_on
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicRead
+
+# Depth 2. Where nobody is looking, step to a spot nobody is looking at either. No shimmer, no sound.
+- type: wgPsionicPower
+  id: WGPsionicUnobserved
+  name: wg-psionics-power-unobserved
+  description: wg-psionics-power-unobserved-desc
+  discipline: WGPsionicEcho
+  depth: 2
+  cost: 1
+  order: 2
+  action: WGActionPsionicUnobserved
+  tell: None
+  needsSight: false
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: unobserved
+  effects:
+  - !type:WGPsionicStepUnobserved
+    range: 8
+
+- type: entity
+  id: WGActionPsionicUnobserved
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 2
+    range: 8
+    checkCanAccess: false
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: unobserved
+    event: !type:WGPsionicWorldActionEvent
+      power: WGPsionicUnobserved
+
+# Depth 3. The fleet looks at one person through you: their view, their hearing and their hands, for twenty seconds.
+- type: wgPsionicPower
+  id: WGPsionicDread
+  name: wg-psionics-power-dread
+  description: wg-psionics-power-dread-desc
+  discipline: WGPsionicEcho
+  depth: 3
+  cost: 3
+  order: 3
+  action: WGActionPsionicDread
+  hostile: true
+  chromeResists: true
+  syntheticImmune: true
+  needsMind: true
+  consent: WGPsionicHorror
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: dread
+  effects:
+  - !type:WGPsionicDread
+    seconds: 20
+
+- type: entity
+  id: WGActionPsionicDread
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 10
+    range: 10
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    whitelist:
+      components:
+      - MobState
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: dread
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicDread
+
+# Depth 4. Call an Angler up out of the Undertow for three minutes, bound to you.
+- type: wgPsionicPower
+  id: WGPsionicSummon
+  name: wg-psionics-power-summon
+  description: wg-psionics-power-summon-desc
+  discipline: WGPsionicEcho
+  depth: 4
+  cost: 6
+  order: 4
+  action: WGActionPsionicSummon
+  tell: Capstone
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: summon
+  effects:
+  - !type:WGPsionicSummonAngler
+    seconds: 180
+    offerSeconds: 10
+
+- type: entity
+  id: WGActionPsionicSummon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 30
+    range: 4
+    checkCanAccess: false
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: summon
+    event: !type:WGPsionicWorldActionEvent
+      power: WGPsionicSummon

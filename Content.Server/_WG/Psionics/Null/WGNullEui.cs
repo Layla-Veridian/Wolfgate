@@ -23,7 +23,7 @@ public sealed class WGNullEui(WGNullSystem system) : BaseEui
 
     public override EuiStateBase GetNewState()
     {
-        return system.PanelState(_status, _error);
+        return system.PanelState(_status, _error, Player);
     }
 
     public override void HandleMessage(EuiMessageBase msg)

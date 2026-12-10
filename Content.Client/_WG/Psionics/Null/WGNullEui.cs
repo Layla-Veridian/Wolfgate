@@ -19,6 +19,7 @@ public sealed class WGNullEui : BaseEui
         _window.OnAct += (target, act, number, text) => SendMessage(new WGNullActMessage(target, act, number, text));
         _window.OnAnnounce += (mode, sender, title, body, chip) => SendMessage(new WGNullAnnounceMessage(mode, sender, title, body, chip));
         _window.OnPresence += (strength, line) => SendMessage(new WGNullPresenceMessage(strength, line));
+        _window.OnScout += order => SendMessage(new WGNullScoutMessage(order));
     }
 
     public override void HandleState(EuiStateBase state)

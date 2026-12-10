@@ -109,6 +109,16 @@
                         <LineEdit Name="PresenceEdit" HorizontalExpand="True" PlaceHolder="{Loc wg-null-panel-presence-placeholder}" />
                         <Button Name="PresenceButton" Text="{Loc wg-null-panel-presence-send}" />
                     </BoxContainer>
+
+                    <PanelContainer StyleClasses="LowDivider" Margin="0 6" />
+                    <Label Text="{Loc wg-null-panel-heading-scout}" StyleClasses="LabelHeading" />
+                    <Label Text="{Loc wg-null-panel-scout-hint}" StyleClasses="LabelSubText" />
+                    <Label Name="ScoutLabel" />
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                        <Button Name="ScoutSummonButton" Text="{Loc wg-null-panel-scout-summon}" />
+                        <Button Name="ScoutReleaseButton" Text="{Loc wg-null-panel-scout-release}" />
+                        <Button Name="ScoutDismissButton" Text="{Loc wg-null-panel-scout-dismiss}" StyleClasses="Caution" />
+                    </BoxContainer>
                 </BoxContainer>
             </ScrollContainer>
 

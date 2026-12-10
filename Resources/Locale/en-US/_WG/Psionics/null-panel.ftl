@@ -92,6 +92,17 @@ wg-null-panel-presence-hush = A hush
 wg-null-panel-presence-weight = A weight
 wg-null-panel-presence-placeholder = One line for everyone, or nothing
 wg-null-panel-presence-send = Let them feel her
+wg-null-panel-heading-scout = The fleet's scout
+wg-null-panel-scout-hint = One vast shape on the sector map, seen only by psion eyes. The field is stronger near it, and it keeps away from ADS patrols unless you hold it somewhere. These buttons act on the map you are on.
+wg-null-panel-scout-nowhere = You are not on a map.
+wg-null-panel-scout-none = There is no scout on this map.
+wg-null-panel-scout-at = It is at { $x }, { $y }, { $distance } tiles from you, { $held ->
+        [true] held where it was sent
+       *[false] wandering
+    }.
+wg-null-panel-scout-summon = Bring it here
+wg-null-panel-scout-release = Let it wander
+wg-null-panel-scout-dismiss = Send it away
 
 # Switches, Keystones and numbers
 wg-null-panel-heading-switches = Switches

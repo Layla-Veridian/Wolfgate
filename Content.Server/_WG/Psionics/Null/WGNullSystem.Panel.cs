@@ -1,12 +1,15 @@
 using System.Linq;
+using Content.Server._WG.Psionics.Scout;
 using Content.Server.Administration.Managers;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Null;
+using Content.Shared._WG.Psionics.Scout;
 using Content.Shared.Administration;
 using Content.Shared.Database;
 using Content.Shared.Eui;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Configuration;
+using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -19,6 +22,7 @@ namespace Content.Server._WG.Psionics.Null;
 public sealed partial class WGNullSystem
 {
     [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private WGPsionicScoutSystem _scout = default!;
 
     /// <summary>Panels that are open, kept up to date while they are.</summary>
     public readonly HashSet<WGNullEui> Panels = new();
@@ -94,9 +98,9 @@ public sealed partial class WGNullSystem
     }
 
     /// <summary>Everything the panel shows, as it is now.</summary>
-    public WGNullEuiState PanelState(string? status = null, bool error = false)
+    public WGNullEuiState PanelState(string? status = null, bool error = false, ICommonSession? viewer = null)
     {
-        var state = new WGNullEuiState { Status = status, Error = error };
+        var state = new WGNullEuiState { Status = status, Error = error, Scout = ScoutLine(viewer) };
         foreach (var (which, cvar) in Switches)
         {
             state.Switches[which] = _cfg.GetCVar(cvar);
@@ -229,11 +233,68 @@ public sealed partial class WGNullSystem
                 Presence(presence.Strength, presence.Line, by);
                 return (Loc.GetString("wg-null-panel-sent"), false);
 
+            case WGNullScoutMessage scout:
+                return OrderScout(admin, scout.Order, by);
+
             case WGNullActMessage act:
                 return Act(act, by);
         }
 
         return (null, false);
+    }
+
+    /// <summary>Where a storyteller is, if they are on a map at all.</summary>
+    private bool TryHere(ICommonSession? who, out MapCoordinates here)
+    {
+        here = default;
+        if (who?.AttachedEntity is not { } body)
+            return false;
+
+        here = _transform.GetMapCoordinates(body);
+        return here.MapId != MapId.Nullspace;
+    }
+
+    /// <summary>Where the fleet's scout is on the map a storyteller is on, in words.</summary>
+    private string ScoutLine(ICommonSession? viewer)
+    {
+        if (!TryHere(viewer, out var here))
+            return Loc.GetString("wg-null-panel-scout-nowhere");
+
+        if (_scout.Scout(here.MapId) is not { } scout)
+            return Loc.GetString("wg-null-panel-scout-none");
+
+        var at = _transform.GetWorldPosition(scout);
+        return Loc.GetString("wg-null-panel-scout-at",
+            ("x", (int) at.X),
+            ("y", (int) at.Y),
+            ("distance", (int) (at - here.Position).Length()),
+            ("held", CompOrNull<WGPsionicScoutComponent>(scout)?.Held ?? false));
+    }
+
+    /// <summary>The fleet's scout, on the map the storyteller is on.</summary>
+    private (string? Status, bool Error) OrderScout(ICommonSession admin, WGNullScoutOrder order, string by)
+    {
+        if (!TryHere(admin, out var here))
+            return (Loc.GetString("wg-null-panel-scout-nowhere"), true);
+
+        switch (order)
+        {
+            case WGNullScoutOrder.Summon:
+                _scout.Summon(here);
+                _scout.SendTo(here.MapId, here.Position);
+                break;
+            case WGNullScoutOrder.Release when _scout.Scout(here.MapId) != null:
+                _scout.Release(here.MapId);
+                break;
+            case WGNullScoutOrder.Dismiss when _scout.Scout(here.MapId) != null:
+                _scout.Dismiss(here.MapId);
+                break;
+            default:
+                return (Loc.GetString("wg-null-panel-scout-none"), true);
+        }
+
+        _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{by} gave the fleet's scout the order {order} on map {here.MapId} at {here.Position}");
+        return (Loc.GetString("wg-null-panel-done"), false);
     }
 
     /// <summary>One thing done to one player.</summary>
