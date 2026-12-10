@@ -6,6 +6,7 @@ using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared._WG.Gags;
 using Content.Shared._WG.MeleeCombat;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
@@ -64,6 +65,38 @@ public sealed class MoyoLaminarBladeTest : InteractionTest
         await Server.WaitPost(() => SEntMan.System<SharedWGGagsSystem>().SetColors(blade, new List<Color> { Picked }));
         await RunTicks(5);
         await Client.WaitAssertion(() => AssertGlow(ToClient(moyo), Picked, "equipped-BACKPACK-glow-c1"));
+    }
+
+    /// <summary>
+    /// Worn on the back or in suit storage, the blade draws under the tail and over the body (playtest of 2026-12-09:
+    /// in suit storage, which bodies have no layer for, it drew over the tail).
+    /// </summary>
+    [TestCase("back", "equipped-BACKPACK")]
+    [TestCase("suitstorage", "equipped-SUITSTORAGE")]
+    public async Task BladeOnTheBackIsUnderTheTailTest(string slot, string state)
+    {
+        var moyo = ToServer(await SpawnTarget("WGMobMoyo"));
+        var blade = ToServer(await SpawnTarget(Blade));
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.System<SharedHumanoidAppearanceSystem>().AddMarking(moyo, "WGMoyoTail", Color.White);
+            Assert.That(SEntMan.System<InventorySystem>().TryEquip(moyo, blade, slot, force: true), $"The blade doesn't go in {slot}.");
+        });
+        await RunTicks(5);
+        await Client.WaitAssertion(() =>
+        {
+            var layers = CEntMan.GetComponent<SpriteComponent>(ToClient(moyo)).AllLayers
+                .Select(l => (l as SpriteComponent.Layer)?.State.Name).ToList();
+            var tail = layers.IndexOf("tail_FRONT");
+            Assert.Multiple(() =>
+            {
+                Assert.That(tail, Is.GreaterThanOrEqualTo(0), "The tail isn't drawn.");
+                Assert.That(layers.IndexOf(state), Is.InRange(layers.IndexOf("torso_m") + 1, tail - 1),
+                    $"In {slot} the blade isn't between the body and the tail.");
+                Assert.That(layers.IndexOf(state + "-glow-c1"), Is.InRange(layers.IndexOf("torso_m") + 1, tail - 1),
+                    $"In {slot} the blade's glow isn't between the body and the tail.");
+            });
+        });
     }
 
     [Test]

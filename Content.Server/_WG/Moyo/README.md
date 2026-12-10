@@ -96,7 +96,9 @@ Three additions of 2026-12-09:
   every state, drawn unshaded and recoloured as `WGGags` colour 1 (`#a855f7` by default); the Gags module's
   `WGGlowPartnerLayers` adds the partners in hand and on the back, and loadout colours now reach an item packed into
   storage. Its melee marks take the glow (`WGMeleeTintFromGags`) and a slash leaves a crescent echo
-  (`WGMeleeEcho`, `Effects/laminar_blade_echo.rsi`), both in the MeleeCombat module. `WGLoadoutMoyoLaminarBlade` sits
+  (`WGMeleeEcho`, `Effects/laminar_blade_echo.rsi`), both in the MeleeCombat module. Bodies have no layer for suit
+  storage, so an item there draws over everything, tails included; `WGClothingLayer` (`layer: back`) draws the blade at
+  the back slot's place in either slot, under the hair, neck slots and tail. `WGLoadoutMoyoLaminarBlade` sits
   beside the machete in `ContractorFirearm` and the mercenary weapon group, for every species, at the machete's price.
 
 Entry points: `WGMoyo` (species), `WGMobMoyo` (the mob, where every number sits), `WGDeepBlue` (the blood),

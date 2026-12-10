@@ -32,6 +32,9 @@
     slots:
     - back
     - suitStorage
+  # Bodies have no suit storage layer, so the slot draws on top of everything, tails included.
+  - type: WGClothingLayer
+    layer: back
   - type: WGGags
     colors:
     - "#a855f7"
