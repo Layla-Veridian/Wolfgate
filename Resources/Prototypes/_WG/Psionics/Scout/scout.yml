@@ -1,0 +1,14 @@
+# The fleet's scout. WGPsionicScoutSystem makes at most one on each sector map and puts it on the Undertow's layer, so
+# only psion eyes see it. No fixtures, no IFF: nothing to scan, board, shoot or pull.
+- type: entity
+  id: WGPsionicScout
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/Psionics/Scout/scout.rsi
+    state: scout
+    drawdepth: LowFloors
+    scale: 4,4
+    color: "#ffffffd0"
+  - type: Visibility
+  - type: WGPsionicScout

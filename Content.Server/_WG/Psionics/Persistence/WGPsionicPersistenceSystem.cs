@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server._WG.Psionics.Progression;
 using Content.Server.Database;
+using Content.Server.GameTicking;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.Psionics;
 using Content.Shared.GameTicking;
@@ -10,7 +11,6 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
-using static Content.Server.GameTicking.GameTicker;
 
 namespace Content.Server._WG.Psionics.Persistence;
 
@@ -184,8 +184,8 @@ public sealed class WGPsionicPersistenceSystem : EntitySystem
         {
             ProfileId = profileId,
             Rank = psion.Rank,
-            Primary = psion.Primary?.Id,
-            Secondary = psion.Secondary?.Id,
+            PrimaryDiscipline = psion.Primary?.Id,
+            SecondaryDiscipline = psion.Secondary?.Id,
             Experience = psion.Experience,
             Colour = psion.Colour.ToHex(),
             Keystones = string.Join(',', psion.Keystones.Select(k => k.Id)),
@@ -196,14 +196,14 @@ public sealed class WGPsionicPersistenceSystem : EntitySystem
     /// <summary>Makes a body the psion a saved record describes.</summary>
     public Entity<WGPsionComponent> Apply(EntityUid mob, WolfgatePsion row)
     {
-        var primary = Discipline(row.Primary);
-        var secondary = Discipline(row.Secondary);
+        var primary = Discipline(row.PrimaryDiscipline);
+        var secondary = Discipline(row.SecondaryDiscipline);
         var ent = _psionics.MakePsion(mob, row.Rank, primary, secondary);
         if (ent.Comp.Primary != primary || ent.Comp.Secondary != secondary)
             _psionics.SetDisciplines(ent, primary, secondary);
 
         ent.Comp.Experience = Math.Max(0f, row.Experience);
-        if (Color.TryFromHex(row.Colour) is { } colour)
+        if (Color.TryFromHex(row.Colour, out var colour))
             ent.Comp.Colour = colour;
 
         _psionics.SetUndercurrentBarred(ent, row.UndercurrentBarred);

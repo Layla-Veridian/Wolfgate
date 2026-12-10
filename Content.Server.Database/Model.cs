@@ -2558,11 +2558,11 @@ namespace Content.Server.Database
 
         /// <summary>The primary discipline's prototype ID.</summary>
         [MaxLength(64)]
-        public string? Primary { get; set; }
+        public string? PrimaryDiscipline { get; set; }
 
         /// <summary>The secondary discipline's prototype ID.</summary>
         [MaxLength(64)]
-        public string? Secondary { get; set; }
+        public string? SecondaryDiscipline { get; set; }
 
         public float Experience { get; set; }
 

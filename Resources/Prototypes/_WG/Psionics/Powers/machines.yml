@@ -140,13 +140,13 @@
       power: WGPsionicDeadShip
 
 # Dead Ship's safe variant: everything powered within twelve tiles dies, but never engines, shields or gyroscopes.
-# Depth 5 so it is never earned on its own; the core grants it only in Dead Ship's place.
+# The core grants it only in Dead Ship's place, while Null's ship-scale switch is off.
 - type: wgPsionicPower
   id: WGPsionicDeadCalm
   name: wg-psionics-power-dead-calm
   description: wg-psionics-power-dead-calm-desc
   discipline: WGPsionicNull
-  depth: 5
+  depth: 4
   cost: 6
   order: 4
   tell: Capstone

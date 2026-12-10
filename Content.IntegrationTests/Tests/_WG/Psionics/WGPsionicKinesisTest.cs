@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Psionics;

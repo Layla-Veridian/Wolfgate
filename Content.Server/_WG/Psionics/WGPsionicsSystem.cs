@@ -54,6 +54,10 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     private static readonly TimeSpan ChromeCheck = TimeSpan.FromSeconds(10);
 
     private readonly List<WGPsionicPowerPrototype> _wanted = new();
+    private readonly List<WGPsionicPowerPrototype> _modes = new();
+
+    /// <summary>Powers that stand in for a ship-scale one, and are never earned on their own.</summary>
+    private readonly HashSet<string> _variants = new();
 
     public override void Initialize()
     {
@@ -67,6 +71,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
         SubscribeNetworkEvent<WGPsionicSetColourEvent>(OnSetColour);
         InitializeCast();
+        FindVariants();
         Subs.CVar(_cfg, WGPsionicsCVars.ShipScale, _ => RefreshAll());
         Subs.CVar(_cfg, WGPsionicsCVars.Undercurrent, _ => RefreshAll());
     }
@@ -95,8 +100,21 @@ public sealed partial class WGPsionicsSystem : EntitySystem
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
     {
-        if (args.WasModified<WGPsionicPowerPrototype>())
-            RefreshAll();
+        if (!args.WasModified<WGPsionicPowerPrototype>())
+            return;
+
+        FindVariants();
+        RefreshAll();
+    }
+
+    private void FindVariants()
+    {
+        _variants.Clear();
+        foreach (var power in _proto.EnumeratePrototypes<WGPsionicPowerPrototype>())
+        {
+            if (power.SafeVariant is { } variant)
+                _variants.Add(variant);
+        }
     }
 
     private void OnDamaged(Entity<WGPsionComponent> ent, ref DamageChangedEvent args)
@@ -285,7 +303,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         _wanted.Clear();
         foreach (var power in _proto.EnumeratePrototypes<WGPsionicPowerPrototype>())
         {
-            if (!Earned(ent, power))
+            if (power.Parent != null || _variants.Contains(power.ID) || !Earned(ent, power))
                 continue;
 
             var granted = power;
@@ -298,6 +316,16 @@ public sealed partial class WGPsionicsSystem : EntitySystem
             if (!_wanted.Contains(granted))
                 _wanted.Add(granted);
         }
+
+        // A mode of another power comes and goes with it, so a stand-in brings its own modes.
+        _modes.Clear();
+        foreach (var power in _proto.EnumeratePrototypes<WGPsionicPowerPrototype>())
+        {
+            if (power.Parent is { } parent && Fits(ent, power) && _wanted.Any(owner => owner.ID == parent && owner.Parent == null))
+                _modes.Add(power);
+        }
+
+        _wanted.AddRange(_modes);
 
         _wanted.Sort((a, b) => Sort(psion, a).CompareTo(Sort(psion, b)));
 
@@ -328,12 +356,8 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     /// <summary>Whether a psion has earned a power by depth, or holds it as a Keystone Null allows.</summary>
     private bool Earned(Entity<WGPsionComponent> ent, WGPsionicPowerPrototype power)
     {
-        if (power.Species is { } species && !_bodies.IsSpecies(ent, species))
+        if (!Fits(ent, power))
             return false;
-
-        // A mode of another power comes and goes with it.
-        if (power.Parent is { } parent)
-            return _proto.TryIndex(parent, out var owner) && owner.Parent == null && Earned(ent, owner);
 
         var psion = ent.Comp;
         return power.Page switch
@@ -346,6 +370,12 @@ public sealed partial class WGPsionicsSystem : EntitySystem
             WGPsionicPage.Undercurrent => !psion.UndercurrentBarred && _cfg.GetCVar(WGPsionicsCVars.Undercurrent),
             _ => false,
         };
+    }
+
+    /// <summary>Whether a power is one this body can have at all.</summary>
+    private bool Fits(EntityUid uid, WGPsionicPowerPrototype power)
+    {
+        return power.Species is not { } species || _bodies.IsSpecies(uid, species);
     }
 
     /// <summary>Wheel order: the core, the primary's powers by depth, the secondary's, then Keystones. A mode sits after its power.</summary>

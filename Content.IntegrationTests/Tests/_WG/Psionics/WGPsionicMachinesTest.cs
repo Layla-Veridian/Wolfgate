@@ -15,6 +15,7 @@ using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Psionics;
@@ -203,7 +204,7 @@ public sealed class WGPsionicMachinesTest
         await server.WaitAssertion(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            var grid = server.MapMan.CreateGridEntity(map.MapId);
+            var grid = mapSystem.CreateGridEntity(map.MapId);
             server.System<SharedTransformSystem>().SetWorldPosition(grid.Owner, new Vector2(-500f, -500f));
             for (var x = 0; x < 6; x++)
             {

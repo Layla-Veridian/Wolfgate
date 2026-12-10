@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Server._Mono.Cleanup;
 using Content.Server._WG.Lattice;
 using Content.Server._WG.Psionics.Hooks;
+using Content.Server._WG.Psionics.Undertow;
 using Content.Server.Administration.Logs;
 using Content.Server.EUI;
 using Content.Server.GameTicking;
@@ -40,7 +41,6 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private EuiManager _eui = default!;
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private MetaDataSystem _meta = default!;
@@ -50,6 +50,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private WGLatticeSystem _lattice = default!;
     [Dependency] private WGPsionicChatHooks _chat = default!;
+    [Dependency] private WGPsionicDeepSystem _deep = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
 
     public static readonly EntProtoId RelicShrine = "WGPsionicShrineRelic";
@@ -61,7 +62,6 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     /// <summary>The rank from which the relic is a wider honeycomb.</summary>
     public const int WideRelicRank = 3;
 
-    private const string PlatformTile = "FloorDarkMono";
     private const int PlatformRadius = 3;
 
     /// <summary>How much empty space a shrine wants round it.</summary>
@@ -192,14 +192,14 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     public EntityUid SpawnShrine(MapCoordinates at, WGPsionicTrial trial)
     {
         var grid = _maps.CreateGridEntity(at.MapId);
-        var tile = new Tile(_tiles[PlatformTile].TileId);
+        // A shrine stands on a piece of the Deep's own floor.
         var tiles = new List<(Vector2i, Tile)>();
         for (var x = -PlatformRadius; x <= PlatformRadius; x++)
         {
             for (var y = -PlatformRadius; y <= PlatformRadius; y++)
             {
                 if (x * x + y * y <= PlatformRadius * PlatformRadius + 1)
-                    tiles.Add((new Vector2i(x, y), tile));
+                    tiles.Add((new Vector2i(x, y), _deep.DeepTile(new Vector2i(x, y))));
             }
         }
 

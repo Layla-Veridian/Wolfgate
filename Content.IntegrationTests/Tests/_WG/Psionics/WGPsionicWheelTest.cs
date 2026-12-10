@@ -32,11 +32,12 @@ public sealed class WGPsionicWheelTest
         await client.WaitAssertion(() =>
         {
             var wheel = client.System<WGPsionicWheelSystem>();
+            var prototypes = client.ProtoMan;
             Assert.That(wheel.LocalPsion(), Is.Not.Null, "the client never received its own psion component.");
 
             var view = new WGPsionicWheelView();
+            wheel.Page = WGPsionicWheelPage.Powers;
             wheel.Refresh(view);
-            Assert.That(view.HasUndercurrent, Is.False);
             Assert.That(view.Page, Is.EqualTo(WGPsionicWheelPage.Powers));
 
             var centre = view.Find(WGPsionicWheelRing.Centre, 0);
@@ -59,6 +60,30 @@ public sealed class WGPsionicWheelTest
             }
 
             Assert.That(inner, Is.EqualTo(WGPsionicWheelLayout.InnerCells), "unearned inner slots should still be drawn.");
+
+            // The Undercurrent page, if this psion has one, is centred on its first power.
+            string? first = null;
+            foreach (var id in wheel.LocalPsion()!.Powers)
+            {
+                if (prototypes.Index(id).Page == WGPsionicPage.Undercurrent)
+                {
+                    first = id;
+                    break;
+                }
+            }
+
+            Assert.That(view.HasUndercurrent, Is.EqualTo(first != null));
+            if (first == null)
+                return;
+
+            wheel.Page = WGPsionicWheelPage.Undercurrent;
+            wheel.Refresh(view);
+            wheel.Page = WGPsionicWheelPage.Powers;
+            Assert.That(view.Page, Is.EqualTo(WGPsionicWheelPage.Undercurrent));
+            Assert.That(view.Find(WGPsionicWheelRing.Centre, 0)?.Power?.ID, Is.EqualTo(first));
+            Assert.That(view.Find(WGPsionics.BeStill), Is.Null, "Be Still belongs to the Powers page.");
         });
+
+        await pair.CleanReturnAsync();
     }
 }

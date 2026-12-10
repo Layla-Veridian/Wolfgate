@@ -8,6 +8,7 @@ using Content.Shared.Power.EntitySystems;
 using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._WG.Psionics;
 
@@ -115,9 +116,11 @@ public sealed class WGPsionicCountersTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            // A second tile, so the psion stands clear of the machine and stays aboard.
+            server.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
+            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
             psionics.MakePsion(mob, 1, Hush);
-            generator = entMan.SpawnEntity("WGPsionicWhiteNoiseGenerator", map.GridCoords);
+            generator = entMan.SpawnEntity("WGPsionicWhiteNoiseGenerator", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             server.System<SharedTransformSystem>().AnchorEntity(generator);
             Assert.That(psionics.GridIsLoud(map.Grid), Is.False, "an unpowered generator keeps the grid loud.");
             receivers.SetNeedsPower(generator, false);

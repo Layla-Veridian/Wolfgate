@@ -2977,6 +2977,51 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.ToTable("wolfgate_player_position", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.WolfgatePsion", b =>
+                {
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("Colour")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("colour");
+
+                    b.Property<float>("Experience")
+                        .HasColumnType("REAL")
+                        .HasColumnName("experience");
+
+                    b.Property<string>("Keystones")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("keystones");
+
+                    b.Property<string>("PrimaryDiscipline")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("primary_discipline");
+
+                    b.Property<int>("Rank")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("rank");
+
+                    b.Property<string>("SecondaryDiscipline")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("secondary_discipline");
+
+                    b.Property<bool>("UndercurrentBarred")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("undercurrent_barred");
+
+                    b.HasKey("ProfileId")
+                        .HasName("PK_wolfgate_psion");
+
+                    b.ToTable("wolfgate_psion", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.WolfgateShipCommandPreset", b =>
                 {
                     b.Property<int>("Id")
@@ -3810,6 +3855,18 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("FK_wolfgate_photo_album_profile_profile_id");
+
+                    b.Navigation("Profile");
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgatePsion", b =>
+                {
+                    b.HasOne("Content.Server.Database.Profile", "Profile")
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_wolfgate_psion_profile_profile_id");
 
                     b.Navigation("Profile");
                 });
