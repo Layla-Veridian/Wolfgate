@@ -521,7 +521,9 @@ with no displacement, no leg mask and still unshaded, and that all of it goes ba
 that each of the fourteen leg and foot marking states has its redrawn twin. `MoyoHardsuitTest` puts a Moyo at the
 Thirsty line into the abyssal hardsuit with a filled water vapour tank in its tank storage and, again, in the suit
 storage slot, and checks 14 to 23 thirst and 0.10 to 0.17 mol of vapour in ten seconds; that a Moyo at the Okay line
-stays there for under 0.02 mol; that an empty tank gives nothing and a human gets nothing; that every armour
+stays there for under 0.02 mol; that an open window on a closed tank shows the pressure left after the suit draws
+(the gas tank system only refreshes connected or venting tanks, so the feed refreshes its own); that an empty tank
+gives nothing and a human gets nothing; that every armour
 coefficient of the suit and helmet lets more through than the basic pair's; and that a Moyo in the pair loses the
 whole of a probe of its heat, as in no suit.
 

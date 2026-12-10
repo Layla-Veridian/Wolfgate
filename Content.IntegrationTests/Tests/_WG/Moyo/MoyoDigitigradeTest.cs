@@ -67,6 +67,7 @@ public sealed class MoyoDigitigradeTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             Assert.That(LayerRsi(HumanoidVisualLayers.LLeg), Is.EqualTo(Plantigrade), "The Moyo kept its digitigrade legs.");
+            Assert.That(LayerRsi(HumanoidVisualLayers.RFoot), Is.EqualTo(Plantigrade), "The Moyo kept its digitigrade feet.");
             Assert.That(LayerRsi(Knee), Is.EqualTo(Markings), "The knee rings kept the digitigrade art.");
             Assert.That(LayerRsi(Fade), Is.EqualTo(Markings), "The stockings fade kept the digitigrade art.");
         });

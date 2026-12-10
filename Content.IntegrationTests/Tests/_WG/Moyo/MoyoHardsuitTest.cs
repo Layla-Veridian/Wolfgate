@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Moyo;
+using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Armor;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -54,6 +55,35 @@ public sealed class MoyoHardsuitTest : WolfmedGameTest
                 Assert.That(gained, Is.InRange(14f, 23f), $"Ten seconds in the suit gave {gained} thirst; it should give up to 2 a second.");
                 Assert.That(used, Is.InRange(0.1f, 0.17f), $"The tank lost {used} mol of vapour; 2 thirst a second is 1/72 mol.");
             });
+        });
+    }
+
+    /// <summary>
+    /// An open tank window follows the water the suit draws. The gas tank system only refreshes it for a tank that is
+    /// connected or venting, and a water tank in the suit is usually neither.
+    /// </summary>
+    [Test]
+    public async Task OpenTankWindowShowsTheDrawTest()
+    {
+        var (moyo, tank) = await Dress("WGMobMoyo", false);
+        var server = Pair.Server;
+        var ui = server.System<SharedUserInterfaceSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var thirst = SEntMan.GetComponent<ThirstComponent>(moyo);
+            server.System<ThirstSystem>().SetThirst(moyo, thirst, thirst.ThirstThresholds[ThirstThreshold.Thirsty]);
+            var gas = SEntMan.GetComponent<GasTankComponent>(tank);
+            Assert.That(gas.IsConnected || gas.IsValveOpen, Is.False, "Precondition: the tank is closed and not connected.");
+            ui.OpenUi(tank, SharedGasTankUiKey.Key, moyo);
+            server.System<GasTankSystem>().UpdateUserInterface((tank, gas));
+        });
+
+        await Pair.RunSeconds(5);
+        await server.WaitAssertion(() =>
+        {
+            var pressure = SEntMan.GetComponent<GasTankComponent>(tank).Air.Pressure;
+            Assert.That(ui.TryGetUiState<GasTankBoundUserInterfaceState>(tank, SharedGasTankUiKey.Key, out var state), "The tank window has no state.");
+            Assert.That(state!.TankPressure, Is.EqualTo(pressure).Within(0.01f), "The open tank window kept the pressure from before the suit drew water.");
         });
     }
 

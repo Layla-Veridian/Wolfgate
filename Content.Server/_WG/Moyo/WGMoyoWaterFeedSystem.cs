@@ -1,3 +1,4 @@
+using Content.Server.Atmos.EntitySystems;
 using Content.Shared._WG.SuitTank;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -15,9 +16,11 @@ namespace Content.Server._WG.Moyo;
 public sealed class WGMoyoWaterFeedSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private GasTankSystem _gasTank = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private ThirstSystem _thirst = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private WGSuitTankStorageSystem _suitTanks = default!;
 
     private const string SuitSlot = "outerClothing";
@@ -65,6 +68,9 @@ public sealed class WGMoyoWaterFeedSystem : EntitySystem
                 continue;
 
             tank.Comp.Air.AdjustMoles(Gas.WaterVapor, -take);
+            // The gas tank system only refreshes an open window for a connected or venting tank.
+            if (_ui.IsUiOpen(tank.Owner, SharedGasTankUiKey.Key))
+                _gasTank.UpdateUserInterface(tank);
             left -= take;
             if (left <= 0f)
                 break;
