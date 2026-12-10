@@ -68,7 +68,8 @@
                             <LineEdit Name="MinutesEdit" MinWidth="50" Text="4" />
                             <Button Name="StillButton" Text="{Loc wg-null-panel-still}" StyleClasses="Caution" />
                             <Button Name="ReleaseButton" Text="{Loc wg-null-panel-release}" />
-                            <Control HorizontalExpand="True" />
+                        </BoxContainer>
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
                             <Button Name="LookThroughButton" Text="{Loc wg-null-panel-look-through}" ToolTip="{Loc wg-null-panel-look-through-tooltip}" />
                         </BoxContainer>
                     </BoxContainer>

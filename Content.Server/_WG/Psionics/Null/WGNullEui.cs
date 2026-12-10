@@ -29,6 +29,9 @@ public sealed class WGNullEui(WGNullSystem system) : BaseEui
     public override void HandleMessage(EuiMessageBase msg)
     {
         base.HandleMessage(msg);
+        if (IsShutDown)
+            return;
+
         if (!system.MayDirect(Player))
         {
             Close();
