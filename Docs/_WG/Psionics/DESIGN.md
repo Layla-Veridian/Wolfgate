@@ -952,3 +952,61 @@ Adult content block:
 
 A separate toggle, **Psionic horror** (`WGPsionicHorror`, starts on), lets a player opt out of Dread and Exile, as
 section 8 proposed.
+
+## 15. As built
+
+What the build did where the sections above left room, and what it does not do yet. Where this section and an
+earlier one differ, the code follows this one. The module README lists every file.
+
+### The parts
+
+| Part | Folder under each `_WG/Psionics` | Checked by |
+|---|---|---|
+| Noise ledger | `_WG/Noise` (its own module) | `WGNoiseTest` |
+| Psions, Holds, the gate, the field | the module root | `WGPsionicsCoreTest`, `WGPsionicHoldsTest` |
+| Null: attention, her answers, her voice, the panel | `Null/` | `WGPsionicsCoreTest`, `WGSilenceCodeTest` |
+| The wheel | `Wheel/` | `WGPsionicWheelTest`, `WGPsionicWheelLayoutTest` |
+| Hush, Null (machines), Stasis, Kinesis, Fold, Echo | `Hush/`, `Machines/`, `Stasis/`, `Kinesis/`, `Fold/`, `Echo/` | one fixture each |
+| Look, Sink, the Deep | `Undertow/` | `WGPsionicUndertowTest` |
+| The Undercurrent | `Undercurrent/` | `WGUndercurrentTest` |
+| Growing, shrines and trials | `Progression/` | `WGPsionicShrineTest`, `WGPsionicRelicPuzzleTest` |
+| The ways in | `Ways/` | `WGPsionicWaysTest` |
+| Keystones: the Lance | `Keystones/` | `WGPsionicLanceTest` |
+| The fleet's scout | `Scout/` | `WGPsionicScoutTest` |
+| Counters | `Counters/` | `WGPsionicCountersTest` |
+| A psion kept with their character | `Persistence/` | `WGPsionicPersistenceTest` |
+
+### Where the build chose
+
+- **Ship-scale stand-ins.** A power that is another power's safe variant is never earned by depth. It is given only
+  in that power's place while the switch is off, at the same depth and order, so it takes the same cell on the wheel.
+  A mode of a power (Return, Slam, Throw, Swap, a Seam) is given only while its own power is, so a stand-in brings its
+  own modes.
+- **Experience.** A rank needs 100 for each rank it is (`wg.psionics.rank_experience`), and experience stops at what
+  the next rank needs until the trial is passed. In one round stillness gives at most 20, careful use 30 and company
+  50, so a rank is several rounds of ordinary play and cannot be ground out in one.
+- **Shrines stand on the Deep's own floor**, the tile the Deep is laid with, so the first sight of that floor is a
+  shrine and Exile explains it later.
+- **What is kept.** Rank, both disciplines, experience, colour, Keystones and whether the Undercurrent is barred are
+  saved for each character (table `wolfgate_psion`, migration `WolfgatePsions`) every thirty seconds while they
+  change, when the psion's body goes and at round end. Holds, debt and Null's attention are not kept. Removing a psion
+  removes the record. `wg.psionics.persistence` turns it off.
+- **Null's eyes are drawn by a shader**, two hexagonal irises in fleet blue, so nothing depends on the painting until
+  its artist and licence are known.
+- **The noise grenade is shown as a depth charge** until a name is chosen.
+- **The scout** is one sprite about twelve tiles by thirty-two with no body: nothing collides with it and no scanner
+  sees it. It wanders between 800 and 6,000 from the Lattice's centre and never picks a point within 1,200 of an ADS
+  patrol, stepping away if one closes on it. A storyteller can hold it anywhere, which overrides both. It arrives by
+  itself five minutes into a round on a map with a Lattice (`wg.psionics.scout.*`).
+- **Null's panel** has three tabs: psions, her voice (announcements in words or silence code, her presence, the
+  scout) and switches and numbers (the ship-scale switch, each Keystone's gate, every tuning number).
+
+### Known limits
+
+- **Stop and predicted shots.** A hit that the shooter's own client reports on someone inside a dome, before the dome
+  has caught that round, still lands. The shooter may also see an impact that did no damage.
+- **The scout pops in.** The game decides what a client can see by an entity's centre, so the scout appears whole
+  when its centre comes within about twenty-five tiles, not edge first.
+- **The Stilling and BE SILENT have been seen in a real client; most power visuals have not.** The gauge, the wheel,
+  Null's eyes, the forced stillness, her panel and Look were checked on screen. The overlays for Hush, Stasis, Kinesis,
+  Sink and the Deep compile and pass their server tests but have not been looked at by a person.
