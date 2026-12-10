@@ -535,4 +535,9 @@ public enum LogType
     /// <summary>Paintings finished, scanned into the catalogue, ordered, removed and blocked.</summary>
     WGPainting = 12495,
     // WOLFGATE END
+
+    // WOLFGATE(Psionics) START: powers used, psions made and unmade, and everything Null does
+    /// <summary>Psionic powers used on others, Undercurrent lines with their words, psions made or changed, Null's responses.</summary>
+    WGPsionics = 12496,
+    // WOLFGATE END
 }

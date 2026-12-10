@@ -1,0 +1,191 @@
+using System.Linq;
+using Content.Server._WG.Psionics.Null;
+using Content.Server._WG.Psionics.Progression;
+using Content.Server.Administration;
+using Content.Shared._WG.Psionics;
+using Content.Shared.Administration;
+using Robust.Server.Player;
+using Robust.Shared.Console;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._WG.Psionics.Commands;
+
+/// <summary>Makes, changes and reads psions from the console. Null's panel does the same with buttons.</summary>
+[AdminCommand(AdminFlags.Fun)]
+[AdminCommand(AdminFlags.Event)]
+public sealed partial class WGPsionCommand : LocalizedEntityCommands
+{
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private WGPsionicsSystem _psionics = default!;
+    [Dependency] private WGPsionicProgressionSystem _progression = default!;
+    [Dependency] private WGNullSystem _null = default!;
+
+    private static readonly string[] Verbs = { "info", "make", "remove", "holds", "keystone", "experience", "attention", "null" };
+    private static readonly string[] Answers = { "headache", "nosebleed", "whisper", "eyes", "silence", "still", "release" };
+
+    public override string Command => "wg_psion";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        if (args.Length < 2)
+        {
+            shell.WriteLine(Help);
+            return;
+        }
+
+        if (!_players.TryGetSessionByUsername(args[1], out var session) || session.AttachedEntity is not { } mob)
+        {
+            shell.WriteError(Loc.GetString("cmd-wg_psion-no-player", ("name", args[1])));
+            return;
+        }
+
+        var verb = args[0].ToLowerInvariant();
+        if (verb == "make")
+        {
+            Make(shell, mob, args);
+            return;
+        }
+
+        if (!EntityManager.TryGetComponent<WGPsionComponent>(mob, out var psion))
+        {
+            shell.WriteError(Loc.GetString("cmd-wg_psion-not-psion", ("name", args[1])));
+            return;
+        }
+
+        var ent = new Entity<WGPsionComponent>(mob, psion);
+        switch (verb)
+        {
+            case "info":
+                Info(shell, ent);
+                break;
+            case "remove":
+                _psionics.RemovePsion(mob);
+                shell.WriteLine(Loc.GetString("cmd-wg_psion-removed", ("name", args[1])));
+                break;
+            case "holds" when args.Length >= 3 && int.TryParse(args[2], out var holds):
+                var debt = args.Length >= 4 && int.TryParse(args[3], out var parsed) ? parsed : 0;
+                _psionics.SetHolds(ent, holds, debt);
+                Info(shell, ent);
+                break;
+            case "keystone" when args.Length >= 3:
+                var revoke = args.Length >= 4 && args[3].Equals("revoke", StringComparison.OrdinalIgnoreCase);
+                var done = revoke ? _psionics.RevokeKeystone(ent, args[2]) : _psionics.GrantKeystone(ent, args[2]);
+                shell.WriteLine(Loc.GetString(done ? "cmd-wg_psion-keystone-done" : "cmd-wg_psion-keystone-failed", ("keystone", args[2])));
+                break;
+            case "experience" when args.Length >= 3 && float.TryParse(args[2], out var experience):
+                _progression.Grant(ent, experience);
+                Info(shell, ent);
+                break;
+            case "attention" when args.Length >= 3 && float.TryParse(args[2], out var attention):
+                _null.SetAttention(ent, attention);
+                Info(shell, ent);
+                break;
+            case "null" when args.Length >= 3:
+                Answer(shell, ent, args[2].ToLowerInvariant());
+                break;
+            default:
+                shell.WriteLine(Help);
+                break;
+        }
+    }
+
+    private void Make(IConsoleShell shell, EntityUid mob, string[] args)
+    {
+        var rank = 0;
+        if (args.Length >= 3 && !int.TryParse(args[2], out rank))
+        {
+            shell.WriteLine(Help);
+            return;
+        }
+
+        ProtoId<WGPsionicDisciplinePrototype>? primary = args.Length >= 4 ? args[3] : null;
+        ProtoId<WGPsionicDisciplinePrototype>? secondary = args.Length >= 5 ? args[4] : null;
+        if (primary != null && !_proto.HasIndex(primary.Value) || secondary != null && !_proto.HasIndex(secondary.Value))
+        {
+            shell.WriteError(Loc.GetString("cmd-wg_psion-no-discipline"));
+            return;
+        }
+
+        Info(shell, _psionics.MakePsion(mob, rank, primary, secondary));
+    }
+
+    private void Answer(IConsoleShell shell, Entity<WGPsionComponent> ent, string answer)
+    {
+        switch (answer)
+        {
+            case "headache":
+                _null.Headache(ent);
+                break;
+            case "nosebleed":
+                _null.Nosebleed(ent);
+                break;
+            case "whisper":
+                _null.Whisper(ent);
+                break;
+            case "eyes":
+                _null.Answer(ent, WGNullSystem.EyesRung);
+                break;
+            case "silence":
+                _null.BeSilent(ent);
+                break;
+            case "still":
+                _null.Answer(ent, WGNullSystem.StillingRung);
+                break;
+            case "release":
+                _null.Release(ent);
+                break;
+            default:
+                shell.WriteLine(Help);
+                return;
+        }
+
+        shell.WriteLine(Loc.GetString("cmd-wg_psion-answered", ("answer", answer)));
+    }
+
+    private void Info(IConsoleShell shell, Entity<WGPsionComponent> ent)
+    {
+        var psion = ent.Comp;
+        shell.WriteLine(Loc.GetString("cmd-wg_psion-info",
+            ("entity", EntityManager.ToPrettyString(ent.Owner)),
+            ("rank", psion.Rank),
+            ("primary", psion.Primary?.Id ?? "-"),
+            ("primaryDepth", psion.PrimaryDepth),
+            ("secondary", psion.Secondary?.Id ?? "-"),
+            ("secondaryDepth", psion.SecondaryDepth),
+            ("holds", psion.Holds),
+            ("capacity", _psionics.Capacity(psion)),
+            ("debt", psion.Debt),
+            ("field", psion.Field),
+            ("quiet", psion.Quiet.ToString()),
+            ("attention", MathF.Round(psion.Attention, 1)),
+            ("experience", MathF.Round(psion.Experience, 1)),
+            ("needed", _progression.Needed(psion)),
+            ("powers", string.Join(", ", psion.Powers.Select(p => p.Id)))));
+    }
+
+    public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
+    {
+        if (args.Length == 1)
+            return CompletionResult.FromOptions(Verbs);
+
+        if (args.Length == 2)
+            return CompletionResult.FromHintOptions(CompletionHelper.SessionNames(players: _players), Loc.GetString("cmd-wg_psion-hint-player"));
+
+        return (args[0].ToLowerInvariant(), args.Length) switch
+        {
+            ("make", 3) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-rank")),
+            ("make", 4 or 5) => CompletionResult.FromHintOptions(CompletionHelper.PrototypeIDs<WGPsionicDisciplinePrototype>(), Loc.GetString("cmd-wg_psion-hint-discipline")),
+            ("holds", 3) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-holds")),
+            ("holds", 4) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-debt")),
+            ("keystone", 3) => CompletionResult.FromHintOptions(
+                _proto.EnumeratePrototypes<WGPsionicPowerPrototype>().Where(p => p.Page == WGPsionicPage.Keystone).Select(p => p.ID),
+                Loc.GetString("cmd-wg_psion-hint-keystone")),
+            ("keystone", 4) => CompletionResult.FromOptions(new[] { "grant", "revoke" }),
+            ("experience", 3) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-experience")),
+            ("attention", 3) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-attention")),
+            ("null", 3) => CompletionResult.FromOptions(Answers),
+            _ => CompletionResult.Empty,
+        };
+    }
+}

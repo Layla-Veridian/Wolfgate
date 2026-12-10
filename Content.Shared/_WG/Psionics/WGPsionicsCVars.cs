@@ -1,0 +1,148 @@
+using Robust.Shared.Configuration;
+
+namespace Content.Shared._WG.Psionics;
+
+/// <summary>Null's variables. All of them can be changed while the round runs, from her panel or the console.</summary>
+[CVarDefs]
+public sealed class WGPsionicsCVars
+{
+    /// <summary>Whether psionics works at all. Off, nobody draws and every power refuses.</summary>
+    public static readonly CVarDef<bool> Enabled =
+        CVarDef.Create("wg.psionics.enabled", true, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>Seconds to draw one Hold in true quiet where the field is at full strength.</summary>
+    public static readonly CVarDef<float> DrawSeconds =
+        CVarDef.Create("wg.psionics.draw.seconds", 4f, CVar.SERVERONLY);
+
+    /// <summary>How loud a place has to be before nothing can be drawn there. A third is one gunshot nearby.</summary>
+    public static readonly CVarDef<float> DrawCeiling =
+        CVarDef.Create("wg.psionics.draw.ceiling", 0.3f, CVar.SERVERONLY);
+
+    /// <summary>How much faster a psion draws while sunk or inside a silence.</summary>
+    public static readonly CVarDef<float> DrawSunk =
+        CVarDef.Create("wg.psionics.draw.sunk", 2f, CVar.SERVERONLY);
+
+    /// <summary>Seconds for one Hold to slip away in a hard firefight. Quieter places take in proportion longer.</summary>
+    public static readonly CVarDef<float> SlipSeconds =
+        CVarDef.Create("wg.psionics.slip.seconds", 10f, CVar.SERVERONLY);
+
+    /// <summary>Below this loudness Holds never slip.</summary>
+    public static readonly CVarDef<float> SlipFloor =
+        CVarDef.Create("wg.psionics.slip.floor", 0.1f, CVar.SERVERONLY);
+
+    /// <summary>Seconds for one Hold to slip away beside a noise grenade or another dampener.</summary>
+    public static readonly CVarDef<float> DampenedSlipSeconds =
+        CVarDef.Create("wg.psionics.slip.dampened", 2f, CVar.SERVERONLY);
+
+    /// <summary>How many Holds a psion can spend that they don't have.</summary>
+    public static readonly CVarDef<int> OverdrawMax =
+        CVarDef.Create("wg.psionics.overdraw.max", 2, CVar.SERVERONLY);
+
+    /// <summary>Seconds a psion blacks out for when they borrow the last Hold they can.</summary>
+    public static readonly CVarDef<float> OverdrawBlackout =
+        CVarDef.Create("wg.psionics.overdraw.blackout", 4f, CVar.SERVERONLY);
+
+    /// <summary>Brain damage for each borrowed Hold.</summary>
+    public static readonly CVarDef<float> OverdrawBrain =
+        CVarDef.Create("wg.psionics.overdraw.brain", 6f, CVar.SERVERONLY);
+
+    /// <summary>Stamina damage for each borrowed Hold.</summary>
+    public static readonly CVarDef<float> OverdrawStamina =
+        CVarDef.Create("wg.psionics.overdraw.stamina", 35f, CVar.SERVERONLY);
+
+    /// <summary>How much of the field is lost for each Lattice band outward from Central.</summary>
+    public static readonly CVarDef<float> FieldBandFalloff =
+        CVarDef.Create("wg.psionics.field.band_falloff", 0.15f, CVar.SERVERONLY);
+
+    /// <summary>The field's strength with no anchor left standing, as a share of its strength with all of them.</summary>
+    public static readonly CVarDef<float> FieldAnchorFloor =
+        CVarDef.Create("wg.psionics.field.anchor_floor", 0.25f, CVar.SERVERONLY);
+
+    /// <summary>The weakest the field gets anywhere.</summary>
+    public static readonly CVarDef<float> FieldFloor =
+        CVarDef.Create("wg.psionics.field.floor", 0.06f, CVar.SERVERONLY);
+
+    /// <summary>How much stronger the field is right beside the fleet's scout.</summary>
+    public static readonly CVarDef<float> FieldScoutBonus =
+        CVarDef.Create("wg.psionics.field.scout_bonus", 0.5f, CVar.SERVERONLY);
+
+    /// <summary>How far from the scout its pull on the field reaches.</summary>
+    public static readonly CVarDef<float> FieldScoutRange =
+        CVarDef.Create("wg.psionics.field.scout_range", 1500f, CVar.SERVERONLY);
+
+    /// <summary>Noise added everywhere for each DEFCON step below 5.</summary>
+    public static readonly CVarDef<float> DefconNoise =
+        CVarDef.Create("wg.psionics.defcon_noise", 0.03f, CVar.SERVERONLY);
+
+    /// <summary>How far the short silence of a spent power reaches.</summary>
+    public static readonly CVarDef<float> TellRadius =
+        CVarDef.Create("wg.psionics.tell.radius", 7f, CVar.SERVERONLY);
+
+    /// <summary>How far a capstone's full second of silence reaches.</summary>
+    public static readonly CVarDef<float> TellCapstoneRadius =
+        CVarDef.Create("wg.psionics.tell.capstone_radius", 15f, CVar.SERVERONLY);
+
+    /// <summary>How far the faint quiet round a drawing psion reaches.</summary>
+    public static readonly CVarDef<float> TellDrawRadius =
+        CVarDef.Create("wg.psionics.tell.draw_radius", 4f, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>How long powers last on someone with powered implants, as a share of the usual.</summary>
+    public static readonly CVarDef<float> ChromeFactor =
+        CVarDef.Create("wg.psionics.chrome_factor", 0.5f, CVar.SERVERONLY);
+
+    /// <summary>Whether ship-scale powers are allowed. Off, each is swapped for its safer variant.</summary>
+    public static readonly CVarDef<bool> ShipScale =
+        CVarDef.Create("wg.psionics.ship_scale", true, CVar.SERVERONLY);
+
+    /// <summary>Whether Null answers loud psions by herself. Off, only a storyteller sends her responses.</summary>
+    public static readonly CVarDef<bool> NullAutonomy =
+        CVarDef.Create("wg.psionics.null.autonomy", true, CVar.SERVERONLY);
+
+    /// <summary>Attention a psion loses each minute they stay quiet.</summary>
+    public static readonly CVarDef<float> AttentionDecay =
+        CVarDef.Create("wg.psionics.null.attention_decay", 6f, CVar.SERVERONLY);
+
+    /// <summary>Attention for each Hold spent. Hostile powers and capstones add their own on top.</summary>
+    public static readonly CVarDef<float> AttentionPerHold =
+        CVarDef.Create("wg.psionics.null.attention_hold", 2f, CVar.SERVERONLY);
+
+    /// <summary>Attention for each Hold borrowed.</summary>
+    public static readonly CVarDef<float> AttentionPerDebt =
+        CVarDef.Create("wg.psionics.null.attention_debt", 18f, CVar.SERVERONLY);
+
+    /// <summary>Minutes the Stilling shuts a psion out for.</summary>
+    public static readonly CVarDef<float> StillingMinutes =
+        CVarDef.Create("wg.psionics.null.stilling_minutes", 4f, CVar.SERVERONLY);
+
+    /// <summary>Seconds of forced stillness when Null tells a psion to be silent.</summary>
+    public static readonly CVarDef<float> SilenceSeconds =
+        CVarDef.Create("wg.psionics.null.silence_seconds", 6f, CVar.SERVERONLY);
+
+    /// <summary>Whether the Undercurrent page can be used at all.</summary>
+    public static readonly CVarDef<bool> Undercurrent =
+        CVarDef.Create("wg.psionics.undercurrent", true, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>Whether psions earn experience towards their next rank by themselves.</summary>
+    public static readonly CVarDef<bool> Progression =
+        CVarDef.Create("wg.psionics.progression", true, CVar.SERVERONLY);
+
+    /// <summary>Experience needed for the first rank. Each later rank needs this much more than the one before.</summary>
+    public static readonly CVarDef<float> RankExperience =
+        CVarDef.Create("wg.psionics.rank_experience", 100f, CVar.SERVERONLY);
+
+    /// <summary>The most experience a round of drawing gives.</summary>
+    public static readonly CVarDef<float> StillnessCap =
+        CVarDef.Create("wg.psionics.experience.stillness_cap", 20f, CVar.SERVERONLY);
+
+    /// <summary>The most experience a round of careful use gives.</summary>
+    public static readonly CVarDef<float> UseCap =
+        CVarDef.Create("wg.psionics.experience.use_cap", 30f, CVar.SERVERONLY);
+
+    /// <summary>The most experience a round of company gives.</summary>
+    public static readonly CVarDef<float> CompanyCap =
+        CVarDef.Create("wg.psionics.experience.company_cap", 50f, CVar.SERVERONLY);
+
+    /// <summary>Whether the silence of a power also shows as a ripple at the edge of the screen.</summary>
+    public static readonly CVarDef<bool> TellVisual =
+        CVarDef.Create("wg.psionics.tell_visual", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+}

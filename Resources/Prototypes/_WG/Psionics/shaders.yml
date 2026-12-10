@@ -1,0 +1,5 @@
+# The ripple at the edge of the screen when a power lands nearby (WGPsionicTellOverlay).
+- type: shader
+  id: WGPsionicTell
+  kind: source
+  path: "/Textures/_WG/Psionics/Shaders/tell.swsl"

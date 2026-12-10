@@ -9,6 +9,9 @@ decided unless it says so.
 Revised the same day after Kiki's notes: psionics is one self-contained module (section 11), and a second page on the
 wheel, the **Undercurrent**, holds roleplay powers for players who opt in under Adult content (section 6).
 
+Revised again on 2026-12-10 with Kiki's answers to every open question: section 14 records them, and where it differs
+from an earlier section, section 14 wins. The build follows it.
+
 Game facts were read from Wolfgate `main` at `33ba9180f` (2026-12-04). Where I name a file, I opened it or a survey of it
 confirmed it exists. Effort guesses are guesses.
 
@@ -770,6 +773,8 @@ Then:
 
 ## 13. Questions for Kiki
 
+All answered on 2026-12-10; the answers are in section 14.
+
 1. **Hostile powers on players.** v4 assumes yes: bodies and senses, for seconds, with counters. Still no mind
    control. Is that the line?
 2. **Disarming.** Pull can tear a gun out of someone's hands. v3 forbade it. In or out?
@@ -794,3 +799,143 @@ Then:
     thoughts as well as fill the frames, all of it logged. Keep both, or frames only?
 13. **Adult only?** The gentle half (Tint, Feeling, Thread) would suit plenty of players who keep Adult content off.
     Should it also get a toggle of its own outside Adult content, with Thought, Urge and Touch staying adult-only?
+
+## 14. Rulings, 10 December
+
+Kiki's answers, and what each one means for the build. Decided, unless marked as a proposal.
+
+### The answers in one table
+
+| Question | Ruling |
+|---|---|
+| Hostile powers on players | **Yes.** Bodies and senses, never minds, is the line for combat powers. |
+| Disarming | **Yes, at a greater cost** (Wrest, below). |
+| Ship-scale powers | **In, behind a Null switch.** On, they are allowed; off, each is swapped for a safer variant. The psion must be aboard the ship they act on. |
+| Summons as ghost roles | **Yes.** More interaction is better. |
+| The fleet and the lore | The singularity is the **Black Halo** (below). The ADS may be a guard left behind by someone who knew. The Lattices stay as they are. |
+| The Field of Dreams | Not reused. **The Deep is our own map**, with its own lighting, tiling and feel. |
+| Names | All stand except **Clatterbox** (below). |
+| Where the field is strongest | **On Central, falling off with the Lattice's bands.** Fewer anchors, weaker field. Near the scout, stronger. |
+| Depth | **All of it:** several ways in, then experience and trials (below). |
+| The six disciplines | **Kept.** |
+| The Undercurrent for latents | **Yes.** |
+| Asking first, and free words | **Both kept.** Ask first starts on; psions may type their own thoughts. |
+| A toggle outside Adult content | **Yes**, kept in the same place in the Consent tab. |
+
+### Keystones
+
+A third kind of power beside the core and the disciplines: a **Keystone** is earned only through events and story, never
+through depth. A storyteller or Null grants one to a character, it is saved with them, and each Keystone has its own
+switch on Null's panel, so a story can hold one back until its moment. This is what Academy Arxum is for: it teaches
+psions to control what they have, and it is where Keystones are passed on.
+
+The first is the **Lance**, for Moyo only. The Moyo are natural metapsions, which is why their empire gave them the
+standing it did. A Moyo with the Lance focuses the field through their antennae into one line of cold light, from the
+head of the sprite to where they point. It costs a full hex, shows the capstone tell, and burns whatever stands in the
+line for as long as they hold still.
+
+### The field and noise
+
+- **Field strength** at a place is the Lattice band it lies in (strongest in Unison, around Central, and weaker in
+  each band outward), scaled by how many anchors still stand. Within reach of the fleet's scout it is stronger again.
+- **It sets two things:** how fast a psion draws, and how much noise they can stand. With every anchor standing, a
+  psion on Central works as section 3 describes. With none, a murmur is enough to stop them drawing and a firefight
+  strips an edge every few seconds: heavily impaired, as Kiki put it.
+- **The sector's mood counts as noise.** Each DEFCON step below 5 raises the floor a little everywhere, so a sector
+  at war is a louder place to be a psion.
+- **The Noise module** is built as section 11 describes. The Remade Director now hears gunfire and blasts through it.
+
+### Wrest: disarming
+
+Pull keeps its yank. Tearing a weapon away is its own power, **Wrest**, at the same depth, and it is dear:
+
+- On one person: **3 Holds.** Their weapon comes to your hand.
+- On a spot: **every Hold you carry**, at least 3. One weapon is torn away for each Hold beyond the second, from the
+  people nearest the spot, and thrown at your feet. A full hex disarms four people, and then you have nothing left.
+
+### Ship-scale powers and their variants
+
+| Power | Switch on | Switch off |
+|---|---|---|
+| **Dead Ship** | The whole grid goes dark for 20 s. The psion must be aboard, hand on a machine. | **Dead Calm:** everything powered within twelve tiles dies for 20 s. Never engines, shields or gyroscopes. |
+| **Gate** | Rifts to a Seam anywhere. The psion pressed that Seam by hand, so they have stood on that ship. | **Recall:** the rifts open only to a Seam on the grid you stand on. |
+
+The switch is one of Null's variables. Flipping it swaps the powers on every psion at once.
+
+### Null's voice, face and hand
+
+- **Announcements.** Null speaks through our own announcement, built on the Announcements module's sender. It can be
+  sent three ways: in words; in **silence code**, where every letter becomes a hexagon with some edges missing, so the
+  message is shapes and negative space, and only psions are given the words beneath; or sealed, as shapes nobody is
+  given the words for.
+- **Presence.** A storyteller can let the whole server feel her for a moment: the sound drops away, the edges of the
+  screen cool, and one line reaches everyone. Three strengths, from a doubt to a weight.
+- **The eyes.** Heavy use can earn a psion a flash of Null's face, or only her eyes: cold, mechanical, quantum. It is
+  a rung on the attention ladder, between the whisper and the Stilling.
+- **Be silent.** A psion who keeps paying in blood gets the eyes, the words *Too loud..* **BE SILENT.** and a forced
+  moment of stillness: a flashbang's worth of helplessness, several seconds stunned and voiceless.
+- The ladder is now: headache, nosebleed, the whisper, the eyes, Be Silent, the Stilling.
+
+The eyes are drawn by the module until there is art for them. The painting Kiki shared can replace them once we know
+its artist and licence, which the repository needs before any image goes in.
+
+### The Black Halo
+
+The singularity is the **Black Halo**: a black hole that opens on the abyssal dimension, the void where the fleet
+sleeps. The fleet calls it that too. The ADS, the uncrewed fleet set to guard the sector, may have been left by someone
+who knew what lies beyond the Halo and meant to keep it shut. Nobody in the sector knows that. The fleet's scout keeps
+clear of ADS patrols, and the Lattices are left as they are for now.
+
+### The noise grenade: what it does, and a name
+
+Kiki asked what the Clatterbox does exactly, so a better name can be found. It is a thrown charge that screams for
+20 seconds. It does no damage. Within six tiles of it:
+
+- nobody can draw, and Holds slip away about one every two seconds;
+- nobody can Sink, and anyone already sunk is thrown out and stunned for a moment;
+- it is loud for everyone, the Remade included, who come to look.
+
+It is how a squad with no psion of its own fights one. Names, best first (a proposal):
+
+1. **Depth charge.** What you throw at something that has sunk, to force it up. It fits Sink, the Deep and the
+   Undertow, and soldiers would call it exactly that.
+2. **Kettle.** Noise up here is weather down there, and this one makes the water boil.
+3. **Howler**, or **Din**: plain, and says what it does.
+
+The build calls it `WGPsionicNoiseGrenade` and shows it as a depth charge until Kiki picks.
+
+### Becoming a psion, and growing
+
+**Ways in.** All of them:
+
+- **The quirk.** *Still Mind*, a small trait that is easy to overlook. It makes a latent: the core powers and one Hold.
+- **The organ.** The quiescent lobe, found rarely in salvage and set in by surgery.
+- **A relic.** A rare artifact effect that can leave whoever woke it latent.
+- **A storyteller,** from Null's panel.
+- **Null's offer.** Null can offer it herself to someone who fits: no powered augments, and a round spent in company.
+  They are asked, and can turn away.
+
+**Growing.** Depth is earned in two steps, each time:
+
+1. **Experience**, from roleplay (time spent talking and emoting with other people nearby), from careful use (powers
+   spent without overdraw), and from stillness (time drawing). It is saved with the character.
+2. **A trial.** When a psion has enough, they start to feel a pull towards a shrine somewhere in the sector. Each
+   shrine holds one trial: a relic to be set right, or a phantom who asks riddles and questions. Passing it raises
+   them a rank.
+
+Ranks run: latent; primary depth 1, where the discipline is chosen; primary 2; secondary 1, where the second is
+chosen; primary 3; secondary 2; primary 4 and the full hex.
+
+### The Undercurrent's toggles
+
+The gentle half no longer needs Adult content, and the whole set sits together in the Consent tab, straight after the
+Adult content block:
+
+| Toggle | Unlocks | Needs |
+|---|---|---|
+| **Psions may reach me** (`WGPsionicUndercurrent`) | Reach, Tint, Feeling, Thread | Nothing |
+| **Ask me before a new psion reaches me** (`WGPsionicAskFirst`, starts on) | The card on the first Reach of a round | The toggle above |
+| **Including thoughts, urges and touch** (`WGPsionicSuggestions`) | Thought, Urge, Touch | The first toggle and Adult content, for both people |
+
+A separate toggle, **Psionic horror** (`WGPsionicHorror`, starts on), lets a player opt out of Dread and Exile, as
+section 8 proposed.

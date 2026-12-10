@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Made for Wolfgate by Tools/_WG/Psionics/gen_icons.py",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "be_still"
+    },
+    {
+      "name": "be_still_on"
+    },
+    {
+      "name": "overdraw"
+    },
+    {
+      "name": "overdraw_on"
+    },
+    {
+      "name": "look"
+    },
+    {
+      "name": "look_on"
+    },
+    {
+      "name": "sink"
+    },
+    {
+      "name": "sink_on"
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+using System.Numerics;
+using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared._WG.Psionics;
+
+/// <summary>
+/// A psion: the Holds they carry, how deep they are and what they can do. Sent to its owner only, so nobody else
+/// learns how loaded a psion is.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), AutoGenerateComponentPause]
+public sealed partial class WGPsionComponent : Component
+{
+    public override bool SendOnlyToOwner => true;
+
+    /// <summary>Lit edges of the hex: states drawn from the field and kept coherent.</summary>
+    [DataField, AutoNetworkedField]
+    public int Holds;
+
+    /// <summary>Edges borrowed by overdraw. They are paid back before any new edge lights.</summary>
+    [DataField, AutoNetworkedField]
+    public int Debt;
+
+    [DataField, AutoNetworkedField]
+    public ProtoId<WGPsionicDisciplinePrototype>? Primary;
+
+    [DataField, AutoNetworkedField]
+    public ProtoId<WGPsionicDisciplinePrototype>? Secondary;
+
+    /// <summary>0 for a latent, up to 4.</summary>
+    [DataField, AutoNetworkedField]
+    public int PrimaryDepth;
+
+    /// <summary>0 to 2.</summary>
+    [DataField, AutoNetworkedField]
+    public int SecondaryDepth;
+
+    /// <summary>Mastery rank, which the depths follow. See <see cref="WGPsionicRanks"/>.</summary>
+    [DataField, AutoNetworkedField]
+    public int Rank;
+
+    /// <summary>Experience earned towards the next rank.</summary>
+    [DataField, AutoNetworkedField]
+    public float Experience;
+
+    /// <summary>Enough experience is banked: a shrine's trial will raise the rank.</summary>
+    [DataField, AutoNetworkedField]
+    public bool TrialReady;
+
+    /// <summary>The psion's own colour, on everything their powers touch.</summary>
+    [DataField, AutoNetworkedField]
+    public Color Colour = WGPsionics.FleetBlue;
+
+    /// <summary>Being Still: standing quiet and drawing.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Still;
+
+    /// <summary>The next power may borrow Holds the psion doesn't have.</summary>
+    [DataField, AutoNetworkedField]
+    public bool OverdrawArmed;
+
+    /// <summary>How far the next edge has lit, 0 to 1.</summary>
+    [DataField, AutoNetworkedField]
+    public float Progress;
+
+    /// <summary>Edges per second being drawn right now; 0 when nothing is.</summary>
+    [DataField, AutoNetworkedField]
+    public float DrawRate;
+
+    /// <summary>How quiet it is here, as the psion feels it.</summary>
+    [DataField, AutoNetworkedField]
+    public WGPsionicQuiet Quiet;
+
+    /// <summary>The field's strength where the psion stands; 1 is Central with every anchor standing.</summary>
+    [DataField, AutoNetworkedField]
+    public float Field = 1f;
+
+    /// <summary>Null has shut the psion out until then: nothing can be drawn.</summary>
+    [DataField, AutoNetworkedField, AutoPausedField]
+    public TimeSpan StilledUntil;
+
+    /// <summary>Every power the psion can use now, in wheel order.</summary>
+    [DataField, AutoNetworkedField]
+    public List<ProtoId<WGPsionicPowerPrototype>> Powers = new();
+
+    /// <summary>Keystones this character has been granted, whether or not Null allows them at the moment.</summary>
+    [DataField, AutoNetworkedField]
+    public List<ProtoId<WGPsionicPowerPrototype>> Keystones = new();
+
+    /// <summary>Whether the body carries powered implants, which the field cannot pass through.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Chrome;
+
+    /// <summary>An admin has taken the Undercurrent page away from this psion.</summary>
+    [DataField, AutoNetworkedField]
+    public bool UndercurrentBarred;
+
+    // Server only from here.
+
+    /// <summary>How far the next edge has slipped, 0 to 1.</summary>
+    [DataField]
+    public float Slip;
+
+    /// <summary>How closely Null is watching.</summary>
+    [DataField]
+    public float Attention;
+
+    /// <summary>The highest rung of Null's ladder already answered at the current attention.</summary>
+    [DataField]
+    public int Rung;
+
+    /// <summary>Holds borrowed lately, which is what earns the order to be silent.</summary>
+    [DataField]
+    public int BloodPaid;
+
+    [DataField, AutoPausedField]
+    public TimeSpan BloodPaidReset;
+
+    /// <summary>Where Be Still began. Moving off it ends the draw.</summary>
+    [DataField]
+    public Vector2 StillAt;
+
+    [DataField]
+    public EntityUid? StillParent;
+
+    /// <summary>The action entity behind each power.</summary>
+    [DataField]
+    public Dictionary<string, EntityUid> Actions = new();
+
+    [DataField, AutoPausedField]
+    public TimeSpan NextChromeCheck;
+
+    /// <summary>Experience earned this round from each capped source.</summary>
+    [DataField]
+    public float EarnedStillness;
+
+    [DataField]
+    public float EarnedUse;
+
+    [DataField]
+    public float EarnedCompany;
+
+    /// <summary>When talking in company next earns anything.</summary>
+    [DataField, AutoPausedField]
+    public TimeSpan NextCompany;
+
+    /// <summary>The character this psion is saved as, if any.</summary>
+    [DataField]
+    public Guid? SavedUser;
+
+    [DataField]
+    public string? SavedCharacter;
+
+    /// <summary>Changed since it was last saved.</summary>
+    [DataField]
+    public bool Unsaved;
+}
+
+/// <summary>How quiet a place is to a psion, coarsely.</summary>
+public enum WGPsionicQuiet : byte
+{
+    /// <summary>Nothing reaches them: the fastest draw.</summary>
+    Silent,
+    /// <summary>Quiet enough to draw.</summary>
+    Quiet,
+    /// <summary>Too loud to draw, quiet enough to keep what they hold.</summary>
+    Murmur,
+    /// <summary>Holds are slipping.</summary>
+    Loud,
+    /// <summary>A dampener is running: nothing can be drawn and Holds go fast.</summary>
+    Dampened,
+}

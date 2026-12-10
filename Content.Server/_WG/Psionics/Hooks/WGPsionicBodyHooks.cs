@@ -1,0 +1,119 @@
+using Content.Server._WG.Synthetics;
+using Content.Server._WG.Wolfmed.Life;
+using Content.Server.Body.Components;
+using Content.Server.Body.Systems;
+using Content.Server.Fluids.EntitySystems;
+using Content.Shared._Onyx.Body.Systems;
+using Content.Shared._Shitmed.Cybernetics;
+using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
+using Content.Shared.Chemistry.Components;
+using Content.Shared.Damage.Systems;
+using Content.Shared.FixedPoint;
+using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Silicons.Borgs.Components;
+using Content.Shared.Stunnable;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._WG.Psionics.Hooks;
+
+/// <summary>
+/// Seam: everything psionics asks of a body it doesn't own. What a body is (synthetic, chromed, alive, which species)
+/// and what the blood price does to it (nosebleed, brain, stamina).
+/// </summary>
+public sealed partial class WGPsionicBodyHooks : EntitySystem
+{
+    [Dependency] private SharedBodySystem _body = default!;
+    [Dependency] private BloodstreamSystem _bloodstream = default!;
+    [Dependency] private StaminaSystem _stamina = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private WolfmedLifeSystem _life = default!;
+    [Dependency] private OrganHealthSystem _organHealth = default!;
+    [Dependency] private WGLowPowerSystem _synthetics = default!;
+    [Dependency] private PuddleSystem _puddle = default!;
+
+    /// <summary>Blood a nosebleed puts on the floor.</summary>
+    private const float NosebleedDrip = 1.5f;
+
+    /// <summary>A borg or a synthetic body: too loud for the field to grip.</summary>
+    public bool IsSynthetic(EntityUid uid)
+    {
+        return HasComp<BorgChassisComponent>(uid) || _synthetics.IsSynthetic(uid);
+    }
+
+    /// <summary>Whether a body carries a powered implant: a cybernetic organ or limb.</summary>
+    public bool HasChrome(EntityUid uid)
+    {
+        if (!TryComp<BodyComponent>(uid, out var body))
+            return false;
+
+        foreach (var (organ, _) in _body.GetBodyOrgans(uid, body))
+        {
+            if (HasComp<CyberneticsComponent>(organ))
+                return true;
+        }
+
+        foreach (var (part, _) in _body.GetBodyChildren(uid, body))
+        {
+            if (HasComp<CyberneticsComponent>(part))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>A living creature, awake or not: something with a mind for the field to find.</summary>
+    public bool IsLivingMind(EntityUid uid)
+    {
+        return TryComp<MobStateComponent>(uid, out var state) && !_mobState.IsDead(uid, state);
+    }
+
+    public bool IsDead(EntityUid uid)
+    {
+        return _mobState.IsDead(uid);
+    }
+
+    public bool IsIncapacitated(EntityUid uid)
+    {
+        return _mobState.IsIncapacitated(uid);
+    }
+
+    /// <summary>Stunned or knocked out: in no state to hold a thought still.</summary>
+    public bool CannotAct(EntityUid uid)
+    {
+        return _mobState.IsIncapacitated(uid) || HasComp<StunnedComponent>(uid);
+    }
+
+    public bool IsSpecies(EntityUid uid, ProtoId<SpeciesPrototype> species)
+    {
+        return TryComp<HumanoidAppearanceComponent>(uid, out var humanoid) && humanoid.Species == species;
+    }
+
+    /// <summary>A nosebleed: a little blood on the floor, and a small bleed where the body can have one.</summary>
+    public void Nosebleed(EntityUid uid, float amount = 0.3f)
+    {
+        if (!TryComp<BloodstreamComponent>(uid, out var blood))
+            return;
+
+        _bloodstream.TryModifyBleedAmount(uid, amount, blood);
+        var drop = new Solution(blood.BloodReagent, FixedPoint2.New(NosebleedDrip));
+        _puddle.TrySpillAt(uid, drop, out _, false);
+        _bloodstream.TryModifyBloodLevel(uid, -FixedPoint2.New(NosebleedDrip), blood);
+    }
+
+    /// <summary>Hurts the brain itself, where the body has one Wolfmed knows.</summary>
+    public void BrainDamage(EntityUid uid, float amount)
+    {
+        if (amount > 0f && _life.GetBrainOrgan(uid) is { } brain)
+            _organHealth.ChangeHealth(brain, -FixedPoint2.New(amount));
+    }
+
+    public void StaminaDamage(EntityUid uid, float amount)
+    {
+        if (amount > 0f)
+            _stamina.TakeStaminaDamage(uid, amount, visual: false);
+    }
+}

@@ -1,0 +1,234 @@
+using Content.Shared._WG.Psionics;
+using Content.Shared.Database;
+using Content.Shared.Popups;
+using Robust.Shared.Map;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._WG.Psionics;
+
+/// <summary>
+/// The gate. Every power, from the wheel or the hotbar, comes through here: who may use it, on whom, what it costs,
+/// the silence it makes, and what Null thinks of it.
+/// </summary>
+public sealed partial class WGPsionicsSystem
+{
+    /// <summary>A power's target can be this far away and still count as in sight; the action sets the real reach.</summary>
+    private const float SightRange = 40f;
+    private const float SpendTellSeconds = 0.4f;
+    private const float CapstoneTellSeconds = 1f;
+
+    private void InitializeCast()
+    {
+        SubscribeLocalEvent<WGPsionComponent, WGPsionicInstantActionEvent>(OnInstant);
+        SubscribeLocalEvent<WGPsionComponent, WGPsionicEntityActionEvent>(OnEntity);
+        SubscribeLocalEvent<WGPsionComponent, WGPsionicWorldActionEvent>(OnWorld);
+        SubscribeLocalEvent<WGPsionComponent, WGPsionicEntityWorldActionEvent>(OnEntityWorld);
+    }
+
+    private void OnInstant(Entity<WGPsionComponent> ent, ref WGPsionicInstantActionEvent args)
+    {
+        if (!args.Handled)
+            args.Handled = TryCast(ent, args.Power, null, null);
+    }
+
+    private void OnEntity(Entity<WGPsionComponent> ent, ref WGPsionicEntityActionEvent args)
+    {
+        if (!args.Handled)
+            args.Handled = TryCast(ent, args.Power, args.Target, null);
+    }
+
+    private void OnWorld(Entity<WGPsionComponent> ent, ref WGPsionicWorldActionEvent args)
+    {
+        if (!args.Handled)
+            args.Handled = TryCast(ent, args.Power, null, args.Target);
+    }
+
+    private void OnEntityWorld(Entity<WGPsionComponent> ent, ref WGPsionicEntityWorldActionEvent args)
+    {
+        if (!args.Handled)
+            args.Handled = TryCast(ent, args.Power, args.Entity, args.Coords);
+    }
+
+    /// <summary>
+    /// Uses a power. Checks everything that could refuse it, takes its Holds, runs its effects and makes its silence.
+    /// False, with a word to the psion, if it didn't happen; nothing is spent then.
+    /// </summary>
+    public bool TryCast(Entity<WGPsionComponent> ent, ProtoId<WGPsionicPowerPrototype> id, EntityUid? target, EntityCoordinates? coords)
+    {
+        var psion = ent.Comp;
+        var user = ent.Owner;
+        if (!_proto.TryIndex(id, out var power) || !psion.Powers.Contains(id))
+            return false;
+
+        if (!_cfg.GetCVar(WGPsionicsCVars.Enabled))
+            return Refuse(user, "wg-psionics-refuse-off");
+
+        if (power.Effects.Count == 0)
+            return Refuse(user, "wg-psionics-refuse-unready");
+
+        if (psion.Chrome)
+            return Refuse(user, "wg-psionics-refuse-chrome");
+
+        if (_bodies.CannotAct(user))
+            return false;
+
+        var attempt = new WGPsionicCastAttemptEvent(power, target);
+        RaiseLocalEvent(user, ref attempt);
+        if (attempt.Cancelled)
+            return Refuse(user, attempt.Reason ?? "wg-psionics-nothing-to-hold");
+
+        var scale = 1f;
+        if (target is { } aimed && aimed != user)
+        {
+            if (power.NeedsSight && !_examine.InRangeUnOccluded(user, aimed, SightRange))
+                return Refuse(user, "wg-psionics-refuse-sight");
+
+            // Every refusal that would tell a psion something about the other player reads the same.
+            if (power.NeedsMind && !_bodies.IsLivingMind(aimed)
+                || power.Consent is { } consent && !_consent.HasConsent(aimed, consent))
+                return Refuse(user, "wg-psionics-nothing-to-hold");
+
+            if (power.SyntheticImmune && _bodies.IsSynthetic(aimed))
+                return Refuse(user, "wg-psionics-refuse-synthetic");
+
+            if (power.ChromeResists && _bodies.HasChrome(aimed))
+                scale = _cfg.GetCVar(WGPsionicsCVars.ChromeFactor);
+        }
+        else if (coords is { } spot && power.NeedsSight && !_examine.InRangeUnOccluded(user, spot, SightRange))
+        {
+            return Refuse(user, "wg-psionics-refuse-sight");
+        }
+
+        var cost = power.SpendsAll ? Math.Max(power.Cost, psion.Holds) : power.Cost;
+        var holds = psion.Holds;
+        var debt = psion.Debt;
+        var maxDebt = _cfg.GetCVar(WGPsionicsCVars.OverdrawMax);
+        if (!WGPsionicHolds.TrySpend(ref holds, ref debt, cost, psion.OverdrawArmed, maxDebt, out var borrowed))
+            return Refuse(user, "wg-psionics-refuse-holds", ("cost", cost), ("holds", psion.Holds));
+
+        var cast = new WGPsionicCastArgs(EntityManager, user, psion, power)
+        {
+            Target = target,
+            Coords = coords ?? Transform(target ?? user).Coordinates,
+            Spent = cost,
+            Scale = scale,
+        };
+
+        for (var i = 0; i < power.Effects.Count; i++)
+        {
+            if (!power.Effects[i].Cast(cast) && i == 0)
+                return Refuse(user, "wg-psionics-nothing-to-hold");
+        }
+
+        psion.Holds = holds;
+        psion.Debt = debt;
+        psion.Slip = 0f;
+        if (cost > 0)
+        {
+            psion.OverdrawArmed = false;
+            EndStill(ent, false);
+        }
+
+        if (borrowed > 0)
+            PayInBlood(ent, borrowed, debt >= maxDebt);
+
+        Tell(user, power, cast.Coords, psion.Colour);
+        _null.Notice(ent, power, cost, borrowed);
+        if (power.Hostile || target != null && target != user)
+        {
+            _adminLog.Add(LogType.WGPsionics,
+                power.Hostile ? LogImpact.Medium : LogImpact.Low,
+                $"{ToPrettyString(user):player} used {power.ID} on {(target is { } t ? ToPrettyString(t) : "a spot")} at {_transform.GetMapCoordinates(user)} for {cost} Holds, {borrowed} of them borrowed");
+        }
+
+        var used = new WGPsionicPowerUsedEvent(power, target, cost, borrowed);
+        RaiseLocalEvent(user, ref used);
+        UpdateAlert(ent);
+        Dirty(ent);
+        return true;
+    }
+
+    /// <summary>The blood price of a borrowed Hold: a nosebleed, the brain, stamina. The last one that can be borrowed blacks them out.</summary>
+    private void PayInBlood(Entity<WGPsionComponent> ent, int borrowed, bool last)
+    {
+        _bodies.Nosebleed(ent, 0.3f * borrowed);
+        _bodies.BrainDamage(ent, _cfg.GetCVar(WGPsionicsCVars.OverdrawBrain) * borrowed);
+        _bodies.StaminaDamage(ent, _cfg.GetCVar(WGPsionicsCVars.OverdrawStamina) * borrowed);
+        _popup.PopupEntity(Loc.GetString(last ? "wg-psionics-overdraw-blackout" : "wg-psionics-overdraw"), ent, ent, PopupType.LargeCaution);
+        if (last)
+            _stun.TryParalyze(ent, TimeSpan.FromSeconds(_cfg.GetCVar(WGPsionicsCVars.OverdrawBlackout)), true);
+    }
+
+    /// <summary>The silence a power makes as it lands, for everyone near, and a shimmer in the psion's colour where it touched.</summary>
+    public void Tell(EntityUid user, WGPsionicPowerPrototype power, EntityCoordinates at, Color colour)
+    {
+        if (power.Tell == WGPsionicTell.None)
+            return;
+
+        var capstone = power.Tell == WGPsionicTell.Capstone;
+        var radius = _cfg.GetCVar(capstone ? WGPsionicsCVars.TellCapstoneRadius : WGPsionicsCVars.TellRadius);
+        Tell(_transform.GetMapCoordinates(user), radius, capstone ? CapstoneTellSeconds : SpendTellSeconds, colour,
+            capstone ? WGPsionicTellKind.Capstone : WGPsionicTellKind.Spend);
+        if (at.IsValid(EntityManager))
+            Shimmer(at, colour, capstone ? 2f : 0.8f);
+    }
+
+    /// <summary>A hole in the sound of this size and length, for everyone within it.</summary>
+    public void Tell(MapCoordinates at, float radius, float seconds, Color colour, WGPsionicTellKind kind)
+    {
+        if (at.MapId == MapId.Nullspace || radius <= 0f)
+            return;
+
+        var ev = new WGPsionicTellEvent(GetNetCoordinates(_transform.ToCoordinates(at)), radius, seconds, colour, kind);
+        RaiseNetworkEvent(ev, Filter.Empty().AddInRange(at, radius));
+    }
+
+    /// <summary>The hex shimmer on whatever a power touched, for everyone who can see the place.</summary>
+    public void Shimmer(EntityCoordinates at, Color colour, float radius = 0.8f, float seconds = 0.6f)
+    {
+        RaiseNetworkEvent(new WGPsionicShimmerEvent(GetNetCoordinates(at), colour, radius, seconds), Filter.Pvs(at, entityMan: EntityManager));
+    }
+
+    /// <summary>How loud it is for a psion, after anything in the module that makes a quiet or a din round them.</summary>
+    public WGPsionicListenEvent Listen(EntityUid uid)
+    {
+        var ev = new WGPsionicListenEvent(_noise.LoudnessFor(uid) + DefconNoise());
+        RaiseLocalEvent(uid, ref ev);
+        return ev;
+    }
+}
+
+/// <summary>Raised on a psion before a power is used. Anything in the module that forbids it cancels here.</summary>
+[ByRefEvent]
+public record struct WGPsionicCastAttemptEvent(WGPsionicPowerPrototype Power, EntityUid? Target)
+{
+    public bool Cancelled;
+
+    /// <summary>The Fluent line the psion is shown, if not the usual one.</summary>
+    public string? Reason;
+
+    public void Cancel(string reason)
+    {
+        Cancelled = true;
+        Reason = reason;
+    }
+}
+
+/// <summary>Raised on a psion after a power went through.</summary>
+[ByRefEvent]
+public readonly record struct WGPsionicPowerUsedEvent(WGPsionicPowerPrototype Power, EntityUid? Target, int Cost, int Borrowed);
+
+/// <summary>
+/// Raised on a psion to ask how loud it is for them. A part of the module that makes them a quiet (sunk, inside a
+/// silence) lowers <see cref="Loudness"/> and raises <see cref="Multiplier"/>; a dampener sets <see cref="Dampened"/>.
+/// </summary>
+[ByRefEvent]
+public record struct WGPsionicListenEvent(float Loudness)
+{
+    /// <summary>How much faster than usual they draw.</summary>
+    public float Multiplier = 1f;
+
+    /// <summary>Nothing can be drawn and Holds go fast.</summary>
+    public bool Dampened;
+}
