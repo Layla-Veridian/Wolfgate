@@ -162,6 +162,26 @@ public sealed class WGPsionicsCVars
     public static readonly CVarDef<float> CompanyCap =
         CVarDef.Create("wg.psionics.experience.company_cap", 50f, CVar.SERVERONLY);
 
+    /// <summary>How many shrines drift in each sector that has a Lattice. None are set adrift at 0.</summary>
+    public static readonly CVarDef<int> ShrineCount =
+        CVarDef.Create("wg.psionics.shrine.count", 3, CVar.SERVERONLY);
+
+    /// <summary>The nearest a shrine drifts to its sector's centre.</summary>
+    public static readonly CVarDef<float> ShrineMinDistance =
+        CVarDef.Create("wg.psionics.shrine.min_distance", 900f, CVar.SERVERONLY);
+
+    /// <summary>The furthest a shrine drifts from its sector's centre.</summary>
+    public static readonly CVarDef<float> ShrineMaxDistance =
+        CVarDef.Create("wg.psionics.shrine.max_distance", 2600f, CVar.SERVERONLY);
+
+    /// <summary>Seconds before a phantom speaks again to a psion who answered it wrongly.</summary>
+    public static readonly CVarDef<float> ShrineCooldown =
+        CVarDef.Create("wg.psionics.shrine.cooldown", 300f, CVar.SERVERONLY);
+
+    /// <summary>How many questions a phantom asks. Every one has to be answered rightly.</summary>
+    public static readonly CVarDef<int> ShrineQuestions =
+        CVarDef.Create("wg.psionics.shrine.questions", 3, CVar.SERVERONLY);
+
     /// <summary>Whether the silence of a power also shows as a ripple at the edge of the screen.</summary>
     public static readonly CVarDef<bool> TellVisual =
         CVarDef.Create("wg.psionics.tell_visual", true, CVar.CLIENTONLY | CVar.ARCHIVE);

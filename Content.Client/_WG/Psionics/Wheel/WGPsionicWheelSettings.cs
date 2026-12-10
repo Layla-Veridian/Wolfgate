@@ -1,0 +1,114 @@
+using System.Numerics;
+using Content.Shared._WG.Psionics;
+using Robust.Client.Graphics;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Configuration;
+using Robust.Shared.Timing;
+
+namespace Content.Client._WG.Psionics.Wheel;
+
+/// <summary>The wheel's settings corner: the psion's colour, and whether the tell shows at the screen's edge.</summary>
+public sealed class WGPsionicWheelSettings : BoxContainer
+{
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IGameTiming _timing = default!;
+
+    /// <summary>How long the sliders must rest before the colour is sent, so a drag sends one change.</summary>
+    private static readonly TimeSpan SendDelay = TimeSpan.FromSeconds(0.4);
+
+    private static readonly Color[] Presets =
+    {
+        WGPsionics.FleetBlue,
+        Color.FromHex("#b48cff"),
+        Color.FromHex("#5fe3c0"),
+        Color.FromHex("#ffcf6b"),
+        Color.FromHex("#ff7fa8"),
+        Color.FromHex("#e8eef5"),
+    };
+
+    private readonly WGPsionicWheelSystem _system;
+    private readonly ColorSelectorSliders _sliders;
+    private readonly PanelContainer _swatch;
+    private readonly StyleBoxFlat _swatchBox = new();
+    private readonly CheckBox _tellVisual;
+    private Color? _pending;
+    private TimeSpan _pendingAt;
+
+    public WGPsionicWheelSettings(WGPsionicWheelSystem system)
+    {
+        IoCManager.InjectDependencies(this);
+        _system = system;
+        Orientation = LayoutOrientation.Vertical;
+        Margin = new Thickness(0, 6, 0, 0);
+
+        var presets = new BoxContainer { Orientation = LayoutOrientation.Horizontal, HorizontalAlignment = HAlignment.Center };
+        foreach (var preset in Presets)
+        {
+            var button = new Button
+            {
+                MinSize = new Vector2(24, 24),
+                ModulateSelfOverride = preset,
+                Margin = new Thickness(2, 0, 2, 0),
+            };
+            button.OnPressed += _ => Choose(preset);
+            presets.AddChild(button);
+        }
+
+        _swatch = new PanelContainer { PanelOverride = _swatchBox, MinSize = new Vector2(24, 24), Margin = new Thickness(8, 0, 0, 0) };
+        presets.AddChild(_swatch);
+
+        _sliders = new ColorSelectorSliders { IsAlphaVisible = false };
+        _sliders.OnColorChanged += colour =>
+        {
+            _swatchBox.BackgroundColor = colour;
+            _pending = colour;
+            _pendingAt = _timing.RealTime;
+        };
+
+        _tellVisual = new CheckBox { Text = Loc.GetString("wg-psionics-wheel-tell-visual") };
+        _tellVisual.OnToggled += args =>
+        {
+            _cfg.SetCVar(WGPsionicsCVars.TellVisual, args.Pressed);
+            _cfg.SaveToFile();
+        };
+
+        AddChild(new Label { Text = Loc.GetString("wg-psionics-wheel-colour"), HorizontalAlignment = HAlignment.Center });
+        AddChild(presets);
+        AddChild(_sliders);
+        AddChild(_tellVisual);
+    }
+
+    /// <summary>The corner was just shown: it starts from the psion's colour as it is.</summary>
+    public void Opened(WGPsionicWheelView view)
+    {
+        _pending = null;
+        _tellVisual.Pressed = _cfg.GetCVar(WGPsionicsCVars.TellVisual);
+        if (view.Psion is not { } psion)
+            return;
+
+        _sliders.Color = psion.Colour;
+        _swatchBox.BackgroundColor = psion.Colour;
+    }
+
+    /// <summary>Sends a colour once the sliders have rested.</summary>
+    public void Update(WGPsionicWheelView view)
+    {
+        if (_pending is not { } colour || _timing.RealTime - _pendingAt < SendDelay)
+            return;
+
+        _pending = null;
+        if (view.Psion is { } psion && psion.Colour == colour.WithAlpha(1f))
+            return;
+
+        _system.SetColour(colour);
+    }
+
+    private void Choose(Color colour)
+    {
+        _pending = null;
+        _sliders.Color = colour;
+        _swatchBox.BackgroundColor = colour;
+        _system.SetColour(colour);
+    }
+}

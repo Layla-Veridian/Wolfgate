@@ -124,9 +124,9 @@ public sealed partial class WGPsionicsSystem
 
         psion.Holds = holds;
         psion.Debt = debt;
-        psion.Slip = 0f;
         if (cost > 0)
         {
+            psion.Slip = 0f;
             psion.OverdrawArmed = false;
             EndStill(ent, false);
         }

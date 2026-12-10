@@ -1,0 +1,28 @@
+# Lore pages. They hang off the lore book's chapters in Resources/Prototypes/_WG/LoreBook/lore.yml.
+- type: guideEntry
+  id: WGLorePsions
+  name: wg-lore-entry-psions
+  text: "/ServerInfo/_WG/Psionics/Lore/Psions.xml"
+  lore: true
+  priority: 25
+  unease: 0.1
+  children:
+  - WGLoreArxum
+
+- type: guideEntry
+  id: WGLoreArxum
+  name: wg-lore-entry-arxum
+  text: "/ServerInfo/_WG/Psionics/Lore/Arxum.xml"
+  unease: 0.1
+
+- type: guideEntry
+  id: WGLoreBlackHalo
+  name: wg-lore-entry-black-halo
+  text: "/ServerInfo/_WG/Psionics/Lore/BlackHalo.xml"
+  unease: 0.3
+
+- type: guideEntry
+  id: WGLoreAbyssalFleet
+  name: wg-lore-entry-abyssal-fleet
+  text: "/ServerInfo/_WG/Psionics/Lore/AbyssalFleet.xml"
+  unease: 0.35

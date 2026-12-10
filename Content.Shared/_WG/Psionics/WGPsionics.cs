@@ -43,10 +43,10 @@ public static class WGPsionicRanks
         };
     }
 
-    /// <summary>Whether reaching a rank means choosing a discipline first: the primary at 1, the secondary at 3.</summary>
-    public static bool ChoosesPrimary(int rank) => rank == 1;
+    /// <summary>The ranks that bring the choice of a discipline: the first, and the one where the secondary opens.</summary>
+    public const int PrimaryRank = 1;
 
-    public static bool ChoosesSecondary(int rank) => rank == 3;
+    public const int SecondaryRank = 3;
 
     /// <summary>Experience needed to stand a rank's trial, from the rank below.</summary>
     public static float Needed(int rank, float perRank)

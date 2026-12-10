@@ -219,11 +219,16 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         Dirty(ent);
     }
 
-    /// <summary>Takes psionics away from someone entirely.</summary>
+    /// <summary>Takes psionics away from someone for good: whatever saved them as a psion forgets them too.</summary>
     public void RemovePsion(EntityUid uid)
     {
-        if (RemComp<WGPsionComponent>(uid))
-            _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{ToPrettyString(uid):player} is no longer a psion");
+        if (!HasComp<WGPsionComponent>(uid))
+            return;
+
+        var ev = new WGPsionForgottenEvent(uid);
+        RaiseLocalEvent(uid, ref ev, true);
+        RemComp<WGPsionComponent>(uid);
+        _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{ToPrettyString(uid):player} is no longer a psion");
     }
 
     /// <summary>Sets what a psion holds, within what they can.</summary>
@@ -603,6 +608,13 @@ public sealed partial class WGPsionicsSystem : EntitySystem
 /// <summary>Raised on someone, and broadcast, as they stop being a psion, so every part of the module can let go of them.</summary>
 [ByRefEvent]
 public readonly record struct WGPsionRemovedEvent(EntityUid Psion);
+
+/// <summary>
+/// Raised on a psion, and broadcast, when psionics is taken from them for good, before the component goes. A body
+/// that is merely deleted raises only <see cref="WGPsionRemovedEvent"/>.
+/// </summary>
+[ByRefEvent]
+public readonly record struct WGPsionForgottenEvent(EntityUid Psion);
 
 /// <summary>Raised on a psion, and broadcast, when they were just hurt. Powers that need concentration break on it.</summary>
 [ByRefEvent]

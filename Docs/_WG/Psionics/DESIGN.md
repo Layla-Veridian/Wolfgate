@@ -926,6 +926,19 @@ The build calls it `WGPsionicNoiseGrenade` and shows it as a depth charge until 
 Ranks run: latent; primary depth 1, where the discipline is chosen; primary 2; secondary 1, where the second is
 chosen; primary 3; secondary 2; primary 4 and the full hex.
 
+**The shrines, as built.** Each sector with a Lattice gets three shrines a round (`wg.psionics.shrine.count`), each on
+a small dark platform of its own between 900 and 2,600 m from the centre, with gravity and no label on any scanner. A
+psion with a trial waiting, or a discipline still to choose, feels the nearest one only while they are Still: a glow at
+the edge of their sight on the side that faces it, brighter the nearer it is. Nothing says what it is.
+
+- **The relic** is a honeycomb. Touching a cell turns it and every cell beside it, and the trial is to make the whole
+  of it silent: seven cells below rank 3, nineteen from there.
+- **The phantom** asks three questions (`wg.psionics.shrine.questions`) from a pool of riddles and of things a psion
+  learns by playing. One wrong answer and it will not speak to them again for five minutes.
+
+Passing raises the rank at once. Ranks 1 and 3 leave a discipline to choose, which any shrine will hear, then or
+later; a discipline nobody has chosen has no depth, and a choice is not undone.
+
 ### The Undercurrent's toggles
 
 The gentle half no longer needs Adult content, and the whole set sits together in the Consent tab, straight after the

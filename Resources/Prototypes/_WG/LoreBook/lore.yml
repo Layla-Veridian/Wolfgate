@@ -59,6 +59,8 @@
   - WGLoreLattice
   - WGLoreChoir
   - WGLorePyramid
+  - WGLoreBlackHalo
+  - WGLoreAbyssalFleet
 
 - type: guideEntry
   id: WGLoreMonolith

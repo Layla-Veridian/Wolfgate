@@ -208,15 +208,29 @@ public sealed class WGPsionicWheelCanvas : Control
         var shut = _view.Shut;
         var progress = Progress(psion);
         var drawing = psion.DrawRate > 0f;
-        var breath = 1f;
-        if (psion.Still && !_view.ReducedMotion)
-            breath = 0.8f + 0.2f * (0.5f + 0.5f * MathF.Sin((float) _timing.RealTime.TotalSeconds * 2.4f));
+        // Lit edges glow brighter while the psion is Still, and breathe unless motion is reduced.
+        var glow = 0.75f;
+        if (psion.Still)
+        {
+            glow = _view.ReducedMotion
+                ? 1f
+                : 0.9f + 0.1f * MathF.Sin((float) _timing.RealTime.TotalSeconds * 2.4f);
+        }
 
         for (var i = 0; i < WGPsionicHolds.FullHex; i++)
         {
             if (shut)
             {
                 Edge(handle, at, radius, squash, i, 0f, 1f, 3f * scale, (i < capacity ? Grey : Faint).WithAlpha(fade));
+                continue;
+            }
+
+            if (i < psion.Debt)
+            {
+                // The borrowed edge being paid back shortens as it goes.
+                var paid = drawing && i == psion.Debt - 1 ? progress : 0f;
+                Edge(handle, at, radius, squash, i, 0f, 1f, 3f * scale, WGPsionics.FleetBlueDim.WithAlpha(fade));
+                Lit(handle, at, radius, squash, i, paid, 1f, WGPsionics.Blood, fade, false);
                 continue;
             }
 
@@ -227,20 +241,10 @@ public sealed class WGPsionicWheelCanvas : Control
             }
 
             Edge(handle, at, radius, squash, i, 0f, 1f, 3f * scale, WGPsionics.FleetBlueDim.WithAlpha(fade));
-            if (i < psion.Debt)
-            {
-                // The borrowed edge being paid back shortens as it goes.
-                var paid = drawing && i == psion.Debt - 1 ? progress : 0f;
-                Lit(handle, at, radius, squash, i, paid, 1f, WGPsionics.Blood, fade, false);
-            }
-            else if (i < psion.Debt + psion.Holds)
-            {
-                Lit(handle, at, radius, squash, i, 0f, 1f, WGPsionics.FleetBlue, fade * breath, true);
-            }
+            if (i < psion.Debt + psion.Holds)
+                Lit(handle, at, radius, squash, i, 0f, 1f, WGPsionics.FleetBlue, fade * glow, true);
             else if (drawing && psion.Debt == 0 && i == psion.Holds)
-            {
-                Lit(handle, at, radius, squash, i, 0f, progress, WGPsionics.FleetBlue, fade, true);
-            }
+                Lit(handle, at, radius, squash, i, 0f, progress, WGPsionics.FleetBlue, fade * glow, true);
         }
     }
 

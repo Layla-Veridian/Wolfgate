@@ -1,0 +1,6 @@
+# The Stop dome: an invisible marker the stasis system sizes, colours and times; the client draws it.
+- type: entity
+  id: WGPsionicStopField
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGPsionicStopField

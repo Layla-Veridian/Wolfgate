@@ -181,6 +181,11 @@ binds:
   type: State
   key: Minus
 # WOLFGATE END
+# WOLFGATE(Psionics) START: hold or tap to open the psionic wheel
+- function: WGOpenPsionicWheel
+  type: State
+  key: U
+# WOLFGATE END
 - function: FocusWhisperChatWindow
   type: State
   key: Comma

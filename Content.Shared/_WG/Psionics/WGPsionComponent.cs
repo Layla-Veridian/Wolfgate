@@ -47,6 +47,13 @@ public sealed partial class WGPsionComponent : Component
     [DataField, AutoNetworkedField]
     public bool TrialReady;
 
+    /// <summary>There is a shrine to be found from here, at <see cref="PullAt"/> in the world. Felt only while still.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Pulled;
+
+    [DataField, AutoNetworkedField]
+    public Vector2 PullAt;
+
     /// <summary>The psion's own colour, on everything their powers touch.</summary>
     [DataField, AutoNetworkedField]
     public Color Colour = WGPsionics.FleetBlue;
@@ -144,14 +151,7 @@ public sealed partial class WGPsionComponent : Component
     [DataField, AutoPausedField]
     public TimeSpan NextCompany;
 
-    /// <summary>The character this psion is saved as, if any.</summary>
-    [DataField]
-    public Guid? SavedUser;
-
-    [DataField]
-    public string? SavedCharacter;
-
-    /// <summary>Changed since it was last saved.</summary>
+    /// <summary>Something that is kept between rounds has changed since it was last saved.</summary>
     [DataField]
     public bool Unsaved;
 }

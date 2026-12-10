@@ -1,0 +1,69 @@
+# The shrines a psion with a trial waiting goes looking for. WGPsionicShrineSystem sets them adrift on platforms of
+# their own in every sector with a Lattice; an admin can spawn either anywhere.
+- type: entity
+  abstract: true
+  id: WGPsionicShrineBase
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.4
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: PointLight
+    radius: 3.5
+    energy: 0.9
+    color: "#6fb6ff"
+    castShadows: false
+
+# The relic: a honeycomb to be made silent.
+- type: entity
+  parent: WGPsionicShrineBase
+  id: WGPsionicShrineRelic
+  components:
+  - type: Sprite
+    noRot: true
+    drawdepth: Mobs
+    offset: "0,0.375"
+    sprite: _WG/Psionics/Structures/shrine.rsi
+    layers:
+    - state: plinth
+    - state: plinth_seams
+      shader: unshaded
+    - state: relic
+      shader: unshaded
+  - type: WGPsionicShrine
+    trial: Relic
+
+# The phantom: a few questions, and every one answered rightly.
+- type: entity
+  parent: WGPsionicShrineBase
+  id: WGPsionicShrinePhantom
+  components:
+  - type: Sprite
+    noRot: true
+    drawdepth: Mobs
+    offset: "0,0.375"
+    sprite: _WG/Psionics/Structures/shrine.rsi
+    layers:
+    - state: plinth
+    - state: plinth_seams
+      shader: unshaded
+    - state: phantom
+      shader: unshaded
+  - type: WGPsionicShrine
+    trial: Phantom
