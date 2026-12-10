@@ -12,6 +12,10 @@ public sealed partial class WGPsionicCharacterComponent : Component
     [ViewVariables]
     public bool Loaded;
 
+    /// <summary>True from the spawn until the database has answered, whatever it said.</summary>
+    [ViewVariables]
+    public bool Reading;
+
     /// <summary>Set while psionics is taken for good, so the removal that follows writes nothing back.</summary>
     [ViewVariables]
     public bool Forgetting;

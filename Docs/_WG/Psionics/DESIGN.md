@@ -909,7 +909,7 @@ The build calls it `WGPsionicNoiseGrenade` and shows it as a depth charge until 
 **Ways in.** All of them:
 
 - **The quirk.** *Still Mind*, a small trait that is easy to overlook. It makes a latent: the core powers and one Hold.
-- **The organ.** The quiescent lobe, found rarely in salvage and set in by surgery.
+- **The organ.** The quiescent lobe, found rarely in medical salvage and set in by surgery.
 - **A relic.** A rare artifact effect that can leave whoever woke it latent.
 - **A storyteller,** from Null's panel.
 - **Null's offer.** Null can offer it herself to someone who fits: no powered augments, and a round spent in company.
@@ -1000,6 +1000,26 @@ earlier one differ, the code follows this one. The module README lists every fil
   itself five minutes into a round on a map with a Lattice (`wg.psionics.scout.*`).
 - **Null's panel** has three tabs: psions, her voice (announcements in words or silence code, her presence, the
   scout) and switches and numbers (the ship-scale switch, each Keystone's gate, every tuning number).
+- **Fold.** Entangle's mark is free and silent, holds ten minutes and is spent by Swap, which is its mode. Exile
+  winds up for a second and a half of stillness in sight of the target, who shimmers while it runs; a broken wind-up
+  keeps the Holds it cost. The design's "under alarm" became the white-noise generator's rule: no Gate opens while
+  either end stands on a hull kept loud. Any psion who finds a Seam can close it. Tunnel is not built.
+- **Echo.** Read's lights are worked out on the server twice a second and sent only to the psion who is looking;
+  afraid means damage rising in the last four seconds, stunned or knocked down. Unobserved counts only creatures with
+  a player as observers, within fourteen tiles and with a clear line to the psion or to the spot, and wants a walk of
+  open floor with no door in it. Dread drops what is held once, at the start, triples gun spread and takes the
+  victim's own volume down to a quarter under a heartbeat. The Angler takes no orders: a ghost may take it if one
+  answers within ten seconds, otherwise it follows its psion and turns on whoever hurts them.
+- **The Lance** is held through focus for up to six seconds and burns four times a second along a line a fifth of a
+  tile wide, the Moyo excepted, to the first wall, window or closed door. Using it again lets it go. It is granted
+  and taken back with `wg_psion keystone` or from Null's panel, which also holds the switch that closes it to everyone.
+- **The ways in.** Still Mind is a free quirk. The quiescent lobe is on the rare list of the dungeon medical clutter
+  table, about one roll in five hundred, and goes into a head by surgery: carve a cavity, set the lobe, seal. It
+  wakes one body and is spent. The relic is an
+  artifact effect that plays the capstone silence and leaves each minded person within four tiles latent on a 15%
+  chance. None takes a synthetic or a body with powered implants. Whichever way someone wakes, a storyteller's
+  included, they are told once, in one line.
+- **`wg_psion deep`** sends anyone to the Deep for a while, psion or not, for storytellers.
 
 ### Known limits
 
@@ -1007,6 +1027,8 @@ earlier one differ, the code follows this one. The module README lists every fil
   has caught that round, still lands. The shooter may also see an impact that did no damage.
 - **The scout pops in.** The game decides what a client can see by an entity's centre, so the scout appears whole
   when its centre comes within about twenty-five tiles, not edge first.
+- **A Gate checks engines once.** The far ship's engines and both hulls' noise are checked when the rifts open. A
+  ship that lights its engines afterwards does not close them.
 - **The Stilling and BE SILENT have been seen in a real client; most power visuals have not.** The gauge, the wheel,
   Null's eyes, the forced stillness, her panel and Look were checked on screen. The overlays for Hush, Stasis, Kinesis,
   Sink and the Deep compile and pass their server tests but have not been looked at by a person.

@@ -154,7 +154,12 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         if (args.SenderSession.AttachedEntity is not { } uid || !TryComp<WGPsionComponent>(uid, out var psion))
             return;
 
-        psion.Colour = msg.Colour.WithAlpha(1f);
+        // The colour comes from a client and goes to everyone's shaders.
+        var colour = msg.Colour;
+        if (!float.IsFinite(colour.R) || !float.IsFinite(colour.G) || !float.IsFinite(colour.B))
+            return;
+
+        psion.Colour = new Color(Math.Clamp(colour.R, 0f, 1f), Math.Clamp(colour.G, 0f, 1f), Math.Clamp(colour.B, 0f, 1f));
         psion.Unsaved = true;
         Dirty(uid, psion);
     }

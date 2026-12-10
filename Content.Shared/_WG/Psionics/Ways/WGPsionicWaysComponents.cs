@@ -6,7 +6,7 @@ namespace Content.Shared._WG.Psionics.Ways;
 [RegisterComponent]
 public sealed partial class WGStillMindComponent : Component
 {
-    /// <summary>Woken before a player was in the body, so the line is still owed.</summary>
+    /// <summary>Woken, and not told yet: the line waits for a player and for their saved record.</summary>
     [DataField]
     public bool Owed;
 }

@@ -1,4 +1,5 @@
 using Content.Server._WG.Psionics.Hooks;
+using Content.Server._WG.Psionics.Persistence;
 using Content.Server.Administration.Logs;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Ways;
@@ -32,7 +33,7 @@ public sealed partial class WGPsionicWaysSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<WGStillMindComponent, MapInitEvent>(OnStillMindInit);
-        SubscribeLocalEvent<WGStillMindComponent, PlayerAttachedEvent>(OnStillMindAttached);
+        SubscribeLocalEvent<WGStillMindComponent, WGPsionRememberedEvent>(OnStillMindRemembered);
         SubscribeLocalEvent<WGPsionicLobeComponent, OrganAddedToBodyEvent>(OnLobeAdded);
     }
 
@@ -46,14 +47,16 @@ public sealed partial class WGPsionicWaysSystem : EntitySystem
     }
 
     /// <summary>Makes someone a latent, if a way in can take hold of them, and tells them. Quietly false otherwise.</summary>
-    public bool TryWake(EntityUid uid, string way)
+    public bool TryWake(EntityUid uid, string way, bool tell = true)
     {
         if (!CanWake(uid))
             return false;
 
         _psionics.MakePsion(uid);
         _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{ToPrettyString(uid):player} woke as a latent psion through {way}");
-        Tell(uid);
+        if (tell)
+            Tell(uid);
+
         return true;
     }
 
@@ -65,17 +68,29 @@ public sealed partial class WGPsionicWaysSystem : EntitySystem
 
     private void OnStillMindInit(Entity<WGStillMindComponent> ent, ref MapInitEvent args)
     {
-        if (TryWake(ent, "the Still Mind trait") && !HasComp<ActorComponent>(ent))
-            ent.Comp.Owed = true;
+        // The line waits for a player and for their saved record, which may say they were a psion already.
+        ent.Comp.Owed = TryWake(ent, "the Still Mind trait", false);
     }
 
-    private void OnStillMindAttached(Entity<WGStillMindComponent> ent, ref PlayerAttachedEvent args)
+    /// <summary>A saved record made them what they already were, so there is nothing new to tell.</summary>
+    private void OnStillMindRemembered(Entity<WGStillMindComponent> ent, ref WGPsionRememberedEvent args)
     {
-        if (!ent.Comp.Owed || !_psionics.IsPsion(ent))
-            return;
-
         ent.Comp.Owed = false;
-        Tell(ent);
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        var query = EntityQueryEnumerator<WGStillMindComponent, ActorComponent>();
+        while (query.MoveNext(out var uid, out var still, out _))
+        {
+            if (!still.Owed || TryComp<WGPsionicCharacterComponent>(uid, out var character) && character.Reading)
+                continue;
+
+            still.Owed = false;
+            if (_psionics.IsPsion(uid))
+                Tell(uid);
+        }
     }
 
     private void OnLobeAdded(Entity<WGPsionicLobeComponent> ent, ref OrganAddedToBodyEvent args)

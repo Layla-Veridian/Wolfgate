@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using System.Reflection;
 using Content.Server._WG.Psionics;
+using Content.Server._WG.Psionics.Persistence;
 using Content.Server._WG.Psionics.Ways;
 using Content.Shared._Shitmed.Medical.Surgery;
 using Content.Shared._WG.Psionics.Ways;
@@ -52,6 +53,17 @@ public sealed class WGPsionicWaysTest
             Assert.That(psionics.IsPsion(synth), Is.False, "the Still Mind trait woke a synthetic.");
             Assert.That(ways.TryWake(synth, "a test"), Is.False, "a synthetic was woken.");
             Assert.That(ways.TryWake(human, "a test"), Is.False, "a psion was woken twice.");
+
+            // The line waits for a player. A saved record that makes them what they already were cancels it.
+            var still = entMan.GetComponent<WGStillMindComponent>(human);
+            Assert.That(still.Owed, "a body woken with nobody in it isn't owed its line.");
+            Assert.That(entMan.GetComponent<WGStillMindComponent>(synth).Owed, Is.False, "a synthetic is owed the line.");
+            var persistence = server.System<WGPsionicPersistenceSystem>();
+            var row = WGPsionicPersistenceSystem.Snapshot(1, entMan.GetComponent<Content.Shared._WG.Psionics.WGPsionComponent>(human));
+            row.Rank = 2;
+            persistence.Apply(human, row);
+            Assert.That(still.Owed, Is.False, "a psion remembered from an earlier round is told they have just woken.");
+            Assert.That(entMan.GetComponent<Content.Shared._WG.Psionics.WGPsionComponent>(human).Rank, Is.EqualTo(2));
 
             entMan.DeleteEntity(human);
             entMan.DeleteEntity(synth);

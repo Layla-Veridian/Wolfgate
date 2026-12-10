@@ -71,16 +71,20 @@ public sealed class WGPsionicPersistenceSystem : EntitySystem
             || !preferences.TryIndexOfCharacter(args.Profile, out var slot))
             return;
 
+        // There from the first tick, so whoever waits on the record knows one is being read.
+        var character = EnsureComp<WGPsionicCharacterComponent>(mob);
+        character.Loaded = false;
+        character.Reading = true;
         try
         {
             var profileIds = await _db.GetProfileIdsAsync(user.UserId);
-            if (!profileIds.TryGetValue(slot, out var profileId) || TerminatingOrDeleted(mob) || !StillTheirs(mob, user))
+            if (!profileIds.TryGetValue(slot, out var profileId)
+                || TerminatingOrDeleted(mob)
+                || !TryComp<WGPsionicCharacterComponent>(mob, out character)
+                || !StillTheirs(mob, user))
                 return;
 
-            var character = EnsureComp<WGPsionicCharacterComponent>(mob);
             character.ProfileId = profileId;
-            character.Loaded = false;
-
             var row = await _db.GetPsionAsync(profileId);
             if (TerminatingOrDeleted(mob)
                 || !TryComp<WGPsionicCharacterComponent>(mob, out character)
@@ -96,6 +100,16 @@ public sealed class WGPsionicPersistenceSystem : EntitySystem
         catch (Exception e)
         {
             Log.Error($"Loading the psionics of {user} threw: {e}");
+        }
+        finally
+        {
+            if (TryComp<WGPsionicCharacterComponent>(mob, out var read))
+            {
+                read.Reading = false;
+                // No saved character was found for the body: it is nobody's to keep.
+                if (read.ProfileId == 0)
+                    RemComp<WGPsionicCharacterComponent>(mob);
+            }
         }
     }
 
@@ -216,6 +230,8 @@ public sealed class WGPsionicPersistenceSystem : EntitySystem
         _progression.Grant(ent, 0f);
         ent.Comp.Unsaved = false;
         Dirty(ent);
+        var ev = new WGPsionRememberedEvent(mob);
+        RaiseLocalEvent(mob, ref ev);
         return ent;
     }
 
@@ -258,3 +274,7 @@ public sealed class WGPsionicPersistenceSystem : EntitySystem
         }
     }
 }
+
+/// <summary>Raised on a body that a saved record has just made the psion it was.</summary>
+[ByRefEvent]
+public readonly record struct WGPsionRememberedEvent(EntityUid Psion);
