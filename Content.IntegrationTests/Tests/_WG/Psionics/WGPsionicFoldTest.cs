@@ -8,6 +8,7 @@ using Content.Shared._Common.Consent;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Fold;
 using Content.Shared.Actions;
+using Content.Shared.Power.EntitySystems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -200,6 +201,44 @@ public sealed class WGPsionicFoldTest
         {
             var at = Local(entMan, walker);
             Assert.That(Vector2.Distance(at, new Vector2(1.5f, 0.5f)), Is.LessThan(0.6f), $"who walked in arrived at {at}, not at the Seam.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task GateWillNotOpenOntoALoudHull()
+    {
+        var (pair, map) = await Start(12);
+        await using var _ = pair;
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var fold = server.System<WGPsionicFoldSystem>();
+        var xforms = server.System<SharedTransformSystem>();
+        var grid = map.Grid.Owner;
+        EntityUid mob = default, generator = default;
+
+        await server.WaitAssertion(() =>
+        {
+            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            psionics.MakePsion(mob, 6, Fold);
+            fold.PressSeam(mob);
+            xforms.SetCoordinates(mob, new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
+            generator = entMan.SpawnEntity("WGPsionicWhiteNoiseGenerator", new EntityCoordinates(grid, new Vector2(5.5f, 0.5f)));
+            xforms.AnchorEntity(generator);
+            server.System<SharedPowerReceiverSystem>().SetNeedsPower(generator, false);
+        });
+
+        await pair.RunTicksSync((int) (server.Timing.TickRate * 2f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(psionics.GridIsLoud(grid), "the generator isn't keeping the grid loud.");
+            Assert.That(fold.OpenGate(mob, TimeSpan.FromSeconds(20), false, out var refusal), Is.False, "a Gate opened onto a loud hull.");
+            Assert.That(refusal, Is.Not.Null, "a Gate refused for noise said nothing.");
+            Assert.That(entMan.Count<WGPsionicRiftComponent>(), Is.Zero, "a refused Gate left a rift.");
+            entMan.DeleteEntity(mob);
+            entMan.DeleteEntity(generator);
         });
 
         await pair.CleanReturnAsync();

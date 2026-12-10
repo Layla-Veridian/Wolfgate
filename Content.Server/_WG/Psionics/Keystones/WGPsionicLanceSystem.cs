@@ -5,6 +5,7 @@ using Content.Shared._WG.Psionics.Keystones;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.Physics;
+using Content.Shared.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
@@ -45,6 +46,7 @@ public sealed partial class WGPsionicLanceSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private WGPsionicFocusSystem _focus = default!;
 
     public const string Power = "WGPsionicLance";
@@ -65,6 +67,19 @@ public sealed partial class WGPsionicLanceSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<WGPsionicFocusEndedEvent>(OnFocusEnded);
+        SubscribeLocalEvent<WGPsionicLancingComponent, WGPsionicWorldActionEvent>(OnUsedAgain,
+            before: new[] { typeof(WGPsionicsSystem) });
+    }
+
+    /// <summary>The Lance used again while it is held lets it go, for nothing.</summary>
+    private void OnUsedAgain(Entity<WGPsionicLancingComponent> ent, ref WGPsionicWorldActionEvent args)
+    {
+        if (args.Handled || args.Power.Id != Power)
+            return;
+
+        _focus.End(ent);
+        _popup.PopupEntity(Loc.GetString("wg-psionics-lance-released"), ent, ent);
+        args.Handled = true;
     }
 
     /// <summary>Starts the Lance from a cast, or lets it go if it is already held. False refunds the cast.</summary>

@@ -21,9 +21,10 @@ it learns from other forks' code but never calls it.
   storyteller. A latent grows by stillness, careful use and company, is pulled to a shrine when a rank is ready, and
   passes a trial there. Rank, disciplines, experience, colour and Keystones are saved with the character.
 - **Admins and event staff** make and change psions with `wg_psion` (`info`, `make`, `remove`, `holds`, `keystone`,
-  `experience`, `attention`, `null`), run Null from her panel (`wg_nullpanel`: announcements in words or silence code,
-  her presence across the server, the ship-scale switch, Keystone gates, the scout) and move the fleet's scout with
-  `wg_scout`. Everything hostile is logged under the `WGPsionics` admin log type.
+  `experience`, `attention`, `null`, and `deep` to send anyone to the Deep for a while), run Null from her panel
+  (`wg_nullpanel`: announcements in words or silence code, her presence across the server, the ship-scale switch,
+  Keystone gates, the scout) and move the fleet's scout with `wg_scout`. Everything hostile is logged under the
+  `WGPsionics` admin log type.
 - **Everyone else** has counters: noise itself, the depth charge, damping cuffs, the white-noise generator and
   hebetine.
 - **Tuning** is all cvars under `wg.psionics.*` (`WGPsionicsCVars` and each part's own cvar file), changeable while a
@@ -221,6 +222,7 @@ shaders are written for it.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicFoldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicFoldTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicHushTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicHushTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKinesisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKinesisTest.cs)

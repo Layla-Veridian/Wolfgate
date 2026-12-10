@@ -72,6 +72,7 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
         SubscribeLocalEvent<WGPsionicSeamPressComponent, WGPsionicFocusEndedEvent>(OnPressEnded);
         SubscribeLocalEvent<WGPsionicSeamComponent, GetVerbsEvent<AlternativeVerb>>(OnSeamVerbs);
         SubscribeLocalEvent<WGPsionicSeamComponent, WGPsionicCloseSeamDoAfterEvent>(OnSeamClosed);
+        SubscribeLocalEvent<WGPsionicFoldExiledComponent, WGPsionicDeepReturnedEvent>(OnExileReturned);
     }
 
     // Blink
@@ -99,7 +100,10 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
         }
 
         var start = Transform(user).Coordinates;
-        _transform.SetCoordinates(user, _transform.ToCoordinates(new MapCoordinates(at, from.MapId)));
+        var point = new MapCoordinates(at, from.MapId);
+        _transform.SetCoordinates(user, _map.TryFindGridAt(point, out var grid, out _)
+            ? _transform.ToCoordinates(grid, point)
+            : _transform.ToCoordinates(point));
         _psionics.Shimmer(start, ColourOf(user), 0.6f, 0.4f);
         return true;
     }
@@ -345,6 +349,13 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
             return false;
         }
 
+        // A hull kept loud is closed to the field at either end.
+        if (seamGrid is { } far && _psionics.GridIsLoud(far) || Transform(user).GridUid is { } near && _psionics.GridIsLoud(near))
+        {
+            refusal = Loc.GetString("wg-psionics-gate-loud");
+            return false;
+        }
+
         if (_containers.IsEntityInContainer(user))
         {
             refusal = Loc.GetString("wg-psionics-gate-no-room");
@@ -444,21 +455,13 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
         {
             ClearMark(uid);
         }
+    }
 
-        // Shaking starts once someone comes back from the Deep.
-        var exiled = EntityQueryEnumerator<WGPsionicFoldExiledComponent>();
-        var back = new List<(EntityUid, float)>();
-        while (exiled.MoveNext(out var uid, out var comp))
-        {
-            if (!_deep.IsInDeep(uid))
-                back.Add((uid, comp.Shake));
-        }
-
-        foreach (var (uid, shake) in back)
-        {
-            RemComp<WGPsionicFoldExiledComponent>(uid);
-            _jitter.DoJitter(uid, TimeSpan.FromSeconds(shake), true);
-        }
+    /// <summary>Whoever Exile sent comes back shaking.</summary>
+    private void OnExileReturned(Entity<WGPsionicFoldExiledComponent> ent, ref WGPsionicDeepReturnedEvent args)
+    {
+        _jitter.DoJitter(ent, TimeSpan.FromSeconds(ent.Comp.Shake), true);
+        RemCompDeferred<WGPsionicFoldExiledComponent>(ent);
     }
 
     private Color ColourOf(EntityUid uid)

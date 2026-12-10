@@ -1,9 +1,13 @@
 using System.Linq;
+using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Psionics.Null;
 using Content.Server._WG.Psionics.Progression;
+using Content.Server._WG.Psionics.Undertow;
 using Content.Server.Administration;
+using Content.Server.Administration.Logs;
 using Content.Shared._WG.Psionics;
 using Content.Shared.Administration;
+using Content.Shared.Database;
 using Robust.Server.Player;
 using Robust.Shared.Console;
 using Robust.Shared.Prototypes;
@@ -20,8 +24,14 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
     [Dependency] private WGPsionicsSystem _psionics = default!;
     [Dependency] private WGPsionicProgressionSystem _progression = default!;
     [Dependency] private WGNullSystem _null = default!;
+    [Dependency] private WGPsionicChatHooks _chat = default!;
+    [Dependency] private WGPsionicDeepSystem _deep = default!;
+    [Dependency] private IAdminLogManager _adminLog = default!;
 
-    private static readonly string[] Verbs = { "info", "make", "remove", "holds", "keystone", "experience", "attention", "null" };
+    /// <summary>The longest the console will leave someone in the Deep.</summary>
+    private const float MaxDeepSeconds = 300f;
+
+    private static readonly string[] Verbs = { "info", "make", "remove", "holds", "keystone", "experience", "attention", "null", "deep" };
     private static readonly string[] Answers = { "headache", "nosebleed", "whisper", "eyes", "silence", "still", "release" };
 
     public override string Command => "wg_psion";
@@ -44,6 +54,12 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
         if (verb == "make")
         {
             Make(shell, mob, args);
+            return;
+        }
+
+        if (verb == "deep")
+        {
+            Deep(shell, mob, args);
             return;
         }
 
@@ -107,7 +123,32 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
             return;
         }
 
+        var fresh = !_psionics.IsPsion(mob);
         Info(shell, _psionics.MakePsion(mob, rank, primary, secondary));
+        if (fresh)
+            _chat.Private(mob, Loc.GetString("wg-psionics-ways-woken"));
+    }
+
+    /// <summary>Sends anyone, psion or not, to the Deep for a while. With no time, brings them back now.</summary>
+    private void Deep(IConsoleShell shell, EntityUid mob, string[] args)
+    {
+        if (args.Length < 3 || !float.TryParse(args[2], out var seconds) || seconds <= 0f)
+        {
+            _deep.Recall(mob);
+            shell.WriteLine(Loc.GetString("cmd-wg_psion-deep-back", ("name", args[1])));
+            return;
+        }
+
+        seconds = Math.Min(seconds, MaxDeepSeconds);
+        if (!_deep.Exile(mob, TimeSpan.FromSeconds(seconds)))
+        {
+            shell.WriteError(Loc.GetString("cmd-wg_psion-deep-failed", ("name", args[1])));
+            return;
+        }
+
+        var by = shell.Player?.Name ?? "The server";
+        _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{by} sent {EntityManager.ToPrettyString(mob):player} to the Deep for {seconds} s");
+        shell.WriteLine(Loc.GetString("cmd-wg_psion-deep-sent", ("name", args[1]), ("seconds", seconds)));
     }
 
     private void Answer(IConsoleShell shell, Entity<WGPsionComponent> ent, string answer)
@@ -185,6 +226,7 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
             ("experience", 3) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-experience")),
             ("attention", 3) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-attention")),
             ("null", 3) => CompletionResult.FromOptions(Answers),
+            ("deep", 3) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-deep")),
             _ => CompletionResult.Empty,
         };
     }

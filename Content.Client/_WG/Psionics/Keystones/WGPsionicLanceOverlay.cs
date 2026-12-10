@@ -16,6 +16,7 @@ public sealed class WGPsionicLanceOverlay : Overlay
 
     private readonly SharedTransformSystem _transform;
     private readonly ShaderInstance _unshaded;
+    private readonly Vector2[] _quad = new Vector2[4];
 
     /// <summary>How far above the entity's position the head of the sprite is, on screen.</summary>
     private const float HeadRaise = 0.45f;
@@ -58,14 +59,17 @@ public sealed class WGPsionicLanceOverlay : Overlay
     }
 
     /// <summary>A line with a width, as a quad.</summary>
-    private static void DrawLine(DrawingHandleWorld handle, Vector2 from, Vector2 to, float width, Color colour)
+    private void DrawLine(DrawingHandleWorld handle, Vector2 from, Vector2 to, float width, Color colour)
     {
         var delta = to - from;
         if (delta.LengthSquared() < 0.0001f)
             return;
 
         var side = new Vector2(-delta.Y, delta.X) / delta.Length() * (width * 0.5f);
-        var quad = new[] { from - side, from + side, to + side, to - side };
-        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, quad, colour);
+        _quad[0] = from - side;
+        _quad[1] = from + side;
+        _quad[2] = to + side;
+        _quad[3] = to - side;
+        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, _quad, colour);
     }
 }

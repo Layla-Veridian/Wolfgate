@@ -1,13 +1,18 @@
 using System.Linq;
 using System.Numerics;
+using System.Reflection;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Ways;
+using Content.Shared._Shitmed.Medical.Surgery;
 using Content.Shared._WG.Psionics.Ways;
+using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Mind;
+using Content.Shared.Standing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Psionics;
 
@@ -17,6 +22,13 @@ namespace Content.IntegrationTests.Tests._WG.Psionics;
 public sealed class WGPsionicWaysTest
 {
     private const string Slot = "psionic_lobe";
+    private const string Carve = "WGSurgeryCarveLobeCavity";
+    private const string Insert = "WGSurgeryInsertPsionicLobe";
+    private const string Remove = "WGSurgeryRemovePsionicLobe";
+    private const string StepCarve = "SurgeryStepOpenOrganSlot";
+    private const string StepInsert = "SurgeryStepInsertOrgan";
+    private const string StepRemove = "SurgeryStepRemoveOrgan";
+    private const string StepSeal = "SurgeryStepSealOrganWound";
 
     [Test]
     public async Task StillMindWakesALatentButNotASynthetic()
@@ -150,5 +162,93 @@ public sealed class WGPsionicWaysTest
         var mind = minds.CreateMind(null);
         minds.TransferTo(mind, mob);
         return mob;
+    }
+
+    [Test]
+    public async Task ASurgeonCarvesTheCavityAndSetsTheLobe()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var body = server.System<SharedBodySystem>();
+        EntityUid surgeon = default, patient = default, lobe = default, head = default;
+
+        await server.WaitAssertion(() =>
+        {
+            surgeon = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            patient = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            lobe = entMan.SpawnEntity("WGOrganPsionicLobe", map.GridCoords);
+            head = body.GetBodyChildrenOfType(patient, BodyPartType.Head).First().Id;
+
+            Assert.That(Valid(entMan, patient, head, Insert, StepInsert, surgeon), Is.False, "the lobe can be set before a cavity is carved.");
+            Assert.That(Valid(entMan, patient, head, Remove, StepRemove, surgeon), Is.False, "a lobe that isn't there can be taken out.");
+            var torso = body.GetBodyChildrenOfType(patient, BodyPartType.Torso).First().Id;
+            Assert.That(Valid(entMan, patient, torso, Carve, StepCarve, surgeon), Is.False, "the cavity can be carved in the torso.");
+            Assert.That(Valid(entMan, patient, head, Carve, StepCarve, surgeon), "carving the cavity was refused.");
+            Step(entMan, surgeon, patient, head, Carve, StepCarve);
+        });
+
+        await pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(body.CanInsertOrgan(head, Slot), "carving left no room for a lobe.");
+            Assert.That(Valid(entMan, patient, head, Carve, StepCarve, surgeon), Is.False, "a second cavity can be carved.");
+            Assert.That(Valid(entMan, patient, head, Insert, StepInsert, surgeon), "setting the lobe was refused.");
+            Step(entMan, surgeon, patient, head, Insert, StepInsert, lobe);
+        });
+
+        await pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<OrganComponent>(lobe).Body, Is.EqualTo(patient), "the lobe isn't in the patient.");
+            Assert.That(psionics.IsPsion(patient), "a lobe set by surgery didn't wake the patient.");
+            Assert.That(entMan.GetComponent<WGPsionicLobeComponent>(lobe).Spent, "the lobe isn't spent.");
+            Assert.That(Valid(entMan, patient, head, Insert, StepSeal, surgeon), "sealing the wound was refused.");
+            Step(entMan, surgeon, patient, head, Insert, StepSeal);
+        });
+
+        await pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Valid(entMan, patient, head, Insert, StepInsert, surgeon), Is.False, "a second lobe can be set once the wound is sealed.");
+            Assert.That(Valid(entMan, patient, head, Remove, StepRemove, surgeon), "taking the lobe out was refused.");
+            Step(entMan, surgeon, patient, head, Remove, StepRemove);
+        });
+
+        await pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<OrganComponent>(lobe).Body, Is.Null, "the lobe is still in the patient.");
+            Assert.That(psionics.IsPsion(patient), "taking the lobe out undid it.");
+            entMan.DeleteEntity(surgeon);
+            entMan.DeleteEntity(patient);
+            entMan.DeleteEntity(lobe);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Whether the surgery system would let this surgeon do this step on this part of a patient lying down.</summary>
+    private static bool Valid(IEntityManager entMan, EntityUid body, EntityUid part, string surgery, string step, EntityUid user)
+    {
+        entMan.System<StandingStateSystem>().Down(body, playSound: false);
+        var method = typeof(SharedSurgerySystem).GetMethod("IsSurgeryValid", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.That(method, Is.Not.Null, "SharedSurgerySystem.IsSurgeryValid was not found.");
+        var args = new object[] { body, part, new EntProtoId(surgery), new EntProtoId(step), user, null, null, null };
+        return (bool) method!.Invoke(entMan.System<SharedSurgerySystem>(), args)!;
+    }
+
+    /// <summary>Does one step of a surgery, as its do-after would on finishing.</summary>
+    private static void Step(IEntityManager entMan, EntityUid surgeon, EntityUid body, EntityUid part, string surgery, string step, params EntityUid[] tools)
+    {
+        var surgeries = entMan.System<SharedSurgerySystem>();
+        var surgeryEnt = surgeries.GetSingleton(surgery);
+        var stepEnt = surgeries.GetSingleton(step);
+        Assert.That(surgeryEnt, Is.Not.Null, $"{surgery} has no singleton.");
+        Assert.That(stepEnt, Is.Not.Null, $"{step} has no singleton.");
+        var ev = new SurgeryStepEvent(surgeon, body, part, tools.ToList(), surgeryEnt!.Value);
+        entMan.EventBus.RaiseLocalEvent(stepEnt!.Value, ref ev);
     }
 }

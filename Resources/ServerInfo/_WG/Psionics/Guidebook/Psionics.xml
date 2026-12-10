@@ -14,7 +14,7 @@
   - Noise also takes Holds you already carry. Stand next to a firefight and they slip away.
   - A latent psion carries one Hold. Depth brings more: two, three, four, then the full six.
 
-  The field that feeds you is strongest near Caelestinus Central and thins band by band on the way out. Every anchor that falls thins it everywhere. With no anchors left there is almost nothing to draw. If the sleeper's scout is near, you will feel it: the field is half again as strong around it.
+  The field that feeds you is strongest near Caelestinus Central and thins band by band on the way out. Every anchor that falls thins it everywhere. With no anchors left there is almost nothing to draw. If the sleeper's scout is near, you will feel it: the field strengthens as it closes, by as much as half beside its hull.
 
   ## Spending
 
@@ -44,11 +44,13 @@
 
   Nobody picks it from a list. Every way in starts you as a [bold]latent[/bold]: one Hold, no discipline, and a long way to go.
 
-  - [bold]A still mind.[/bold] A quirk you can take at character creation, easy to overlook: you are a little quieter than other people, and that is all, to begin with.
-  - [bold]The lobe.[/bold] A small grey organ, found where strange things are found and worth a great deal to the right surgeon. Put into a living head, it wakes.
-  - [bold]A relic.[/bold] Some artifacts leave a stillness behind in whoever is standing nearest when they go off. Not often.
+  - [bold]A still mind.[/bold] A quirk you can take at character creation, easy to overlook. You have always been good at waiting, and you arrive a latent.
+  - [bold]The quiescent lobe.[/bold] A small, cold lobe of tissue nobody has a name for, found rarely in salvage. A surgeon can carve a place for it in a living head and set it there. It wakes one person, once, and is spent.
+  - [bold]A relic.[/bold] A few artifacts carry a stillness. When one goes off, everyone round it hears the silence land, and now and then somebody standing close is left changed.
   - [bold]An offer.[/bold] Null notices people who keep company, keep their own bodies and keep quiet. Sometimes she asks. You may say no.
   - [bold]A storyteller[/bold] can simply make you one.
+
+  None of them takes in a synthetic, or in a body that carries powered implants.
 
   ## Going deeper
 
@@ -110,18 +112,24 @@
   ### Fold: tunnelling
 
   - [bold]Blink[/bold] (1). You are at a spot you can see, up to six tiles away, at once. Through people and gaps, never through walls, windows or doors.
-  - [bold]Entangle[/bold] (free). Mark one person or loose thing you can see. Nobody is told. While the mark lasts, [bold]Swap[/bold] (2) trades your places from up to twelve tiles away.
-  - [bold]Exile[/bold] (3). After a moment's wind-up, standing still, one person within three tiles is sent to the Deep for ten seconds and comes back where they stood, flat on the floor. They can see it coming and step away. It only works on people who have psionic horror turned on.
-  - [bold]Gate[/bold] (6, capstone). First press a [bold]Seam[/bold] into a floor by hand, which takes three seconds. Then, from anywhere, open a pair of rifts between where you stand and your Seam for twenty seconds. Anyone can walk through, both ways. It will not open to a ship whose engines are burning.
+  - [bold]Entangle[/bold] (free). Mark one person or loose thing you can see within six tiles. Nobody is told, and the mark holds for ten minutes. While it lasts, [bold]Swap[/bold] (2) trades your places from up to twelve tiles away and uses the mark up.
+  - [bold]Exile[/bold] (3). After a breath's wind-up, standing still, one person within three tiles is sent to the Deep for ten seconds and comes back where they stood, on the floor and shaking. They can see it coming and step away. It only works on people who have psionic horror turned on.
+  - [bold]Gate[/bold] (6, capstone). First press a [bold]Seam[/bold] into a floor by hand, which takes three seconds. Then, from anywhere, open a pair of rifts between where you stand and your Seam for twenty seconds. Anyone can walk through, both ways. It will not open to a ship whose engines are burning, or to a hull kept loud. Any psion who finds a Seam can close it.
 
   ### Echo: the observer
 
   - [bold]Read[/bold]. While you Look, every living mind within ten tiles shows as a small light, through walls, coloured by how it is: calm, afraid, hurt or dying. For 1 Hold, mark one person for a minute and see their light wherever they go.
-  - [bold]Unobserved[/bold] (1). Step to a spot within eight tiles that you could have walked to, if nobody is watching you and nobody is watching it. It has no tell at all.
-  - [bold]Dread[/bold] (3). For twenty seconds the Undertow bleeds into one person's sight and they hear little but their own heart. Their aim shakes and they drop what they hold. Nothing moves them or speaks for them. It only works on people who have psionic horror turned on.
-  - [bold]Summon[/bold] (6, capstone). Calls an Angler for three minutes: a shell of black carbon with one eye, seen only by psions until it strikes. Its touch is cold and takes the voice for a few seconds. A ghost may be offered it. It cannot go far from you, and it ends when you do.
+  - [bold]Unobserved[/bold] (1). Step to a spot within eight tiles that you could have walked to without opening a door, if nobody is watching you and nobody is watching it. It has no tell at all.
+  - [bold]Dread[/bold] (3). For twenty seconds the Undertow bleeds into one person's sight and they hear little but their own heart. They drop what they hold and their aim shakes. Nothing moves them or speaks for them. It only works on people who have psionic horror turned on.
+  - [bold]Summon[/bold] (6, capstone). Calls an Angler for three minutes: a shell of black carbon with one eye, seen only by psions until it strikes. Its touch is cold and takes the voice for a few seconds. A ghost may be offered it; otherwise it follows you and goes for whoever hurts you. It cannot go far from you, and it ends when you do.
 
   Two capstones reach across a whole ship. Null decides whether those are allowed. While she has them shut, you carry a smaller power in the same place on the wheel instead: [bold]Dead Calm[/bold] for Dead Ship, which kills everything powered for twelve tiles round you but never engines, shields or gyroscopes, and [bold]Recall[/bold] for Gate, whose rifts open only to a Seam on the hull you are standing on.
+
+  ## Keystones
+
+  A Keystone is a power no discipline teaches and no rank unlocks. It is given in the course of a story, by a storyteller or by Null, and Null can close any of them to everyone whenever she likes. A Keystone you have been given sits on the wheel's outer ring and stays with your character.
+
+  - [bold]The Lance[/bold] (6 Holds). For Moyo only. A line of cold light from your antennae to the spot you choose, up to twelve tiles off. It burns whatever stands in it for as long as you stand still, six seconds at most, and the first wall, window or closed door stops it. Being hurt ends it, and so does using it again. Everyone for a long way round hears it land.
 
   ## The Undertow
 
@@ -153,7 +161,7 @@
   - [bold]Watch for the tell.[/bold] When the sound drops out, someone nearby has just spent a Hold.
   - [bold]Depth charges.[/bold] A charge that screams for twenty seconds and hurts nobody. No psion near it can draw, and anyone sunk is dragged up.
   - [bold]Damping cuffs.[/bold] A psion wearing them can use no power and draw nothing.
-  - [bold]A white-noise generator[/bold] keeps its whole hull too loud to draw on, to sink on, or to take with Dead Ship. It drinks power.
+  - [bold]A white-noise generator[/bold] keeps its whole hull too loud to draw on, to sink on, to take with Dead Ship or to open a Gate onto. It drinks power.
   - [bold]Hebetine[/bold], a grey sedative. A psion on it draws nothing new, and keeps what they carry.
   - [bold]Chrome.[/bold] Hostile powers last half as long on a heavily augmented body, and synthetics give most of them nothing to hold.
 </Document>

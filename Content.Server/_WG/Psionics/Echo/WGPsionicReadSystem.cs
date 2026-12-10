@@ -9,7 +9,6 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Stunnable;
-using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
@@ -37,7 +36,7 @@ public sealed partial class WGPsionicReadSystem : EntitySystem
     private static readonly TimeSpan AfraidFor = TimeSpan.FromSeconds(4);
     private static readonly TimeSpan Period = TimeSpan.FromSeconds(0.5);
 
-    private readonly Dictionary<EntityUid, (FixedPoint2 Damage, TimeSpan Rose, TimeSpan Seen)> _seen = new();
+    private readonly Dictionary<EntityUid, (FixedPoint2 Damage, TimeSpan? Rose, TimeSpan Seen)> _seen = new();
     private readonly HashSet<Entity<MobStateComponent>> _near = new();
     private readonly List<EntityUid> _ending = new();
     private TimeSpan _next;
@@ -106,14 +105,12 @@ public sealed partial class WGPsionicReadSystem : EntitySystem
             return WGPsionicMindState.Dying;
 
         var damage = TryComp<DamageableComponent>(mob, out var damageable) ? damageable.TotalDamage : FixedPoint2.Zero;
-        var rose = TimeSpan.MinValue;
+        TimeSpan? rose = null;
         if (_seen.TryGetValue(mob, out var seen))
-        {
             rose = damage > seen.Damage ? now : seen.Rose;
-        }
 
         _seen[mob] = (damage, rose, now);
-        if (now - rose < AfraidFor || HasComp<StunnedComponent>(mob) || HasComp<KnockedDownComponent>(mob))
+        if (rose is { } hurt && now - hurt < AfraidFor || HasComp<StunnedComponent>(mob) || HasComp<KnockedDownComponent>(mob))
             return WGPsionicMindState.Afraid;
 
         if (_thresholds.TryGetThresholdForState(mob, MobState.Critical, out var critical)

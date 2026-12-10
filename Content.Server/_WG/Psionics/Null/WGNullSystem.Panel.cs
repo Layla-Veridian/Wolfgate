@@ -314,6 +314,9 @@ public sealed partial class WGNullSystem
             case WGNullAct.SetRank:
                 var existing = CompOrNull<WGPsionComponent>(uid);
                 _psionics.MakePsion(uid, (int) msg.Number, existing?.Primary, existing?.Secondary);
+                if (existing == null)
+                    _chatHooks.Private(uid, Loc.GetString("wg-psionics-ways-woken"));
+
                 return done;
             case WGNullAct.Offer:
                 return Offer(uid, by) ? done : (Loc.GetString("wg-null-panel-no-offer"), true);

@@ -162,6 +162,8 @@ public sealed partial class WGPsionicDeepSystem : EntitySystem
         FreeTile(who);
         _stun.TryKnockdown(who, TimeSpan.FromSeconds(_cfg.GetCVar(WGPsionicUndertowCVars.DeepKnockdown)), true);
         _popup.PopupEntity(Loc.GetString("wg-psionics-deep-return"), who, who, PopupType.LargeCaution);
+        var ev = new WGPsionicDeepReturnedEvent(who);
+        RaiseLocalEvent(who, ref ev);
     }
 
     /// <summary>If something solid now stands where they stood, the nearest open tile.</summary>
@@ -310,3 +312,7 @@ public sealed partial class WGPsionicExileComponent : Component
     [ViewVariables]
     public bool HadPlayer;
 }
+
+/// <summary>Raised on someone who has just come back from the Deep.</summary>
+[ByRefEvent]
+public readonly record struct WGPsionicDeepReturnedEvent(EntityUid Who);
