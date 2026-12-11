@@ -12,6 +12,7 @@ using Content.Shared._WG.Moyo;
 using Content.Shared.Armor;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.Clothing;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -206,6 +207,49 @@ public sealed class MoyoHardsuitTest : WolfmedGameTest
             {
                 Assert.That(Skin(mob), Is.GreaterThan(300f), $"{body} is {Skin(mob)} K after a minute in space.");
                 Assert.That(Damage(mob, "Cold"), Is.EqualTo(FixedPoint2.Zero), $"{body} took cold damage in the suit.");
+            });
+        });
+    }
+
+    /// <summary>
+    /// A Moyo in its own hardsuit stays spaceworthy whatever its membrane does, for a minute in space with no tank:
+    /// helmet on (the suit holds pressure and the membrane stays open) or off (the membrane seals), Parched (a sealed
+    /// membrane fails), or with no macrochondria, as a heart augment leaves it (the membrane never seals).
+    /// </summary>
+    [Test]
+    public async Task SuitIsSpaceworthyWhateverTheMembraneDoesTest([Values] bool helmet, [Values] bool parched, [Values] bool macrochondria)
+    {
+        await Server.WaitIdleAsync();
+        var map = await CreateVacuumTestMap();
+        EntityUid moyo = default;
+        await Server.WaitAssertion(() =>
+        {
+            var inventory = Server.System<InventorySystem>();
+            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            Assert.That(inventory.TryEquip(moyo, SEntMan.SpawnEntity(Suit, map.GridCoords), "outerClothing", force: true), "Could not put the suit on.");
+            if (helmet)
+                Assert.That(inventory.TryEquip(moyo, SEntMan.SpawnEntity(Helmet, map.GridCoords), "head", force: true), "Could not put the helmet on.");
+
+            var thirst = SEntMan.GetComponent<ThirstComponent>(moyo);
+            Server.System<ThirstSystem>().SetThirst(moyo, thirst,
+                parched ? thirst.ThirstThresholds[ThirstThreshold.Parched] - 10f : thirst.ThirstThresholds[ThirstThreshold.Okay]);
+
+            if (macrochondria)
+                return;
+
+            foreach (var (organ, _) in Server.System<SharedBodySystem>().GetBodyOrgans(moyo))
+                SEntMan.RemoveComponent<WGMoyoMacrochondriaComponent>(organ);
+        });
+
+        await Pair.RunSeconds(60);
+        await Server.WaitAssertion(() =>
+        {
+            var membrane = SEntMan.GetComponent<WGSealedMembraneComponent>(moyo);
+            Assert.Multiple(() =>
+            {
+                Assert.That(membrane.Sealed, Is.EqualTo(!helmet && macrochondria), "The membrane isn't as this case means it to be.");
+                Assert.That(Skin(moyo), Is.GreaterThan(305f), $"The Moyo is {Skin(moyo)} K after a minute in space in its own hardsuit.");
+                Assert.That(Damage(moyo, "Cold"), Is.EqualTo(FixedPoint2.Zero), "The Moyo took cold damage in its own hardsuit.");
             });
         });
     }
