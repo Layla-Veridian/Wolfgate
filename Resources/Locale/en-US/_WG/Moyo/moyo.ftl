@@ -210,6 +210,10 @@ ent-WGClothingOuterHardsuitAbyss = abyssal hardsuit
 ent-WGClothingHeadHelmetHardsuitAbyss = abyssal hardsuit helmet
     .desc = The abyssal hardsuit's helmet, with sleeves for the antennae.
 
+# Its life support (WGMoyoWaterFeedSystem).
+wg-moyo-suit-water-on = Water from the tank makes your suit cool.
+wg-moyo-suit-water-off = Your suit gets no water. It does not stop heat.
+
 # The laminar cartel blade (Entities/Objects/Weapons/laminar_blade.yml).
 ent-WGMoyoLaminarBlade = laminar cartel blade
     .desc = A thin curved blade of dark abyssal steel. Light runs along its grip, rings the pommel and climbs the base of the blade.
