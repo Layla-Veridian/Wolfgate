@@ -57,7 +57,7 @@ reach were filled by hand (playtest of 2026-11-30): `ContractorJumpsuit`, which 
 Pilot and Mercenary jumpsuit groups now take the suit from it as a subgroup; and the twelve `WGShipCrew*OuterClothing`
 groups in `_WG/RoundSetup/loadout_groups.yml`, copies of the jobs' outer groups that have to be kept in step by hand.
 `Tools/_WG/Moyo/gen_moyo_icons.py` draws the module's alert and action icons, the
-Still Antennae toggle among them.
+Still Rhinophores toggle among them.
 
 Six more outfits come from the Moyo art project (Kiki, 2026-12-07; `Entities/Clothing/outfits.yml`): four
 jumpsuits (basic and commoner bodysuits, cartel suit, sailor uniform), the cartel overcoat as outer clothing, and a
@@ -69,6 +69,11 @@ drawn with Claude and approved by Kiki, the cartel overcoat hand-drawn by Kiki, 
 the Depth" by Nemonian (used with permission) and Kiki's reference images, CC-BY-SA-3.0.
 `Tools/_WG/Moyo/outfits_to_rsi.py` packs the art project's worn sheets into the RSIs and makes each icon from the
 south facing, since no icons were drawn; run it again when a sheet changes.
+
+Player-facing text (`moyo.ftl`, the two guidebook pages, the organ descriptions) has been in ASD-STE100 Simplified
+Technical English since 2026-12-11, at Kiki's request: short sentences in the active voice and simple tenses, one word
+for one thing (Rhinophores, never antennae; weak, moderate, strong and extreme radiation), American spelling. The jokes
+under the headings and the line "A hardsuit cooks you alive" are Kiki's own and stay as written.
 
 Three additions of 2026-12-09:
 
@@ -365,7 +370,7 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   settles in a new band (faint, strong, dangerous, overwhelming; rising, with the direction of the source that weighs
   most, intensity over distance, 20 tiles), one when it falls to a lower band and one when it is gone, so an engineer
   at the engine reads a line on arrival and a line on leaving, where the round-11 popups repeated every second as a
-  reactor's field flickered across levels (playtest 2026-11-25). The Still Antennae action (`WGActionMoyoAntennae`, a
+  reactor's field flickered across levels (playtest 2026-11-25). The Still Rhinophores action (`WGActionMoyoAntennae`, a
   toggle, `Reporting`) mutes the words and never the alert; the announced level is tracked while muted, so unmuting
   never dumps a stale message. The
   Sense action (`WGActionMoyoSense`) pops up the pressure and temperature of the air on the body's tile, never the
@@ -532,7 +537,8 @@ abyssal hardsuit and helmet with a tank on its internals and checks: from the Th
 stays there for under 0.02 mol; that an empty tank, and a full one that is not connected, give nothing, and a human gets
 nothing; that two minutes at 100 and at 140 C, half of them at a run, leave skin and core under the vent's line and no
 heat damage, while the same suit with its tank closed heats up; that a minute in space, on oxygen or water, freezes
-neither a Moyo nor a human; that armour, explosion resistance and speed are the basic suit's; and that a warm Moyo's
+neither a Moyo nor a human; that the same minute with no tank is as harmless with the helmet on or off, Parched or not,
+and with or without a macrochondria; that armour, explosion resistance and speed are the basic suit's; and that a warm Moyo's
 heat all gets out and a cool one's does not.
 
 <!-- WOLFGATE-GENERATED START -->
