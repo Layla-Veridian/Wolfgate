@@ -524,7 +524,11 @@ out of the body, when the analyzer reads "No filtration organ"), fires a purge n
 by reflex (and that 100 Poison while awake does not), seals two Moyo at 326 K on one walled tile, one with its
 exhaust switched off, and checks that the air warms and the vented core falls faster than the control's, and runs a
 minute of heat stroke on a Moyo and a human to check that only the human's oxygenation drains and only the Moyo's
-core cooks. `MoyoFrailtyTest`'s regrowth case also checks that the stump keeps its infection risk while it bleeds and
+core cooks. `MoyoFrailtyTest`'s running case runs a watered Moyo and a Parched one with its exhaust off for a minute
+beside one at rest and checks the watered runner pays 18 thirst and warms no more than the one at rest, while the
+Parched one warms over a kelvin more. It holds each body against its own mean before running, over every tick of
+whole seconds: the regulator and the air exchange land on different ticks (the air's set by the entity id), so the
+skin saws by 0.9 K and two bodies doing the same can sit 0.8 K apart. Its regrowth case also checks that the stump keeps its infection risk while it bleeds and
 loses it for good once the bleeding is stopped and the membrane seals it, and that the marking the lost arm wore goes
 with the arm and comes back clear on the regrown one, fading in over a minute. `MoyoGlowTest` loads a profile with
 orange antenna tips and one with near-black tips and checks the torch's colour, brightness and hue, then speaks in
