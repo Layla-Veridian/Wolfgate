@@ -211,7 +211,9 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
 - **Macrochondria** (`WGOrganMoyoMacrochondria`, marker `WGMoyoMacrochondria`). The heart's Wolfmed data at 35
   health (five torso organs now share the hits and this one stands for three of them),
   a metabolizer with the heart's groups, the liver's `Alcohol` at 0.1 and `removeEmpty` over three reagents
-  a tick, the Moyo metabolizer type, a glow, a 9000 price and a 30 u plasma `fuel` solution for the grinder.
+  a tick, the Moyo metabolizer type, a glow, a 9000 price and a 30 u plasma `fuel` solution for the grinder. It sits in
+  the `heart` slot, so every heart augment blacklists `WGMoyo` (`_WG/Augments/augments.yml`, since 2026-12-11): one took
+  the membrane's seal and the plasma diet with no warning. Surgery in a round can still swap it.
 - **Vent** (`WGOrganMoyoVent`, `WGMoyoVentComponent`, `WGMoyoVentSystem`). Torso slot `vent`, 20 organ health,
   internal bleeding when destroyed. Clears 0.5 systemic Radiation a second, half that impaired, nothing failed
   or disabled, in any torso with a `vent` slot, which only the Moyo torso declares. It is the clearing organ too
