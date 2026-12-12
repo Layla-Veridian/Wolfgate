@@ -61,6 +61,14 @@ groups in `_WG/RoundSetup/loadout_groups.yml`, copies of the jobs' outer groups 
 `Tools/_WG/Moyo/gen_moyo_icons.py` draws the module's alert and action icons, the
 Still Antennae toggle among them.
 
+The Moyo clothing, the Abyss pieces above and the outfits below, is recolourable since 2026-12-12 (Kiki: "greyscale
+as a straight conversion"): the art project split each sprite into one to three grey colour layers
+(`<state>-<n>-c<N>`, as the Gags module reads them), and each item's `WGGags` default colours rebuild today's look,
+within a few levels on most pixels (the scout armour's highlights shift most). Players pick colours in the loadout
+window and at the ClothesMate. The hooded cloak's hood follows the cloak's material once it is recoloured
+(`WGGagsParts`). The layered RSIs are the art project's, not the converters': running `dmi_to_rsi.py` or
+`outfits_to_rsi.py` again would put the single-colour sprites back.
+
 Six more outfits come from the Moyo art project (Kiki, 2026-12-07; `Entities/Clothing/outfits.yml`): four
 jumpsuits (basic and commoner bodysuits, cartel suit, sailor uniform), the cartel overcoat as outer clothing, and a
 hooded cloak for the neck whose hood toggles up as the stock hooded cloaks' do and hides hair and antennae. They are
@@ -71,13 +79,6 @@ drawn with Claude and approved by Kiki, the cartel overcoat hand-drawn by Kiki, 
 the Depth" by Nemonian (used with permission) and Kiki's reference images, CC-BY-SA-3.0.
 `Tools/_WG/Moyo/outfits_to_rsi.py` packs the art project's worn sheets into the RSIs and makes each icon from the
 south facing, since no icons were drawn; run it again when a sheet changes.
-
-All of this clothing is recolourable since 2026-12-12 (Kiki: "greyscale as a straight conversion"): the art project
-split each sprite into one to three grey colour layers (`<state>-<n>-c<N>`, as the Gags module reads them), and each
-item's `WGGags` default colours rebuild today's look, within a few levels on most pixels (the scout armour's
-highlights shift most). Players pick colours in the loadout window and at the ClothesMate. The hooded cloak's hood
-follows the cloak's material once it is recoloured (`WGGagsParts`). The layered RSIs are the art project's, not the
-converters': running `dmi_to_rsi.py` or `outfits_to_rsi.py` again would put the single-colour sprites back.
 
 Three additions of 2026-12-09:
 

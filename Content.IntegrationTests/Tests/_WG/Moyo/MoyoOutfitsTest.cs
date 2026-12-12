@@ -1,11 +1,13 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Shared._WG.Gags;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Inventory;
+using Content.Shared.Preferences.Loadouts;
 using Content.Shared.VendingMachines;
 using NUnit.Framework;
 using Robust.Client.ResourceManagement;
@@ -20,7 +22,7 @@ namespace Content.IntegrationTests.Tests._WG.Moyo;
 
 /// <summary>
 /// The art project's Abyss outfits: the ClothesMate sells each one, each has a name, and the cloak carries its hood,
-/// which follows the cloak's colour. Every recolourable Moyo item's colour layers load, in four facings where worn,
+/// which follows the cloak's colour, as the recolourable abyssal hardsuit's helmet follows the suit's. Every recolourable Moyo item's colour layers load, in four facings where worn,
 /// with the default colour of their slot.
 /// </summary>
 [TestFixture]
@@ -28,6 +30,8 @@ public sealed class MoyoOutfitsTest : WolfmedGameTest
 {
     private const string Cloak = "WGClothingNeckAbyssHoodedCloak";
     private const string Hood = "WGClothingHeadHatHoodAbyssCloak";
+    private const string HardsuitRecolour = "WGClothingOuterHardsuitAbyssRecolour";
+    private const string HelmetRecolour = "WGClothingHeadHelmetHardsuitAbyssRecolour";
     private static readonly ProtoId<VendingMachineInventoryPrototype> ClothesMate = "ClothesMateInventory";
 
     /// <summary>Outfit and the slot it is worn in.</summary>
@@ -171,6 +175,43 @@ public sealed class MoyoOutfitsTest : WolfmedGameTest
             Assert.That(HoodColour(), Is.EqualTo("#335522"), "The hood didn't follow the cloak.");
             gags.SetColors(cloak, gags.DefaultColors(new EntProtoId(Cloak))!);
             Assert.That(HoodColour(), Is.EqualTo(own), "The hood kept the cloak's colour after a reset.");
+        });
+    }
+
+    /// <summary>
+    /// The recolourable copy: untouched, its helmet keeps its own colours; recoloured, the helmet's shell follows the
+    /// suit's trim and its lights the suit's lights, and only those. The suit the EVA vendor sells isn't recolourable.
+    /// </summary>
+    [Test]
+    public async Task RecolourableSuitColoursItsHelmetTest()
+    {
+        await Pair.Server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var gags = Pair.Server.System<SharedWGGagsSystem>();
+        EntityUid suit = default;
+        await Pair.Server.WaitPost(() => suit = SEntMan.SpawnEntity(HardsuitRecolour, map.GridCoords));
+        await Pair.RunTicksSync(5);
+
+        await Pair.Server.WaitAssertion(() =>
+        {
+            var helmet = Pair.Server.System<ToggleableClothingSystem>().GetAttachedClothingsList(suit)!
+                .Single(p => SEntMan.GetComponent<MetaDataComponent>(p).EntityPrototype?.ID == HelmetRecolour);
+            List<string> HelmetColours() => SEntMan.GetComponent<WGGagsComponent>(helmet).Colors.Select(c => c.ToHexNoAlpha()).ToList();
+            var own = gags.DefaultColors(new EntProtoId(HelmetRecolour))!.Select(c => c.ToHexNoAlpha()).ToList();
+            var suitOwn = gags.DefaultColors(new EntProtoId(HardsuitRecolour))!;
+
+            Assert.That(HelmetColours(), Is.EqualTo(own), "A new suit's helmet doesn't wear its own colours.");
+
+            gags.SetColors(suit, new List<Color> { suitOwn[0], Color.FromHex("#aa2200"), Color.FromHex("#00ff66") });
+            Assert.That(HelmetColours(), Is.EqualTo(new List<string> { "#AA2200", "#00FF66" }), "The helmet didn't follow the suit's trim and lights.");
+
+            gags.SetColors(suit, new List<Color> { Color.FromHex("#123456"), suitOwn[1], suitOwn[2] });
+            Assert.That(HelmetColours(), Is.EqualTo(own), "The helmet took a colour the suit didn't change.");
+
+            Assert.That(Pair.Server.ResolveDependency<IPrototypeManager>().Index<EntityPrototype>("WGClothingOuterHardsuitAbyss").Components.ContainsKey("WGGags"),
+                Is.False, "The EVA vendor's suit became recolourable.");
+            Assert.That(Pair.Server.ResolveDependency<IPrototypeManager>().Index<LoadoutPrototype>("WGLoadoutMoyoAbyssHardsuit").Equipment["outerClothing"],
+                Is.EqualTo(new EntProtoId(HardsuitRecolour)), "The loadout doesn't give the recolourable suit.");
         });
     }
 
