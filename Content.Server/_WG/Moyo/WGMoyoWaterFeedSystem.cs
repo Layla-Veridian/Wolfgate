@@ -90,7 +90,9 @@ public sealed partial class WGMoyoWaterFeedSystem : EntitySystem
         var change = args.Args;
         if (!suit.Comp.Insulates)
         {
-            if (change.TemperatureDelta > 0f && suit.Comp.Flowing && suit.Comp.Budget > 0f && TryGetWater(wearer, out var tank))
+            // Flowing is a feed tick old, so a suit just put on over this one has to outrank it now.
+            if (change.TemperatureDelta > 0f && suit.Comp.Flowing && suit.Comp.Budget > 0f &&
+                GetFeed(wearer)?.Owner == suit.Owner && TryGetWater(wearer, out var tank))
             {
                 var taken = MathF.Min(MathF.Min(change.TemperatureDelta, suit.Comp.Budget), MostJoules(suit, tank));
                 tank.Comp.Air.AdjustMoles(Gas.WaterVapor, -taken / 1000f * suit.Comp.MolesPerKilojoule);

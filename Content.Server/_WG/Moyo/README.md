@@ -51,9 +51,10 @@ Genitals module splits every tail.
 The clothing is offered in character setup to every species (Kiki, 2026-12-03; Moyo only before), in every
 jumpsuit, gloves, outer-clothing and shoes
 loadout group that carries the Meridian clothing, which is every job's: `Tools/_WG/Moyo/loadouts.py` writes those
-marked blocks, adds a new piece to the blocks it wrote before and strips the block from a group whose subgroup carries it (the
-loadout window lists both, so the Pilot and Mercenary tabs would show each piece twice); run it again after an
-upstream merge brings new groups. A commented-out line in a `subgroups` list no longer ends the list for the script,
+marked blocks, adds a new piece to every block that fills its slot, a hand-written one too, and strips the block from a
+group whose subgroup carries it (the loadout window lists both, so the Pilot and Mercenary tabs would show each piece
+twice) and from a hidden group no window shows, such as a role's badge or boots picked by default; run it again after
+an upstream merge brings new groups. A commented-out line in a `subgroups` list no longer ends the list for the script,
 which had left the Mercenary jumpsuit and outer-clothing tabs showing each piece twice. Two kinds of group it does not
 reach were filled by hand (playtest of 2026-11-30): `ContractorJumpsuit`, which has no Meridian jumpsuit block, so the
 Pilot and Mercenary jumpsuit groups now take the suit from it as a subgroup; and the twelve `WGShipCrew*OuterClothing`
@@ -146,7 +147,8 @@ or not, and 200 C air (Burning) overwhelms both:
   (`WGMoyoCoolingFieldVisualsSystem`, the EnergyShield module's skin shader with no cells); an examine line says so.
 
 The ClothesMate sells both, and `loadouts.py` puts the cold suit in every jumpsuit group and the field (at its price,
-400) in every neck group that carries the Meridian clothing.
+400) in every neck group that carries the Meridian clothing, except the hidden ones. A body wearing two fields is in the
+field while either runs.
 
 Entry points: `WGMoyo` (species), `WGMobMoyo` (the mob, where every number sits), `WGDeepBlue` (the blood),
 `WGDeepBluePack` (the medic's pack for it), `WGMoyan` (the language), `WGOrganMoyoMacrochondria` and `WGOrganMoyoVent`

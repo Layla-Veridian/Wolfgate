@@ -145,9 +145,6 @@
   - WGMeridianLoadoutClothingNeckWreathIcewing
   - WGMeridianLoadoutClothingNeckWreathMagmawing
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
-  - WGLoadoutMoyoCoolingField
-  # WOLFGATE END
   fallbacks:
   - PalClothingNeckPublicAffairsLiaisonBadge
 
@@ -347,9 +344,6 @@
   - WGMeridianLoadoutClothingGlovesTacklerRocket
   - WGMeridianLoadoutClothingGlovesTheSleepingCarp
   - WGMeridianLoadoutClothingGlovesTinkerer
-  # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
-  - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
   fallbacks:
   - PalClothingHandsGlovesHop

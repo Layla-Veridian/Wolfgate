@@ -10,6 +10,7 @@ using Content.Server.Body.Systems;
 using Content.Server.Power.EntitySystems;
 using Content.Server.PowerCell;
 using Content.Server.Temperature.Components;
+using Content.Server.Temperature.Systems;
 using Content.Shared._WG.EnergyShield;
 using Content.Shared._WG.Gags;
 using Content.Shared._WG.Moyo;
@@ -157,6 +158,27 @@ public sealed class MoyoHeatGearTest : WolfmedGameTest
         });
     }
 
+    /// <summary>A flowing cold suit stops taking heat into its water the moment a hardsuit's feed goes on over it.</summary>
+    [Test]
+    public async Task OutrankedFeedTakesNoHeatTest()
+    {
+        var (moyo, _) = await Dress(Kit.ColdSuit, null);
+        await Pair.RunSeconds(3);
+        await Server.WaitAssertion(() =>
+        {
+            var inventory = Server.System<InventorySystem>();
+            Assert.That(inventory.TryGetSlotEntity(moyo, "jumpsuit", out var worn));
+            var feed = SEntMan.GetComponent<WGMoyoWaterFeedComponent>(worn!.Value);
+            Assert.That(feed.Flowing && feed.Budget > 0f, "The cold suit's water isn't flowing.");
+
+            var hardsuit = SEntMan.SpawnEntity(AbyssSuit, SEntMan.GetComponent<TransformComponent>(moyo).Coordinates);
+            Assert.That(inventory.TryEquip(moyo, hardsuit, "outerClothing", force: true), "Could not put the hardsuit on.");
+            var budget = feed.Budget;
+            Server.System<TemperatureSystem>().ChangeHeat(moyo, 500f);
+            Assert.That(feed.Budget, Is.EqualTo(budget), "The cold suit took heat into its water under the hardsuit.");
+        });
+    }
+
     /// <summary>On a body without the Moyo's membrane the cold suit is only clothing.</summary>
     [Test]
     public async Task ColdSuitIsOnlyClothingOnAHumanTest()
@@ -222,6 +244,29 @@ public sealed class MoyoHeatGearTest : WolfmedGameTest
         await Pair.RunTicksSync(5);
         await Server.WaitAssertion(() =>
             Assert.That(toggle.TryActivate(field!.Value, moyo, predicted: false), "The field won't form once the shield is off."));
+    }
+
+    /// <summary>With two fields running, switching one off leaves the body in the other.</summary>
+    [Test]
+    public async Task SecondFieldOffLeavesTheFirstTest()
+    {
+        var (moyo, field) = await Dress(Kit.Field, null);
+        var toggle = Server.System<ItemToggleSystem>();
+        await Server.WaitAssertion(() =>
+        {
+            var second = SEntMan.SpawnEntity(Field, SEntMan.GetComponent<TransformComponent>(moyo).Coordinates);
+            Assert.That(Server.System<InventorySystem>().TryEquip(moyo, second, "neck2", force: true), "Could not put the second emitter on.");
+            Assert.That(toggle.TryActivate(second, moyo, predicted: false), "The second field won't form.");
+            Assert.That(toggle.TryDeactivate(second, moyo, predicted: false), "The second field won't stop.");
+        });
+
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(toggle.IsActivated(field!.Value), "The first field went out.");
+            Assert.That(SEntMan.TryGetComponent<WGMoyoCoolingFieldWearerComponent>(moyo, out var around), "The Moyo left the field still running.");
+            Assert.That(around!.Field, Is.EqualTo(field.Value), "The Moyo is in a field that is off.");
+        });
     }
 
     /// <summary>The field draws its cell while it runs, goes out when the cell is flat, and won't start without one.</summary>

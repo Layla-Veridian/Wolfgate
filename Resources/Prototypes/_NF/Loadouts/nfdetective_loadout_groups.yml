@@ -60,9 +60,6 @@
   - WGMeridianLoadoutClothingNeckTieBunnytieDetective
   - WGMeridianLoadoutClothingNeckTieDetective
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
-  - WGLoadoutMoyoCoolingField
-  # WOLFGATE END
 
 - type: loadoutGroup
   id: NFDetectivePDA

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Cold suit for Wolfgate by the Moyo SS14 art project (2026-12-12). Body shape, shading and in-hands from the stock greyscale jumpsuit (Textures/Clothing/Uniforms/Jumpsuit/color.rsi, tgstation via Space Station 14); coolant lines and fittings drawn on top.",
+  "copyright": "Cold suit for Wolfgate by the Moyo SS14 art project (2026-12-12). Body shape, shading and in-hands from the stock greyscale jumpsuit (Textures/Clothing/Uniforms/Jumpsuit/color.rsi: taken from vgstation at commit https://github.com/vgstation-coders/vgstation13/commit/993de554ecfc30cc45f8340819c5a60ef1eee7e1 and modified for SS14 by Flareguy & P3MOIRA); coolant lines and fittings drawn on top.",
   "size": {
     "x": 32,
     "y": 32

@@ -116,13 +116,32 @@ public sealed partial class WGMoyoCoolingFieldSystem : EntitySystem
             return;
         }
 
-        // Switched off, or dropped while on: whoever it was around loses it.
+        // Switched off, or dropped while on: whoever it was around moves to another field they still run, or leaves.
         var bodies = EntityQueryEnumerator<WGMoyoCoolingFieldWearerComponent>();
         while (bodies.MoveNext(out var body, out var around))
         {
-            if (around.Field == ent.Owner)
+            if (around.Field != ent.Owner)
+                continue;
+
+            if (OtherRunningField(body, ent) is { } other)
+                around.Field = other;
+            else
                 RemCompDeferred<WGMoyoCoolingFieldWearerComponent>(body);
         }
+    }
+
+    /// <summary>A field other than this one running on the body's neck, if any.</summary>
+    private EntityUid? OtherRunningField(EntityUid body, EntityUid except)
+    {
+        var slots = _inventory.GetSlotEnumerator(body, SlotFlags.NECK);
+        while (slots.NextItem(out var item))
+        {
+            if (item != except && HasComp<WGMoyoCoolingFieldComponent>(item) &&
+                TryComp(item, out ItemToggleComponent? toggle) && toggle.Activated)
+                return item;
+        }
+
+        return null;
     }
 
     /// <summary>The field's colour, from the item's own colours.</summary>
@@ -187,12 +206,17 @@ public sealed partial class WGMoyoCoolingFieldSystem : EntitySystem
 
     private void OnExamined(Entity<WGMoyoCoolingFieldWearerComponent> ent, ref ExaminedEvent args)
     {
-        // A field deleted while it ran leaves nothing to show.
+        // A field deleted while it ran leaves nothing to show, unless another still runs.
         if (!TryComp(ent.Comp.Field, out ItemToggleComponent? toggle) || !toggle.Activated ||
             !TryGetWearer(ent.Comp.Field, out var wearer) || wearer != ent.Owner)
         {
-            RemCompDeferred<WGMoyoCoolingFieldWearerComponent>(ent);
-            return;
+            if (OtherRunningField(ent, ent.Comp.Field) is not { } other)
+            {
+                RemCompDeferred<WGMoyoCoolingFieldWearerComponent>(ent);
+                return;
+            }
+
+            ent.Comp.Field = other;
         }
 
         args.PushMarkup(Loc.GetString("wg-moyo-cooling-field-examine",
