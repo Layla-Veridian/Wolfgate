@@ -1,0 +1,37 @@
+# Armour stands in the outfitter. Stand-ins until the stand art in the sprite request is drawn: each shows its piece's
+# own icon. Display only; the gear itself is sold at the vendor.
+- type: entity
+  abstract: true
+  parent: WGMoyoBaseDecor
+  id: WGMoyoOutpostBaseArmourStand
+  components:
+  - type: Sprite
+    state: icon
+
+- type: entity
+  parent: WGMoyoOutpostBaseArmourStand
+  id: WGMoyoOutpostArmourStandHeavy
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_heavy_armour.rsi
+
+- type: entity
+  parent: WGMoyoOutpostBaseArmourStand
+  id: WGMoyoOutpostArmourStandScout
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi
+
+- type: entity
+  parent: WGMoyoOutpostBaseArmourStand
+  id: WGMoyoOutpostArmourStandHardsuit
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_hardsuit.rsi
+
+- type: entity
+  parent: WGMoyoOutpostBaseArmourStand
+  id: WGMoyoOutpostArmourStandFormal
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi
