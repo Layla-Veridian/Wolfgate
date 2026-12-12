@@ -62,8 +62,12 @@ Still Antennae toggle among them.
 Six more outfits come from the Moyo art project (Kiki, 2026-12-07; `Entities/Clothing/outfits.yml`): four
 jumpsuits (basic and commoner bodysuits, cartel suit, sailor uniform), the cartel overcoat as outer clothing, and a
 hooded cloak for the neck whose hood toggles up as the stock hooded cloaks' do and hides hair and antennae. They are
-plain clothing for any species, with no armour, warmth or speed, and the ClothesMate sells them (a marked block in
-`clothesmate.yml`); they are not in the loadouts. The holo suit, royal suit, cartel royal suit and royal gown were
+plain clothing for any species, with no armour, warmth or speed. Since 2026-12-12 they are in character setup too:
+`loadouts.py` gives every group that offers a slot they fill a "Moyo outfits" block of its own, ahead of the Meridian
+one, and the overcoat is in the twelve ship crew groups by hand. The ClothesMate sells them and the five Abyss pieces
+above (a marked block in `clothesmate.yml`), and the PMC liberation station the laminar blade below, beside the machete
+(`weaponryworks.yml`); `MoyoStockTest` fails for a piece with a Moyo sprite that no Contractor can pick or no vendor
+sells. The holo suit, royal suit, cartel royal suit and royal gown were
 packed with them and taken out again the same day: they wait for another art pass. The art is pixel art
 drawn with Claude and approved by Kiki, the cartel overcoat hand-drawn by Kiki, after the RimWorld mod "Moyo - From
 the Depth" by Nemonian (used with permission) and Kiki's reference images, CC-BY-SA-3.0.
@@ -621,6 +625,7 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoRevivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoRevivalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoSpeciesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoSpeciesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoStationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoStationTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoStockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoStockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoSurvivalKitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoSurvivalKitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoTransplantTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoTransplantTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoVentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoVentTest.cs)
@@ -728,34 +733,57 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 - [`Content.Server/Stunnable/Systems/StunOnCollideSystem.cs`](../../Stunnable/Systems/StunOnCollideSystem.cs): the target may scale the stun and knockdown it takes; a conductive body takes longer
 - [`Content.Shared/Humanoid/Markings/MarkingPrototype.cs`](../../../Content.Shared/Humanoid/Markings/MarkingPrototype.cs): a shader per sprite, so only part of a marking glows
 - [`Resources/migration.yml`](../../../Resources/migration.yml): the Moyo gave its liver and kidneys up to the vent and the macrochondria
-- [`Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml`](../../../Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml): the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml`](../../../Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
 - [`Resources/Prototypes/_Mono/Loadouts/Contractor/gun.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Contractor/gun.yml): the laminar cartel blade, beside the machete
-- [`Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker_groups.yml): the Moyo wardrobe, for every species
-- [`Resources/Prototypes/_Mono/Loadouts/MedicalDispatch/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/MedicalDispatch/universal_groups.yml): the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_Mono/Loadouts/MedicalDispatch/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/MedicalDispatch/universal_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
 - [`Resources/Prototypes/_Mono/Loadouts/Mercenary/gun.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Mercenary/gun.yml): the laminar cartel blade, beside the machete
-- [`Resources/Prototypes/_Mono/Loadouts/Underground/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Underground/universal_groups.yml): the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_Mono/Loadouts/Underground/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Underground/universal_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
 - [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../../Resources/Prototypes/_Mono/Traits/physical.yml): a Moyo's membrane knits itself (WGMoyoRegenerationSystem) and cannot take this on top
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml)
   - the Moyo's hardsuit beside the spatio
   - Infinite, the Moyo's hardsuit beside the spatio
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/civimed.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/civimed.yml): Infinite, the Moyo's blood pack beside the blood packs
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/weaponryworks.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/weaponryworks.yml): Infinite, the laminar cartel blade beside the machete
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml)
+  - the Moyo outfits, for every species
   - the Moyo wardrobe, for every species
   - the abyssal hardsuit, beside the basic one
   - a Moyo's kit, in place of the breather boxes
-- [`Resources/Prototypes/_NF/Loadouts/doc_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/doc_loadout_groups.yml): the Moyo wardrobe, for every species
-- [`Resources/Prototypes/_NF/Loadouts/janitor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/janitor_loadout_groups.yml): the Moyo wardrobe, for every species
-- [`Resources/Prototypes/_NF/Loadouts/mail_carrier_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/mail_carrier_loadout_groups.yml): the Moyo wardrobe, for every species
-- [`Resources/Prototypes/_NF/Loadouts/nfdetective_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/nfdetective_loadout_groups.yml): the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_NF/Loadouts/doc_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/doc_loadout_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_NF/Loadouts/janitor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/janitor_loadout_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_NF/Loadouts/mail_carrier_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/mail_carrier_loadout_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_NF/Loadouts/nfdetective_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/nfdetective_loadout_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
 - [`Resources/Prototypes/_NF/Loadouts/nfsd_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/nfsd_loadout_groups.yml)
   - the Moyo wardrobe, for every species
   - a Moyo's kit, in place of the breather boxes
-- [`Resources/Prototypes/_NF/Loadouts/pal_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/pal_loadout_groups.yml): the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_NF/Loadouts/pal_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/pal_loadout_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
 - [`Resources/Prototypes/_NF/Loadouts/prisoner_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/prisoner_loadout_groups.yml)
+  - the Moyo outfits, for every species
   - the Moyo wardrobe, for every species
   - water for a Moyo, in place of the tank it cannot use
 - [`Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml): the Moyo wardrobe, for every species
-- [`Resources/Prototypes/_NF/Loadouts/valet_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/valet_loadout_groups.yml): the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_NF/Loadouts/valet_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/valet_loadout_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
 - [`Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/undershirt.yml`](../../../Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/undershirt.yml): a Moyo wears every undergarment a human can
 - [`Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/underwear.yml`](../../../Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/underwear.yml): a Moyo wears every undergarment a human can
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/clothesmate.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/clothesmate.yml): the Moyo art project's Abyss outfits
@@ -770,6 +798,7 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 - [`Resources/Prototypes/Guidebook/species.yml`](../../../Resources/Prototypes/Guidebook/species.yml)
 - [`Resources/Prototypes/Loadouts/loadout_groups.yml`](../../../Resources/Prototypes/Loadouts/loadout_groups.yml)
   - a Moyo's kit, in place of the breather boxes
+  - the Moyo outfits, for every species
   - the Moyo wardrobe, for every species
 - [`Resources/Prototypes/Reagents/elements.yml`](../../../Resources/Prototypes/Reagents/elements.yml)
   - copper is what a Moyo builds deep-blue from, and no poison to one
