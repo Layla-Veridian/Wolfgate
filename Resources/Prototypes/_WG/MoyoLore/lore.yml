@@ -1,0 +1,52 @@
+# The Moyo chapter of the lore book: the archive at The Last Light and its Keeper open these pages.
+
+- type: guideEntry
+  id: WGLoreMoyo
+  name: wg-moyo-lore-entry-moyo
+  text: "/ServerInfo/_WG/MoyoLore/Moyo.xml"
+  lore: true
+  priority: 25
+  children:
+  - WGLoreMoyoPharus
+  - WGLoreMoyoLighthouse
+  - WGLoreMoyoBody
+  - WGLoreMoyoDeepBlue
+  - WGLoreMoyoAbyssteel
+  - WGLoreMoyoCustoms
+  - WGLoreMoyoFall
+
+- type: guideEntry
+  id: WGLoreMoyoPharus
+  name: wg-moyo-lore-entry-pharus
+  text: "/ServerInfo/_WG/MoyoLore/Pharus.xml"
+
+- type: guideEntry
+  id: WGLoreMoyoLighthouse
+  name: wg-moyo-lore-entry-lighthouse
+  text: "/ServerInfo/_WG/MoyoLore/Lighthouse.xml"
+
+- type: guideEntry
+  id: WGLoreMoyoBody
+  name: wg-moyo-lore-entry-body
+  text: "/ServerInfo/_WG/MoyoLore/Body.xml"
+
+- type: guideEntry
+  id: WGLoreMoyoDeepBlue
+  name: wg-moyo-lore-entry-deep-blue
+  text: "/ServerInfo/_WG/MoyoLore/DeepBlue.xml"
+
+- type: guideEntry
+  id: WGLoreMoyoAbyssteel
+  name: wg-moyo-lore-entry-abyssteel
+  text: "/ServerInfo/_WG/MoyoLore/Abyssteel.xml"
+
+- type: guideEntry
+  id: WGLoreMoyoCustoms
+  name: wg-moyo-lore-entry-customs
+  text: "/ServerInfo/_WG/MoyoLore/Customs.xml"
+
+- type: guideEntry
+  id: WGLoreMoyoFall
+  name: wg-moyo-lore-entry-fall
+  text: "/ServerInfo/_WG/MoyoLore/Fall.xml"
+  unease: 0.15

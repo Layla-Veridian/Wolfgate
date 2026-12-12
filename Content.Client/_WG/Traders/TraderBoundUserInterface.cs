@@ -1,3 +1,4 @@
+using Content.Client._WG.LoreBook;
 using Content.Shared._WG.Traders;
 using Robust.Client.UserInterface;
 
@@ -55,14 +56,21 @@ public sealed class TraderBoundUserInterface : BoundUserInterface
     }
 
     /// <summary>
-    /// A basket only clears once the trader has actually been paid for it.
+    /// A basket only clears once the trader has actually been paid for it; a lore answer opens the lore book.
     /// </summary>
     protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
         base.ReceiveMessage(message);
 
-        if (message is TraderShopCheckoutResultMessage { Success: true })
-            _shop?.ClearBasket();
+        switch (message)
+        {
+            case TraderShopCheckoutResultMessage { Success: true }:
+                _shop?.ClearBasket();
+                break;
+            case TraderOpenLoreMessage lore:
+                IoCManager.Resolve<IUserInterfaceManager>().GetUIController<WGLoreBookUIController>().Open(lore.Entry);
+                break;
+        }
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

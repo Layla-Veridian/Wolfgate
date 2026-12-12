@@ -485,7 +485,9 @@ public sealed partial class TraderSystem : EntitySystem
         {
             ent.Comp.Customer = customer;
             ent.Comp.Confirming = false;
-            ent.Comp.CurrentLine = Loc.GetString(dialogue.Greeting);
+            ent.Comp.MenuPath.Clear();
+            ent.Comp.CurrentLine = PickGreeting(ent, dialogue, customer);
+            ent.Comp.Met.Add(customer);
             Say(ent, ent.Comp.CurrentLine);
         }
 
@@ -521,6 +523,9 @@ public sealed partial class TraderSystem : EntitySystem
         ent.Comp.Confirming = false;
         ent.Comp.TextPrompt = null;
         ent.Comp.PendingOption = null;
+        ent.Comp.PendingChoice = null;
+        ent.Comp.MenuPath.Clear();
+        ent.Comp.ShownOptions.Clear();
         ent.Comp.ReplyAt = null;
         ent.Comp.ReplyLine = null;
         ent.Comp.ReplyAction = TraderAction.None;
@@ -628,19 +633,40 @@ public sealed partial class TraderSystem : EntitySystem
 
     public void UpdateDialogueState(Entity<TraderComponent> ent)
     {
-        if (ent.Comp.Customer == null)
+        if (ent.Comp.Customer is not { } customer)
             return;
 
         var options = new List<string>();
-        if (!ent.Comp.Confirming && ent.Comp.TextPrompt == null && _proto.TryIndex(ent.Comp.Dialogue, out var dialogue))
+        var heard = new HashSet<int>();
+        var topics = new HashSet<int>();
+        ent.Comp.ShownOptions.Clear();
+        if (!ent.Comp.Confirming && ent.Comp.TextPrompt == null)
         {
-            foreach (var option in dialogue.Options)
+            ent.Comp.ShownOptions.AddRange(GetShownOptions(ent, customer));
+            for (var i = 0; i < ent.Comp.ShownOptions.Count; i++)
+            {
+                if (ent.Comp.ShownOptions[i] is not { } option)
+                {
+                    options.Add(Loc.GetString("trader-dialogue-back"));
+                    continue;
+                }
+
                 options.Add(Loc.GetString(option.Prompt));
+                if (HasHeard(ent, customer, option))
+                    heard.Add(i);
+
+                if (option.Options.Count > 0)
+                    topics.Add(i);
+            }
         }
 
         _ui.SetUiState(ent.Owner, TraderUiKey.Dialogue,
             new TraderDialogueState(ent.Comp.CurrentLine, options, ent.Comp.Confirming,
-                ent.Comp.TextPrompt, ent.Comp.TextMaxLength));
+                ent.Comp.TextPrompt, ent.Comp.TextMaxLength)
+            {
+                Heard = heard,
+                Topics = topics,
+            });
     }
 
     #endregion
@@ -717,25 +743,31 @@ public sealed partial class TraderSystem : EntitySystem
         if (ent.Comp.Customer != args.Actor || ent.Comp.Confirming || ent.Comp.ReplyAt != null)
             return;
 
-        if (!_proto.TryIndex(ent.Comp.Dialogue, out var dialogue))
-            return;
-
-        if (args.Index < 0 || args.Index >= dialogue.Options.Count || TurnAway(ent, args.Actor))
+        if (args.Index < 0 || args.Index >= ent.Comp.ShownOptions.Count || TurnAway(ent, args.Actor))
             return;
 
         NoteInput(ent);
 
-        var option = dialogue.Options[args.Index];
+        if (ent.Comp.ShownOptions[args.Index] is not { } option)
+        {
+            ent.Comp.PendingOption = null;
+            ent.Comp.PendingChoice = null;
+            LeaveTopic(ent);
+            return;
+        }
+
         if (!MeetsRequirement(ent, args.Actor, option.Requires, out var thing))
         {
             // Asked for rather than refused: the trader picks it up itself once it is put down.
             ent.Comp.PendingOption = args.Index;
+            ent.Comp.PendingChoice = option;
             ent.Comp.PendingUntil = _timing.CurTime + ent.Comp.PendingTimeout;
             SayAndShow(ent, Loc.GetString("trader-request-item", ("thing", Loc.GetString(thing))));
             return;
         }
 
         ent.Comp.PendingOption = null;
+        ent.Comp.PendingChoice = null;
         QueueReply(ent, option);
     }
 
@@ -744,6 +776,13 @@ public sealed partial class TraderSystem : EntitySystem
     /// </summary>
     private void QueueReply(Entity<TraderComponent> ent, TraderDialogueOption option)
     {
+        if (ent.Comp.Customer is { } customer)
+            MarkHeard(ent, customer, option);
+
+        // The answer arrives with the topic's own options.
+        if (option.Options.Count > 0)
+            ent.Comp.MenuPath.Add(option);
+
         ent.Comp.ReplyAt = _timing.CurTime + ent.Comp.ReplyDelay;
         ent.Comp.ReplyLine = Loc.GetString(option.Response);
         ent.Comp.ReplyAction = option.Action;
@@ -755,12 +794,13 @@ public sealed partial class TraderSystem : EntitySystem
     /// </summary>
     private void PollPendingOption(Entity<TraderComponent> ent, EntityUid customer, TimeSpan now)
     {
-        if (ent.Comp.PendingOption is not { } index)
+        if (ent.Comp.PendingOption == null || ent.Comp.PendingChoice is not { } option)
             return;
 
         if (now > ent.Comp.PendingUntil)
         {
             ent.Comp.PendingOption = null;
+            ent.Comp.PendingChoice = null;
             return;
         }
 
@@ -768,17 +808,11 @@ public sealed partial class TraderSystem : EntitySystem
         if (ent.Comp.Confirming || ent.Comp.ReplyAt != null)
             return;
 
-        if (!_proto.TryIndex(ent.Comp.Dialogue, out var dialogue) || index >= dialogue.Options.Count)
-        {
-            ent.Comp.PendingOption = null;
-            return;
-        }
-
-        var option = dialogue.Options[index];
         if (!MeetsRequirement(ent, customer, option.Requires, out _))
             return;
 
         ent.Comp.PendingOption = null;
+        ent.Comp.PendingChoice = null;
         NoteInput(ent);
         QueueReply(ent, option);
     }
@@ -1240,7 +1274,10 @@ public sealed partial class TraderSystem : EntitySystem
             }
 
             if (refresh)
+            {
                 PollPendingOption(ent, customer, now);
+                RefreshMenu(ent, customer);
+            }
         }
     }
 
@@ -1258,6 +1295,9 @@ public sealed partial class TraderSystem : EntitySystem
 
     private void RunAction(Entity<TraderComponent> ent, EntityUid customer, TraderAction action, string? argument)
     {
+        if (action == TraderAction.OpenLore && TryOpenLore(ent, customer, argument))
+            return;
+
         var ev = new TraderActionEvent(ent.Owner, customer, action, argument);
         RaiseLocalEvent(ent.Owner, ref ev);
 

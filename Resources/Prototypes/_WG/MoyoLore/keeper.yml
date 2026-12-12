@@ -1,0 +1,188 @@
+# Talia Thalassara, the Keeper of The Last Light's archive: a trader (Content.*/_WG/Traders) who mostly sells answers.
+# The middle of the three Thalassara sisters, from Kiki's character sheets. Her lines are in
+# Locale/en-US/_WG/MoyoLore/moyo-lore.ftl; topics deepen as she is asked (afterHeard), Moyo get lines of their own,
+# and she reacts to a few things shown to her. She also sells the outpost's stock.
+
+- type: humanoidProfile
+  id: WGMoyoLoreTaliaProfile
+  profile:
+    name: Talia Thalassara
+    species: WGMoyo
+    age: 45
+    sex: Female
+    gender: Female
+    appearance:
+      hair: HumanHairLongovereye
+      hairColor: "#6B3A6E"
+      facialHair: FacialHairShaved
+      facialHairColor: "#6B3A6E"
+      eyeColor: "#5AE2FF"
+      skinColor: "#A9C8F0"
+      markings:
+      - markingId: WGMoyoAntennae
+        markingColor: [ "#A9C8F0", "#5AE2FF" ]
+      - markingId: WGMoyoTail
+        markingColor: [ "#6F8FD0", "#A9C8F0", "#5AE2FF", "#6F8FD0", "#A9C8F0", "#5AE2FF" ]
+
+- type: startingGear
+  id: WGMoyoLoreTaliaGear
+  equipment:
+    jumpsuit: WGClothingUniformAbyssSuit
+    gloves: WGClothingHandsAbyssGloves
+
+- type: entity
+  parent: WGBaseTrader
+  id: WGMoyoLoreKeeper
+  suffix: Trader, Moyo Keeper
+  components:
+  - type: HumanoidAppearance
+    species: WGMoyo
+    initial: WGMoyoLoreTaliaProfile
+  - type: Body
+    prototype: WGMoyo
+    requiredLegs: 2
+  - type: Speech
+    speechSounds: Slime
+    allowedEmotes: [ 'Squish', 'Bubble', 'Pop' ]
+  - type: TypingIndicator
+    proto: slime
+  - type: Vocal
+    sounds:
+      Male: MaleSlime
+      Female: FemaleSlime
+      Unsexed: MaleSlime
+  # She speaks Common to visitors; the archive is for everyone.
+  - type: LanguageKnowledge
+    speaks:
+    - TauCetiBasic
+    - WGMoyan
+    understands:
+    - TauCetiBasic
+    - WGMoyan
+  # Her rhinophores lit, as a Moyo's torch is.
+  - type: PointLight
+    radius: 2.5
+    softness: 5
+    energy: 0.8
+    color: "#5AE2FF"
+  - type: Loadout
+    prototypes: [ WGMoyoLoreTaliaGear ]
+  - type: Trader
+    dialogue: WGMoyoLoreTaliaDialogue
+  - type: TraderShop
+    vendors: [ WGVendingMachineMoyoOutpost ]
+
+# Shown-item hooks: a deep-blue pack and a Laminar blade, by components only they carry.
+- type: traderDialogue
+  id: WGMoyoLoreTaliaDialogue
+  greeting: wg-moyo-lore-talia-greeting
+  returnGreeting: wg-moyo-lore-talia-greeting-return
+  speciesGreetings:
+    WGMoyo: wg-moyo-lore-talia-greeting-moyo
+  farewell: wg-moyo-lore-talia-farewell
+  options:
+  # Who she is
+  - id: who
+    prompt: wg-moyo-lore-talia-prompt-who
+    response: wg-moyo-lore-talia-response-who
+    options:
+    - id: sisters
+      prompt: wg-moyo-lore-talia-prompt-sisters
+      response: wg-moyo-lore-talia-response-sisters
+      options:
+      - id: selene
+        prompt: wg-moyo-lore-talia-prompt-selene
+        response: wg-moyo-lore-talia-response-selene
+      - id: lyra
+        prompt: wg-moyo-lore-talia-prompt-lyra
+        response: wg-moyo-lore-talia-response-lyra
+    - id: work
+      prompt: wg-moyo-lore-talia-prompt-work
+      response: wg-moyo-lore-talia-response-work
+    - id: last-light
+      prompt: wg-moyo-lore-talia-prompt-last-light
+      response: wg-moyo-lore-talia-response-last-light
+  # The Moyo
+  - id: moyo
+    prompt: wg-moyo-lore-talia-prompt-moyo
+    response: wg-moyo-lore-talia-response-moyo
+    options:
+    - id: pharus
+      prompt: wg-moyo-lore-talia-prompt-pharus
+      response: wg-moyo-lore-talia-response-pharus
+      options:
+      - id: lighthouse
+        prompt: wg-moyo-lore-talia-prompt-lighthouse
+        response: wg-moyo-lore-talia-response-lighthouse
+      - id: castes
+        prompt: wg-moyo-lore-talia-prompt-castes
+        response: wg-moyo-lore-talia-response-castes
+        afterHeard: [ lighthouse ]
+      - id: leviathans
+        prompt: wg-moyo-lore-talia-prompt-leviathans
+        response: wg-moyo-lore-talia-response-leviathans
+      - prompt: wg-moyo-lore-talia-prompt-read
+        response: wg-moyo-lore-talia-response-read
+        action: OpenLore
+        argument: WGLoreMoyoPharus
+    - id: body
+      prompt: wg-moyo-lore-talia-prompt-body
+      response: wg-moyo-lore-talia-response-body
+      options:
+      - id: void
+        prompt: wg-moyo-lore-talia-prompt-void
+        response: wg-moyo-lore-talia-response-void
+      - id: deep-blue
+        prompt: wg-moyo-lore-talia-prompt-deep-blue
+        response: wg-moyo-lore-talia-response-deep-blue
+      - id: heat
+        prompt: wg-moyo-lore-talia-prompt-heat
+        response: wg-moyo-lore-talia-response-heat
+      - prompt: wg-moyo-lore-talia-prompt-read
+        response: wg-moyo-lore-talia-response-read
+        action: OpenLore
+        argument: WGLoreMoyoBody
+    - id: abyssteel
+      prompt: wg-moyo-lore-talia-prompt-abyssteel
+      response: wg-moyo-lore-talia-response-abyssteel
+    - id: burial
+      prompt: wg-moyo-lore-talia-prompt-burial
+      response: wg-moyo-lore-talia-response-burial
+      afterHeard: [ lighthouse ]
+    # Only once the basics are known does she talk about the end.
+    - id: few
+      prompt: wg-moyo-lore-talia-prompt-few
+      response: wg-moyo-lore-talia-response-few
+      afterHeard: [ pharus, body ]
+      options:
+      - id: fleet
+        prompt: wg-moyo-lore-talia-prompt-fleet
+        response: wg-moyo-lore-talia-response-fleet
+      - prompt: wg-moyo-lore-talia-prompt-read
+        response: wg-moyo-lore-talia-response-read
+        action: OpenLore
+        argument: WGLoreMoyoFall
+  # Kin only
+  - id: home
+    prompt: wg-moyo-lore-talia-prompt-home
+    response: wg-moyo-lore-talia-response-home
+    species: [ WGMoyo ]
+  # Things shown to her
+  - id: shown-deep-blue
+    prompt: wg-moyo-lore-talia-prompt-show-pack
+    response: wg-moyo-lore-talia-response-show-pack
+    showing:
+      components: [ WGMoyoDeepBluePack ]
+  - id: shown-laminar
+    prompt: wg-moyo-lore-talia-prompt-show-blade
+    response: wg-moyo-lore-talia-response-show-blade
+    showing:
+      components: [ WGMeleeEcho ]
+  # The archive and the shop
+  - prompt: wg-moyo-lore-talia-prompt-archive
+    response: wg-moyo-lore-talia-response-archive
+    action: OpenLore
+    argument: WGLoreMoyo
+  - prompt: wg-moyo-lore-talia-prompt-shop
+    response: wg-moyo-lore-talia-response-shop
+    action: OpenShop

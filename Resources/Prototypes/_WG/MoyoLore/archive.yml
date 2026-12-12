@@ -1,0 +1,90 @@
+# The archive at The Last Light. Using a piece opens the lore book at its page (GuideHelp, which the lore book takes
+# over for lore pages); examining one offers the same page. The glow art is a white master, tinted here.
+# Names and descriptions: Locale/en-US/_WG/MoyoLore/moyo-lore.ftl.
+
+- type: entity
+  abstract: true
+  parent: WGMoyoBaseDecor
+  id: WGMoyoArchiveBase
+  components:
+  - type: GuideHelp
+    openOnActivation: true
+    guides:
+    - WGLoreMoyo
+  - type: InteractionOutline
+
+- type: entity
+  parent: WGMoyoArchiveBase
+  id: WGMoyoArchiveShelf
+  components:
+  - type: Sprite
+    sprite: _WG/MoyoOutpost/moyo_archive_shelf.rsi
+    layers:
+    - state: shelf
+    - state: shelf_unshaded
+      shader: unshaded
+      color: "#96EBFF"
+  - type: PointLight
+    radius: 1.5
+    energy: 0.6
+    color: "#96EBFF"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: WGMoyoArchiveBase
+  id: WGMoyoArchiveLectern
+  components:
+  - type: Sprite
+    sprite: _WG/MoyoOutpost/moyo_archive_lectern.rsi
+    layers:
+    - state: lectern
+    - state: lectern_unshaded
+      shader: unshaded
+      color: "#96EBFF"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.3,0.3,0.3"
+        density: 100
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+
+- type: entity
+  parent: WGMoyoArchiveBase
+  id: WGMoyoArchiveTerminal
+  components:
+  - type: Sprite
+    sprite: _WG/MoyoOutpost/moyo_archive_terminal.rsi
+    layers:
+    - state: computer
+    - state: screen
+      shader: unshaded
+  - type: PointLight
+    radius: 1.5
+    energy: 0.8
+    color: "#96EBFF"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer

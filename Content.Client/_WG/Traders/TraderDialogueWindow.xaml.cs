@@ -20,6 +20,8 @@ public sealed partial class TraderDialogueWindow : FancyWindow
     /// <summary>The customer submitted the text prompt, or cancelled it (null).</summary>
     public event Action<string?>? OnTextSubmitted;
 
+    private static readonly Color HeardColor = Color.FromHex("#9A9A9A");
+
     private int _textMaxLength;
 
     public TraderDialogueWindow()
@@ -71,15 +73,23 @@ public sealed partial class TraderDialogueWindow : FancyWindow
         for (var i = 0; i < state.Options.Count; i++)
         {
             var index = i;
+            var text = $"{i + 1}. {state.Options[i]}";
+            if (state.Topics.Contains(i))
+                text = Loc.GetString("trader-dialogue-topic", ("option", text));
+
             var button = new Button
             {
-                Text = $"{i + 1}. {state.Options[i]}",
+                Text = text,
                 HorizontalExpand = true,
                 MinSize = new Vector2(0, 30),
                 StyleClasses = { "OpenBoth" },
             };
 
             button.Label.Align = Label.AlignMode.Left;
+
+            // Already asked: still there to ask again, but drawn back.
+            if (state.Heard.Contains(i))
+                button.Label.FontColorOverride = HeardColor;
             button.OnPressed += _ => OnOptionPressed?.Invoke(index);
             OptionsBox.AddChild(button);
         }

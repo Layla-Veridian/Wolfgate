@@ -1,3 +1,5 @@
+using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.Traders;
@@ -22,6 +24,18 @@ public sealed partial class TraderDialoguePrototype : IPrototype
     /// </summary>
     [DataField(required: true)]
     public LocId Farewell;
+
+    /// <summary>
+    /// Greeting for a customer the trader has already spoken with this round.
+    /// </summary>
+    [DataField]
+    public LocId? ReturnGreeting;
+
+    /// <summary>
+    /// Greetings for customers of a given species, ahead of the other two.
+    /// </summary>
+    [DataField]
+    public Dictionary<ProtoId<SpeciesPrototype>, LocId> SpeciesGreetings = new();
 
     /// <summary>
     /// Menu entries, in the order they are shown.
@@ -68,6 +82,42 @@ public sealed partial class TraderDialogueOption
     /// </summary>
     [DataField]
     public string? Argument;
+
+    /// <summary>
+    /// Names this option so the trader remembers who has heard it, for <see cref="AfterHeard"/>.
+    /// </summary>
+    [DataField]
+    public string? Id;
+
+    /// <summary>
+    /// A topic of its own: after the answer, the menu shows these instead, with a way back.
+    /// </summary>
+    [DataField]
+    public List<TraderDialogueOption> Options = new();
+
+    /// <summary>
+    /// Shown only once the customer has heard every option with these ids.
+    /// </summary>
+    [DataField]
+    public List<string> AfterHeard = new();
+
+    /// <summary>
+    /// Shown only to customers of these species; empty shows it to everyone.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<SpeciesPrototype>> Species = new();
+
+    /// <summary>
+    /// Hidden from customers of these species.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<SpeciesPrototype>> NotSpecies = new();
+
+    /// <summary>
+    /// Shown only while the customer holds, or has put in the barter zone, something that passes this. Nothing is taken.
+    /// </summary>
+    [DataField]
+    public EntityWhitelist? Showing;
 }
 
 /// <summary>
@@ -90,6 +140,9 @@ public enum TraderAction : byte
 
     /// <summary>Reprints the customer's lost ID (<c>Content.Server._WG.IdReissue</c>).</summary>
     ReissueId,
+
+    /// <summary>Opens the lore book on the customer's screen; the argument is the guide entry.</summary>
+    OpenLore,
 }
 
 /// <summary>

@@ -144,12 +144,16 @@ for x in range(9, 14):
     E("WGMoyoTableLong", x, 5)
 E("WGMoyoTank", 9, 3)
 E("WGMoyoContainer", 13, 3)
-# Archive (royal): lamps and seats; the lore thread's shelves, terminal and lectern go at 15-16,1 / 19-20,1 / 20,3 / 17,2.
+E("WGMoyoLoreKeeper", 11, 4)            # Talia, facing her counter (_WG/MoyoLore)
+# Archive (royal): lamps, seats, and the MoyoLore shelves, lectern and terminal.
 E("WGMoyoOrbLampCyan", 17, 1)
 E("WGMoyoOrbLampCyan", 18, 1)
 E("WGMoyoSeat", 15, 3, ROT["E"])
 E("WGMoyoSeat", 15, 4, ROT["E"])
-E("WGMoyoKelp4", 20, 1)
+for x in (15, 16, 19, 20):
+    E("WGMoyoArchiveShelf", x, 1)
+E("WGMoyoArchiveLectern", 17, 2)
+E("WGMoyoArchiveTerminal", 20, 3, ROT["W"])
 # Hall.
 for tx in (7, 15):
     E("WGMoyoTableRound", tx, 12)

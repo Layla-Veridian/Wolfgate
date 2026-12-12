@@ -12,6 +12,16 @@ Entry points: `TraderSystem` (dialogue, barter zone, payment and receipts), the 
 `Resources/Prototypes/_WG/Traders`. `IdCardOwnerSystem` (stamps an ID card with its owner at spawn) and
 `InteractionRangeBonusEvent` (reach across the table) exist for traders only.
 
+A dialogue can go deeper than one menu (`TraderSystem.Topics.cs`). An option with `options` of its own is a topic:
+after the answer the menu shows those, with a "something else" button back out, and the window marks topics with
+"...". An option's `id` lets the trader remember, per customer for the round, that it was heard: heard options are
+drawn dimmer, and `afterHeard` hides an option until the customer has heard every listed id. `species` and
+`notSpecies` show an option only to (or hide it from) some species, and `showing` (an entity whitelist) only while the
+customer holds such a thing or has put it in the barter zone; the menu redraws within a second when that changes, and
+nothing is taken. `returnGreeting` greets a customer the trader has already met this round and `speciesGreetings`
+greets by species ahead of both. The `OpenLore` action opens the lore book at the guide entry in its argument on the
+customer's screen. The Moyo Keeper at The Last Light (`_WG/MoyoLore`) uses all of it.
+
 Payment is cash on the counter first, then the customer's bank for the rest, with the bank charged before any cash
 is taken. The shipyard dealer's hosted console counts the counter as its cash slot. An Ironman's account is frozen,
 so only the cash pays for them: a short counter is refused and nothing is taken.
@@ -55,6 +65,7 @@ so they resell for no more, and each sale is recorded as service use.
 - [`Content.Server/_WG/Traders/TraderShopSystem.cs`](TraderShopSystem.cs)
 - [`Content.Server/_WG/Traders/TraderShopSystem.Delivery.cs`](TraderShopSystem.Delivery.cs)
 - [`Content.Server/_WG/Traders/TraderSystem.cs`](TraderSystem.cs)
+- [`Content.Server/_WG/Traders/TraderSystem.Topics.cs`](TraderSystem.Topics.cs)
 - [`Content.Server/_WG/Traders/TraderUsedShipsSystem.cs`](TraderUsedShipsSystem.cs)
 - [`Content.Server/_WG/Traders/TraderVehicleRepairSystem.cs`](TraderVehicleRepairSystem.cs)
 
@@ -95,6 +106,7 @@ so they resell for no more, and each sale is recorded as service use.
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderShipTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderShipTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderStockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderStockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Traders/TraderTopicsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderTopicsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/UsedShipListingReadyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/UsedShipListingReadyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/UsedShipRetaliationSaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/UsedShipRetaliationSaveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/UsedShipSaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/UsedShipSaveTest.cs)

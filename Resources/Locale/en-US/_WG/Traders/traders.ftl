@@ -15,6 +15,8 @@ trader-wont-trade = The trader wants nothing to do with you.
 trader-verb-talk = Talk
 trader-confirm-yes = Yes, go ahead.
 trader-confirm-no = Never mind.
+trader-dialogue-back = Let's talk about something else.
+trader-dialogue-topic = { $option } ...
 
 ## Windows
 trader-dialogue-window-title = Conversation
