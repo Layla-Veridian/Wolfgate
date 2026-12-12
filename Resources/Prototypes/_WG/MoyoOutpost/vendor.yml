@@ -32,6 +32,17 @@
   id: WGVendingMachineMoyoOutpost
   # Name and description: Locale/en-US/_WG/MoyoOutpost/outpost.ftl.
   components:
+  - type: Sprite
+    sprite: _WG/MoyoOutpost/moyo_outfitter.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+      color: "#96EBFF"
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: VendingMachine
     pack: WGMoyoOutpostInventory
     canRecolor: true

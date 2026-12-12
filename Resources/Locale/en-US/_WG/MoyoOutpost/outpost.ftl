@@ -16,3 +16,9 @@ ent-WGMoyoOutpostArmourStandHardsuit = armour stand
 ent-WGMoyoOutpostArmourStandFormal = armour stand
     .desc = A display stand wearing an abyss formal dress. The real thing is sold at the outfitter.
     .suffix = Formal
+
+ent-WGMoyoOutpostGenerator = deep-core generator
+    .desc = A sealed Moyo power core. Its window pulses with a slow blue light.
+
+ent-WGMoyoOutpostNamePlaque = The Last Light
+    .desc = A plaque bearing the station's name in Moyo glyphs, under a lamp emblem.

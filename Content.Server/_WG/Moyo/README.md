@@ -114,7 +114,9 @@ Three additions of 2026-12-09:
   Sold only at The Last Light (`_WG/MoyoOutpost`) for now.
 - **The architecture kit** (`Architecture/*.yml`, `Textures/_WG/Moyo/Architecture`, 2026-12-12): hull walls,
   viewports, lens doors and docking locks, lights, furniture, 11 floor tiles and 4 decals, promoted from the art
-  project's in-game test pack. The ruin pieces (breaches, jammed doors, rubble) wait for the ruined colony.
+  project's in-game test pack, with its revision 2 doors (the stock airlock repainted, so CC-BY-SA-4.0), floor seams
+  and furniture. The round hull is the one in use; the pack's square and diagonal walls stay out (Kiki, 2026-12-12).
+  The ruin pieces (breaches, jammed doors, rubble) wait for the ruined colony.
   The Last Light is built from it.
 
 Entry points: `WGMoyo` (species), `WGMobMoyo` (the mob, where every number sits), `WGDeepBlue` (the blood),

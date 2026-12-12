@@ -101,6 +101,7 @@
   - type: Sprite
     sprite: _WG/Moyo/Architecture/rest_pod.rsi
     state: pod
+    noRot: true # one-way art, like the stock bed
     layers:
     - state: pod
     - state: pod_unshaded

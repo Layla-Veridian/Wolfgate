@@ -157,6 +157,10 @@ for tx in (7, 15):
     E("WGMoyoSeat", tx + 1, 12, ROT["W"])
 for proto, x, y in [("WGMoyoKelp1", 5, 6), ("WGMoyoKelp3", 18, 13), ("WGMoyoKelp2", 5, 13), ("WGMoyoKelp4", 18, 6)]:
     E(proto, x, y)
+# The station's name plaque on the walkway wall at each entrance to the habitat.
+for x in (3, 27):
+    assert grid[OY + 8][OX + x] == "#"
+    E("WGMoyoOutpostNamePlaque", x, 8)
 # Ghost and admin warp, named after the grid when the POI spawns.
 assert grid[OY + 9][OX + 11] == "."
 E("WarpPoint", 11, 9)
@@ -174,18 +178,18 @@ E("WGMoyoTank", 5, 15)
 E("WGMoyoConsole", 6, 15)
 E("WGMoyoContainer", 8, 15)
 E("WGMoyoContainer", 9, 15)
-E("WGMoyoRestPod", 9, 18, ROT["E"])
+E("WGMoyoRestPod", 9, 18)
 E("WGMoyoSeat", 5, 18)
 # Rest quarters.
-for x, y, face in [(11, 15, "E"), (11, 17, "E"), (18, 15, "W"), (18, 17, "W")]:
-    E("WGMoyoRestPod", x, y, ROT[face])
+for x, y in [(11, 15), (11, 17), (18, 15), (18, 17)]:
+    E("WGMoyoRestPod", x, y)
 E("WGMoyoTableRound", 14, 17)
 E("WGMoyoSeat", 13, 17, ROT["E"])
 E("WGMoyoSeat", 15, 17, ROT["W"])
 E("WGMoyoOrbLampViolet", 16, 15)
 E("WGMoyoKelp2", 13, 15)
 # Utility.
-E("GeneratorRTG", 20, 15)
+E("WGMoyoOutpostGenerator", 20, 15)
 E("WGMoyoPump", 22, 15)
 E("WGMoyoTank", 23, 15)
 E("WGMoyoContainer", 20, 18)

@@ -12,7 +12,10 @@ The outpost stocks every piece of Moyo gear in one list, `WGMoyoOutpostInventory
 missing from the list, so new gear can't be forgotten; an item that shouldn't be sold goes in its `NotStocked` list
 with a reason.
 
-The armour stands show each piece's icon until their art is drawn.
+The outfitter, armour stands, deep-core generator and name plaques have their own art (`Textures/_WG/MoyoOutpost`),
+each drawn on a stock sprite and named in its `meta.json`; the glow layers are white masters tinted cyan in the
+prototypes. The archive shelf, terminal and lectern sprites are there too for the lore Keeper's archive, which adds
+their entities.
 
 ## Rebuilding the map
 
@@ -45,6 +48,16 @@ Hand edits in the mapper are fine after that; rerunning the script overwrites th
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/MoyoOutpost/outpost.ftl`](../../../Resources/Locale/en-US/_WG/MoyoOutpost/outpost.ftl)
+
+### Textures
+
+- [`Resources/Textures/_WG/MoyoOutpost/moyo_archive_lectern.rsi/`](../../../Resources/Textures/_WG/MoyoOutpost/moyo_archive_lectern.rsi/)
+- [`Resources/Textures/_WG/MoyoOutpost/moyo_archive_shelf.rsi/`](../../../Resources/Textures/_WG/MoyoOutpost/moyo_archive_shelf.rsi/)
+- [`Resources/Textures/_WG/MoyoOutpost/moyo_archive_terminal.rsi/`](../../../Resources/Textures/_WG/MoyoOutpost/moyo_archive_terminal.rsi/)
+- [`Resources/Textures/_WG/MoyoOutpost/moyo_armour_stand.rsi/`](../../../Resources/Textures/_WG/MoyoOutpost/moyo_armour_stand.rsi/)
+- [`Resources/Textures/_WG/MoyoOutpost/moyo_generator.rsi/`](../../../Resources/Textures/_WG/MoyoOutpost/moyo_generator.rsi/)
+- [`Resources/Textures/_WG/MoyoOutpost/moyo_name_plaque.rsi/`](../../../Resources/Textures/_WG/MoyoOutpost/moyo_name_plaque.rsi/)
+- [`Resources/Textures/_WG/MoyoOutpost/moyo_outfitter.rsi/`](../../../Resources/Textures/_WG/MoyoOutpost/moyo_outfitter.rsi/)
 
 ### Maps
 
