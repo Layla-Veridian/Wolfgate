@@ -6,6 +6,10 @@ A .dmi is a PNG whose zTXt "Description" chunk lists its states. Cells are laid 
 row-major grid; each state takes dirs*frames cells, stored frame by frame with the four
 directions in S, N, E, W order, which is also the RSI direction order. The RSI folders
 are overwritten on every run.
+
+Since 2026-12-12 the five clothing RSIs hold the art project's recolourable grey layers
+(<state>-<n>-c<N>, read by the Gags module) split from this script's output; running it
+again puts the single-colour sprites back, which the prototypes no longer name.
 """
 import json
 import math

@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Linq;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Moyo;
 using Content.Server._WG.Wolfmed.Life;
@@ -8,12 +9,14 @@ using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Temperature.Components;
 using Content.Server.Temperature.Systems;
+using Content.Shared._WG.Gags;
 using Content.Shared._WG.Moyo;
 using Content.Shared.Armor;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Clothing;
+using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Explosion.Components;
@@ -21,9 +24,12 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Temperature;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Moyo;
 
@@ -295,6 +301,43 @@ public sealed class MoyoHardsuitTest : WolfmedGameTest
                 Assert.That(HeatOut(moyo, normal + 1f), Is.EqualTo(1f).Within(1e-4f), "The suit holds a warm Moyo's heat in.");
                 Assert.That(HeatOut(moyo, normal - 1f), Is.LessThan(0.01f), "The suit lets a cool Moyo's heat out.");
             });
+        });
+    }
+
+    /// <summary>
+    /// The recolourable copy: untouched, its helmet keeps its own colours; recoloured, the helmet's shell follows the
+    /// suit's trim and its lights the suit's lights, and only those. The suit the EVA vendor sells isn't recolourable.
+    /// </summary>
+    [Test]
+    public async Task RecolourableSuitColoursItsHelmetTest()
+    {
+        await Server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var gags = Server.System<SharedWGGagsSystem>();
+        EntityUid suit = default;
+        await Server.WaitPost(() => suit = SEntMan.SpawnEntity(Suit + "Recolour", map.GridCoords));
+        await Pair.RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var helmet = Server.System<ToggleableClothingSystem>().GetAttachedClothingsList(suit)!
+                .Single(p => SEntMan.GetComponent<MetaDataComponent>(p).EntityPrototype?.ID == Helmet + "Recolour");
+            List<string> HelmetColours() => SEntMan.GetComponent<WGGagsComponent>(helmet).Colors.Select(c => c.ToHexNoAlpha()).ToList();
+            var own = gags.DefaultColors(new EntProtoId(Helmet + "Recolour"))!.Select(c => c.ToHexNoAlpha()).ToList();
+            var suitOwn = gags.DefaultColors(new EntProtoId(Suit + "Recolour"))!;
+
+            Assert.That(HelmetColours(), Is.EqualTo(own), "A new suit's helmet doesn't wear its own colours.");
+
+            gags.SetColors(suit, new List<Color> { suitOwn[0], Color.FromHex("#aa2200"), Color.FromHex("#00ff66") });
+            Assert.That(HelmetColours(), Is.EqualTo(new List<string> { "#AA2200", "#00FF66" }), "The helmet didn't follow the suit's trim and lights.");
+
+            gags.SetColors(suit, new List<Color> { Color.FromHex("#123456"), suitOwn[1], suitOwn[2] });
+            Assert.That(HelmetColours(), Is.EqualTo(own), "The helmet took a colour the suit didn't change.");
+
+            Assert.That(Server.ResolveDependency<IPrototypeManager>().Index<EntityPrototype>(Suit).Components.ContainsKey("WGGags"),
+                Is.False, "The EVA vendor's suit became recolourable.");
+            Assert.That(Server.ResolveDependency<IPrototypeManager>().Index<LoadoutPrototype>("WGLoadoutMoyoAbyssHardsuit").Equipment["outerClothing"],
+                Is.EqualTo(new EntProtoId(Suit + "Recolour")), "The loadout doesn't give the recolourable suit.");
         });
     }
 

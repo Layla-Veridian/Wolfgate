@@ -6,6 +6,10 @@ Each outfit is one worn sheet: 64x64, four 32x32 tiles in the RSI direction orde
 east and west on the bottom). The sheets come from the art project's workbench
 (aseprite-workbench/items/<name>/<name>.rsi) unless SHEETS names a hand-drawn one. No icons were drawn, so the icon
 is the south tile with its empty rows closed up, centred. The RSI folders are overwritten on every run.
+
+Since 2026-12-12 the outfit and abyssal hardsuit RSIs the prototypes name hold the art project's recolourable grey
+layers (<state>-<n>-c<N>, read by the Gags module) split from this script's output; running it again puts the
+single-colour sprites back over the outfits', which the prototypes no longer name.
 """
 import json
 import os

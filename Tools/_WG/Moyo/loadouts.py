@@ -1,9 +1,10 @@
 """Offer the Moyo wardrobe wherever the Meridian clothing is offered.
 
 Every loadout group under Resources/Prototypes/{Loadouts,_NF/Loadouts,_Mono/Loadouts} that carries a
-WOLFGATE(MeridianClothing) block for a slot the Abyss clothing fills (jumpsuit, gloves, outer clothing, shoes) gets
-a WOLFGATE(Moyo) block with the matching Abyss pieces right after it. Groups that already list a Moyo loadout are
-left alone, so the script can run again after an upstream merge adds groups. A group whose subgroup already carries
+WOLFGATE(MeridianClothing) block for a slot the Moyo wardrobe fills (jumpsuit, gloves, outer clothing, shoes, neck)
+gets a WOLFGATE(Moyo) block with the matching pieces right after it. A group that already has the block gets the
+pieces it lacks added to it, so the script can run again after an upstream merge adds groups or a new piece joins
+the wardrobe. A group whose subgroup already carries
 the pieces loses its own block again: the loadout window lists a group's own loadouts and then each subgroup's, so
 the Pilot and Mercenary tabs would otherwise show every piece twice. Line endings are kept.
 
@@ -24,10 +25,11 @@ MOYO_START = MOYO_MARK + ", for every species"
 END = "# WOLFGATE END"
 # Meridian loadout id prefix -> the Moyo loadouts for the same slot.
 SLOTS = {
-    "Under": ["WGLoadoutMoyoAbyssSuit"],
+    "Under": ["WGLoadoutMoyoAbyssSuit", "WGLoadoutMoyoColdSuit"],
     "Gloves": ["WGLoadoutMoyoAbyssGloves"],
     "Suit": ["WGLoadoutMoyoAbyssFormal", "WGLoadoutMoyoAbyssScoutArmour"],
     "Shoes": ["WGLoadoutMoyoAbyssThighhighs"],
+    "Neck": ["WGLoadoutMoyoCoolingField"],
 }
 
 
@@ -90,6 +92,63 @@ def scan():
             if doc[0].strip() == "- type: loadoutGroup":
                 groups[group_id(doc)] = (path, any(MOYO_MARK in l for l in doc), subgroups_of(doc))
     return groups
+
+
+def meridian_items(doc):
+    """The Moyo pieces a group's Meridian blocks call for, in wardrobe order."""
+    prefixes = set()
+    inside = False
+    for line in doc:
+        if line.strip().startswith(MERIDIAN_START):
+            inside = True
+        elif line.strip() == END:
+            inside = False
+        elif inside:
+            m = re.match(r"\s*- WGMeridianLoadoutClothing([A-Z][a-z]+)", line)
+            if m:
+                prefixes.add(m.group(1))
+    return [item for p in sorted(prefixes) if p in SLOTS for item in SLOTS[p]]
+
+
+def extend(check):
+    """Add the pieces a group's own Moyo wardrobe block lacks, at its end."""
+    total = 0
+    for path in loadout_files():
+        lines, crlf = read(path)
+        if not any(MOYO_MARK in l for l in lines):
+            continue
+
+        docs = documents(lines)
+        out = lines[: docs[0][0]] if docs else lines[:]
+        added = []
+        for a, b in docs:
+            doc = lines[a:b]
+            if doc[0].strip() != "- type: loadoutGroup" or not any(MOYO_MARK in l for l in doc):
+                out.extend(doc)
+                continue
+
+            listed = {l.strip()[2:] for l in doc if l.strip().startswith("- WGLoadoutMoyo")}
+            missing = [item for item in meridian_items(doc) if item not in listed]
+            inside = False
+            for line in doc:
+                if MOYO_MARK in line:
+                    inside = True
+                    indent = line[: len(line) - len(line.lstrip())]
+                elif inside and line.strip() == END:
+                    out.extend(f"{indent}- {item}" for item in missing)
+                    inside = False
+                    if missing:
+                        added.append((group_id(doc), missing))
+                out.append(line)
+
+        if not added:
+            continue
+        total += len(added)
+        for group, items in added:
+            print(f"{rel(path)}: {group}: adds {', '.join(items)}")
+        if not check:
+            write(path, out, crlf)
+    print(f"{total} groups {'would get' if check else 'got'} new pieces in their Moyo wardrobe")
 
 
 def add(check):
@@ -189,6 +248,7 @@ def dedupe(check):
 def main():
     check = "--check" in sys.argv
     add(check)
+    extend(check)
     dedupe(check)
     return 0
 

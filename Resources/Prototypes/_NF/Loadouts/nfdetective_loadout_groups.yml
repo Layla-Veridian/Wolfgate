@@ -16,6 +16,7 @@
   # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
+  - WGLoadoutMoyoColdSuit
   # WOLFGATE END
   fallbacks:
   - NFDetectiveClothingUniformJumpsuitDetective
@@ -58,6 +59,9 @@
   - WGMeridianLoadoutClothingAccessoryBadgeHoloDetective
   - WGMeridianLoadoutClothingNeckTieBunnytieDetective
   - WGMeridianLoadoutClothingNeckTieDetective
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
+  - WGLoadoutMoyoCoolingField
   # WOLFGATE END
 
 - type: loadoutGroup
