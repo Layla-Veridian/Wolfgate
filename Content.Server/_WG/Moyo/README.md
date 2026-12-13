@@ -77,8 +77,10 @@ south facing, since no icons were drawn; run it again when a sheet changes.
 Six rhinophore and seven tail variants come from the art project too (Kiki, 2026-12-11; handoff
 `HANDOFF-tails-rhinophores.md` in the art folder): `moyo_rhinophores.rsi` (48x48), `moyo_tails.rsi` and
 `moyo_tail_ribbon.rsi` (64x32), and thirteen markings in `Markings/moyo.yml` built like the antennae and tail. They are
-open to every species, so they carry no `speciesRestriction`; a species takes them where its marking limits give
-`HeadTop` or `Tail` a point, and on one `HeadTop` point they replace the ears. Each tail's south frame is drawn
+not tied to a species, so they carry no `speciesRestriction`; a species takes them where its marking limits give
+`HeadTop` or `Tail` a point, and on one `HeadTop` point they replace the ears. A species whose limits set
+`onlyWhitelisted` (Avali, Vox, arachnids and six more) is the exception: it takes only markings that name it, so the
+variants are not offered there. Each tail's south frame is drawn
 in its `_BEHIND` states already. The frilled tail is built on the commissioned Equinox tail; the other twelve are
 original, drawn by script for the art project and approved by Kiki, CC-BY-SA-3.0.
 

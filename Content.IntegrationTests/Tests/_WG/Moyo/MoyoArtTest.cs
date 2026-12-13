@@ -66,7 +66,7 @@ public sealed class MoyoArtTest
                 var markings = 0;
                 foreach (var marking in prototypes.EnumeratePrototypes<MarkingPrototype>())
                 {
-                    // The rhinophore and tail variants are open to every species, so they carry no restriction.
+                    // The rhinophore and tail variants are not tied to a species, so they carry no restriction.
                     var moyo = marking.SpeciesRestrictions is { } restrictions
                         ? restrictions.Contains(Species)
                         : marking.ID.StartsWith("WGMoyo");

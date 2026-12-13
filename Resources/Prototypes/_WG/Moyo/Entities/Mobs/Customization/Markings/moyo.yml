@@ -72,8 +72,8 @@
     state: tail_tips_BEHIND
 
 # Rhinophore and tail variants (the Moyo art project, approved by Kiki 2026-12-11), built like the two above. Open
-# to every species whose markingLimits give HeadTop or Tail a point. The rhinophore tips are always the second
-# sprite, so WGMoyoGlow takes the torch colour from any of them.
+# to every species whose markingLimits give HeadTop or Tail a point, unless those limits are onlyWhitelisted. The
+# rhinophore tips are always the second sprite, so WGMoyoGlow takes the torch colour from any of them.
 - type: marking
   id: WGMoyoRhinophoresSlimTubes
   bodyPart: HeadTop

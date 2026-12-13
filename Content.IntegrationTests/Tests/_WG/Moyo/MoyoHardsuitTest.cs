@@ -326,10 +326,16 @@ public sealed class MoyoHardsuitTest : WolfmedGameTest
                         $"{machine} does not sell the abyssal hardsuit.");
                 }
 
-                var price = pricing.GetEstimatedPrice(prototypes.Index<EntityPrototype>(Suit));
+                var suit = prototypes.Index<EntityPrototype>(Suit);
+                var basic = prototypes.Index<EntityPrototype>("ClothingOuterHardsuitBasic");
+                var price = pricing.GetEstimatedPrice(suit);
                 Assert.That(price, Is.GreaterThan(0), "The suit has no price, so the vendor would charge a stand-in.");
-                Assert.That(price, Is.EqualTo(pricing.GetEstimatedPrice(prototypes.Index<EntityPrototype>("ClothingOuterHardsuitBasic"))),
-                    "The suit is not priced like the basic hardsuit.");
+                Assert.That(price, Is.EqualTo(pricing.GetEstimatedPrice(basic)), "The suit is not priced like the basic hardsuit.");
+
+                // A vendor charges the vending price over the price above.
+                var vendPrice = pricing.GetEstimatedVendPrice(suit);
+                Assert.That(vendPrice, Is.GreaterThan(0), "The suit has no vending price.");
+                Assert.That(vendPrice, Is.EqualTo(pricing.GetEstimatedVendPrice(basic)), "A vendor charges more or less for the suit than for the basic hardsuit.");
             });
         });
     }
