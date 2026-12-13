@@ -168,6 +168,7 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
         float Thirst(EntityUid uid) => SEntMan.GetComponent<ThirstComponent>(uid).CurrentThirst;
         float Temperature(EntityUid uid) => SEntMan.GetComponent<TemperatureComponent>(uid).CurrentTemperature;
 
+        float restingBefore = 0f, runningBefore = 0f;
         await server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.GetComponent<WGSealedMembraneComponent>(running).Sealed, Is.False, "The test map's air sealed the membrane.");
@@ -180,76 +181,41 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
 
             var dry = SEntMan.GetComponent<ThirstComponent>(blocked);
             server.System<ThirstSystem>().SetThirst(blocked, dry, dry.ThirstThresholds[ThirstThreshold.Parched] - 10f);
-        });
-
-        // The regulator lifts all three skins on one tick of the second and the air takes the heat back on a tick
-        // set by each body's entity id (WGTickBuckets), so the skin saws by most of a kelvin and a body's mean sits up
-        // to that much above another's for the same heat. Each body is therefore held against its own mean before
-        // running, each mean taken over every tick of whole seconds.
-        var ticks = Pair.SecondsToTicks(1);
-        async Task<(float Resting, float Running, float Blocked)> Seconds(int seconds, bool exert, bool measure)
-        {
-            float rest = 0f, run = 0f, block = 0f;
-            for (var second = 0; second < seconds; second++)
-            {
-                if (exert)
-                {
-                    await server.WaitPost(() =>
-                    {
-                        exertion.Exert((running, SEntMan.GetComponent<WGMoyoExertionComponent>(running)), 1f);
-                        exertion.Exert((blocked, SEntMan.GetComponent<WGMoyoExertionComponent>(blocked)), 1f);
-                    });
-                }
-
-                if (!measure)
-                {
-                    await Pair.RunTicksSync(ticks);
-                    continue;
-                }
-
-                for (var tick = 0; tick < ticks; tick++)
-                {
-                    await Pair.RunTicksSync(1);
-                    await server.WaitPost(() =>
-                    {
-                        rest += Temperature(resting);
-                        run += Temperature(running);
-                        block += Temperature(blocked);
-                    });
-                }
-            }
-
-            var samples = Math.Max(1, seconds * ticks);
-            return (rest / samples, run / samples, block / samples);
-        }
-
-        // Ten seconds to settle from the spawn, three at rest for each body's own mean, then a minute of running.
-        await Seconds(10, exert: false, measure: false);
-        var before = await Seconds(3, exert: false, measure: true);
-        float restingBefore = 0f, runningBefore = 0f;
-        await server.WaitPost(() =>
-        {
             restingBefore = Thirst(resting);
             runningBefore = Thirst(running);
         });
-        await Seconds(57, exert: true, measure: false);
-        var after = await Seconds(3, exert: true, measure: true);
+
+        // Measure the heat added by each exertion before independent thermal regulation runs.
+        float Exert(EntityUid uid)
+        {
+            var before = Temperature(uid);
+            exertion.Exert((uid, SEntMan.GetComponent<WGMoyoExertionComponent>(uid)), 1f);
+            return Temperature(uid) - before;
+        }
+
+        const int seconds = 60;
+        float runningHeat = 0f, blockedHeat = 0f;
+        for (var second = 0; second < seconds; second++)
+        {
+            await server.WaitPost(() =>
+            {
+                runningHeat += Exert(running);
+                blockedHeat += Exert(blocked);
+            });
+            await Pair.RunSeconds(1);
+        }
 
         await server.WaitAssertion(() =>
         {
             var restCost = restingBefore - Thirst(resting);
             var runCost = runningBefore - Thirst(running);
-            var restWarmed = after.Resting - before.Resting;
-            var runWarmed = after.Running - before.Running;
-            var blockWarmed = after.Blocked - before.Blocked;
             Assert.Multiple(() =>
             {
                 Assert.That(runCost - restCost, Is.EqualTo(18f).Within(1f),
                     $"A minute of running cost {runCost} thirst against {restCost} at rest; it should cost 0.3 a second more.");
-                Assert.That(runWarmed, Is.EqualTo(restWarmed).Within(0.5f),
-                    $"The running Moyo warmed {runWarmed} K against {restWarmed} K at rest; the steam should carry the heat off.");
-                Assert.That(blockWarmed, Is.GreaterThan(runWarmed + 1f),
-                    $"The Parched Moyo warmed {blockWarmed} K against {runWarmed} K; with no water to shed it, the heat should stay.");
+                Assert.That(runningHeat, Is.Zero, "A watered Moyo should shed all the heat of running as steam.");
+                Assert.That(blockedHeat, Is.GreaterThan(runningHeat + 1f),
+                    $"Running added {blockedHeat} K to the Parched Moyo and {runningHeat} K to the watered one.");
             });
         });
     }
