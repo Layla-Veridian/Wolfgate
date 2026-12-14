@@ -23,7 +23,7 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
 
 ## Engineering
 - type: entity
@@ -49,7 +49,7 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
 
 - type: entity
   id: LockerWallColorAtmosTech
@@ -74,7 +74,7 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
 
 ## Supply
 - type: entity
@@ -100,7 +100,7 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
 
 - type: entity
   id: LockerWallColorSalvage
@@ -125,7 +125,7 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
 
 ## Medical
 - type: entity
@@ -140,7 +140,7 @@
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
       color: "#fff4e2"
-    - state: door-decal-line-01
+    - state: door-decal-line-01 # WOLFGATE(Resprites): Changed the displayed decal to better fit with the resprited icon.
       map: [ decal1 ]
       color: "#5995ba"
     - state: door-decal-med-01
@@ -151,7 +151,7 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
 
 - type: entity
   id: LockerWallColorChemistry
@@ -165,7 +165,7 @@
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
       color: "#fff4e2"
-    - state: door-decal-line-01
+    - state: door-decal-line-01 # WOLFGATE(Resprites): Changed the displayed decal to better fit with the resprited icon.
       map: [ decal1 ]
       color: "#cc5100"
     - state: door-decal-med-01
@@ -176,7 +176,7 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
 
 ## Service
 - type: entity
@@ -202,9 +202,9 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
 
-- type: entity
+- type: entity  
   id: LockerWallColorHydroponics
   categories: [ HideSpawnMenu ] # debloat spawn menu
   parent: LockerWallColorBase
@@ -217,7 +217,7 @@
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
       color: "#5fa31e"
-    - state: door-decal-line-04
+    - state: door-decal-line-04 # WOLFGATE(Resprites): Changed the displayed decal to better fit with the resprited icon.
       map: [ decal1 ]
       color: "#074dd1"
     - state: door-decal-hydro
@@ -228,7 +228,7 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
 
 ## Generic
 - type: entity
@@ -254,7 +254,7 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
 
 - type: entity
   id: LockerWallColorGenericBlue
@@ -280,7 +280,7 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
 
 - type: entity
   id: LockerWallColorGenericGreen
@@ -306,7 +306,7 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
 
 - type: entity
   id: LockerWallColorGenericBlack
@@ -332,4 +332,4 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
