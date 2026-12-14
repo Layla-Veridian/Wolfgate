@@ -23,4 +23,4 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
-      shader: unshaded
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
