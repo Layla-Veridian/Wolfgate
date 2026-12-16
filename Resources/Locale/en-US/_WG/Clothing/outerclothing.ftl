@@ -6,3 +6,6 @@ ent-WGClothingSuitArmorLabCoat = armored labcoat
 
 ent-WGClothingSuitTacticalMaidApron = mercenary maid apron
     .desc = A durathread apron. There are loops on the back for holding your 'mop'.
+
+ent-WGClothingOuterHardsuitMaid = maid hardsuit
+    .desc = A basic hardsuit with a maid's apron over it.

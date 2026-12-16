@@ -6,3 +6,6 @@ ent-WGClothingHeadPilotCap = pilot's cap
 
 ent-WGClothingHeadTacticalMaidHeadband = mercenary maid headband
     .desc = A highly durable mercenary maid headband.
+
+ent-WGClothingHeadHelmetHardsuitMaid = maid hardsuit helmet
+    .desc = A basic hardsuit helmet with a frilled headband and a lamp.
