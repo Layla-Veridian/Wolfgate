@@ -8,4 +8,4 @@ ent-WGClothingSuitTacticalMaidApron = mercenary maid apron
     .desc = A durathread apron. There are loops on the back for holding your 'mop'.
 
 ent-WGClothingOuterHardsuitMaid = maid hardsuit
-    .desc = A basic hardsuit with a maid's apron over it.
+    .desc = This hardsuit holds tightly to the body, you feel the urge to clean with it on.
