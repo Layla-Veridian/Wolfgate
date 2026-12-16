@@ -122,7 +122,7 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
 
         // Neuroware: a running program shows its faults even on an undamaged chassis.
         var muted = WGSoftwareMuted(local);
-        var neuroware = WGNeurowareIntensity(local, muted);
+        var neuroware = WGNeurowareIntensity(local, hud, muted);
         if (neuroware > 0f && tier < WolfmedSyntheticTier.Moderate)
             tier = WolfmedSyntheticTier.Moderate;
 

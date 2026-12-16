@@ -124,8 +124,9 @@ Redline's speed costs charge and heat, and a chassis panel reboot stops every pr
 
 A use gives a full, half or quarter load, set from the stick's alternative verbs (`doseFraction`), so `loads` runs down
 in parts; a copy still takes a whole one. `MUTE SOFTWARE` on the chassis panel (`WGChassisComponent.MuteSoftware`)
-leaves programs, their reboot advice, the habit line and false faults out of the owner's readout. An overdose, the crash
-after a program and all damage still show.
+leaves programs, their reboot advice, the habit line and false faults out of the owner's readout. An overdose and its
+advice, the crash after a program and all damage still show. Drinks overdose on how drunk the body is, all of them
+together, and the client shows whatever the server still lists.
 
 Drinks and smokes are programs too. `WGAlcohol` (family `Alcohol`) is fed only by sticks: `drunkPerLevel` holds a host's
 `Drunk` timer through `WGAlcoholSystem`, at what the same units of ethanol would hold an organic body, and every alcohol

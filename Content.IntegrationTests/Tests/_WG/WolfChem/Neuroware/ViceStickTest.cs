@@ -12,6 +12,7 @@ using Content.Shared._WG.Biotype;
 using Content.Shared._WG.WolfChem.Narcotics;
 using Content.Shared._WG.WolfChem.Neuroware;
 using Content.Shared._WG.Wolfmed.Hud;
+using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Drunk;
 using Content.Shared.EntityTable;
@@ -20,6 +21,7 @@ using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.StatusEffect;
 using Content.Shared.Tag;
+using Content.Shared.Traits.Assorted;
 using Content.Shared.VendingMachines;
 using Content.Shared.Verbs;
 using Robust.Shared.GameObjects;
@@ -364,6 +366,94 @@ public sealed class ViceStickTest
 
             Assert.That(panel.SetMuteSoftware(ipc, false, ipc), Is.True);
             Assert.That(Lines(), Does.Contain("wg-neuroware-smoke-fault-1"));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The readout goes by how drunk a host is, not by any one drink, and an overdose shows through a mute.</summary>
+    [TestCase(new[] { "WGAlcohol", "WGAlcoholVintage" }, 7f, false)]
+    [TestCase(new[] { "WGAlcohol" }, 4f, true)]
+    public async Task BlindDrunkShowsTest(string[] drinks, float level, bool lightweight)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var intox = server.System<WGIntoxicationSystem>();
+            var readout = server.System<WolfmedSyntheticHudSystem>();
+            var ipc = entMan.SpawnEntity("MobIPC", map.GridCoords);
+            var hud = entMan.EnsureComponent<WolfmedSyntheticHudComponent>(ipc);
+            if (lightweight)
+                entMan.EnsureComponent<LightweightDrunkComponent>(ipc);
+
+            foreach (var drink in drinks)
+                intox.AddLevel(ipc, drink, level);
+            server.System<WGNeurowareSystem>().Tick(1f);
+            Assert.That(server.System<WGAlcoholSystem>().DrunkPhase(ipc), Is.EqualTo(WGDrugPhase.Overdose));
+
+            var lines = drinks.Select(d => server.ProtoMan.Index<WGDrugProfilePrototype>(d).Neuroware!.Faults[0].Id).ToList();
+            readout.Refresh((ipc, hud));
+            Assert.That(hud.Faults.Where(f => lines.Contains(f.Line)).Select(f => f.Severity),
+                Is.EqualTo(lines.Select(_ => WolfmedSyntheticSeverity.Crit)), "blind drunk reads as an overdose.");
+
+            server.System<WGChassisPanelSystem>().SetMuteSoftware(ipc, true, ipc);
+            Assert.That(hud.Faults.Select(f => f.Line), Is.SupersetOf(lines), "and shows through a mute.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A glass of several drinks reads in by all the alcohol in it, at the grade they average.</summary>
+    [Test]
+    public async Task ReadMixedGlassTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var neuro = server.System<WGNeurowareSystem>();
+            var solutions = server.System<SharedSolutionContainerSystem>();
+
+            Entity<SolutionComponent> Glass(params (string Reagent, float Units)[] drinks)
+            {
+                var glass = entMan.SpawnEntity("Beaker", map.GridCoords);
+                Assert.That(solutions.TryGetSolution(glass, "beaker", out var soln, out _), Is.True);
+                foreach (var (reagent, units) in drinks)
+                    solutions.TryAddReagent(soln!.Value, reagent, FixedPoint2.New(units));
+                return soln!.Value;
+            }
+
+            // Neither holds a whole level alone: 0.6 each.
+            var small = Glass(("Beer", 5f), ("Wine", 5f), ("Water", 5f));
+            var stick = Stick(entMan, "WGNeurowareStick", map.GridCoords);
+            Assert.That(neuro.Encode(stick, entMan.GetComponent<TransformComponent>(small).ParentUid, null), Is.True);
+            Assert.Multiple(() =>
+            {
+                Assert.That(stick.Comp.Loads, Is.EqualTo(1));
+                Assert.That(stick.Comp.Amount, Is.EqualTo(1.2f).Within(0.01f));
+                Assert.That(small.Comp.Solution.Volume.Float(), Is.EqualTo(5f).Within(0.03f), "only the water is left.");
+            });
+
+            // 20 u of ethanol and 20 u of vodka are 28 levels, four over what a stick holds, taken from both alike.
+            var strong = Glass(("Ethanol", 20f), ("Vodka", 20f));
+            strong.Comp.Solution.SetPurity("Vodka", 0.5f);
+            var full = Stick(entMan, "WGNeurowareStick", map.GridCoords);
+            Assert.That(neuro.Encode(full, entMan.GetComponent<TransformComponent>(strong).ParentUid, null), Is.True);
+            Assert.Multiple(() =>
+            {
+                Assert.That(full.Comp.Loads, Is.EqualTo(3));
+                Assert.That(full.Comp.Amount, Is.EqualTo(8f).Within(0.01f));
+                Assert.That(full.Comp.Integrity, Is.EqualTo((20f + 8f * 0.5f) / 28f).Within(0.001f), "the grade is the mix's.");
+                Assert.That(strong.Comp.Solution.GetTotalPrototypeQuantity("Ethanol").Float(), Is.EqualTo(20f * 4f / 28f).Within(0.03f));
+                Assert.That(strong.Comp.Solution.GetTotalPrototypeQuantity("Vodka").Float(), Is.EqualTo(20f * 4f / 28f).Within(0.03f));
+            });
         });
 
         await pair.CleanReturnAsync();

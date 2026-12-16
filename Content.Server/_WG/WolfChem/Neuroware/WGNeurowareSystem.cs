@@ -30,6 +30,7 @@ using Content.Shared.StatusEffect;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Server._WG.WolfChem.Neuroware;
 
@@ -323,7 +324,7 @@ public sealed partial class WGNeurowareSystem : EntitySystem
     public bool TryStartEncode(Entity<WGNeurowareStickComponent> blank, EntityUid user, EntityUid source)
     {
         if (blank.Comp.Profile != null
-            || !TryFindDrug(source, out _, out _, out var profile, out _, out var level)
+            || !TryFindDrug(source, out var profile, out _, out var level)
             || _openable.IsClosed(source, user))
             return false;
 
@@ -360,12 +361,13 @@ public sealed partial class WGNeurowareSystem : EntitySystem
 
     /// <summary>
     /// Reads a drug out of whatever holds it onto a blank stick, using the drug up. The stick's integrity is the
-    /// drug's grade, and it takes up to <see cref="EncodeLoads"/> loads, none larger than the twin's full load.
+    /// drug's grade, and it takes up to <see cref="EncodeLoads"/> loads, none larger than the twin's full load. A mix
+    /// of reagents that read as one drug counts together, at the grade it averages, and is used up evenly.
     /// </summary>
     public bool Encode(Entity<WGNeurowareStickComponent> blank, EntityUid source, EntityUid? user)
     {
         if (blank.Comp.Profile != null
-            || !TryFindDrug(source, out var soln, out var reagent, out var profile, out var perUnit, out var level)
+            || !TryFindDrug(source, out var profile, out var parts, out var level)
             || level < EncodeMinimum
             || !_proto.TryIndex(profile, out var proto)
             || !MayHold(blank.Comp, proto)
@@ -374,10 +376,14 @@ public sealed partial class WGNeurowareSystem : EntitySystem
 
         var taken = Math.Min(level, twin.Amount * EncodeLoads);
         var loads = Math.Clamp((int) MathF.Ceiling(taken / twin.Amount), 1, EncodeLoads);
-        var solution = soln.Comp.Solution;
+        var grade = 0f;
+        foreach (var part in parts)
+        {
+            grade += part.Solution.Comp.Solution.GetPurity(part.Reagent.Prototype) * part.Level / level;
+        }
 
         blank.Comp.Profile = profile;
-        blank.Comp.Integrity = Math.Clamp(solution.GetPurity(reagent.Prototype), 0f, 1f);
+        blank.Comp.Integrity = Math.Clamp(grade, 0f, 1f);
         blank.Comp.Amount = taken / loads;
         blank.Comp.Loads = loads;
         _appearance.SetData(blank, WGNeurowareStickVisuals.Copied, true);
@@ -389,9 +395,15 @@ public sealed partial class WGNeurowareSystem : EntitySystem
                 ("program", Loc.GetString(twin.Program))), blank, user.Value);
         }
 
-        _solutions.RemoveReagent(soln, reagent, FixedPoint2.New(taken / perUnit));
+        var emptied = true;
+        foreach (var part in parts)
+        {
+            _solutions.RemoveReagent(part.Solution, part.Reagent, FixedPoint2.New(part.Level * (taken / level) / part.PerUnit));
+            emptied &= part.Solution.Comp.Solution.Volume <= FixedPoint2.Zero;
+        }
+
         // A solid is used up with its drug; a vessel, a pipe or a vape is left empty.
-        if (solution.Volume <= FixedPoint2.Zero
+        if (emptied
             && HasComp<FoodComponent>(source)
             && !HasComp<SmokingPipeComponent>(source)
             && !HasComp<VapeComponent>(source))
@@ -400,44 +412,52 @@ public sealed partial class WGNeurowareSystem : EntitySystem
         return true;
     }
 
-    /// <summary>
-    /// Finds the drug with a neuroware twin that a thing holds the most of, by the level it would give in the blood
-    /// before its grade.
-    /// </summary>
-    private bool TryFindDrug(EntityUid source, out Entity<SolutionComponent> soln, out ReagentId reagent,
-        out ProtoId<WGDrugProfilePrototype> profile, out float perUnit, out float level)
-    {
-        soln = default;
-        reagent = default;
-        profile = default;
-        perUnit = 0f;
-        level = 0f;
-        var found = false;
+    /// <summary>One reagent in a source that reads as a drug, and the level all of it gives.</summary>
+    private readonly record struct DrugPart(Entity<SolutionComponent> Solution, ReagentId Reagent, float PerUnit, float Level);
 
+    /// <summary>
+    /// Finds the drug with a neuroware twin that a thing holds the most of, by the level all its reagents would give in
+    /// the blood together before their grade.
+    /// </summary>
+    private bool TryFindDrug(EntityUid source, out ProtoId<WGDrugProfilePrototype> profile, out List<DrugPart> parts,
+        out float level)
+    {
+        profile = default;
+        parts = new List<DrugPart>();
+        level = 0f;
+
+        var drugs = new Dictionary<ProtoId<WGDrugProfilePrototype>, List<DrugPart>>();
         foreach (var (_, candidate) in _solutions.EnumerateSolutions(source))
         {
             foreach (var (id, quantity) in candidate.Comp.Solution.Contents)
             {
                 foreach (var (dosed, each) in Readable(id.Prototype))
                 {
-                    var gives = quantity.Float() * each;
-                    if (each <= 0f
-                        || found && gives <= level
-                        || !_proto.TryIndex(dosed, out var proto)
-                        || proto.Neuroware == null)
+                    if (each <= 0f || !_proto.TryIndex(dosed, out var proto) || proto.Neuroware == null)
                         continue;
 
-                    found = true;
-                    soln = candidate;
-                    reagent = id;
-                    profile = dosed;
-                    perUnit = each;
-                    level = gives;
+                    drugs.GetOrNew(dosed).Add(new DrugPart(candidate, id, each, quantity.Float() * each));
                 }
             }
         }
 
-        return found;
+        foreach (var (drug, found) in drugs)
+        {
+            var total = 0f;
+            foreach (var part in found)
+            {
+                total += part.Level;
+            }
+
+            if (total <= level)
+                continue;
+
+            profile = drug;
+            parts = found;
+            level = total;
+        }
+
+        return level > 0f;
     }
 
     /// <summary>Runs every program for <paramref name="seconds"/>.</summary>
@@ -562,7 +582,9 @@ public sealed partial class WGNeurowareSystem : EntitySystem
                 if (tier < 0)
                     continue;
 
-                var overdose = proto.PhaseOf(tier) == WGDrugPhase.Overdose;
+                // Drinks count together and a lightweight's count for more, so a drink goes by how drunk the host is.
+                var overdose = proto.PhaseOf(tier) == WGDrugPhase.Overdose
+                    || proto.DrunkPerLevel > 0f && _alcohol.DrunkPhase(ent) == WGDrugPhase.Overdose;
                 if (muted && !overdose)
                     continue;
 
