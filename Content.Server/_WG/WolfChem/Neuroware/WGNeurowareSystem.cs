@@ -9,6 +9,7 @@ using Content.Server.PowerCell;
 using Content.Server.Stunnable;
 using Content.Server.Temperature.Systems;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.Synthetics;
 using Content.Shared._WG.WolfChem.Narcotics;
 using Content.Shared._WG.WolfChem.Neuroware;
 using Content.Shared._WG.Wolfmed.Hud;
@@ -22,6 +23,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Popups;
 using Content.Shared.Power.Components;
 using Content.Shared.StatusEffect;
@@ -36,13 +38,14 @@ namespace Content.Server._WG.WolfChem.Neuroware;
 /// stick's integrity, damaged builds glitch, and the synthetic HUD shows what is running. A blank takes a copy of
 /// another stick or reads a drug in.
 /// </summary>
-public sealed class WGNeurowareSystem : EntitySystem
+public sealed partial class WGNeurowareSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private BatterySystem _battery = default!;
     [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private OpenableSystem _openable = default!;
     [Dependency] private WGNarcoticGoodsSystem _goods = default!;
     [Dependency] private PowerCellSystem _powerCell = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -53,6 +56,7 @@ public sealed class WGNeurowareSystem : EntitySystem
     [Dependency] private StunSystem _stun = default!;
     [Dependency] private SynthBatterySystem _synthBattery = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
+    [Dependency] private WGAlcoholSystem _alcohol = default!;
     [Dependency] private WGIntoxicationSystem _intox = default!;
 
     /// <summary>Integrity kept by a copy.</summary>
@@ -96,6 +100,8 @@ public sealed class WGNeurowareSystem : EntitySystem
         SubscribeLocalEvent<WGNeurowareStickComponent, WGNeurowareEncodeDoAfterEvent>(OnEncodeDoAfter);
         SubscribeLocalEvent<WolfmedSyntheticHudComponent, WolfmedSyntheticHudCollectEvent>(OnCollectFaults);
         SubscribeLocalEvent<BodyComponent, WGChassisRebootedEvent>(OnRebooted);
+        InitializeDose();
+        InitializeEncode();
     }
 
     public override void Update(float frameTime)
@@ -124,6 +130,7 @@ public sealed class WGNeurowareSystem : EntitySystem
             ("program", Loc.GetString(proto.Neuroware.Program)),
             ("integrity", (int) MathF.Round(ent.Comp.Integrity * 100f)),
             ("loads", ent.Comp.Loads)));
+        args.PushMarkup(Loc.GetString("wg-neuroware-stick-dose", ("percent", Percent(ent.Comp.DoseFraction))));
     }
 
     private void OnAfterInteract(Entity<WGNeurowareStickComponent> ent, ref AfterInteractEvent args)
@@ -217,7 +224,7 @@ public sealed class WGNeurowareSystem : EntitySystem
         args.Handled = Load(ent, args.User, target);
     }
 
-    /// <summary>Starts a stick's program on a host, using one load.</summary>
+    /// <summary>Starts a stick's program on a host, using the share of a load it is set to, or what is left of one.</summary>
     public bool Load(Entity<WGNeurowareStickComponent> stick, EntityUid user, EntityUid target)
     {
         if (!CanLoad(stick, user, target)
@@ -226,12 +233,13 @@ public sealed class WGNeurowareSystem : EntitySystem
             || proto.Neuroware is not { } twin)
             return false;
 
-        stick.Comp.Loads--;
+        var dose = Math.Min(stick.Comp.DoseFraction, stick.Comp.Loads);
+        stick.Comp.Loads -= dose;
         var running = EnsureComp<WGNeurowareComponent>(target);
         running.Programs.Add(new WGNeurowareProgram
         {
             Profile = profile,
-            Remaining = stick.Comp.Amount ?? twin.Amount,
+            Remaining = (stick.Comp.Amount ?? twin.Amount) * dose,
             Rate = stick.Comp.Rate,
             Integrity = stick.Comp.Integrity,
         });
@@ -239,7 +247,27 @@ public sealed class WGNeurowareSystem : EntitySystem
         if (twin.Banner is { } banner)
             _popup.PopupEntity(Loc.GetString(banner), target, target, PopupType.Medium);
 
+        if (stick.Comp.Rewritable && stick.Comp.Loads <= 0f)
+            Wipe(stick, user);
+
         return true;
+    }
+
+    /// <summary>Returns a stick to blank, so it can be written again.</summary>
+    private void Wipe(Entity<WGNeurowareStickComponent> stick, EntityUid user)
+    {
+        stick.Comp.Profile = null;
+        stick.Comp.Amount = null;
+        stick.Comp.Integrity = 1f;
+        stick.Comp.Loads = 0f;
+        _appearance.SetData(stick, WGNeurowareStickVisuals.Copied, false);
+        _popup.PopupEntity(Loc.GetString("wg-neuroware-stick-wiped"), stick, user);
+    }
+
+    /// <summary>Whether a blank may hold a program: a rewritable stick takes only legal ones.</summary>
+    private static bool MayHold(WGNeurowareStickComponent blank, WGDrugProfilePrototype program)
+    {
+        return !blank.Rewritable || program.Legal;
     }
 
     /// <summary>
@@ -255,10 +283,15 @@ public sealed class WGNeurowareSystem : EntitySystem
             return false;
         }
 
-        if (source.Comp.Loads <= 0)
+        var refusal = source.Comp.Rewritable ? "wg-neuroware-copy-locked"
+            : source.Comp.Loads <= 0f ? "wg-neuroware-stick-spent"
+            : source.Comp.Loads < 1f ? "wg-neuroware-copy-short"
+            : !_proto.TryIndex(source.Comp.Profile, out var program) || !MayHold(blank.Comp, program) ? "wg-neuroware-legal-only"
+            : null;
+        if (refusal != null)
         {
             if (user != null)
-                _popup.PopupEntity(Loc.GetString("wg-neuroware-stick-spent"), source, user.Value);
+                _popup.PopupEntity(Loc.GetString(refusal), source, user.Value);
             return false;
         }
 
@@ -289,8 +322,16 @@ public sealed class WGNeurowareSystem : EntitySystem
     /// <summary>Starts a blank reading in the drug a thing holds. False when it holds none with a twin.</summary>
     public bool TryStartEncode(Entity<WGNeurowareStickComponent> blank, EntityUid user, EntityUid source)
     {
-        if (blank.Comp.Profile != null || !TryFindDrug(source, out _, out _, out _, out _, out var level))
+        if (blank.Comp.Profile != null
+            || !TryFindDrug(source, out _, out _, out var profile, out _, out var level)
+            || _openable.IsClosed(source, user))
             return false;
+
+        if (!_proto.TryIndex(profile, out var program) || !MayHold(blank.Comp, program))
+        {
+            _popup.PopupEntity(Loc.GetString("wg-neuroware-legal-only"), blank, user);
+            return false;
+        }
 
         if (level < EncodeMinimum)
         {
@@ -327,6 +368,7 @@ public sealed class WGNeurowareSystem : EntitySystem
             || !TryFindDrug(source, out var soln, out var reagent, out var profile, out var perUnit, out var level)
             || level < EncodeMinimum
             || !_proto.TryIndex(profile, out var proto)
+            || !MayHold(blank.Comp, proto)
             || proto.Neuroware is not { } twin)
             return false;
 
@@ -348,8 +390,11 @@ public sealed class WGNeurowareSystem : EntitySystem
         }
 
         _solutions.RemoveReagent(soln, reagent, FixedPoint2.New(taken / perUnit));
-        // A solid is used up with its drug; a vessel is left empty.
-        if (solution.Volume <= FixedPoint2.Zero && HasComp<FoodComponent>(source))
+        // A solid is used up with its drug; a vessel, a pipe or a vape is left empty.
+        if (solution.Volume <= FixedPoint2.Zero
+            && HasComp<FoodComponent>(source)
+            && !HasComp<SmokingPipeComponent>(source)
+            && !HasComp<VapeComponent>(source))
             QueueDel(source);
 
         return true;
@@ -373,7 +418,7 @@ public sealed class WGNeurowareSystem : EntitySystem
         {
             foreach (var (id, quantity) in candidate.Comp.Solution.Contents)
             {
-                foreach (var (dosed, each) in _intox.Doses(id.Prototype))
+                foreach (var (dosed, each) in Readable(id.Prototype))
                 {
                     var gives = quantity.Float() * each;
                     if (each <= 0f
@@ -426,9 +471,28 @@ public sealed class WGNeurowareSystem : EntitySystem
         var hosts = EntityQueryEnumerator<WGIntoxicationComponent>();
         while (hosts.MoveNext(out var uid, out var intox))
         {
-            if (Overdriving(intox) && _intox.IsNeurowareHost(uid))
+            var overdriving = Overdriving(intox);
+            var drunk = DrunkSeconds(intox);
+            if (!overdriving && drunk <= 0f || !_intox.IsNeurowareHost(uid))
+                continue;
+
+            if (overdriving)
                 Overdrive(uid, seconds);
+            _alcohol.HoldDrunkenness(uid, drunk, true);
         }
+    }
+
+    /// <summary>Seconds of drunkenness every drink program running on a body holds it at, together.</summary>
+    private float DrunkSeconds(WGIntoxicationComponent intox)
+    {
+        var seconds = 0f;
+        foreach (var (profile, level) in intox.Levels)
+        {
+            if (_proto.TryIndex(profile, out var proto))
+                seconds += level * proto.DrunkPerLevel;
+        }
+
+        return seconds;
     }
 
     private void Glitch(Entity<WGNeurowareComponent> ent)
@@ -485,6 +549,8 @@ public sealed class WGNeurowareSystem : EntitySystem
         if (!_intox.IsNeurowareHost(ent))
             return;
 
+        // Muted from the panel, the readout keeps only what can hurt: an overdose, and the crash after a program.
+        var muted = TryComp<WGChassisComponent>(ent, out var chassis) && chassis.MuteSoftware;
         if (TryComp<WGIntoxicationComponent>(ent, out var intox))
         {
             foreach (var (profile, level) in intox.Levels)
@@ -496,7 +562,11 @@ public sealed class WGNeurowareSystem : EntitySystem
                 if (tier < 0)
                     continue;
 
-                var severity = tier == proto.Tiers.Count - 1 ? WolfmedSyntheticSeverity.Crit : WolfmedSyntheticSeverity.Warn;
+                var overdose = proto.PhaseOf(tier) == WGDrugPhase.Overdose;
+                if (muted && !overdose)
+                    continue;
+
+                var severity = overdose ? WolfmedSyntheticSeverity.Crit : WolfmedSyntheticSeverity.Warn;
                 foreach (var fault in proto.Neuroware.Faults)
                 {
                     Add(args.Faults, fault, severity);
@@ -505,10 +575,13 @@ public sealed class WGNeurowareSystem : EntitySystem
 
             foreach (var _ in _intox.ActiveCrashes(intox))
             {
-                Add(args.Faults, CrashLine, WolfmedSyntheticSeverity.Info);
+                Add(args.Faults, CrashLine, WolfmedSyntheticSeverity.Info, !muted);
                 break;
             }
         }
+
+        if (muted)
+            return;
 
         if (TryComp<WGDependenceComponent>(ent, out var dep))
         {
@@ -526,7 +599,8 @@ public sealed class WGNeurowareSystem : EntitySystem
             Add(args.Faults, falseFault, WolfmedSyntheticSeverity.Crit);
     }
 
-    private static void Add(List<WolfmedSyntheticFault> faults, string line, WolfmedSyntheticSeverity severity)
+    private static void Add(List<WolfmedSyntheticFault> faults, string line, WolfmedSyntheticSeverity severity,
+        bool advise = true)
     {
         foreach (var existing in faults)
         {
@@ -534,12 +608,14 @@ public sealed class WGNeurowareSystem : EntitySystem
                 return;
         }
 
-        faults.Add(new WolfmedSyntheticFault(TargetBodyPart.Head, line, severity, AdviceLine));
+        faults.Add(new WolfmedSyntheticFault(TargetBodyPart.Head, line, severity, advise ? AdviceLine : string.Empty));
     }
 
     private void OnRebooted(Entity<BodyComponent> ent, ref WGChassisRebootedEvent args)
     {
         RemCompDeferred<WGNeurowareComponent>(ent);
         _intox.ClearLevels(ent);
+        if (_intox.IsNeurowareHost(ent))
+            _alcohol.Sober(ent);
     }
 }

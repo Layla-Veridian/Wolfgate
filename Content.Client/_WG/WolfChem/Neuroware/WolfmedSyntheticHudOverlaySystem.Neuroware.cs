@@ -1,3 +1,4 @@
+using Content.Shared._WG.Synthetics;
 using Content.Shared._WG.WolfChem.Narcotics;
 using Robust.Shared.Prototypes;
 
@@ -10,8 +11,17 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem
     /// <summary>Intensity at which a program tears the screen like heavy damage does.</summary>
     private const float WGNeurowareGlitchAt = 0.6f;
 
-    /// <summary>How hard running neuroware drives the readout, 0-1: the strongest active tier, or half a crash.</summary>
-    private float WGNeurowareIntensity(EntityUid local)
+    /// <summary>True when the owner has muted software faults from the chassis panel.</summary>
+    private bool WGSoftwareMuted(EntityUid local)
+    {
+        return TryComp<WGChassisComponent>(local, out var chassis) && chassis.MuteSoftware;
+    }
+
+    /// <summary>
+    /// How hard running neuroware drives the readout, 0-1: the strongest active tier, or half a crash. Muted, only an
+    /// overdose and a crash count, which the server still lists.
+    /// </summary>
+    private float WGNeurowareIntensity(EntityUid local, bool muted)
     {
         if (!TryComp<WGIntoxicationComponent>(local, out var intox))
             return 0f;
@@ -23,7 +33,7 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem
                 continue;
 
             var tier = proto.TierAt(level);
-            if (tier >= 0)
+            if (tier >= 0 && (!muted || proto.PhaseOf(tier) == WGDrugPhase.Overdose))
                 intensity = MathF.Max(intensity, MathF.Max(proto.Tiers[tier].Overlay, 0.25f));
         }
 
