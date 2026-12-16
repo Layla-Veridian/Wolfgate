@@ -17,13 +17,6 @@ medical officer's hardsuit's.
 
 - [`Content.IntegrationTests/Tests/_WG/Clothing/MaidHardsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/MaidHardsuitTest.cs)
 
-### Prototypes
-
-- [`Resources/Prototypes/_WG/Clothing/Entities/Head.yml`](../../../Resources/Prototypes/_WG/Clothing/Entities/Head.yml)
-- [`Resources/Prototypes/_WG/Clothing/Entities/OuterClothing.yml`](../../../Resources/Prototypes/_WG/Clothing/Entities/OuterClothing.yml)
-- [`Resources/Prototypes/_WG/Clothing/Entities/Uniforms.yml`](../../../Resources/Prototypes/_WG/Clothing/Entities/Uniforms.yml)
-- [`Resources/Prototypes/_WG/Clothing/loadouts.yml`](../../../Resources/Prototypes/_WG/Clothing/loadouts.yml)
-
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/Clothing/head.ftl`](../../../Resources/Locale/en-US/_WG/Clothing/head.ftl)
@@ -33,11 +26,13 @@ medical officer's hardsuit's.
 ### Textures
 
 - [`Resources/Textures/_WG/Clothing/Head/conductor_cap.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/conductor_cap.rsi/)
+- [`Resources/Textures/_WG/Clothing/Head/Hardsuits/m91u.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/Hardsuits/m91u.rsi/)
 - [`Resources/Textures/_WG/Clothing/Head/maid_hardsuit.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/maid_hardsuit.rsi/)
 - [`Resources/Textures/_WG/Clothing/Head/peakedcap.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/peakedcap.rsi/)
 - [`Resources/Textures/_WG/Clothing/Head/tacticalmaid.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/tacticalmaid.rsi/)
 - [`Resources/Textures/_WG/Clothing/OuterClothing/armoredlabcoat.rsi/`](../../../Resources/Textures/_WG/Clothing/OuterClothing/armoredlabcoat.rsi/)
 - [`Resources/Textures/_WG/Clothing/OuterClothing/customarmorvest.rsi/`](../../../Resources/Textures/_WG/Clothing/OuterClothing/customarmorvest.rsi/)
+- [`Resources/Textures/_WG/Clothing/OuterClothing/Hardsuits/m91u.rsi/`](../../../Resources/Textures/_WG/Clothing/OuterClothing/Hardsuits/m91u.rsi/)
 - [`Resources/Textures/_WG/Clothing/OuterClothing/maid_hardsuit.rsi/`](../../../Resources/Textures/_WG/Clothing/OuterClothing/maid_hardsuit.rsi/)
 - [`Resources/Textures/_WG/Clothing/OuterClothing/tacticalmaid.rsi/`](../../../Resources/Textures/_WG/Clothing/OuterClothing/tacticalmaid.rsi/)
 - [`Resources/Textures/_WG/Clothing/Uniforms/tacticalmaid.rsi/`](../../../Resources/Textures/_WG/Clothing/Uniforms/tacticalmaid.rsi/)
