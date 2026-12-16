@@ -1,8 +1,12 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Disposal.Unit;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Disposal.Components;
+using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
+using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -83,6 +87,21 @@ public sealed class AsfDiskChuteTest
                 Assert.That(disposals.CanInsert(chute, unit, other), Is.False, $"The disk chute takes {id}.");
                 entities.DeleteEntity(other);
             }
+
+            // Dumping takes the disks and leaves the rest in the bag.
+            var storage = entities.System<SharedStorageSystem>();
+            var bag = entities.SpawnEntity("TrashBag", at);
+            var trash = entities.SpawnEntity("PaperScrap", at);
+            var dumped = entities.SpawnEntity("ResearchDisk", at);
+            Assert.That(storage.Insert(bag, trash, out _, playSound: false), Is.True);
+
+            var user = entities.SpawnEntity("MobHuman", at);
+            var dump = new DumpEvent(new Queue<EntityUid>([trash, dumped]), user, false, false);
+            entities.EventBus.RaiseLocalEvent(chute, ref dump);
+            Assert.That(unit.Container.Contains(dumped), Is.True, "Dumping a bag doesn't put a disk in the chute.");
+            Assert.That(unit.Container.Contains(trash), Is.False, "Dumping a bag puts trash in the disk chute.");
+            Assert.That(entities.GetComponent<StorageComponent>(bag).Container.Contains(trash), Is.True, "The trash left the bag.");
+            entities.DeleteEntity(user);
 
             disks = Disks.Select(id => entities.SpawnEntity(id, at)).ToArray();
             foreach (var disk in disks)

@@ -301,6 +301,7 @@ The wardrobe sprites and the seven hulls come from
 - [`Content.Server/_NF/BountyContracts/BountyContractSystem.Ui.cs`](../../../Content.Server/_NF/BountyContracts/BountyContractSystem.Ui.cs)
   - whose crew can't be picked as a contract's target
   - ASF crew have a record at their station and on ships they buy, but aren't listed as targets
+- [`Content.Shared/Disposal/Unit/SharedDisposalUnitSystem.cs`](../../Disposal/Unit/SharedDisposalUnitSystem.cs): a dumped bag keeps what the unit doesn't take
 - [`Resources/Prototypes/_Mono/Entities/Objects/Misc/loot.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Misc/loot.yml): ASF crystal bounties
 - [`Resources/Prototypes/_Mono/Guidebook/factions.yml`](../../../Resources/Prototypes/_Mono/Guidebook/factions.yml)
 - [`Resources/Prototypes/_Mono/Guidebook/shipyard.yml`](../../../Resources/Prototypes/_Mono/Guidebook/shipyard.yml)
