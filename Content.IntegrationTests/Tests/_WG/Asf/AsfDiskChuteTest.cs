@@ -88,20 +88,24 @@ public sealed class AsfDiskChuteTest
                 entities.DeleteEntity(other);
             }
 
-            // Dumping takes the disks and leaves the rest in the bag.
+            // Dumping takes the disks and leaves the rest in the box. The construction box holds both.
             var storage = entities.System<SharedStorageSystem>();
-            var bag = entities.SpawnEntity("TrashBag", at);
-            var trash = entities.SpawnEntity("PaperScrap", at);
+            var box = entities.SpawnEntity("NFMagnetBoxConstruction", at);
+            var steel = entities.SpawnEntity("SheetSteel1", at);
             var dumped = entities.SpawnEntity("ResearchDisk", at);
-            Assert.That(storage.Insert(bag, trash, out _, playSound: false), Is.True);
+            Assert.That(storage.Insert(box, steel, out _, playSound: false), Is.True);
+            Assert.That(storage.Insert(box, dumped, out _, playSound: false), Is.True);
 
             var user = entities.SpawnEntity("MobHuman", at);
-            var dump = new DumpEvent(new Queue<EntityUid>([trash, dumped]), user, false, false);
+            var contents = entities.GetComponent<StorageComponent>(box).Container;
+            Assert.That(contents.ContainedEntities, Is.EquivalentTo(new[] { steel, dumped }));
+            var dump = new DumpEvent(new Queue<EntityUid>(contents.ContainedEntities), user, false, false);
             entities.EventBus.RaiseLocalEvent(chute, ref dump);
-            Assert.That(unit.Container.Contains(dumped), Is.True, "Dumping a bag doesn't put a disk in the chute.");
-            Assert.That(unit.Container.Contains(trash), Is.False, "Dumping a bag puts trash in the disk chute.");
-            Assert.That(entities.GetComponent<StorageComponent>(bag).Container.Contains(trash), Is.True, "The trash left the bag.");
+            Assert.That(unit.Container.Contains(dumped), Is.True, "Dumping a box doesn't put its disk in the chute.");
+            Assert.That(unit.Container.Contains(steel), Is.False, "Dumping a box puts steel in the disk chute.");
+            Assert.That(contents.ContainedEntities, Is.EquivalentTo(new[] { steel }), "The box should keep the steel and nothing else.");
             entities.DeleteEntity(user);
+            entities.DeleteEntity(box);
 
             disks = Disks.Select(id => entities.SpawnEntity(id, at)).ToArray();
             foreach (var disk in disks)
