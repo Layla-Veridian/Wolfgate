@@ -279,6 +279,10 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.FocusEmote);
             AddButton(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenSubtle); // WOLFGATE(Subtle): opens a new Subtle composer
             AddButton(Content.Shared._WG.Psionics.Wheel.WGPsionicWheelKeys.WGOpenPsionicWheel); // WOLFGATE(Psionics): opens the psionic wheel
+            AddButton(Content.Shared._WG.Psionics.Wheel.WGPsionicWheelKeys.WGEsperOne); // WOLFGATE(Psionics): opens the psionic wheel
+            AddButton(Content.Shared._WG.Psionics.Wheel.WGPsionicWheelKeys.WGEsperTwo); // WOLFGATE(Psionics): opens the psionic wheel
+            AddButton(Content.Shared._WG.Psionics.Wheel.WGPsionicWheelKeys.WGEsperThree); // WOLFGATE(Psionics): opens the psionic wheel
+            AddButton(Content.Shared._WG.Psionics.Wheel.WGPsionicWheelKeys.WGEsperFour); // WOLFGATE(Psionics): opens the psionic wheel
             AddButton(Content.Shared._WG.ChatTabs.WGChatTabsKeys.WGToggleChatCollapse); // WOLFGATE(ChatTabs): collapses the chat window
             AddButton(ContentKeyFunctions.FocusWhisperChat);
             AddButton(ContentKeyFunctions.FocusRadio);

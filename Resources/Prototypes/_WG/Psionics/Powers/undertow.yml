@@ -22,6 +22,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 0.5
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -56,6 +57,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 0.5
     itemIconStyle: NoItem
     checkCanInteract: false

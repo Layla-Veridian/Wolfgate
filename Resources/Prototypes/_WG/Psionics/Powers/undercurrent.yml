@@ -4,6 +4,7 @@
 
 - type: wgPsionicPower
   id: WGPsionicReach
+  context: Person
   name: wg-psionics-power-reach
   description: wg-psionics-power-reach-desc
   page: Undercurrent
@@ -23,6 +24,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    autoPopulate: false
     useDelay: 2
     range: 10
     checkCanAccess: false
@@ -58,6 +60,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 1
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -69,6 +72,7 @@
 
 - type: wgPsionicPower
   id: WGPsionicFeeling
+  context: Person
   name: wg-psionics-power-feeling
   description: wg-psionics-power-feeling-desc
   page: Undercurrent
@@ -87,6 +91,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 1
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -98,6 +103,7 @@
 
 - type: wgPsionicPower
   id: WGPsionicThread
+  context: Person
   name: wg-psionics-power-thread
   description: wg-psionics-power-thread-desc
   page: Undercurrent
@@ -116,6 +122,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 1
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -127,6 +134,7 @@
 
 - type: wgPsionicPower
   id: WGPsionicThought
+  context: Person
   name: wg-psionics-power-thought
   description: wg-psionics-power-thought-desc
   page: Undercurrent
@@ -145,6 +153,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 1
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -156,6 +165,7 @@
 
 - type: wgPsionicPower
   id: WGPsionicUrge
+  context: Person
   name: wg-psionics-power-urge
   description: wg-psionics-power-urge-desc
   page: Undercurrent
@@ -174,6 +184,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 1
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -185,6 +196,7 @@
 
 - type: wgPsionicPower
   id: WGPsionicTouch
+  context: Person
   name: wg-psionics-power-touch
   description: wg-psionics-power-touch-desc
   page: Undercurrent
@@ -203,6 +215,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 1
     itemIconStyle: NoItem
     checkCanInteract: false

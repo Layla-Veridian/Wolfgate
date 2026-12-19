@@ -48,7 +48,9 @@ public sealed partial class WGLatticeSystem
             felt *= 1f - (sheltered ? ShelteredSleepShare : SleepShare);
         }
 
-        felt *= Company(mob, aboard);
+        var personal = new WGFeltDriftEvent(felt);
+        RaiseLocalEvent(mob, ref personal);
+        felt = personal.Felt * Company(mob, aboard);
         felt = Math.Clamp(felt, 0f, profile.DriftMax);
 
         var head = EnsureComp<WGDriftComponent>(mob);
@@ -136,3 +138,7 @@ public sealed partial class WGGroundedComponent : Component
     [ViewVariables]
     public float Share;
 }
+
+/// <summary>Personal shelter changes only this observer's share, never the vessel's Drift.</summary>
+[ByRefEvent]
+public record struct WGFeltDriftEvent(float Felt);

@@ -33,6 +33,7 @@ namespace Content.Server._WG.Psionics.Undertow;
 public sealed partial class WGPsionicUndertowSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private Perception.WGFieldPerceptionSystem _fields = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
@@ -603,7 +604,7 @@ public sealed partial class WGPsionicUndertowSystem : EntitySystem
     {
         var range = _cfg.GetCVar(WGPsionicUndertowCVars.SightRange);
         var lookers = EntityQueryEnumerator<WGPsionicLookingComponent, ActorComponent, TransformComponent>();
-        while (lookers.MoveNext(out var looker, out _, out var actor, out var lookerXform))
+        while (lookers.MoveNext(out var looker, out var look, out var actor, out var lookerXform))
         {
             var from = _transform.GetMapCoordinates(looker, lookerXform);
             var mapUid = lookerXform.MapUid;
@@ -624,7 +625,8 @@ public sealed partial class WGPsionicUndertowSystem : EntitySystem
                 glows.Add(new WGUndertowGlow(GetNetEntity(other), GetNetEntity(mapUid.Value), at.Position, psion.Colour, IsSunk(other)));
             }
 
-            RaiseNetworkEvent(new WGPsionicUndertowSightEvent(glows), actor.PlayerSession);
+            RaiseNetworkEvent(new WGPsionicUndertowSightEvent(glows,
+                _fields.Read(looker, mapUid.Value, from, look)), actor.PlayerSession);
         }
     }
 }

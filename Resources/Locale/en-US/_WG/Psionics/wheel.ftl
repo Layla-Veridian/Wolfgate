@@ -11,7 +11,7 @@ wg-psionics-wheel-unearned = Not yet earned. There is more to come.
 wg-psionics-wheel-hidden = { $count } more { $count ->
     [one] power is
    *[other] powers are
-} on the hotbar only.
+} in the Esper panel.
 
 wg-psionics-wheel-cost-free = Costs nothing
 wg-psionics-wheel-cost = Costs { $cost } { $cost ->

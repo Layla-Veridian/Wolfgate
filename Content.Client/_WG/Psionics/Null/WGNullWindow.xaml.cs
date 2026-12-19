@@ -358,6 +358,7 @@ public sealed partial class WGNullWindow : DefaultWindow
                 ("rung", player.Rung),
                 ("blood", player.BloodPaid),
                 ("stilled", MathF.Round(player.Stilled)),
+                ("interference", player.AmbientInterference?.ToString(CultureInfo.InvariantCulture) ?? Loc.GetString("wg-field-none")),
                 ("field", player.Field.ToString("0.00", CultureInfo.InvariantCulture)),
                 ("quiet", Loc.GetString($"wg-null-panel-quiet-{player.Quiet.ToString().ToLowerInvariant()}")),
                 ("experience", MathF.Floor(player.Experience)),

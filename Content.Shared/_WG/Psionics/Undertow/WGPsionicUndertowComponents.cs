@@ -10,6 +10,15 @@ namespace Content.Shared._WG.Psionics.Undertow;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class WGPsionicLookingComponent : Component
 {
+    /// <summary>Server only. Cleared with the current Look session.</summary>
+    public TimeSpan RadioUntil;
+    public EntityUid? RadioMap;
+
+    /// <summary>Only for Null's server-side readout. Never includes personal pain.</summary>
+    public int? Background;
+    public EntityUid? SampleMap;
+    public TimeSpan SampleUntil;
+
     public override bool SendOnlyToOwner => true;
 }
 

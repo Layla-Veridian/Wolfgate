@@ -3,6 +3,7 @@
 # Depth 1. Step to a spot in sight up to six tiles away, stopping short of walls, glass and doors.
 - type: wgPsionicPower
   id: WGPsionicBlink
+  context: Point
   name: wg-psionics-power-blink
   description: wg-psionics-power-blink-desc
   discipline: WGPsionicFold
@@ -20,6 +21,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
+    autoPopulate: false
     useDelay: 1
     range: 6
     checkCanAccess: false
@@ -34,6 +36,7 @@
 # Depth 2. Mark one person or loose thing in sight, free and silent. The mark lasts ten minutes.
 - type: wgPsionicPower
   id: WGPsionicEntangle
+  context: Movable
   name: wg-psionics-power-entangle
   description: wg-psionics-power-entangle-desc
   discipline: WGPsionicFold
@@ -52,6 +55,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    autoPopulate: false
     useDelay: 1
     range: 6
     canTargetSelf: false
@@ -90,6 +94,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 2
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -102,6 +107,7 @@
 # Depth 3. A still wind-up of 1.5 s on someone within three tiles, then ten seconds in the Deep.
 - type: wgPsionicPower
   id: WGPsionicExile
+  context: Person
   name: wg-psionics-power-exile
   description: wg-psionics-power-exile-desc
   discipline: WGPsionicFold
@@ -124,6 +130,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    autoPopulate: false
     useDelay: 4
     range: 3
     canTargetSelf: false
@@ -159,6 +166,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 5
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -190,6 +198,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 5
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -221,6 +230,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 1
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -252,6 +262,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 1
     itemIconStyle: NoItem
     checkCanInteract: false

@@ -13,7 +13,7 @@ it learns from other forks' code but never calls it.
 
 - **Players** read the guidebook page (Psionics, under the Wolfgate guides) and the lore pages it links. Once they
   are a psion they see the gauge as an alert: clicking it, or the Be Still action, starts and stops drawing. The wheel
-  (U by default) holds every power; each is an ordinary action as well, so it can sit on the hotbar. Its second page
+  (U by default) filters by the original cursor target. Point at open floor to see every selected power. Its second page
   is the Undercurrent, the consent-gated roleplay powers, whose toggles sit straight after adult content in the
   consent settings.
 - **Becoming a psion** has five ways in, all of which start a latent: the Still Mind trait, the quiescent lobe (a
@@ -29,6 +29,34 @@ it learns from other forks' code but never calls it.
   hebetine.
 - **Tuning** is all cvars under `wg.psionics.*` (`WGPsionicsCVars` and each part's own cvar file), changeable while a
   round runs.
+
+## Esper controls and perception
+
+The **Esper** action is the one automatic hotbar entry. All powers remain normal actions. The panel uses Wolfgate's
+standard window pop-out. Assign up to four powers there and bind their keys under Controls. The keys start unbound
+to avoid collisions with piloting and chat. Power IDs, wheel exclusions and quick-cast preferences are client settings.
+Colour still follows the character. The server grants all actions and validates every cast.
+
+- Give new powers a public cursor hint in `context` if needed. Omission leaves them visible. Filtering happens after
+  layout. It never tests private traits, consent or actual eligibility. Only Grip opts into quick item use.
+- The existing Look pass sends one short-lived sample to its observer every half second. It reads local air, the
+  observer's radiation receiver and adjusted pain. It considers anchored fixtures within six tiles, keeps at most
+  sixteen visible contacts and prioritises critical damage. The radar and overlay consume the same contacts.
+- Mechanical vibration means a firing thruster on the same grid. A live APC receiver supplies the power indication.
+  `WGMagneticSignature` is optional and dormant outside Look. Heat means a measured temperature of at least 50 °C.
+  Damage starts at 25% of the first break or destruction threshold and becomes critical at 75%. Resonance gives
+  a closer reading, refusing unknown thresholds before payment.
+- A valid Common transmission emits one anonymous pulse per send. No channel data, speech or coordinates go to the
+  client. Null's panel gets an expiring aggregate while the player is looking. Pain contributes only to the
+  player's personal meter. These meters are diagnostic and do not affect Holds. Field samples never raise `WGNoiseEvent`. Remade hearing and Null's attention rules are unchanged.
+- `WGMeditationChamber` and `WGFieldCalibrationCoil` are mapper test fixtures using existing cabinets. Anchor the coil.
+  The closed chamber removes ambient noise for the occupant and halves their felt Drift. A critical breach or opening
+  the door ends protection. Dampeners, DEFCON, physical hazards and ship Drift still apply. There is no life support.
+
+For a two-client check, compare an Esper with a bystander. Close the Esper panel during Look, then disable Look and
+change grids. Check that the bystander never receives the observer's sample. Test hovering the toolbox with both the
+wheel and a bound key. Check that a person always requires ordinary targeting. Damage an anchored wall on both sides
+of each threshold and use Resonance. Verify the chamber leaves the second player's Drift and the ship's Drift alone.
 
 ## How it is put together
 
@@ -105,6 +133,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Content.Server/_WG/Psionics/Null/WGNullSystem.Ladder.cs`](Null/WGNullSystem.Ladder.cs)
 - [`Content.Server/_WG/Psionics/Null/WGNullSystem.Panel.cs`](Null/WGNullSystem.Panel.cs)
 - [`Content.Server/_WG/Psionics/Null/WGNullSystem.Voice.cs`](Null/WGNullSystem.Voice.cs)
+- [`Content.Server/_WG/Psionics/Perception/WGFieldPerceptionSystem.cs`](Perception/WGFieldPerceptionSystem.cs)
 - [`Content.Server/_WG/Psionics/Persistence/ServerDbBase.Psionics.cs`](Persistence/ServerDbBase.Psionics.cs)
 - [`Content.Server/_WG/Psionics/Persistence/ServerDbManager.Psionics.cs`](Persistence/ServerDbManager.Psionics.cs)
 - [`Content.Server/_WG/Psionics/Persistence/WGPsionicCharacterComponent.cs`](Persistence/WGPsionicCharacterComponent.cs)
@@ -149,6 +178,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Content.Shared/_WG/Psionics/Null/WGNullEuiTypes.cs`](../../../Content.Shared/_WG/Psionics/Null/WGNullEuiTypes.cs)
 - [`Content.Shared/_WG/Psionics/Null/WGNullEvents.cs`](../../../Content.Shared/_WG/Psionics/Null/WGNullEvents.cs)
 - [`Content.Shared/_WG/Psionics/Null/WGSilenceCode.cs`](../../../Content.Shared/_WG/Psionics/Null/WGSilenceCode.cs)
+- [`Content.Shared/_WG/Psionics/Perception/WGPerception.cs`](../../../Content.Shared/_WG/Psionics/Perception/WGPerception.cs)
 - [`Content.Shared/_WG/Psionics/Progression/WGPsionicRelicPuzzle.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicRelicPuzzle.cs)
 - [`Content.Shared/_WG/Psionics/Progression/WGPsionicTrialTypes.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicTrialTypes.cs)
 - [`Content.Shared/_WG/Psionics/Scout/WGPsionicScoutComponent.cs`](../../../Content.Shared/_WG/Psionics/Scout/WGPsionicScoutComponent.cs)
@@ -212,12 +242,15 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Content.Client/_WG/Psionics/Undertow/WGPsionicDeepOverlay.cs`](../../../Content.Client/_WG/Psionics/Undertow/WGPsionicDeepOverlay.cs)
 - [`Content.Client/_WG/Psionics/Undertow/WGPsionicLookOverlay.cs`](../../../Content.Client/_WG/Psionics/Undertow/WGPsionicLookOverlay.cs)
 - [`Content.Client/_WG/Psionics/Undertow/WGPsionicLookSystem.cs`](../../../Content.Client/_WG/Psionics/Undertow/WGPsionicLookSystem.cs)
+- [`Content.Client/_WG/Psionics/Undertow/WGPsionicLookSystem.Fields.cs`](../../../Content.Client/_WG/Psionics/Undertow/WGPsionicLookSystem.Fields.cs)
 - [`Content.Client/_WG/Psionics/Wheel/ActionUIController.Psionics.cs`](../../../Content.Client/_WG/Psionics/Wheel/ActionUIController.Psionics.cs)
+- [`Content.Client/_WG/Psionics/Wheel/WGEsperWindow.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGEsperWindow.cs)
 - [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelCanvas.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelCanvas.cs)
 - [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelLayout.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelLayout.cs)
 - [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelPopup.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelPopup.cs)
 - [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelSettings.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelSettings.cs)
 - [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelSystem.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelSystem.cs)
+- [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelSystem.Esper.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelSystem.Esper.cs)
 - [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelView.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelView.cs)
 
 ### Integration tests
@@ -241,6 +274,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 
 ### Unit tests
 
+- [`Content.Tests/_WG/Psionics/WGPerceptionTest.cs`](../../../Content.Tests/_WG/Psionics/WGPerceptionTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicHoldsTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicHoldsTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicRelicPuzzleTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicRelicPuzzleTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicWheelLayoutTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicWheelLayoutTest.cs)
@@ -255,6 +289,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Resources/Prototypes/_WG/Psionics/disciplines.yml`](../../../Resources/Prototypes/_WG/Psionics/disciplines.yml)
 - [`Resources/Prototypes/_WG/Psionics/Echo/angler.yml`](../../../Resources/Prototypes/_WG/Psionics/Echo/angler.yml)
 - [`Resources/Prototypes/_WG/Psionics/Echo/shaders.yml`](../../../Resources/Prototypes/_WG/Psionics/Echo/shaders.yml)
+- [`Resources/Prototypes/_WG/Psionics/esper.yml`](../../../Resources/Prototypes/_WG/Psionics/esper.yml)
 - [`Resources/Prototypes/_WG/Psionics/Fold/fold.yml`](../../../Resources/Prototypes/_WG/Psionics/Fold/fold.yml)
 - [`Resources/Prototypes/_WG/Psionics/fonts.yml`](../../../Resources/Prototypes/_WG/Psionics/fonts.yml)
 - [`Resources/Prototypes/_WG/Psionics/guidebook.yml`](../../../Resources/Prototypes/_WG/Psionics/guidebook.yml)
@@ -284,6 +319,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Resources/Locale/en-US/_WG/Psionics/consent.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/consent.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/counters.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/counters.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/echo.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/echo.ftl)
+- [`Resources/Locale/en-US/_WG/Psionics/esper.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/esper.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/fold.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/fold.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/guidebook.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/guidebook.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/hush.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/hush.ftl)
@@ -361,6 +397,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
   - a character's psionics, gone with them
   - the psion a character stays from round to round
 - [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs): emoting in company counts towards a psion's growth and Null's regard
+- [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): one anonymous pulse per accepted Common transmission
 - [`Content.Shared.Database/LogType.cs`](../../../Content.Shared.Database/LogType.cs): powers used, psions made and unmade, and everything Null does
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): hold or tap to open the psionic wheel
 - [`Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml`](../../../Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml): the quiescent lobe, found rarely in medical salvage

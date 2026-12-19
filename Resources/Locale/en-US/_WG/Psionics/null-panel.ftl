@@ -23,7 +23,7 @@ wg-null-panel-yes = yes
 wg-null-panel-no = no
 wg-null-panel-detail-title = [bold]{ $name }[/bold] [color=#8fa3b8]({ $player })[/color]
 wg-null-panel-detail = Rank { $rank }: { $primary } and { $secondary }.
-    Holds [bold]{ $holds }[/bold] of { $capacity }, { $debt } borrowed. Field { $field }, { $quiet }.
+    Holds [bold]{ $holds }[/bold] of { $capacity }, { $debt } borrowed. Field { $field }, { $quiet }. Ambient interference { $interference }/100.
     Attention [bold]{ $attention }[/bold], rung { $rung } of 6. Holds borrowed lately: { $blood }. Stilled for { $stilled } s more.
     Experience { $experience } of { $needed }. Trial waiting: { $trial }. Company { $company }.
     Powered implants: { $chrome }. Keystones: { $keystones }.

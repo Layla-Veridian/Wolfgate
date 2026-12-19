@@ -4,6 +4,7 @@
 # Depth 1. One powered thing in sight goes dead.
 - type: wgPsionicPower
   id: WGPsionicSnuff
+  context: Equipment
   name: wg-psionics-power-snuff
   description: wg-psionics-power-snuff-desc
   discipline: WGPsionicNull
@@ -23,6 +24,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    autoPopulate: false
     useDelay: 3
     range: 10
     itemIconStyle: NoItem
@@ -36,6 +38,7 @@
 # Depth 2. Every gun within four tiles of a spot refuses to fire.
 - type: wgPsionicPower
   id: WGPsionicJam
+  context: Point
   name: wg-psionics-power-jam
   description: wg-psionics-power-jam-desc
   discipline: WGPsionicNull
@@ -57,6 +60,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
+    autoPopulate: false
     useDelay: 6
     range: 10
     itemIconStyle: NoItem
@@ -91,6 +95,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 15
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -103,6 +108,7 @@
 # Depth 4. A hand on a machine aboard a ship, and the whole grid goes dark. Ship-scale: Dead Calm while the switch is off.
 - type: wgPsionicPower
   id: WGPsionicDeadShip
+  context: Fixture
   name: wg-psionics-power-dead-ship
   description: wg-psionics-power-dead-ship-desc
   discipline: WGPsionicNull
@@ -126,6 +132,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    autoPopulate: false
     useDelay: 30
     range: 1.5
     itemIconStyle: NoItem
@@ -167,6 +174,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 30
     itemIconStyle: NoItem
     checkCanInteract: false

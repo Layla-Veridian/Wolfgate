@@ -1,0 +1,62 @@
+# One automatic button. The actual casts remain available as ordinary actions.
+- type: entity
+  id: WGActionEsperPanel
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    useDelay: 0.2
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: look_on
+    event: !type:WGOpenEsperActionEvent {}
+
+- type: wgPsionicPower
+  id: WGPsionicResonance
+  name: wg-field-resonance
+  description: wg-field-resonance-desc
+  page: Core
+  order: 8
+  context: Fixture
+  cost: 1
+  action: WGActionPsionicResonance
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: look
+  effects:
+  - !type:WGPsionicResonance {}
+
+- type: entity
+  id: WGActionPsionicResonance
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    autoPopulate: false
+    range: 6
+    useDelay: 2
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    checkCanInteract: false
+    checkCanAccess: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: look
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicResonance
+
+# Mapper prototypes use existing closet art until the dedicated chamber artwork is approved.
+- type: entity
+  id: WGMeditationChamber
+  parent: ClosetL3Science
+  components:
+  - type: WGMeditationChamber
+    driftReduction: 0.5
+
+- type: entity
+  id: WGFieldCalibrationCoil
+  parent: ClosetTool
+  components:
+  - type: WGMagneticSignature
+    requiresPower: false
+    radius: 4

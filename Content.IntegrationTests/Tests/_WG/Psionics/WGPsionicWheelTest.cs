@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client._WG.Psionics.Wheel;
 using Content.Server._WG.Psionics;
 using Content.Shared._WG.Psionics;
+using Content.Shared.Actions;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -20,11 +21,24 @@ public sealed class WGPsionicWheelTest
         var client = pair.Client;
         var map = await pair.CreateTestMap();
 
-        await server.WaitPost(() =>
+        await server.WaitAssertion(() =>
         {
             var mob = server.EntMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(0f, 0f), map.MapId));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
-            server.System<WGPsionicsSystem>().MakePsion(mob);
+            var system = server.System<WGPsionicsSystem>();
+            var psion = system.MakePsion(mob);
+            Assert.That(psion.Comp.EsperAction, Is.Not.Null);
+            var actions = server.System<SharedActionsSystem>();
+            Assert.That(actions.TryGetActionData(psion.Comp.EsperAction!.Value, out var panel) && panel.AutoPopulate);
+            foreach (var action in psion.Comp.Actions.Values)
+            {
+                Assert.That(actions.TryGetActionData(action, out var power) && !power.AutoPopulate,
+                    "An earned power should never take a hotbar slot automatically.");
+            }
+
+            system.SetHolds(psion, 1);
+            Assert.That(system.TryCast(psion, "WGPsionicResonance", mob, null), Is.False);
+            Assert.That(psion.Comp.Holds, Is.EqualTo(1), "A refused diagnostic spent a Hold.");
         });
 
         await pair.RunTicksSync(10);
@@ -39,6 +53,7 @@ public sealed class WGPsionicWheelTest
             wheel.Page = WGPsionicWheelPage.Powers;
             wheel.Refresh(view);
             Assert.That(view.Page, Is.EqualTo(WGPsionicWheelPage.Powers));
+            Assert.That(view.Find("WGPsionicResonance")?.Action, Is.Not.Null);
 
             var centre = view.Find(WGPsionicWheelRing.Centre, 0);
             Assert.That(centre?.Power?.ID, Is.EqualTo(WGPsionics.BeStill), "Be Still should be the centre.");

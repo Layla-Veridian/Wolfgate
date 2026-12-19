@@ -65,6 +65,7 @@ public sealed partial class WGPsionicLookSystem : EntitySystem
         SubscribeLocalEvent<WGPsionicSunkComponent, ComponentShutdown>(OnSunkShutdown);
         SubscribeLocalEvent<SpaceBiomeSwapMessage>(OnBiome, after: new[] { typeof(SpaceTextDisplaySystem) });
         _look = new WGPsionicLookOverlay(this);
+        DrawExtra += DrawFields;
         _deep = new WGPsionicDeepOverlay();
         Subs.CVar(_cfg, CCVars.ReducedMotion, reduced =>
         {
@@ -76,6 +77,7 @@ public sealed partial class WGPsionicLookSystem : EntitySystem
     public override void Shutdown()
     {
         base.Shutdown();
+        DrawExtra -= DrawFields;
         _overlays.RemoveOverlay(_look);
         _overlays.RemoveOverlay(_deep);
         _gain.Clear(LookKey);
@@ -92,6 +94,8 @@ public sealed partial class WGPsionicLookSystem : EntitySystem
     {
         Glows.Clear();
         Glows.AddRange(ev.Glows);
+        _sample = ev.Field;
+        _sampleUntil = _timing.RealTime + TimeSpan.FromSeconds(1.25);
     }
 
     private void OnRipples(WGPsionicUndertowRippleEvent ev)
@@ -162,6 +166,7 @@ public sealed partial class WGPsionicLookSystem : EntitySystem
             else
             {
                 _overlays.RemoveOverlay(_look);
+                _sample = null;
                 Glows.Clear();
                 Ripples.Clear();
             }

@@ -6,6 +6,19 @@ namespace Content.Shared._WG.Psionics;
 [CVarDefs]
 public sealed class WGPsionicsCVars
 {
+    /// <summary>Local power IDs, independent of the character's current action entities.</summary>
+    public static readonly CVarDef<string> Shortcuts =
+        CVarDef.Create("wg.psionics.shortcuts", "", CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<string> HiddenPowers =
+        CVarDef.Create("wg.psionics.hidden_powers", "", CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> ContextWheel =
+        CVarDef.Create("wg.psionics.context_wheel", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> QuickItems =
+        CVarDef.Create("wg.psionics.quick_items", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     /// <summary>Whether psionics works at all. Off, nobody draws and every power refuses.</summary>
     public static readonly CVarDef<bool> Enabled =
         CVarDef.Create("wg.psionics.enabled", true, CVar.SERVER | CVar.REPLICATED);

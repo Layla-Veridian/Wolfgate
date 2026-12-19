@@ -1,0 +1,254 @@
+using System.Numerics;
+using Content.Server._WG.Noise;
+using Content.Server._WG.Lattice;
+using Content.Server.Atmos.EntitySystems;
+using Content.Server.Destructible;
+using Content.Server.Power.Components;
+using Content.Server.Radiation.Components;
+using Content.Server.Radiation.Systems;
+using Content.Server.Shuttles.Components;
+using Content.Server.Storage.Components;
+using Content.Server.Temperature.Components;
+using Content.Shared._Onyx.Wounds;
+using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Perception;
+using Content.Shared._WG.Psionics.Undertow;
+using Content.Shared.Atmos;
+using Content.Shared.Damage;
+using Content.Shared.Examine;
+using Content.Shared.FixedPoint;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Popups;
+using Robust.Shared.Configuration;
+using Robust.Shared.Map;
+using Robust.Shared.Player;
+using Robust.Shared.Timing;
+
+namespace Content.Server._WG.Psionics.Perception;
+
+/// <summary>Passive, local magnetic signature. No update loop or map-wide emitter list.</summary>
+[RegisterComponent]
+public sealed partial class WGMagneticSignatureComponent : Component
+{
+    [DataField]
+    public float Radius = 4f;
+
+    [DataField]
+    public bool RequiresPower = true;
+}
+
+/// <summary>Closed, intact transport shell. Its occupant alone gets the shelter.</summary>
+[RegisterComponent]
+public sealed partial class WGMeditationChamberComponent : Component
+{
+    [DataField]
+    public float DriftReduction = 0.5f;
+}
+
+/// <summary>A public transmission, with no speaker, message or frequency.</summary>
+[ByRefEvent]
+public readonly record struct WGPublicRadioPulse(EntityUid Source);
+
+/// <summary>Reads the room on the existing Look cadence. This system never produces audible noise.</summary>
+public sealed class WGFieldPerceptionSystem : EntitySystem
+{
+    [Dependency] private AtmosphereSystem _air = default!;
+    [Dependency] private DestructibleSystem _destruction = default!;
+    [Dependency] private PainSystem _pain = default!;
+    [Dependency] private WGNoiseSystem _noise = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IGameTiming _timing = default!;
+
+    private const LookupFlags Fixtures = LookupFlags.Static | LookupFlags.Sundries;
+    private readonly HashSet<EntityUid> _near = new();
+    private readonly List<(EntityUid Target, WGFieldBand Bands, float Distance)> _candidates = new();
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<WGPublicRadioPulse>(OnRadio);
+        SubscribeLocalEvent<WGPsionComponent, WGFeltDriftEvent>(OnDrift);
+    }
+
+    private void OnDrift(Entity<WGPsionComponent> ent, ref WGFeltDriftEvent ev)
+    {
+        ev.Felt *= 1f - Shelter(ent.Owner);
+    }
+
+    private void OnRadio(ref WGPublicRadioPulse ev)
+    {
+        if (!_cfg.GetCVar(WGPsionicsCVars.Enabled))
+            return;
+
+        var query = EntityQueryEnumerator<WGPsionicLookingComponent, ActorComponent>();
+        MapCoordinates? origin = null;
+        while (query.MoveNext(out var uid, out var look, out _))
+        {
+            origin ??= _transform.GetMapCoordinates(ev.Source);
+            var at = _transform.GetMapCoordinates(uid);
+            if (origin.Value.MapId == at.MapId && Vector2.DistanceSquared(origin.Value.Position, at.Position) <= 36f)
+            {
+                look.RadioUntil = _timing.CurTime + TimeSpan.FromSeconds(1.5);
+                look.RadioMap = Transform(uid).MapUid;
+            }
+        }
+    }
+
+    /// <summary>Only an actual occupant of the closed storage can benefit.</summary>
+    public float Shelter(EntityUid uid)
+    {
+        if (!_cfg.GetCVar(WGPsionicsCVars.Enabled) || !HasComp<WGPsionComponent>(uid))
+            return 0f;
+
+        var parent = Transform(uid).ParentUid;
+        if (!TryComp<WGMeditationChamberComponent>(parent, out var chamber)
+            || !TryComp<EntityStorageComponent>(parent, out var storage)
+            || storage.Open || !storage.Contents.Contains(uid)
+            || Condition(parent) == WGFieldBand.Critical)
+            return 0f;
+
+        return Math.Clamp(chamber.DriftReduction, 0f, 1f);
+    }
+
+    private WGFieldBand Condition(EntityUid uid)
+    {
+        if (!TryComp<DamageableComponent>(uid, out var damage) || damage.TotalDamage <= 0
+            || !TryComp<DestructibleComponent>(uid, out var destructible))
+            return WGFieldBand.None;
+
+        var limit = _destruction.DestroyedAt(uid, destructible);
+        return limit == FixedPoint2.MaxValue ? WGFieldBand.None :
+            WGPerception.Condition(damage.TotalDamage.Float(), limit.Float());
+    }
+
+    /// <summary>A diagnostic cast reads only a visible fixture with a real break point.</summary>
+    public bool Diagnose(EntityUid user, EntityUid target)
+    {
+        if (!Transform(target).Anchored || HasComp<MobStateComponent>(target)
+            || !_examine.InRangeUnOccluded(user, target, WGPerception.Radius)
+            || !TryComp<DamageableComponent>(target, out var damage)
+            || !TryComp<DestructibleComponent>(target, out var destructible))
+            return false;
+
+        var limit = _destruction.DestroyedAt(target, destructible);
+        if (limit <= 0 || limit == FixedPoint2.MaxValue)
+            return false;
+
+        var remaining = Math.Clamp(1f - damage.TotalDamage.Float() / limit.Float(), 0f, 1f);
+        var state = TryComp<ApcPowerReceiverComponent>(target, out var receiver)
+            ? Loc.GetString(receiver.Powered ? "wg-field-supply-on" : "wg-field-supply-off")
+            : Loc.GetString("wg-field-supply-unknown");
+        _popup.PopupEntity(Loc.GetString("wg-field-diagnosis", ("remaining", MathF.Round(100 * remaining)),
+            ("supply", state)), target, user);
+        return true;
+    }
+
+    /// <summary>One private sample per active Look pulse, independent of whether the panel is open.</summary>
+    public WGFieldSample? Read(EntityUid uid, EntityUid map, MapCoordinates at, WGPsionicLookingComponent look)
+    {
+        if (!_cfg.GetCVar(WGPsionicsCVars.Enabled) || !HasComp<WGPsionComponent>(uid))
+            return null;
+
+        var sample = new WGFieldSample
+        {
+            Owner = GetNetEntity(uid),
+            Map = GetNetEntity(map),
+            Sheltered = Shelter(uid) > 0,
+        };
+
+        if (TryComp<RadiationReceiverComponent>(uid, out var rads))
+            sample.Radiation = (int) GeigerSystem.RadsToLevel(rads.CurrentRadiation);
+        if (TryComp<PainComponent>(uid, out var pain) && pain.SoftPainCap > 0)
+            sample.Pain = Percent(_pain.GetPain((uid, pain)).Float() / pain.SoftPainCap.Float());
+
+        if (_air.GetContainingMixture(uid) is { } gas)
+        {
+            sample.Pressure = (int) MathF.Round(gas.Pressure);
+            if (gas.Pressure > 0f)
+                sample.AirCelsius = (int) MathF.Round(gas.Temperature - Atmospherics.T0C);
+        }
+
+        if (sample.Sheltered)
+            return Finish(sample, look, map);
+
+        sample.Airborne = Percent(_noise.LoudnessFor(uid));
+        sample.Radio = look.RadioMap == map && look.RadioUntil > _timing.CurTime;
+        _near.Clear();
+        _candidates.Clear();
+        _lookup.GetEntitiesInRange(at.MapId, at.Position, WGPerception.Radius, _near, Fixtures);
+        foreach (var other in _near)
+        {
+            if (other == uid || !Transform(other).Anchored || HasComp<MobStateComponent>(other))
+                continue;
+            var pos = _transform.GetMapCoordinates(other);
+            var distance = Vector2.DistanceSquared(at.Position, pos.Position);
+            if (pos.MapId != at.MapId || distance > WGPerception.Radius * WGPerception.Radius)
+                continue;
+
+            var bands = Condition(other);
+            var live = TryComp<ApcPowerReceiverComponent>(other, out var receiver) && receiver.Powered;
+            if (live)
+                bands |= WGFieldBand.Power;
+            if (TryComp<TemperatureComponent>(other, out var temp) && temp.CurrentTemperature >= Atmospherics.T0C + 50f)
+                bands |= WGFieldBand.Heat;
+            if (TryComp<WGMagneticSignatureComponent>(other, out var coil) && (live || !coil.RequiresPower)
+                && coil.Radius > 0 && distance <= coil.Radius * coil.Radius)
+                bands |= WGFieldBand.Magnetic;
+            if (TryComp<ThrusterComponent>(other, out var thruster) && thruster.IsOn && thruster.Firing
+                && Transform(other).GridUid is { } grid && grid == Transform(uid).GridUid)
+                bands |= WGFieldBand.Vibration;
+
+            if (bands != WGFieldBand.None)
+                _candidates.Add((other, bands, distance));
+        }
+
+        _candidates.Sort(static (a, b) =>
+        {
+            var severity = (b.Bands & WGFieldBand.Critical).CompareTo(a.Bands & WGFieldBand.Critical);
+            return severity != 0 ? severity : a.Distance.CompareTo(b.Distance);
+        });
+        foreach (var (target, bands, _) in _candidates)
+        {
+            if (!_examine.InRangeUnOccluded(uid, target, WGPerception.Radius))
+                continue;
+
+            sample.Contacts.Add(new WGFieldContact(GetNetEntity(target), bands));
+            if (sample.Contacts.Count >= WGPerception.ContactLimit)
+                break;
+        }
+
+        return Finish(sample, look, map);
+    }
+
+    private WGFieldSample Finish(WGFieldSample sample, WGPsionicLookingComponent look, EntityUid map)
+    {
+        var bands = WGFieldBand.None;
+        foreach (var contact in sample.Contacts)
+            bands |= contact.Bands;
+        sample.Background = WGPerception.Background(sample.Airborne, sample.Radiation, sample.Radio, bands);
+        sample.Interference = WGPerception.Personal(sample.Background, sample.Pain);
+        look.Background = sample.Background;
+        look.SampleMap = map;
+        look.SampleUntil = _timing.CurTime + TimeSpan.FromSeconds(1.25);
+        return sample;
+    }
+
+    private static int Percent(float value) => (int) MathF.Round(Math.Clamp(value, 0f, 1f) * 100);
+}
+
+/// <summary>Uses the same gate, cost and validation as every other power.</summary>
+public sealed partial class WGPsionicResonance : WGPsionicEffect
+{
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        if (args.Target is { } target && args.EntMan.System<WGFieldPerceptionSystem>().Diagnose(args.User, target))
+            return true;
+
+        args.Refusal = Loc.GetString("wg-field-no-reading");
+        return false;
+    }
+}

@@ -40,6 +40,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     [Dependency] private SharedConsentSystem _consent = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private WGNoiseSystem _noise = default!;
+    [Dependency] private Perception.WGFieldPerceptionSystem _fields = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
     [Dependency] private WGNullSystem _null = default!;
     [Dependency] private WGPsionicProgressionSystem _progression = default!;
@@ -70,6 +71,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         SubscribeLocalEvent<WGNoiseEvent>(OnNoise);
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
         SubscribeNetworkEvent<WGPsionicSetColourEvent>(OnSetColour);
+        SubscribeLocalEvent<WGPsionComponent, Content.Shared._WG.Psionics.Perception.WGOpenEsperActionEvent>(OnOpenEsper);
         InitializeCast();
         FindVariants();
         Subs.CVar(_cfg, WGPsionicsCVars.ShipScale, _ => RefreshAll());
@@ -80,8 +82,18 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     {
         (ent.Comp.PrimaryDepth, ent.Comp.SecondaryDepth) = Depths(ent.Comp);
         ent.Comp.Holds = Math.Clamp(ent.Comp.Holds, 0, Capacity(ent.Comp));
+        _actions.AddAction(ent.Owner, ref ent.Comp.EsperAction, "WGActionEsperPanel");
         RefreshPowers(ent);
         UpdateAlert(ent);
+    }
+
+    private void OnOpenEsper(Entity<WGPsionComponent> ent, ref Content.Shared._WG.Psionics.Perception.WGOpenEsperActionEvent args)
+    {
+        if (args.Handled || !TryComp(ent.Owner, out Robust.Shared.Player.ActorComponent? actor))
+            return;
+
+        args.Handled = true;
+        RaiseNetworkEvent(new Content.Shared._WG.Psionics.Perception.WGOpenEsperEvent(), actor.PlayerSession);
     }
 
     private void OnShutdown(Entity<WGPsionComponent> ent, ref ComponentShutdown args)
@@ -91,6 +103,9 @@ public sealed partial class WGPsionicsSystem : EntitySystem
             _actions.RemoveAction(ent.Owner, action);
         }
 
+        if (ent.Comp.EsperAction is { } panel)
+            _actions.RemoveAction(ent.Owner, panel);
+        ent.Comp.EsperAction = null;
         ent.Comp.Actions.Clear();
         _alerts.ClearAlertCategory(ent, HoldsCategory);
         RemCompDeferred<WGPsionicDrawingComponent>(ent);

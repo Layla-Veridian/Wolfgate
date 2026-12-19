@@ -84,6 +84,14 @@ public sealed partial class WGPsionicPowerPrototype : IPrototype
     [DataField]
     public int Depth = 1;
 
+    /// <summary>Client-only hint. Missing metadata keeps a new power visible.</summary>
+    [DataField]
+    public Perception.WGPowerContext Context;
+
+    /// <summary>Allow a deliberate shortcut over a loose item to submit a target.</summary>
+    [DataField]
+    public bool QuickItem;
+
     /// <summary>Holds it costs.</summary>
     [DataField]
     public int Cost;

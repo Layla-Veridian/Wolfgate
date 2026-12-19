@@ -329,7 +329,7 @@ public sealed class WGPsionicWheelPopup : Popup
         });
     }
 
-    private static string QuietWord(WGPsionicQuiet quiet)
+    internal static string QuietWord(WGPsionicQuiet quiet)
     {
         return Loc.GetString(quiet switch
         {

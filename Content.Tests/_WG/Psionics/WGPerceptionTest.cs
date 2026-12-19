@@ -1,0 +1,71 @@
+using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Perception;
+using NUnit.Framework;
+
+namespace Content.Tests._WG.Psionics;
+
+[TestFixture]
+[TestOf(typeof(WGPerception))]
+public sealed class WGPerceptionTest
+{
+    [TestCase(0f, 0f, WGFieldBand.None)]
+    [TestCase(1f, float.PositiveInfinity, WGFieldBand.None)]
+    [TestCase(float.NaN, 100f, WGFieldBand.None)]
+    [TestCase(24f, 100f, WGFieldBand.None)]
+    [TestCase(25f, 100f, WGFieldBand.Damage)]
+    [TestCase(149f, 200f, WGFieldBand.Damage)]
+    [TestCase(150f, 200f, WGFieldBand.Critical)]
+    public void DamageBands(float damage, float limit, WGFieldBand expected)
+    {
+        Assert.That(WGPerception.Condition(damage, limit), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void EmptySpaceAndUnspecifiedPowersStayAvailable()
+    {
+        foreach (var hint in System.Enum.GetValues<WGPowerContext>())
+            Assert.That(WGPerception.Matches(hint, WGCursorKind.Empty, 1), Is.True);
+        foreach (var cursor in System.Enum.GetValues<WGCursorKind>())
+            Assert.That(WGPerception.Matches(WGPowerContext.Any, cursor, 1), Is.True);
+    }
+
+    [TestCase(WGPowerContext.Grip, WGCursorKind.Loose, 1, true)]
+    [TestCase(WGPowerContext.Grip, WGCursorKind.Person, 3, false)]
+    [TestCase(WGPowerContext.Grip, WGCursorKind.Person, 4, true)]
+    [TestCase(WGPowerContext.Equipment, WGCursorKind.Person, 2, false)]
+    [TestCase(WGPowerContext.Fixture, WGCursorKind.Structure, 1, true)]
+    [TestCase(WGPowerContext.Fixture, WGCursorKind.Machine, 1, true)]
+    [TestCase(WGPowerContext.Person, WGCursorKind.Machine, 1, false)]
+    public void VisibleContext(WGPowerContext hint, WGCursorKind cursor, int depth, bool visible)
+    {
+        Assert.That(WGPerception.Matches(hint, cursor, depth), Is.EqualTo(visible));
+    }
+
+    [Test]
+    public void VacuumAndPersonalNoiseAreIndependent()
+    {
+        var quiet = WGPerception.Background(0, 0, false, WGFieldBand.None);
+        Assert.That(quiet, Is.Zero);
+        var signal = WGPerception.Background(0, 2, true, WGFieldBand.Vibration);
+        Assert.That(signal, Is.EqualTo(52));
+        Assert.That(WGPerception.Personal(signal, 80), Is.EqualTo(92));
+        Assert.That(WGPerception.Personal(signal, 100), Is.EqualTo(100));
+        Assert.That(WGPerception.Background(100, 4, true, WGFieldBand.All), Is.EqualTo(100));
+        Assert.That(WGPerception.Background(0, null, false, WGFieldBand.Power | WGFieldBand.Magnetic),
+            Is.EqualTo(WGPerception.Background(0, null, false, WGFieldBand.Power)));
+    }
+
+    [Test]
+    public void QuickCastRequiresAnAffordableSafeItem()
+    {
+        var power = new WGPsionicPowerPrototype { Cost = 1 };
+        Assert.That(WGPerception.QuickItem(power, WGCursorKind.Loose, false, 1), Is.False);
+        power.QuickItem = true;
+        Assert.That(WGPerception.QuickItem(power, WGCursorKind.Loose, false, 1), Is.True);
+        Assert.That(WGPerception.QuickItem(power, WGCursorKind.Loose, true, 1), Is.False);
+        Assert.That(WGPerception.QuickItem(power, WGCursorKind.Loose, false, 0), Is.False);
+        Assert.That(WGPerception.QuickItem(power, WGCursorKind.Person, false, 1), Is.False);
+        power.Hostile = true;
+        Assert.That(WGPerception.QuickItem(power, WGCursorKind.Loose, false, 1), Is.False);
+    }
+}

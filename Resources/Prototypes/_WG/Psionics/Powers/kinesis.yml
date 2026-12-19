@@ -4,6 +4,8 @@
 # Grip: a loose object held at the cursor, swung, flung. 1 Hold, then one every 8 s. Use it again or click to let go.
 - type: wgPsionicPower
   id: WGPsionicGrip
+  context: Grip
+  quickItem: true
   name: wg-psionics-power-grip
   description: wg-psionics-power-grip-desc
   discipline: WGPsionicKinesis
@@ -28,6 +30,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityWorldTargetAction
+    autoPopulate: false
     useDelay: 0.5
     range: 6
     itemIconStyle: NoItem
@@ -45,6 +48,7 @@
 # Pull: one person in sight yanked to the psion's feet and knocked down. Buckled, anchored or magbooted, they hold.
 - type: wgPsionicPower
   id: WGPsionicPull
+  context: Person
   name: wg-psionics-power-pull
   description: wg-psionics-power-pull-desc
   discipline: WGPsionicKinesis
@@ -67,6 +71,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    autoPopulate: false
     useDelay: 3
     range: 8
     itemIconStyle: NoItem
@@ -106,6 +111,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityWorldTargetAction
+    autoPopulate: false
     useDelay: 4
     range: 10
     itemIconStyle: NoItem
@@ -120,6 +126,7 @@
 # Lift: one person off the floor for 4 s, helpless. A hit on the psion drops them.
 - type: wgPsionicPower
   id: WGPsionicLift
+  context: Person
   name: wg-psionics-power-lift
   description: wg-psionics-power-lift-desc
   discipline: WGPsionicKinesis
@@ -144,6 +151,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    autoPopulate: false
     useDelay: 4
     range: 10
     itemIconStyle: NoItem
@@ -181,6 +189,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 1
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -193,6 +202,7 @@
 # Throw, a mode of Lift: the lifted person thrown at a spot, up to 8 tiles.
 - type: wgPsionicPower
   id: WGPsionicThrow
+  context: Point
   name: wg-psionics-power-throw
   description: wg-psionics-power-throw-desc
   discipline: WGPsionicKinesis
@@ -215,6 +225,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
+    autoPopulate: false
     useDelay: 1
     range: 12
     itemIconStyle: NoItem
@@ -230,6 +241,7 @@
 # 3, 4, 5... to 10 a second: 52 over the full eight, a beating rather than an execution. Any hit on the psion ends it.
 - type: wgPsionicPower
   id: WGPsionicCrush
+  context: Person
   name: wg-psionics-power-crush
   description: wg-psionics-power-crush-desc
   discipline: WGPsionicKinesis
@@ -258,6 +270,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    autoPopulate: false
     useDelay: 10
     range: 10
     itemIconStyle: NoItem

@@ -161,6 +161,10 @@ public sealed partial class WGNullSystem
                 entry.Stilled = (float) Math.Max(0, (psion.StilledUntil - now).TotalSeconds);
                 entry.Field = psion.Field;
                 entry.Quiet = psion.Quiet;
+                if (_cfg.GetCVar(WGPsionicsCVars.Enabled)
+                    && TryComp<Content.Shared._WG.Psionics.Undertow.WGPsionicLookingComponent>(uid, out var look)
+                    && look.SampleMap == Transform(uid).MapUid && look.SampleUntil > now)
+                    entry.AmbientInterference = look.Background;
                 entry.Experience = psion.Experience;
                 entry.Needed = _progression.Needed(psion);
                 entry.TrialReady = psion.TrialReady;

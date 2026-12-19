@@ -25,6 +25,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 1
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -59,6 +60,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 2
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -74,6 +76,7 @@
 # Hold: one person or object in sight, frozen for 4 s; a dying person for a minute, their decline slowed.
 - type: wgPsionicPower
   id: WGPsionicHold
+  context: Movable
   name: wg-psionics-power-hold
   description: wg-psionics-power-hold-desc
   discipline: WGPsionicStasis
@@ -98,6 +101,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    autoPopulate: false
     useDelay: 3
     range: 12
     itemIconStyle: NoItem
@@ -113,6 +117,7 @@
 # Stop: a dome four tiles across for 10 s. Every round that enters hangs in the air; thrown things freeze.
 - type: wgPsionicPower
   id: WGPsionicStop
+  context: Point
   name: wg-psionics-power-stop
   description: wg-psionics-power-stop-desc
   discipline: WGPsionicStasis
@@ -134,6 +139,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 2
     itemIconStyle: NoItem
     checkCanInteract: false
@@ -165,6 +171,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 0.5
     itemIconStyle: NoItem
     checkCanInteract: false

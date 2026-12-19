@@ -1,7 +1,7 @@
 using Content.Client.Actions;
-using Content.Client.UserInterface.Systems.Actions;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Wheel;
+using Content.Shared._WG.Psionics.Perception;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.CCVar;
@@ -9,7 +9,6 @@ using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Shared.Configuration;
-using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -20,7 +19,7 @@ namespace Content.Client._WG.Psionics.Wheel;
 /// Opens the psionic wheel on its key, works out what it shows from the psion's own component, and performs a chosen
 /// power through the same action the hotbar uses.
 /// </summary>
-public sealed class WGPsionicWheelSystem : EntitySystem
+public sealed partial class WGPsionicWheelSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -48,9 +47,7 @@ public sealed class WGPsionicWheelSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        CommandBinds.Builder
-            .Bind(WGPsionicWheelKeys.WGOpenPsionicWheel, InputCmdHandler.FromDelegate(_ => KeyDown(), _ => KeyUp()))
-            .Register<WGPsionicWheelSystem>();
+        InitializeEsper();
     }
 
     public override void Shutdown()
@@ -58,6 +55,8 @@ public sealed class WGPsionicWheelSystem : EntitySystem
         base.Shutdown();
         CommandBinds.Unregister<WGPsionicWheelSystem>();
         Close();
+        _panel?.Close();
+        _panel = null;
         _popup?.Orphan();
         _popup = null;
     }
@@ -65,11 +64,20 @@ public sealed class WGPsionicWheelSystem : EntitySystem
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
-        if (IsOpen && !Awake())
-            Close();
+        if (_owner != _player.LocalEntity || !Awake())
+        {
+            if (IsOpen)
+                Close();
+            if (_panel != null)
+            {
+                _panel.Close();
+                _panel = null;
+            }
+            _owner = _player.LocalEntity;
+        }
     }
 
-    private void KeyDown()
+    private void KeyDown(EntityUid? target)
     {
         if (IsOpen)
         {
@@ -80,6 +88,9 @@ public sealed class WGPsionicWheelSystem : EntitySystem
         if (!Awake())
             return;
 
+        _owner = _player.LocalEntity;
+        _cursorTarget = target;
+        _context = _cfg.GetCVar(WGPsionicsCVars.ContextWheel) ? Classify(target) : WGCursorKind.Empty;
         _popup ??= new WGPsionicWheelPopup(this);
         _pressedAt = _timing.RealTime;
         _holding = true;
@@ -105,18 +116,19 @@ public sealed class WGPsionicWheelSystem : EntitySystem
     public void Close()
     {
         _holding = false;
+        _cursorTarget = null;
+        _context = WGCursorKind.Empty;
         if (_popup is { Visible: true })
             _popup.Close();
     }
 
-    /// <summary>Performs a cell's power: at once if it is instant, or by aiming it as its hotbar slot would.</summary>
+    /// <summary>Use the target captured before the wheel moved over it.</summary>
     public void Choose(WGPsionicWheelCell cell)
     {
+        var target = _cursorTarget;
         Close();
-        if (cell.Action is not { } action)
-            return;
-
-        _ui.GetUIController<ActionUIController>().WGPsionicsUse(action);
+        if (_owner == _player.LocalEntity && cell.Power != null)
+            Activate(cell.Power.ID, target);
     }
 
     /// <summary>Sends the psion's new colour to the server.</summary>
@@ -128,7 +140,7 @@ public sealed class WGPsionicWheelSystem : EntitySystem
     /// <summary>Whether the local player is a psion who is awake: no power answers one who is out cold or dead.</summary>
     private bool Awake()
     {
-        return _player.LocalEntity is { } local && HasComp<WGPsionComponent>(local) && _blocker.CanConsciouslyPerformAction(local);
+        return _cfg.GetCVar(WGPsionicsCVars.Enabled) && _player.LocalEntity is { } local && HasComp<WGPsionComponent>(local) && _blocker.CanConsciouslyPerformAction(local);
     }
 
     /// <summary>The local player's psion component, if they are one.</summary>
@@ -202,6 +214,9 @@ public sealed class WGPsionicWheelSystem : EntitySystem
 
         if (power != null && _proto.TryIndex<WGPsionicPowerPrototype>(power, out var proto))
         {
+            // Filter after layout so a learned gesture always points to the same slot.
+            if (_hidden.Contains(proto.ID) || !WGPerception.Matches(proto.Context, _context, view.Psion?.PrimaryDepth ?? 0))
+                return;
             cell.Power = proto;
             if (_byPrototype.TryGetValue(proto.Action.Id, out var action))
             {

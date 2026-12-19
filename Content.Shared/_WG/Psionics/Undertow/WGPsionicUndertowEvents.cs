@@ -23,9 +23,10 @@ public readonly record struct WGUndertowRipple(NetEntity Map, Vector2 Position, 
 
 /// <summary>The psions a looking psion can see, sent to them alone about twice a second.</summary>
 [Serializable, NetSerializable]
-public sealed class WGPsionicUndertowSightEvent(List<WGUndertowGlow> glows) : EntityEventArgs
+public sealed class WGPsionicUndertowSightEvent(List<WGUndertowGlow> glows, Perception.WGFieldSample? field) : EntityEventArgs
 {
     public readonly List<WGUndertowGlow> Glows = glows;
+    public readonly Perception.WGFieldSample? Field = field;
 }
 
 /// <summary>Disturbances near a looking psion, sent to them alone as they happen and when they start to look.</summary>

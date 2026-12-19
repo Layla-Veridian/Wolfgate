@@ -104,6 +104,9 @@ public sealed partial class WGPsionComponent : Component
 
     // Server only from here.
 
+    [DataField]
+    public EntityUid? EsperAction;
+
     /// <summary>How far the next edge has slipped, 0 to 1.</summary>
     [DataField]
     public float Slip;

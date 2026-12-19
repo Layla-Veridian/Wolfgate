@@ -105,6 +105,7 @@ public sealed class WGNullPlayerEntry
     public float Stilled;
     public float Field;
     public WGPsionicQuiet Quiet;
+    public int? AmbientInterference;
     public float Experience;
     public float Needed;
     public bool TrialReady;

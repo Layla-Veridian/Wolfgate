@@ -5,6 +5,7 @@
 # Moyo stands still and unhurt.
 - type: wgPsionicPower
   id: WGPsionicLance
+  context: Point
   name: wg-psionics-power-lance
   description: wg-psionics-power-lance-desc
   page: Keystone
@@ -32,6 +33,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
+    autoPopulate: false
     useDelay: 1
     range: 12
     itemIconStyle: NoItem

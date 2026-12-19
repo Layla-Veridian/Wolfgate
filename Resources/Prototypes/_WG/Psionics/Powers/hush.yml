@@ -3,6 +3,7 @@
 # Depth 1. One person in sight loses their voice.
 - type: wgPsionicPower
   id: WGPsionicHush
+  context: Person
   name: wg-psionics-power-hush
   description: wg-psionics-power-hush-desc
   discipline: WGPsionicHush
@@ -26,6 +27,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    autoPopulate: false
     useDelay: 4
     range: 10
     itemIconStyle: NoItem
@@ -42,6 +44,7 @@
 # Depth 2. A bubble of silence three tiles across. Shots and blasts inside crack it.
 - type: wgPsionicPower
   id: WGPsionicStillwater
+  context: Point
   name: wg-psionics-power-stillwater
   description: wg-psionics-power-stillwater-desc
   discipline: WGPsionicHush
@@ -62,6 +65,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
+    autoPopulate: false
     useDelay: 6
     range: 8
     itemIconStyle: NoItem
@@ -96,6 +100,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityWorldTargetAction
+    autoPopulate: false
     useDelay: 10
     range: 10
     itemIconStyle: NoItem
@@ -130,6 +135,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    autoPopulate: false
     useDelay: 30
     itemIconStyle: NoItem
     checkCanInteract: false

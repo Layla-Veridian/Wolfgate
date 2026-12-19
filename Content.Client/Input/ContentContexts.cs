@@ -19,6 +19,10 @@ namespace Content.Client.Input
             common.AddFunction(ContentKeyFunctions.FocusEmote);
             common.AddFunction(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenSubtle); // WOLFGATE(Subtle): opens a new Subtle composer
             common.AddFunction(Content.Shared._WG.Psionics.Wheel.WGPsionicWheelKeys.WGOpenPsionicWheel); // WOLFGATE(Psionics): opens the psionic wheel
+            common.AddFunction(Content.Shared._WG.Psionics.Wheel.WGPsionicWheelKeys.WGEsperOne); // WOLFGATE(Psionics): opens the psionic wheel
+            common.AddFunction(Content.Shared._WG.Psionics.Wheel.WGPsionicWheelKeys.WGEsperTwo); // WOLFGATE(Psionics): opens the psionic wheel
+            common.AddFunction(Content.Shared._WG.Psionics.Wheel.WGPsionicWheelKeys.WGEsperThree); // WOLFGATE(Psionics): opens the psionic wheel
+            common.AddFunction(Content.Shared._WG.Psionics.Wheel.WGPsionicWheelKeys.WGEsperFour); // WOLFGATE(Psionics): opens the psionic wheel
             common.AddFunction(Content.Shared._WG.ChatTabs.WGChatTabsKeys.WGToggleChatCollapse); // WOLFGATE(ChatTabs): collapses the chat window, unbound
             common.AddFunction(ContentKeyFunctions.FocusWhisperChat);
             common.AddFunction(ContentKeyFunctions.FocusRadio);

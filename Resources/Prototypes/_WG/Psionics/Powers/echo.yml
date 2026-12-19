@@ -3,6 +3,7 @@
 # Depth 1. While Looking, every living mind within ten tiles shows through walls. Spend 1 to mark one person for a minute.
 - type: wgPsionicPower
   id: WGPsionicRead
+  context: Person
   name: wg-psionics-power-read
   description: wg-psionics-power-read-desc
   discipline: WGPsionicEcho
@@ -23,6 +24,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    autoPopulate: false
     useDelay: 2
     range: 10
     itemIconStyle: NoItem
@@ -42,6 +44,7 @@
 # Depth 2. Where nobody is looking, step to a spot nobody is looking at either. No shimmer, no sound.
 - type: wgPsionicPower
   id: WGPsionicUnobserved
+  context: Point
   name: wg-psionics-power-unobserved
   description: wg-psionics-power-unobserved-desc
   discipline: WGPsionicEcho
@@ -63,6 +66,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
+    autoPopulate: false
     useDelay: 2
     range: 8
     checkCanAccess: false
@@ -77,6 +81,7 @@
 # Depth 3. The fleet looks at one person through you: their view, their hearing and their hands, for twenty seconds.
 - type: wgPsionicPower
   id: WGPsionicDread
+  context: Person
   name: wg-psionics-power-dread
   description: wg-psionics-power-dread-desc
   discipline: WGPsionicEcho
@@ -101,6 +106,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    autoPopulate: false
     useDelay: 10
     range: 10
     itemIconStyle: NoItem
@@ -117,6 +123,7 @@
 # Depth 4. Call an Angler up out of the Undertow for three minutes, bound to you.
 - type: wgPsionicPower
   id: WGPsionicSummon
+  context: Point
   name: wg-psionics-power-summon
   description: wg-psionics-power-summon-desc
   discipline: WGPsionicEcho
@@ -138,6 +145,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
+    autoPopulate: false
     useDelay: 30
     range: 4
     checkCanAccess: false
