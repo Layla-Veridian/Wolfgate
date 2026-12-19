@@ -217,6 +217,10 @@ public sealed partial class WGPsionicWheelSystem : EntitySystem
             // Filter after layout so a learned gesture always points to the same slot.
             if (_hidden.Contains(proto.ID) || !WGPerception.Matches(proto.Context, _context, view.Psion?.PrimaryDepth ?? 0))
                 return;
+            if (_context != WGCursorKind.Empty && proto.ContextPrototype is { } required
+                && (_cursorTarget is not { } uid || !TryComp<MetaDataComponent>(uid, out var metadata)
+                    || metadata.EntityPrototype?.ID != required.Id))
+                return;
             cell.Power = proto;
             if (_byPrototype.TryGetValue(proto.Action.Id, out var action))
             {

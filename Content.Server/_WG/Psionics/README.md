@@ -53,6 +53,18 @@ Colour still follows the character. The server grants all actions and validates 
   The closed chamber removes ambient noise for the occupant and halves their felt Drift. A critical breach or opening
   the door ends protection. Dampeners, DEFCON, physical hazards and ship Drift still apply. There is no life support.
 
+### Bench tests
+
+- **Thermal Exchange** uses insulated reference cells of 1 kJ/K. Anchor a WGEsperThermalBench. Hold exactly
+  one WGEsperHeatSink and cast on the bench. Examine both. Start at 90/20 °C, then expect 70/40, then 55/55.
+  A third attempt must leave Holds and both readings unchanged. Neither endpoint calls generic temperature hooks.
+- **Pair** uses two WGEsperRelayPads. Hold one and cast on the other on the floor. Give the second to a Handler.
+  Using either in hand sends one pulse, limited to once every two seconds. Count received pulses by examining
+  the other pad. Try the same test past twelve tiles, on different maps and after 90 seconds. The sender gets
+  no delivery receipt. A pair carries neither messages nor positions.
+- These are lab powers in the core group for playtesting. They still need their instruments. No new research
+  awards or character progression sources are introduced.
+
 For a two-client check, compare an Esper with a bystander. Close the Esper panel during Look, then disable Look and
 change grids. Check that the bystander never receives the observer's sample. Test hovering the toolbox with both the
 wheel and a bound key. Check that a person always requires ordinary targeting. Damage an anchored wall on both sides
@@ -133,6 +145,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Content.Server/_WG/Psionics/Null/WGNullSystem.Ladder.cs`](Null/WGNullSystem.Ladder.cs)
 - [`Content.Server/_WG/Psionics/Null/WGNullSystem.Panel.cs`](Null/WGNullSystem.Panel.cs)
 - [`Content.Server/_WG/Psionics/Null/WGNullSystem.Voice.cs`](Null/WGNullSystem.Voice.cs)
+- [`Content.Server/_WG/Psionics/Perception/WGEsperBenchSystem.cs`](Perception/WGEsperBenchSystem.cs)
 - [`Content.Server/_WG/Psionics/Perception/WGFieldPerceptionSystem.cs`](Perception/WGFieldPerceptionSystem.cs)
 - [`Content.Server/_WG/Psionics/Persistence/ServerDbBase.Psionics.cs`](Persistence/ServerDbBase.Psionics.cs)
 - [`Content.Server/_WG/Psionics/Persistence/ServerDbManager.Psionics.cs`](Persistence/ServerDbManager.Psionics.cs)
@@ -255,6 +268,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicFoldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicFoldTest.cs)

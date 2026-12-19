@@ -88,6 +88,10 @@ public sealed partial class WGPsionicPowerPrototype : IPrototype
     [DataField]
     public Perception.WGPowerContext Context;
 
+    /// <summary>Optional public fixture hint for a specialised instrument. Never used as authorisation.</summary>
+    [DataField]
+    public EntProtoId? ContextPrototype;
+
     /// <summary>Allow a deliberate shortcut over a loose item to submit a target.</summary>
     [DataField]
     public bool QuickItem;

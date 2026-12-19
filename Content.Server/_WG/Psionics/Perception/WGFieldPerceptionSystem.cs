@@ -193,7 +193,8 @@ public sealed class WGFieldPerceptionSystem : EntitySystem
             var live = TryComp<ApcPowerReceiverComponent>(other, out var receiver) && receiver.Powered;
             if (live)
                 bands |= WGFieldBand.Power;
-            if (TryComp<TemperatureComponent>(other, out var temp) && temp.CurrentTemperature >= Atmospherics.T0C + 50f)
+            if (TryComp<TemperatureComponent>(other, out var temp) && temp.CurrentTemperature >= Atmospherics.T0C + 50f
+                || TryComp<WGTestReservoirComponent>(other, out var cell) && cell.Joules >= 50_000)
                 bands |= WGFieldBand.Heat;
             if (TryComp<WGMagneticSignatureComponent>(other, out var coil) && (live || !coil.RequiresPower)
                 && coil.Radius > 0 && distance <= coil.Radius * coil.Radius)

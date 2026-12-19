@@ -7,7 +7,7 @@ namespace Content.Shared._WG.Psionics.Perception;
 public enum WGCursorKind : byte { Empty, Person, Loose, Machine, Structure }
 
 /// <summary>Prototype hint for the wheel. The server still decides whether a cast is legal.</summary>
-public enum WGPowerContext : byte { Any, Person, Movable, Equipment, Fixture, Point, Grip }
+public enum WGPowerContext : byte { Any, Person, Movable, Equipment, Fixture, Point, Grip, Instrument }
 
 /// <summary>Action to toggle the owner's Esper window, independent of casting.</summary>
 public sealed partial class WGOpenEsperActionEvent : InstantActionEvent;
@@ -67,6 +67,7 @@ public static class WGPerception
 
         return hint switch
         {
+            WGPowerContext.Instrument => kind == WGCursorKind.Loose,
             WGPowerContext.Person => kind == WGCursorKind.Person,
             WGPowerContext.Movable => kind is WGCursorKind.Person or WGCursorKind.Loose,
             WGPowerContext.Equipment => kind is WGCursorKind.Machine or WGCursorKind.Loose,
@@ -94,6 +95,14 @@ public static class WGPerception
     /// <summary>Only the owner sees the additional burden of pain.</summary>
     public static int Personal(int background, int? pain)
         => Math.Min(100, background + Math.Clamp(pain ?? 0, 0, 100) / 2);
+
+    /// <summary>Equal capacity, insulated test cells. Cap at 20 kJ and stop at balance.</summary>
+    public static int Transfer(int hot, int cold)
+    {
+        if (hot <= cold || cold < 0 || hot > 100_000)
+            return 0;
+        return Math.Min(20_000, (hot - cold) / 2);
+    }
 
     /// <summary>Unknown break points have no condition reading.</summary>
     public static WGFieldBand Condition(float damage, float limit)

@@ -22,8 +22,8 @@
   cost: 1
   action: WGActionPsionicResonance
   icon:
-    sprite: _WG/Psionics/Interface/powers.rsi
-    state: look
+    sprite: Objects/Tools/multitool.rsi
+    state: icon
   effects:
   - !type:WGPsionicResonance {}
 
@@ -40,8 +40,8 @@
     checkCanInteract: false
     checkCanAccess: false
     icon:
-      sprite: _WG/Psionics/Interface/powers.rsi
-      state: look
+      sprite: Objects/Tools/multitool.rsi
+      state: icon
     event: !type:WGPsionicEntityActionEvent
       power: WGPsionicResonance
 
@@ -60,3 +60,100 @@
   - type: WGMagneticSignature
     requiresPower: false
     radius: 4
+
+- type: wgPsionicPower
+  id: WGPsionicExchange
+  name: wg-field-exchange
+  description: wg-field-exchange-desc
+  page: Core
+  order: 9
+  context: Fixture
+  contextPrototype: WGEsperThermalBench
+  cost: 1
+  action: WGActionPsionicExchange
+  icon:
+    sprite: Objects/Specific/Atmos/gasanalyzer.rsi
+    state: icon
+  effects:
+  - !type:WGPsionicExchange {}
+
+- type: entity
+  id: WGActionPsionicExchange
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    autoPopulate: false
+    range: 6
+    useDelay: 2
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    checkCanInteract: false
+    checkCanAccess: false
+    icon:
+      sprite: Objects/Specific/Atmos/gasanalyzer.rsi
+      state: icon
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicExchange
+
+- type: wgPsionicPower
+  id: WGPsionicPair
+  name: wg-field-pair
+  description: wg-field-pair-desc
+  page: Core
+  order: 10
+  context: Instrument
+  contextPrototype: WGEsperRelayPad
+  cost: 1
+  action: WGActionPsionicPair
+  icon:
+    sprite: Objects/Devices/signaller.rsi
+    state: signaller
+  effects:
+  - !type:WGPsionicPair {}
+
+- type: entity
+  id: WGActionPsionicPair
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    autoPopulate: false
+    range: 6
+    useDelay: 2
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    checkCanInteract: false
+    checkCanAccess: false
+    icon:
+      sprite: Objects/Devices/signaller.rsi
+      state: signaller
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicPair
+
+- type: entity
+  id: WGEsperThermalBench
+  parent: ClosetFire
+  components:
+  - type: WGTestReservoir
+    joules: 90000
+
+- type: entity
+  id: WGEsperHeatSink
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Atmos/gasanalyzer.rsi
+    state: icon
+    color: "#8edbff"
+  - type: WGTestReservoir
+    portable: true
+    joules: 20000
+
+- type: entity
+  id: WGEsperRelayPad
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/signaller.rsi
+    state: signaller
+    color: "#deaeff"
+  - type: WGRelayPad

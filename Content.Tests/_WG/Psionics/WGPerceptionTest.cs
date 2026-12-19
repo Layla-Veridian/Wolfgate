@@ -42,6 +42,26 @@ public sealed class WGPerceptionTest
     }
 
     [Test]
+    public void ExchangeConservesEnergyAndStopsAtEquilibrium()
+    {
+        var hot = 90_000;
+        var cold = 20_000;
+        foreach (var expected in new[] { 20_000, 15_000, 0 })
+        {
+            var transfer = WGPerception.Transfer(hot, cold);
+            Assert.That(transfer, Is.EqualTo(expected));
+            cold += transfer;
+            hot -= transfer;
+            Assert.That(hot + cold, Is.EqualTo(110_000));
+            Assert.That(cold, Is.LessThanOrEqualTo(hot));
+        }
+
+        Assert.That(WGPerception.Transfer(20_000, 25_000), Is.Zero);
+        Assert.That(WGPerception.Transfer(int.MaxValue, 0), Is.Zero);
+        Assert.That(WGPerception.Transfer(500, -1), Is.Zero);
+    }
+
+    [Test]
     public void VacuumAndPersonalNoiseAreIndependent()
     {
         var quiet = WGPerception.Background(0, 0, false, WGFieldBand.None);
