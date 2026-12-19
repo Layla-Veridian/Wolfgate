@@ -5,7 +5,6 @@ on:
     branches: [codex/esper-playtest]
 permissions:
   contents: read
-  actions: read
 jobs:
   package:
     runs-on: windows-latest
@@ -19,16 +18,24 @@ jobs:
           dotnet-version: 10.0.x
       - name: Get pinned engine resources
         run: git -c core.longpaths=true submodule update --init --recursive --depth 1
-      - name: Get the compiled client and server
-        uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 50554129005
-          name: esper-win-debug
-      - name: Verify binaries and add an isolated x64 runtime and launcher
+      - name: Build the game and tests from this checkout
+        run: dotnet build Content.IntegrationTests/Content.IntegrationTests.csproj -c Debug --nologo -m:4 -nr:false -clp:ErrorsOnly
+      - name: Run psionics unit tests
+        run: dotnet test Content.Tests/Content.Tests.csproj --no-build -c Debug --filter "FullyQualifiedName~Psionics" --nologo
+      - name: Exercise the wheel, Grip, Thermal Exchange and Pair
         shell: pwsh
         run: |
-          if ((Get-Content SOURCE.txt -Raw).Trim() -ne 'https://github.com/Layla-Veridian/Wolfgate/tree/6285f81fde1083f4c3c729d8c97e61cc318d2330') { throw 'Unexpected game revision' }
+          $env:DOTNET_gcServer = '1'
+          $where = "test =~ 'Tests[.]_WG[.]Psionics[.](WGEsperBenchTest|WGPsionicWheelTest|WGPsionicKinesisTest[.]GripHoldsLooseThingsAndNeverAStandingPerson)'"
+          dotnet test --no-build -c Debug Content.IntegrationTests/Content.IntegrationTests.csproj --logger "trx;LogFileName=demo.trx" --results-directory ./esper-results -- "NUnit.Where=$where" NUnit.AssemblySelectLimit=100000 NUnit.ConsoleOut=0 NUnit.NumberOfTestWorkers=1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          [xml]$report = Get-Content ./esper-results/demo.trx -Raw
+          if ([int]$report.TestRun.ResultSummary.Counters.passed -lt 4) { throw 'Expected all four playtest cases to run.' }
+      - name: Add an isolated x64 runtime and launcher
+        if: ${{ !contains(github.event.head_commit.message, '[test only]') || github.run_attempt > 1 }}
+        shell: pwsh
+        run: |
+          "https://github.com/Layla-Veridian/Wolfgate/tree/$env:GITHUB_SHA" | Set-Content SOURCE.txt
           if ((git -C RobustToolbox rev-parse HEAD) -ne '10a1c5129632c6f4f1625f572674340d44ea6984') { throw 'Unexpected engine revision' }
           $src = Split-Path (Get-Command dotnet.exe).Source
           $fx = Get-ChildItem "$src/shared/Microsoft.NETCore.App" -Directory | Where-Object { $_.Name -match '^10\.0\.\d+$' } | Sort-Object { [version]$_.Name } | Select-Object -Last 1
@@ -45,6 +52,7 @@ jobs:
           }
           "Launcher https://github.com/Layla-Veridian/Wolfgate/tree/$env:GITHUB_SHA" | Add-Content SOURCE.txt
       - name: Save complete playtest with stock assets
+        if: ${{ !contains(github.event.head_commit.message, '[test only]') || github.run_attempt > 1 }}
         uses: actions/upload-artifact@v4
         env:
           NODE_OPTIONS: --max-old-space-size=6144
@@ -63,11 +71,15 @@ jobs:
             Resources/
             RobustToolbox/Resources/
             RobustToolbox/LICENSE*
+            !bin/Content.Client/user_data/**
+            !bin/Content.Server/data/**
+            !bin/Content.Server/logs/**
             SOURCE.txt
             LICENSES/
             README.md
             LEGAL.md
       - name: Start the actual playtest launcher and connect a headless client
+        if: ${{ !contains(github.event.head_commit.message, '[test only]') || github.run_attempt > 1 }}
         timeout-minutes: 9
         shell: pwsh
         env:

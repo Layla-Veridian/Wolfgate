@@ -70,7 +70,7 @@ EXIT AND RECOVERY
   Quit the client, then type shutdown in the separate server console.
   If auto-connect fails, use Direct Connect in this demo client and enter
   127.0.0.1:18149 after the server prints Ready. If the demo console reports
-  an unknown player, run list in the server console to check the session name.
+  an unknown player, run listplayers in the server console to check the session name.
   Replace localhost@EsperDemo with that name in these in-game commands:
 
     wg_psion make localhost@EsperDemo 4 WGPsionicKinesis WGPsionicEcho
