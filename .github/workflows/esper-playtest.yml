@@ -1,0 +1,42 @@
+# WOLFGATE(Psionics) START: isolated playtest build for the Esper controls
+name: Esper Windows playtest
+on:
+  push:
+    branches: [codex/esper-playtest]
+permissions:
+  contents: read
+jobs:
+  playtest:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Fetch pinned engine and dependencies
+        run: git -c core.longpaths=true submodule update --init --recursive --depth 1
+      - name: Compile both game projects
+        run: |
+          dotnet build Content.Server/Content.Server.csproj -c Debug --nologo -clp:ErrorsOnly
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet build Content.Client/Content.Client.csproj -c Debug --nologo -clp:ErrorsOnly
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "https://github.com/Layla-Veridian/Wolfgate/tree/$env:GITHUB_SHA" | Set-Content SOURCE.txt
+      - name: Save Windows build for local checkout
+        uses: actions/upload-artifact@v4
+        with:
+          name: esper-win-debug
+          retention-days: 1
+          path: |
+            bin/Content.Client/
+            bin/Content.Server/
+            SOURCE.txt
+            LICENSES/
+            README.md
+            LEGAL.md
+      - name: Run Esper unit tests
+        run: dotnet test Content.Tests/Content.Tests.csproj -c Debug --filter "FullyQualifiedName~Psionics" --nologo
+# WOLFGATE END
