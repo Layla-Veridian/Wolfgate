@@ -392,6 +392,14 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Tools/_WG/Psionics/gen_shrine.py`](../../../Tools/_WG/Psionics/gen_shrine.py)
 - [`Tools/_WG/Psionics/gen_silence_code.py`](../../../Tools/_WG/Psionics/gen_silence_code.py)
 - [`Tools/_WG/Psionics/gen_ways.py`](../../../Tools/_WG/Psionics/gen_ways.py)
+- [`Tools/_WG/Psionics/Playtest/console/bench.cfg`](../../../Tools/_WG/Psionics/Playtest/console/bench.cfg)
+- [`Tools/_WG/Psionics/Playtest/console/coil.cfg`](../../../Tools/_WG/Psionics/Playtest/console/coil.cfg)
+- [`Tools/_WG/Psionics/Playtest/console/esper.cfg`](../../../Tools/_WG/Psionics/Playtest/console/esper.cfg)
+- [`Tools/_WG/Psionics/Playtest/console/pads.cfg`](../../../Tools/_WG/Psionics/Playtest/console/pads.cfg)
+- [`Tools/_WG/Psionics/Playtest/console/quiet.cfg`](../../../Tools/_WG/Psionics/Playtest/console/quiet.cfg)
+- [`Tools/_WG/Psionics/Playtest/console/refill.cfg`](../../../Tools/_WG/Psionics/Playtest/console/refill.cfg)
+- [`Tools/_WG/Psionics/Playtest/README.txt`](../../../Tools/_WG/Psionics/Playtest/README.txt)
+- [`Tools/_WG/Psionics/Playtest/Start-Esper.cmd`](../../../Tools/_WG/Psionics/Playtest/Start-Esper.cmd)
 
 ### Docs
 
@@ -401,6 +409,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 
 ## Non-modular edits
 
+- [`.github/workflows/esper-playtest.yml`](../../../.github/workflows/esper-playtest.yml): isolated playtest build for the Esper controls
 - [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs): opens the psionic wheel
 - [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): opens the psionic wheel
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs)
