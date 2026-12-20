@@ -49,9 +49,8 @@ Colour still follows the character. The server grants all actions and validates 
 - A valid Common transmission emits one anonymous pulse per send. No channel data, speech or coordinates go to the
   client. Null's panel gets an expiring aggregate while the player is looking. Pain contributes only to the
   player's personal meter. These meters are diagnostic and do not affect Holds. Field samples never raise `WGNoiseEvent`. Remade hearing and Null's attention rules are unchanged.
-- `WGMeditationChamber` and `WGFieldCalibrationCoil` are mapper test fixtures using existing cabinets. Anchor the coil.
-  The closed chamber removes ambient noise for the occupant and halves their felt Drift. A critical breach or opening
-  the door ends protection. Dampeners, DEFCON, physical hazards and ship Drift still apply. There is no life support.
+- The isolation chamber (`WGMeditationChamber`) and calibration coil (`WGFieldCalibrationCoil`) are part of the
+  Esper lab below.
 
 ### Bench tests
 
@@ -64,6 +63,28 @@ Colour still follows the character. The server grants all actions and validates 
   no delivery receipt. A pair carries neither messages nor positions.
 - These are lab powers in the core group for playtesting. They still need their instruments. No new research
   awards or character progression sources are introduced.
+
+### The Esper lab
+
+Furniture, instruments and a room kit for the ASF's Esper lab, in `Lab/` (server, shared and client) and
+`Resources/Prototypes/_WG/Psionics/Lab`. Design, power draw and the in-game test plan: `Docs/_WG/Psionics/LAB.md`.
+
+- **Isolation chamber** (400 W). Closes round one person. Closed, its shell halves the occupant's felt Drift with or
+  without power, so it can carry an Esper anywhere. Wrenched down to a powered cable it also shuts out ambient noise,
+  so they draw as if in silence. Nothing can be cast from inside a closed chamber. The occupant can always climb out.
+- **Neural scanning chair** (300 W). An Esper who sits and stays Still for a whole session (60 s) gets a
+  `WGEsperScanRecord` research disk: 1,500 points plus 250 per Hold they can carry (1,750 to 3,000). Ten minutes
+  between records per Esper. The halo sweeps for anyone seated, so watching it reveals nothing.
+- **Noise survey fork** (no power). Anyone strikes it in hand to read the room as silent, quiet, murmuring or loud,
+  on the same thresholds an Esper's draw uses.
+- **Kinetic balance**. Spins in the gripper's colour while someone holds it with Grip.
+- **Superposition cradles** (200 W each). Two anchored cradles pair with each other within 12 tiles. Seal one small
+  item in either and both hold it. Opening either settles it at even odds; an Esper's Resonance on a sealed cradle
+  settles it there for one Hold. A murmuring room, a lost supply or too much distance collapses it back where it was
+  put. Examine keeps a tally.
+- **Calibration coil** (250 W). A known magnetic source for the Look display while powered.
+- The reservoir bench and heat cell show their heat on a gauge; paired relay pads show opposite spins.
+- Room kit: four floors, two padded walls and a recessed window, with Astra's terminal, puck and strip light.
 
 For a two-client check, compare an Esper with a bystander. Close the Esper panel during Look, then disable Look and
 change grids. Check that the bystander never receives the observer's sample. Test hovering the toolbox with both the
@@ -94,7 +115,9 @@ of each threshold and use Resonance. Verify the chamber leaves the second player
 Nothing is ported. The references the build learned from, their licences and what copying from each would mean are
 listed in `DESIGN.md`, section 11. All of the module's art is drawn by the generators in `Tools/_WG/Psionics`
 (`gen_icons.py`, `gen_shrine.py`, `gen_deep.py`, `gen_scout.py`, `gen_ways.py`, `gen_angler.py`,
-`gen_silence_code.py`), and its shaders are written for it. Its sounds are upstream's, apart from Dread's heartbeat,
+`gen_silence_code.py`), and its shaders are written for it. The Esper lab is the exception: its equipment, room kit and
+instruments were drawn by OpenAI Codex (Astra) for Kiki, and the reservoir, heat cell, relay pads, coil, cradles and
+scan record by Claude with `Tools/_WG/Psionics/Lab` (credits in each `meta.json` and in `LAB.md`). Its sounds are upstream's, apart from Dread's heartbeat,
 which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there).
 
 <!-- WOLFGATE-GENERATED START -->
@@ -134,6 +157,10 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Content.Server/_WG/Psionics/Kinesis/WGPsionicKinesisSystem.cs`](Kinesis/WGPsionicKinesisSystem.cs)
 - [`Content.Server/_WG/Psionics/Kinesis/WGPsionicKinesisSystem.Grip.cs`](Kinesis/WGPsionicKinesisSystem.Grip.cs)
 - [`Content.Server/_WG/Psionics/Kinesis/WGPsionicYankedComponent.cs`](Kinesis/WGPsionicYankedComponent.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGEsperLabComponents.cs`](Lab/WGEsperLabComponents.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGEsperLabSystem.cs`](Lab/WGEsperLabSystem.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGMindScannerSystem.cs`](Lab/WGMindScannerSystem.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGSuperpositionCradleSystem.cs`](Lab/WGSuperpositionCradleSystem.cs)
 - [`Content.Server/_WG/Psionics/Machines/WGPsionicMachinesEffects.cs`](Machines/WGPsionicMachinesEffects.cs)
 - [`Content.Server/_WG/Psionics/Machines/WGPsionicMachinesSystem.cs`](Machines/WGPsionicMachinesSystem.cs)
 - [`Content.Server/_WG/Psionics/Machines/WGPsionicSnuffedComponent.cs`](Machines/WGPsionicSnuffedComponent.cs)
@@ -186,6 +213,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Content.Shared/_WG/Psionics/Keystones/WGPsionicLanceBeamComponent.cs`](../../../Content.Shared/_WG/Psionics/Keystones/WGPsionicLanceBeamComponent.cs)
 - [`Content.Shared/_WG/Psionics/Kinesis/WGPsionicKinesisComponents.cs`](../../../Content.Shared/_WG/Psionics/Kinesis/WGPsionicKinesisComponents.cs)
 - [`Content.Shared/_WG/Psionics/Kinesis/WGPsionicLiftedSystem.cs`](../../../Content.Shared/_WG/Psionics/Kinesis/WGPsionicLiftedSystem.cs)
+- [`Content.Shared/_WG/Psionics/Lab/WGEsperLabVisuals.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabVisuals.cs)
 - [`Content.Shared/_WG/Psionics/Machines/WGPsionicJammedComponent.cs`](../../../Content.Shared/_WG/Psionics/Machines/WGPsionicJammedComponent.cs)
 - [`Content.Shared/_WG/Psionics/Machines/WGPsionicJamSystem.cs`](../../../Content.Shared/_WG/Psionics/Machines/WGPsionicJamSystem.cs)
 - [`Content.Shared/_WG/Psionics/Null/WGNullEuiTypes.cs`](../../../Content.Shared/_WG/Psionics/Null/WGNullEuiTypes.cs)
@@ -226,6 +254,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Content.Client/_WG/Psionics/Kinesis/WGPsionicCrushOverlay.cs`](../../../Content.Client/_WG/Psionics/Kinesis/WGPsionicCrushOverlay.cs)
 - [`Content.Client/_WG/Psionics/Kinesis/WGPsionicGripInputSystem.cs`](../../../Content.Client/_WG/Psionics/Kinesis/WGPsionicGripInputSystem.cs)
 - [`Content.Client/_WG/Psionics/Kinesis/WGPsionicKinesisVisualsSystem.cs`](../../../Content.Client/_WG/Psionics/Kinesis/WGPsionicKinesisVisualsSystem.cs)
+- [`Content.Client/_WG/Psionics/Lab/WGKineticBalanceVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lab/WGKineticBalanceVisualizerSystem.cs)
 - [`Content.Client/_WG/Psionics/Null/WGNullEui.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullEui.cs)
 - [`Content.Client/_WG/Psionics/Null/WGNullOfferEui.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullOfferEui.cs)
 - [`Content.Client/_WG/Psionics/Null/WGNullOfferWindow.xaml`](../../../Content.Client/_WG/Psionics/Null/WGNullOfferWindow.xaml)
@@ -269,6 +298,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicFoldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicFoldTest.cs)
@@ -308,6 +338,9 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Resources/Prototypes/_WG/Psionics/fonts.yml`](../../../Resources/Prototypes/_WG/Psionics/fonts.yml)
 - [`Resources/Prototypes/_WG/Psionics/guidebook.yml`](../../../Resources/Prototypes/_WG/Psionics/guidebook.yml)
 - [`Resources/Prototypes/_WG/Psionics/Hush/fields.yml`](../../../Resources/Prototypes/_WG/Psionics/Hush/fields.yml)
+- [`Resources/Prototypes/_WG/Psionics/Lab/architecture.yml`](../../../Resources/Prototypes/_WG/Psionics/Lab/architecture.yml)
+- [`Resources/Prototypes/_WG/Psionics/Lab/equipment.yml`](../../../Resources/Prototypes/_WG/Psionics/Lab/equipment.yml)
+- [`Resources/Prototypes/_WG/Psionics/Lab/instruments.yml`](../../../Resources/Prototypes/_WG/Psionics/Lab/instruments.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/core.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/core.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/echo.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/echo.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/fold.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/fold.yml)
@@ -333,6 +366,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Resources/Locale/en-US/_WG/Psionics/consent.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/consent.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/counters.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/counters.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/echo.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/echo.ftl)
+- [`Resources/Locale/en-US/_WG/Psionics/esper-lab.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/esper-lab.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/esper.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/esper.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/fold.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/fold.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/guidebook.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/guidebook.ftl)
@@ -356,10 +390,31 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 
 - [`Resources/Textures/_WG/Psionics/Echo/angler.rsi/`](../../../Resources/Textures/_WG/Psionics/Echo/angler.rsi/)
 - [`Resources/Textures/_WG/Psionics/Echo/dread.swsl`](../../../Resources/Textures/_WG/Psionics/Echo/dread.swsl)
+- [`Resources/Textures/_WG/Psionics/Equipment/field_mantle.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/field_mantle.rsi/)
+- [`Resources/Textures/_WG/Psionics/Equipment/isolation_chamber.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/isolation_chamber.rsi/)
+- [`Resources/Textures/_WG/Psionics/Equipment/kinetic_balance.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/kinetic_balance.rsi/)
+- [`Resources/Textures/_WG/Psionics/Equipment/mind_scanner.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/mind_scanner.rsi/)
+- [`Resources/Textures/_WG/Psionics/Equipment/sensor_band.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/sensor_band.rsi/)
+- [`Resources/Textures/_WG/Psionics/Equipment/survey_fork.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/survey_fork.rsi/)
 - [`Resources/Textures/_WG/Psionics/Interface/disciplines.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/disciplines.rsi/)
 - [`Resources/Textures/_WG/Psionics/Interface/holds.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/holds.rsi/)
 - [`Resources/Textures/_WG/Psionics/Interface/powers.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/powers.rsi/)
 - [`Resources/Textures/_WG/Psionics/Interface/undercurrent.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/undercurrent.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/calibration_coil.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/calibration_coil.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/cradle.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/cradle.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/heat_cell.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/heat_cell.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/instruments.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/instruments.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/relay_pad.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/relay_pad.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/reservoir.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/reservoir.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/scan_record.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/scan_record.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/Tiles/attributions.yml`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/attributions.yml)
+- [`Resources/Textures/_WG/Psionics/Lab/Tiles/ceramic.png`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/ceramic.png)
+- [`Resources/Textures/_WG/Psionics/Lab/Tiles/sensitive.png`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/sensitive.png)
+- [`Resources/Textures/_WG/Psionics/Lab/Tiles/service.png`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/service.png)
+- [`Resources/Textures/_WG/Psionics/Lab/Tiles/threshold.png`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/threshold.png)
+- [`Resources/Textures/_WG/Psionics/Lab/Walls/bulkhead.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/Walls/bulkhead.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/Walls/observation.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/Walls/observation.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/Windows/recessed.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/Windows/recessed.rsi/)
 - [`Resources/Textures/_WG/Psionics/Scout/scout.rsi/`](../../../Resources/Textures/_WG/Psionics/Scout/scout.rsi/)
 - [`Resources/Textures/_WG/Psionics/Shaders/null_eyes.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/null_eyes.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/tell.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/tell.swsl)
@@ -392,9 +447,13 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 - [`Tools/_WG/Psionics/gen_shrine.py`](../../../Tools/_WG/Psionics/gen_shrine.py)
 - [`Tools/_WG/Psionics/gen_silence_code.py`](../../../Tools/_WG/Psionics/gen_silence_code.py)
 - [`Tools/_WG/Psionics/gen_ways.py`](../../../Tools/_WG/Psionics/gen_ways.py)
+- [`Tools/_WG/Psionics/Lab/lab_sprites.py`](../../../Tools/_WG/Psionics/Lab/lab_sprites.py)
+- [`Tools/_WG/Psionics/Lab/qpix.py`](../../../Tools/_WG/Psionics/Lab/qpix.py)
+- [`Tools/_WG/Psionics/Lab/refine.py`](../../../Tools/_WG/Psionics/Lab/refine.py)
 - [`Tools/_WG/Psionics/Playtest/console/bench.cfg`](../../../Tools/_WG/Psionics/Playtest/console/bench.cfg)
 - [`Tools/_WG/Psionics/Playtest/console/coil.cfg`](../../../Tools/_WG/Psionics/Playtest/console/coil.cfg)
 - [`Tools/_WG/Psionics/Playtest/console/esper.cfg`](../../../Tools/_WG/Psionics/Playtest/console/esper.cfg)
+- [`Tools/_WG/Psionics/Playtest/console/lab.cfg`](../../../Tools/_WG/Psionics/Playtest/console/lab.cfg)
 - [`Tools/_WG/Psionics/Playtest/console/pads.cfg`](../../../Tools/_WG/Psionics/Playtest/console/pads.cfg)
 - [`Tools/_WG/Psionics/Playtest/console/quiet.cfg`](../../../Tools/_WG/Psionics/Playtest/console/quiet.cfg)
 - [`Tools/_WG/Psionics/Playtest/console/refill.cfg`](../../../Tools/_WG/Psionics/Playtest/console/refill.cfg)
@@ -405,6 +464,7 @@ which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there
 
 - [`Docs/_WG/Psionics/DESIGN.md`](../../../Docs/_WG/Psionics/DESIGN.md)
 - [`Docs/_WG/Psionics/holds_concept.png`](../../../Docs/_WG/Psionics/holds_concept.png)
+- [`Docs/_WG/Psionics/LAB.md`](../../../Docs/_WG/Psionics/LAB.md)
 - [`Docs/_WG/Psionics/undercurrent_concept.png`](../../../Docs/_WG/Psionics/undercurrent_concept.png)
 
 ## Non-modular edits

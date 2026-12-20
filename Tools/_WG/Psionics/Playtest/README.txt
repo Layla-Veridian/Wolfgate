@@ -45,7 +45,7 @@ THE THREE-MINUTE DEMO
      Close chat and the console before trying the key.
 
   2. Run exec coil.cfg. Take the wrench and secure the calibration coil to
-     station floor. Open the Esper action, then Field > Toggle Look. Select
+     station floor in a room with working lights (it needs APC power). Open the Esper action, then Field > Toggle Look. Select
      Magnetic, walk away and return. Each ring covers two tiles. Switch to All
      to compare nearby machines. Turn Look off to clear readings. The Growth
      and Settings tabs show progression, wheel controls and colour options.
@@ -60,11 +60,15 @@ THE THREE-MINUTE DEMO
   Extra    exec pads.cfg drops two pads. Pick up one, cast Pair on the other
            and use the first in hand. Examine the second for received pulses.
            Range is twelve tiles for up to ninety seconds.
-           exec quiet.cfg spawns the chamber. Close it around yourself to see
-           how readings change. The cabinet provides no life support.
+           exec quiet.cfg spawns the isolation chamber. Wrench it down in a
+           powered room and close it around yourself to see how readings
+           change. Nothing can be cast from inside. It has no life support.
+           exec lab.cfg drops the rest of the lab: the scanning chair, two
+           superposition cradles, the survey fork and the kinetic balance.
+           See Docs/_WG/Psionics/LAB.md for what each one does.
 
-  These are functional prototype props using existing cabinet and instrument
-  sprites. There is no mapped ASF lab building or research payout in this kit.
+  There is no mapped ASF lab building in this kit. The scanning chair prints a
+  research disk; there is no research server here to read it.
 
 EXIT AND RECOVERY
   Quit the client, then type shutdown in the separate server console.

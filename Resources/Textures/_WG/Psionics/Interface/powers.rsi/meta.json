@@ -144,6 +144,18 @@
     },
     {
       "name": "lance_on"
+    },
+    {
+      "name": "resonance"
+    },
+    {
+      "name": "exchange"
+    },
+    {
+      "name": "pair"
+    },
+    {
+      "name": "esper"
     }
   ]
 }

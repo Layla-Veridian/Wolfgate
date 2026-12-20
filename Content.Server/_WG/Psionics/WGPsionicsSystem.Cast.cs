@@ -194,7 +194,7 @@ public sealed partial class WGPsionicsSystem
     /// <summary>How loud it is for a psion, after anything in the module that makes a quiet or a din round them.</summary>
     public WGPsionicListenEvent Listen(EntityUid uid)
     {
-        var ambient = _fields.Shelter(uid) > 0 ? 0f : _noise.LoudnessFor(uid);
+        var ambient = _fields.Isolated(uid) ? 0f : _noise.LoudnessFor(uid);
         var ev = new WGPsionicListenEvent(uid, ambient + DefconNoise());
         RaiseLocalEvent(uid, ref ev, true);
         return ev;

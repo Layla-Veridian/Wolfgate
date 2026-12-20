@@ -46,7 +46,7 @@ echo.
 echo    Ready up. F5 is the spawn menu. Use the console key under Esc.
 echo    In the lobby:          startround
 echo    Once in your body:     exec esper.cfg
-echo    Other props:           exec coil.cfg  /  exec bench.cfg  /  exec pads.cfg
+echo    Other props:           exec coil.cfg  /  exec bench.cfg  /  exec pads.cfg  /  exec lab.cfg
 echo.
 dotnet bin\Content.Client\Content.Client.dll --self-contained --username EsperDemo --connect --connect-address udp://127.0.0.1:18149
 if errorlevel 1 goto :failed

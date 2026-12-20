@@ -9,7 +9,7 @@
     useDelay: 0.2
     icon:
       sprite: _WG/Psionics/Interface/powers.rsi
-      state: look_on
+      state: esper
     event: !type:WGOpenEsperActionEvent {}
 
 - type: wgPsionicPower
@@ -22,8 +22,8 @@
   cost: 1
   action: WGActionPsionicResonance
   icon:
-    sprite: Objects/Tools/multitool.rsi
-    state: icon
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: resonance
   effects:
   - !type:WGPsionicResonance {}
 
@@ -40,26 +40,10 @@
     checkCanInteract: false
     checkCanAccess: false
     icon:
-      sprite: Objects/Tools/multitool.rsi
-      state: icon
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: resonance
     event: !type:WGPsionicEntityActionEvent
       power: WGPsionicResonance
-
-# Mapper prototypes use existing closet art until the dedicated chamber artwork is approved.
-- type: entity
-  id: WGMeditationChamber
-  parent: ClosetL3Science
-  components:
-  - type: WGMeditationChamber
-    driftReduction: 0.5
-
-- type: entity
-  id: WGFieldCalibrationCoil
-  parent: ClosetTool
-  components:
-  - type: WGMagneticSignature
-    requiresPower: false
-    radius: 4
 
 - type: wgPsionicPower
   id: WGPsionicExchange
@@ -72,8 +56,8 @@
   cost: 1
   action: WGActionPsionicExchange
   icon:
-    sprite: Objects/Specific/Atmos/gasanalyzer.rsi
-    state: icon
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: exchange
   effects:
   - !type:WGPsionicExchange {}
 
@@ -90,8 +74,8 @@
     checkCanInteract: false
     checkCanAccess: false
     icon:
-      sprite: Objects/Specific/Atmos/gasanalyzer.rsi
-      state: icon
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: exchange
     event: !type:WGPsionicEntityActionEvent
       power: WGPsionicExchange
 
@@ -106,8 +90,8 @@
   cost: 1
   action: WGActionPsionicPair
   icon:
-    sprite: Objects/Devices/signaller.rsi
-    state: signaller
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: pair
   effects:
   - !type:WGPsionicPair {}
 
@@ -124,36 +108,9 @@
     checkCanInteract: false
     checkCanAccess: false
     icon:
-      sprite: Objects/Devices/signaller.rsi
-      state: signaller
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: pair
     event: !type:WGPsionicEntityActionEvent
       power: WGPsionicPair
 
-- type: entity
-  id: WGEsperThermalBench
-  parent: ClosetFire
-  components:
-  - type: WGTestReservoir
-    joules: 90000
-
-- type: entity
-  id: WGEsperHeatSink
-  parent: BaseItem
-  components:
-  - type: Sprite
-    sprite: Objects/Specific/Atmos/gasanalyzer.rsi
-    state: icon
-    color: "#8edbff"
-  - type: WGTestReservoir
-    portable: true
-    joules: 20000
-
-- type: entity
-  id: WGEsperRelayPad
-  parent: BaseItem
-  components:
-  - type: Sprite
-    sprite: Objects/Devices/signaller.rsi
-    state: signaller
-    color: "#deaeff"
-  - type: WGRelayPad
+# The chamber, coil, reservoir bench, heat cell and relay pads now live with the rest of the lab in Lab/.

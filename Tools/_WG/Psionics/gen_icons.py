@@ -526,6 +526,36 @@ def g_d_echo(d):
     arc(d, 16, 16, 9.5, 20, 160, BLUE, 1.3, 190)
 
 
+# Bench and panel
+
+def g_resonance(d):
+    line(d, (7, 9), (7, 23), WHITE, 1.6)
+    line(d, (25, 9), (25, 23), WHITE, 1.6)
+    for sign, colour in ((1, BLUE), (-1, DIM)):
+        points = [(7 + i * 0.5, 16 + sign * 5 * math.sin(math.pi * 2 * i * 0.5 / 18)) for i in range(37)]
+        poly(d, points, colour, 1.4, closed=False)
+    dot(d, 16, 16, 1.5, WHITE)
+
+
+def g_exchange(d):
+    dot(d, 8.5, 16, 3.2, WHITE)
+    arc(d, 23.5, 16, 3.4, 0, 359, BLUE, 1.5)
+    arrow(d, (12.6, 12.2), (19.6, 12.2), WHITE, 1.4, 2.4)
+    arrow(d, (19.6, 19.8), (12.6, 19.8), DIM, 1.4, 2.4)
+
+
+def g_pair(d):
+    dashed(d, (11.5, 16), (20.5, 16), BLUE, 1.2, 3)
+    arrow(d, (8, 23), (8, 9), WHITE, 1.6, 3)
+    arrow(d, (24, 9), (24, 23), BLUE, 1.6, 3)
+
+
+def g_esper(d):
+    for cx, cy in ((16, 16), (16, 9.2), (16, 22.8), (10.1, 12.6), (21.9, 12.6), (10.1, 19.4), (21.9, 19.4)):
+        poly(d, hex_points(cx, cy, 3.6, flat=True), BLUE if (cx, cy) != (16, 16) else WHITE, 1.1)
+    dot(d, 16, 16, 1.3, WHITE)
+
+
 # Every power's icon, by state name. A power's state is its name in snake case.
 POWERS = {
     "be_still": g_be_still, "overdraw": g_overdraw, "look": g_look, "sink": g_sink,
@@ -538,6 +568,7 @@ POWERS = {
     "recall": g_recall,
     "read": g_read, "unobserved": g_unobserved, "dread": g_dread, "summon": g_summon,
     "lance": g_lance,
+    "resonance": g_resonance, "exchange": g_exchange, "pair": g_pair, "esper": g_esper,
 }
 
 # Powers that stay on: these also get a lit "_on" state.

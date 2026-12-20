@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server._WG.Noise;
 using Content.Server._WG.Lattice;
+using Content.Server._WG.Psionics.Lab;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Destructible;
 using Content.Server.Power.Components;
@@ -43,6 +44,10 @@ public sealed partial class WGMeditationChamberComponent : Component
 {
     [DataField]
     public float DriftReduction = 0.5f;
+
+    /// <summary>The shell keeps Drift out on its own; shutting out noise as well takes a powered dock.</summary>
+    [DataField]
+    public bool SilenceNeedsPower = true;
 }
 
 /// <summary>A public transmission, with no speaker, message or frequency.</summary>
@@ -112,6 +117,23 @@ public sealed class WGFieldPerceptionSystem : EntitySystem
             return 0f;
 
         return Math.Clamp(chamber.DriftReduction, 0f, 1f);
+    }
+
+    /// <summary>Whether a chamber's shell can shut out noise right now: powered, or built not to need it.</summary>
+    public bool Silencing(Entity<WGMeditationChamberComponent> chamber)
+    {
+        return !chamber.Comp.SilenceNeedsPower
+            || TryComp<ApcPowerReceiverComponent>(chamber, out var receiver) && receiver.Powered;
+    }
+
+    /// <summary>A sheltered occupant whose chamber is also silencing: ambient noise doesn't reach them.</summary>
+    public bool Isolated(EntityUid uid)
+    {
+        if (Shelter(uid) <= 0)
+            return false;
+
+        var parent = Transform(uid).ParentUid;
+        return TryComp<WGMeditationChamberComponent>(parent, out var chamber) && Silencing((parent, chamber));
     }
 
     private WGFieldBand Condition(EntityUid uid)
@@ -246,7 +268,9 @@ public sealed partial class WGPsionicResonance : WGPsionicEffect
 {
     public override bool Cast(WGPsionicCastArgs args)
     {
-        if (args.Target is { } target && args.EntMan.System<WGFieldPerceptionSystem>().Diagnose(args.User, target))
+        if (args.Target is { } target
+            && (args.EntMan.System<WGSuperpositionCradleSystem>().Observe(args.User, target)
+                || args.EntMan.System<WGFieldPerceptionSystem>().Diagnose(args.User, target)))
             return true;
 
         args.Refusal = Loc.GetString("wg-field-no-reading");
