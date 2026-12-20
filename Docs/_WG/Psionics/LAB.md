@@ -28,7 +28,7 @@ Null, and nothing here makes an Esper stronger by itself. Built on GPT Astra's R
 | Calibration coil | `WGFieldCalibrationCoil` | 250 W | Known magnetic source for Look while powered and anchored. |
 | Reservoir bench, heat cell | `WGEsperThermalBench`, `WGEsperHeatSink` | none | Astra's Exchange targets. A gauge in five steps shows the stored heat. |
 | Relay pads | `WGEsperRelayPad` | none | Astra's Pair targets. While paired, the two show opposite spins. |
-| Mantle, temple band | `WGEsperMantle`, `WGEsperTempleBand` | none | Lab wear, recolourable. |
+| Handler mantle, temple band | `WGEsperMantle`, `WGEsperTempleBand` | none | Lab wear for Handlers, recolourable. |
 | Room kit | `WGEsperLab*` | none | Ceramic, service grate, sensor and threshold floors; padded and observation walls; recessed window; Astra's terminal, puck and strip light. |
 
 The chamber's Drift shelter is Astra's 50 %. Drift's own code gives 20 % asleep and 50 % asleep on a sheltered ship,
@@ -71,6 +71,14 @@ first, then `exec lab.cfg` (scanner, two cradles, fork, balance, wrench), `exec 
 9. **Bench, pads.** Astra's three-minute demo still works; the bench gauge drops with each Exchange; paired pads
    show opposite spins.
 10. **Two clients.** A bystander never sees the Esper's popups from the chair, fork or cradles.
+
+## Later
+
+- **Esper ranks** (Kiki, 2026-12-20): Spark, Luminary, Radiant, Astral. ASF standing, not power depth. The wetsuits
+  (Astra's R2: Sounding, Current, Mantle) dress the first three; the Mantle suit is named "Esper Mantle" in game.
+  Riptide and Nacre are research unlocks outside the ladder.
+- **Astral** is given only by admin selection: it needs a control in the Null director panel and a status shown on
+  the HUD. Not built yet.
 
 ## Credits
 

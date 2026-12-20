@@ -39,8 +39,8 @@ ent-WGEsperKineticBalance = kinetic balance
 ent-WGEsperSurveyFork = noise survey fork
     .desc = A tuning fork with a meter in the grip. Strike it to read how loud the room is. It reads the room, not the person holding it.
 
-ent-WGEsperMantle = research mantle
-    .desc = A split coat for long sessions in the lab. The channel in the clasp takes whatever colour you give it.
+ent-WGEsperMantle = handler mantle
+    .desc = A split coat for the Handlers who look after Espers in the lab. The channel in the clasp takes whatever colour you give it.
 
 ent-WGEsperTempleBand = temple band
     .desc = A ceramic band with two soft contacts at the temples. It leaves the crown open. The contacts take whatever colour you give them.
