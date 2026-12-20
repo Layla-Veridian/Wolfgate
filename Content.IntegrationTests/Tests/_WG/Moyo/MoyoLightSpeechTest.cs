@@ -54,7 +54,7 @@ public sealed class MoyoLightSpeechTest
             minds.WipeMind(session.ContentData()?.Mind);
             player = entMan.System<StationSpawningSystem>().SpawnPlayerMob(map.GridCoords, "Contractor",
                 HumanoidCharacterProfile.RandomWithSpecies("WGMoyo"), station: null);
-            other = entMan.SpawnEntity("WGMobMoyo", map.GridCoords.Offset(new Vector2(1f, 0f)));
+            other = entMan.SpawnAtPosition("WGMobMoyo", map.GridCoords.Offset(new Vector2(1f, 0f)));
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, player);
         });
         await pair.RunTicksSync(10);
@@ -74,15 +74,17 @@ public sealed class MoyoLightSpeechTest
         });
 
         // Another Moyo's light, read in clear.
-        await server.WaitPost(() => chatSys.TrySendInGameICMessage(other, "The deep remembers.", InGameICChatType.Speak,
+        var sent = chat.History.Count;
+        await server.WaitPost(() => chatSys.TrySendInGameICMessage(other, "The trench keeps its light.", InGameICChatType.Speak,
             ChatTransmitRange.Normal, languageOverride: light));
-        var read = await WaitForMessage(pair, chat, "deep remembers");
+        var read = await WaitForMessage(pair, chat, sent, "trench keeps");
         Assert.That(read.Channel, Is.EqualTo(ChatChannel.Local));
 
         // Its own, by the prefix, typed into the client.
+        sent = chat.History.Count;
         await client.WaitPost(() =>
             client.ResolveDependency<ClientChatManager>().SendMessage("^lux the tide turns", ChatSelectChannel.Local));
-        var prefixed = await WaitForMessage(pair, chat, "tide turns");
+        var prefixed = await WaitForMessage(pair, chat, sent, "tide turns");
         Assert.That(prefixed.WrappedMessage, Does.StartWith("[italic]"), $"The prefix did not put the words in light: {prefixed.WrappedMessage}");
 
         // And with the language picked from the menu.
@@ -91,9 +93,10 @@ public sealed class MoyoLightSpeechTest
         await server.WaitAssertion(() =>
             Assert.That(entMan.GetComponent<LanguageSpeakerComponent>(player).CurrentLanguage, Is.EqualTo(Light.Id),
                 "Picking Lux from the menu did not make it the current language."));
+        sent = chat.History.Count;
         await client.WaitPost(() =>
             client.ResolveDependency<ClientChatManager>().SendMessage("the water is cold", ChatSelectChannel.Local));
-        var picked = await WaitForMessage(pair, chat, "water is cold");
+        var picked = await WaitForMessage(pair, chat, sent, "water is cold");
         Assert.That(picked.WrappedMessage, Does.StartWith("[italic]"), $"The picked language did not put the words in light: {picked.WrappedMessage}");
 
         await server.WaitPost(() =>
@@ -132,8 +135,8 @@ public sealed class MoyoLightSpeechTest
         await server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            player = entMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            speaker = entMan.SpawnEntity("WGMobMoyo", map.GridCoords.Offset(new Vector2(1f, 0f)));
+            player = entMan.SpawnAtPosition("WGMobMoyo", map.GridCoords);
+            speaker = entMan.SpawnAtPosition("WGMobMoyo", map.GridCoords.Offset(new Vector2(1f, 0f)));
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, player);
         });
         await pair.RunTicksSync(10);
@@ -157,11 +160,10 @@ public sealed class MoyoLightSpeechTest
                 var msg = chat.History.Skip(before).First(FromSpeaker).Msg;
                 await client.WaitAssertion(() =>
                 {
-                    SpeechBubble? bubble = null;
+                    // Never put in the UI tree, so there is nothing to take out of it afterwards.
                     Assert.DoesNotThrow(
-                        () => bubble = SpeechBubble.CreateSpeechBubble(bubbleType, msg, client.EntMan.GetEntity(msg.SenderEntity)),
+                        () => SpeechBubble.CreateSpeechBubble(bubbleType, msg, client.EntMan.GetEntity(msg.SenderEntity)),
                         $"A {said} in {language.ID} has no speech bubble: {msg.WrappedMessage}");
-                    bubble?.Dispose();
                 });
             }
         }
@@ -177,16 +179,18 @@ public sealed class MoyoLightSpeechTest
             entry.Msg.SenderEntity == sender && entry.Msg.Channel is ChatChannel.Local or ChatChannel.Whisper;
     }
 
-    private static async Task<ChatMessage> WaitForMessage(TestPair pair, ChatUIController chat, string text)
+    /// <summary>The first message with this text among those the client took in after the first <paramref name="sent"/>.</summary>
+    private static async Task<ChatMessage> WaitForMessage(TestPair pair, ChatUIController chat, int sent, string text)
     {
         bool Match((Robust.Shared.Timing.GameTick Tick, ChatMessage Msg) entry) =>
             entry.Msg.Message.Contains(text, StringComparison.OrdinalIgnoreCase);
 
-        for (var i = 0; i < MaxWaitTicks && !chat.History.Any(Match); i++)
+        for (var i = 0; i < MaxWaitTicks && !chat.History.Skip(sent).Any(Match); i++)
             await pair.RunTicksSync(1);
 
-        Assert.That(chat.History.Any(Match), $"The client never saw \"{text}\". It saw: " +
-                                             string.Join(" | ", chat.History.Select(entry => entry.Msg.WrappedMessage)));
-        return chat.History.Last(Match).Msg;
+        var arrived = chat.History.Skip(sent).ToList();
+        Assert.That(arrived.Any(Match), $"The client never saw \"{text}\". It saw: " +
+                                        string.Join(" | ", arrived.Select(entry => entry.Msg.WrappedMessage)));
+        return arrived.First(Match).Msg;
     }
 }
