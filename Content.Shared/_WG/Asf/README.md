@@ -75,6 +75,11 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
 - Each role has a purple PDA with its own trim and an ID card whose symbol copies its job icon.
 - Official clothing: `WGAsfClothingUniformService`, `WGAsfClothingHeadBeret`, `WGAsfClothingOuterGreatcoat`.
   `Entities/clothing_wardrobe.yml` adds 19 more pieces, including the backpack, satchel and duffel the drobe sells.
+- Cloaks (`Entities/cloaks.yml`): Lantern, Lantern open, Relay, Breakwater and Lumia, each with a hood its wearer
+  raises from the cloak (`WGAsfClothingNeckCloak*`, `WGAsfClothingHeadHood*`). Sold at the drobe and in the neck
+  loadouts. The outer loadouts offer the handler mantle and the same lab coats contractors get, armoured ones aside.
+  Drawn by OpenAI Codex (Astra) for Kiki, CC-BY-SA-3.0 proposed (each `meta.json`). The drobe also stocks the Esper
+  wetsuits; those and their research live in the Psionics module.
 - Coilguns (`Entities/weapons.yml`): the Type-3 coil rifle (`WGAsfWeaponRifleCoil`) and Type-2 coil pistol
   (`WGAsfWeaponPistolCoil`), white frames after the Star Trek Type-3B phaser rifle. They are ballistic, but they fire
   caseless 4mm ferrite slugs from a coil barrel: nothing is ejected (`deleteOnSpawn`) and there is no bolt
@@ -154,6 +159,7 @@ The wardrobe sprites and the seven hulls come from
 - [`Resources/Prototypes/_WG/Asf/bounties.yml`](../../../Resources/Prototypes/_WG/Asf/bounties.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/armory.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/armory.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/banners.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/banners.yml)
+- [`Resources/Prototypes/_WG/Asf/Entities/cloaks.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/cloaks.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/clothing.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/clothing.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/clothing_wardrobe.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/clothing_wardrobe.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/devices.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/devices.yml)
@@ -173,6 +179,7 @@ The wardrobe sprites and the seven hulls come from
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Asf/cloaks.ftl`](../../../Resources/Locale/en-US/_WG/Asf/cloaks.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/faction.ftl`](../../../Resources/Locale/en-US/_WG/Asf/faction.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/grants.ftl`](../../../Resources/Locale/en-US/_WG/Asf/grants.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/modsuit.ftl`](../../../Resources/Locale/en-US/_WG/Asf/modsuit.ftl)
@@ -196,10 +203,19 @@ The wardrobe sprites and the seven hulls come from
 - [`Resources/Textures/_WG/Asf/Clothing/Head/conductor_cap.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/conductor_cap.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/eva.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/eva.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/hat.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hat.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Head/hood_breakwater.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hood_breakwater.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Head/hood_lantern.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hood_lantern.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Head/hood_lantern_open.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hood_lantern_open.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Head/hood_lumia.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hood_lumia.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Head/hood_relay.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hood_relay.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/modsuit.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/modsuit.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/modsuit_aegis.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/modsuit_aegis.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/cape.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/cape.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/capelet.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/capelet.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Neck/cloak_breakwater.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/cloak_breakwater.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Neck/cloak_lantern.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/cloak_lantern.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Neck/cloak_lumia.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/cloak_lumia.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Neck/cloak_relay.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/cloak_relay.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/envoy_shroud.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/envoy_shroud.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/researcher_shroud.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/researcher_shroud.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/OuterClothing/eva.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/OuterClothing/eva.rsi/)

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original Esper Manifest art for Aphelion Wolfgate. Brief by Kiki, pixel draft by OpenAI Codex, 2026. Source: ASF Esper Manifest wheel artwork.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "manifest"
+    },
+    {
+      "name": "knife"
+    },
+    {
+      "name": "probe"
+    },
+    {
+      "name": "driver"
+    },
+    {
+      "name": "spanner"
+    },
+    {
+      "name": "cutters"
+    },
+    {
+      "name": "pry"
+    },
+    {
+      "name": "ward"
+    },
+    {
+      "name": "sabre"
+    },
+    {
+      "name": "twin"
+    }
+  ]
+}

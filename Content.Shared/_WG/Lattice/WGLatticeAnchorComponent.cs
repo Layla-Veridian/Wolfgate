@@ -19,6 +19,10 @@ public sealed partial class WGLatticeAnchorComponent : Component
     /// <summary>How far round it corruption can't grow while it stands, in metres; 0 for none.</summary>
     [DataField]
     public float Ward;
+
+    /// <summary>Holds as a last haven after the Unstringing, as a mobile relay does, though it isn't one.</summary>
+    [DataField]
+    public bool Haven;
 }
 
 /// <summary>Caelestinus Central's own anchor: keeps corruption off the station while it stands.</summary>

@@ -72,11 +72,50 @@ first, then `exec lab.cfg` (scanner, two cradles, fork, balance, wrench), `exec 
    show opposite spins.
 10. **Two clients.** A bystander never sees the Esper's popups from the chair, fork or cradles.
 
+### Wetsuits, cloaks and Manifest (2026-12-21)
+
+11. **Wetsuits.** The ASF drobe sells Sounding, Current and Esper Mantle suits. Wear each; use the zip verb both
+    ways, on a male and a female character: the open and female worn states match. Another player gets no zip verb
+    on a suit you are wearing. Research Esper research suits on Lantern Post: Riptide and Nacre print at the ASF
+    fabricator.
+12. **Cloaks.** The drobe and the ASF neck loadouts have the five cloaks. Raise and lower each hood from the cloak.
+    The outer loadouts offer the handler mantle and the contractor lab coats.
+13. **Manifest.** As a Kinesis Esper (depth 1+), with an empty hand, cast Manifest: a knife forms in your colour.
+    Reshape it through its verbs; the timer does not restart. Drop it or swap hands: it is gone, nothing on the
+    floor. Depth 2 adds the buckler, depth 3 both sabres. Check the in-hand sprites in all four directions.
+
+### Lantern anchor (2026-12-21)
+
+Build it in Lantern Post's garden, the footing on the two tiles north of the pool's centre line. To test alone,
+View Variables on the finished anchor and set its `WGLanternAnchor` `wake` to 1 (and `fuel` if you skip the
+crystals).
+
+14. **Research and print.** Lantern anchor appears in the ASF tree at tier 3. Once researched, the ASF fabricator
+    prints its flatpack.
+15. **Stages.** Unpack it with a multitool: the foundation appears with six faint seal marks round it. Add steel and
+    plasteel, weld: frame. Cable and six exotic shards, screw: resonator. Plasteel and gold, multitool: the anchor,
+    and the seals turn to rings. Each stage is its own sprite; the footing stays put. Step back down once with each
+    tool: the materials come back.
+16. **Seals.** Are the six seals where the art shows them, clear of the pool and paths? Note any that need moving
+    (they are offsets on `WGLanternAnchor`, `sealOffsets`).
+17. **Holding.** Feed it exotic matter (examine shows minutes). An Esper Be Still on a seal: the seal lights in their
+    colour with a star and the anchor shows a channel in that colour; listening. At three: it wakes, popup, light on.
+    Four and five: the ring spins with the glints in step. Six: still, brightest. Examine shows seals held and the
+    ward.
+18. **Relief.** One Esper steps off: the seal stays lit about five seconds, then goes out. Another steps on inside
+    that window: no drop.
+19. **Faults.** With three or more held, cut the research server's power: the crystal fractures (orange light, seal
+    warnings), examine names the research fault, the ward drops. Restore it. Let the fuel run out (or VV it to 1):
+    supply fault. Hit it with a weapon past 150 damage: engineering fault; weld it to repair.
+20. **The fall.** Run `wglattice unstring` on its map: a held anchor keeps holding, its crystal burning faster, while
+    the station anchors fade.
+
 ## Later
 
-- **Esper ranks** (Kiki, 2026-12-20): Spark, Luminary, Radiant, Astral. ASF standing, not power depth. The wetsuits
-  (Astra's R2: Sounding, Current, Mantle) dress the first three; the Mantle suit is named "Esper Mantle" in game.
-  Riptide and Nacre are research unlocks outside the ladder.
+- **Esper ranks** (Kiki, 2026-12-20): Spark, Luminary, Radiant, Astral. The wetsuits (Sounding, Current, Esper
+  Mantle) dress the first three and are now built in; nothing checks a rank in code yet. Riptide and Nacre are
+  research unlocks outside the ladder.
+- **Lantern anchor spin speed.** The art pack turns the ring slower at four held than at five; the RSI has one speed.
 - **Astral** is given only by admin selection: it needs a control in the Null director panel and a status shown on
   the HUD. Not built yet.
 
@@ -85,6 +124,8 @@ first, then `exec lab.cfg` (scanner, two cradles, fork, balance, wrench), `exec 
 - Astra (OpenAI Codex) for Kiki: chamber, scanning chair, balance, fork, mantle, band, room kit, terminal, puck,
   strip light (`Resources/Textures/_WG/Psionics/Equipment`, `Lab/instruments.rsi`, `Lab/Tiles`, `Lab/Walls`,
   `Lab/Windows`). CC-BY-SA-3.0, credited in each `meta.json`.
+- Astra (OpenAI Codex) for Kiki, 2026-12-21: Esper wetsuits R2 with their zip code, the ASF cloaks, the Manifest
+  forms with their pilot code, and the Lantern Anchor and seal art to Kiki's design. CC-BY-SA-3.0 proposed.
 - Claude (Anthropic) for Kiki, in Astra's palette: reservoir, heat cell, relay pad, calibration coil, cradle, scan
   record, the chamber's interference pulse and the chair's paired motes, and the resonance, exchange, pair and esper
   icons. CC-BY-SA-3.0. Generators in `Tools/_WG/Psionics/Lab` (`lab_sprites.py`, `refine.py`) and

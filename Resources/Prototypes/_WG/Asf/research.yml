@@ -218,6 +218,9 @@
   - WGAsfBoxCoilSlug
   - WGAsfClothingModsuitField
   - WGAsfClothingModsuitAegis
+  - WGClothingUniformJumpsuitEsperRiptide
+  - WGClothingUniformJumpsuitEsperNacre
+  - WGAsfFlatpackLanternAnchor
 
 - type: entity
   id: WGAsfResearchServer

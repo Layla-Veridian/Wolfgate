@@ -196,6 +196,31 @@
   equipment:
     neck: WGAsfClothingNeckShroudResearcher
 
+- type: loadout
+  id: WGAsfLoadoutCloakLantern
+  equipment:
+    neck: WGAsfClothingNeckCloakLantern
+
+- type: loadout
+  id: WGAsfLoadoutCloakLanternOpen
+  equipment:
+    neck: WGAsfClothingNeckCloakLanternOpen
+
+- type: loadout
+  id: WGAsfLoadoutCloakRelay
+  equipment:
+    neck: WGAsfClothingNeckCloakRelay
+
+- type: loadout
+  id: WGAsfLoadoutCloakBreakwater
+  equipment:
+    neck: WGAsfClothingNeckCloakBreakwater
+
+- type: loadout
+  id: WGAsfLoadoutCloakLumia
+  equipment:
+    neck: WGAsfClothingNeckCloakLumia
+
 - type: loadoutGroup
   id: WGAsfNeckEnvoy
   name: loadout-group-contractor-neck
@@ -209,6 +234,11 @@
   - ContractorClothingNeckTieSci
   - WGMeridianLoadoutClothingAccessorySpyBug
   - WGMeridianLoadoutClothingAccessoryNovaAccMedalGlowcrystal
+  - WGAsfLoadoutCloakLantern
+  - WGAsfLoadoutCloakLanternOpen
+  - WGAsfLoadoutCloakRelay
+  - WGAsfLoadoutCloakBreakwater
+  - WGAsfLoadoutCloakLumia
   fallbacks:
   - WGAsfLoadoutCapelet
 
@@ -224,6 +254,11 @@
   - ContractorClothingNeckTieSci
   - WGMeridianLoadoutClothingAccessorySpyBug
   - WGMeridianLoadoutClothingAccessoryNovaAccMedalGlowcrystal
+  - WGAsfLoadoutCloakLantern
+  - WGAsfLoadoutCloakLanternOpen
+  - WGAsfLoadoutCloakRelay
+  - WGAsfLoadoutCloakBreakwater
+  - WGAsfLoadoutCloakLumia
 
 # Outer clothing
 
@@ -257,6 +292,11 @@
   equipment:
     outerClothing: WGAsfClothingOuterHaori
 
+- type: loadout
+  id: WGAsfLoadoutHandlerMantle
+  equipment:
+    outerClothing: WGEsperMantle
+
 - type: loadoutGroup
   id: WGAsfOuterEnvoy
   name: loadout-group-contractor-outerclothing
@@ -267,6 +307,31 @@
   - WGAsfLoadoutOuterCoatLab
   - WGAsfLoadoutExplorerLabcoat
   - WGAsfLoadoutHaori
+  # the lab coats civilian contractors get, and the Esper lab's handler mantle
+  - WGAsfLoadoutHandlerMantle
+  - ContractorClothingOuterCoatLab
+  - ContractorClothingOuterCoatLabGene
+  - ContractorClothingOuterCoatLabChem
+  - ContractorClothingOuterCoatRobo
+  - ContractorClothingOuterCoatLabViro
+  - WGMeridianLoadoutClothingSuitToggleLabcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatCmoDoctorTailcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatCoronerDoctorTailcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatDoctorTailcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatMad
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaFancy
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaHighvis
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaInterdyneLabcoatBlack
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaInterdyneLabcoatWhite
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaLalunevest
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGown
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGownHardlight
+  - WGMeridianLoadoutClothingSuitToggleLabcoatParamedic
+  - WGMeridianLoadoutClothingSuitToggleLabcoatParamedicDoctorTailcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatResearchDirector
+  - WGMeridianLoadoutClothingSuitToggleLabcoatResearchDirectorTailcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatRoboticistDoctorTailcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatScienceDoctorTailcoat
   fallbacks:
   - WGAsfLoadoutGreatcoat
 
@@ -277,6 +342,31 @@
   - WGAsfLoadoutOuterCoatLab
   - WGAsfLoadoutExplorerLabcoat
   - WGAsfLoadoutHaori
+  # the lab coats civilian contractors get, and the Esper lab's handler mantle
+  - WGAsfLoadoutHandlerMantle
+  - ContractorClothingOuterCoatLab
+  - ContractorClothingOuterCoatLabGene
+  - ContractorClothingOuterCoatLabChem
+  - ContractorClothingOuterCoatRobo
+  - ContractorClothingOuterCoatLabViro
+  - WGMeridianLoadoutClothingSuitToggleLabcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatCmoDoctorTailcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatCoronerDoctorTailcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatDoctorTailcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatMad
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaFancy
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaHighvis
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaInterdyneLabcoatBlack
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaInterdyneLabcoatWhite
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaLalunevest
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGown
+  - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGownHardlight
+  - WGMeridianLoadoutClothingSuitToggleLabcoatParamedic
+  - WGMeridianLoadoutClothingSuitToggleLabcoatParamedicDoctorTailcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatResearchDirector
+  - WGMeridianLoadoutClothingSuitToggleLabcoatResearchDirectorTailcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatRoboticistDoctorTailcoat
+  - WGMeridianLoadoutClothingSuitToggleLabcoatScienceDoctorTailcoat
   fallbacks:
   - WGAsfLoadoutOuterCoatLab
 
