@@ -126,8 +126,8 @@ The ASF's own Lattice anchor, for the middle of Lantern Post's garden, in `Lante
 - Any fault drops it and fractures its crystal while someone holds: research (no powered server on its grid that
   knows the tech), supply (its crystal is spent: feed it exotic matter, 20 minutes a shard, 6 at most) or engineering
   (150 damage, weld it back; unbolted; or its grid moving faster than 1 m/s).
-- Seal positions follow the art pack's garden layout, with the east and west seals snapped half a tile north to sit on
-  tiles. They still need checking on the map.
+- Seals follow Kiki's garden layout (2026-12-21): east and west level with the footing, the corner seals two and a
+  half tiles above and below it.
 
 ## How it is put together
 

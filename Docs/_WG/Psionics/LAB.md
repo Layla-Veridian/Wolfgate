@@ -96,8 +96,9 @@ crystals).
     plasteel, weld: frame. Cable and six exotic shards, screw: resonator. Plasteel and gold, multitool: the anchor,
     and the seals turn to rings. Each stage is its own sprite; the footing stays put. Step back down once with each
     tool: the materials come back.
-16. **Seals.** Are the six seals where the art shows them, clear of the pool and paths? Note any that need moving
-    (they are offsets on `WGLanternAnchor`, `sealOffsets`).
+16. **Seals.** The six seals match Kiki's garden picture: east and west level with the footing, the corners two and a
+    half tiles above and below. Check they are clear of the pool and paths; they are offsets on `WGLanternAnchor`,
+    `sealOffsets`, if any need moving.
 17. **Holding.** Feed it exotic matter (examine shows minutes). An Esper Be Still on a seal: the seal lights in their
     colour with a star and the anchor shows a channel in that colour; listening. At three: it wakes, popup, light on.
     Four and five: the ring spins with the glints in step. Six: still, brightest. Examine shows seals held and the

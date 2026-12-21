@@ -16,11 +16,14 @@ public sealed partial class WGLanternAnchorComponent : Component
     [DataField]
     public bool Attuned;
 
-    /// <summary>Where the six seals sit, in tiles from the anchor, clockwise from the north-west.</summary>
+    /// <summary>
+    /// Where the six seals sit, in tiles from the anchor, clockwise from the north-west. The four corner seals sit on
+    /// half tiles, so the six make an even hex round the anchor's row.
+    /// </summary>
     [DataField]
     public List<Vector2> SealOffsets = new()
     {
-        new(-1, 2), new(2, 2), new(3, 0), new(2, -3), new(-1, -3), new(-2, 0),
+        new(-1, 2.5f), new(2, 2.5f), new(3, 0), new(2, -2.5f), new(-1, -2.5f), new(-2, 0),
     };
 
     [DataField]
