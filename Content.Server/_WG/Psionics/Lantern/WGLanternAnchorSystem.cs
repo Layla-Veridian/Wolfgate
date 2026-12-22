@@ -23,7 +23,7 @@ namespace Content.Server._WG.Psionics.Lantern;
 /// each more widens it. A fault in research, supply or engineering drops it until fixed. It draws no power, and it holds
 /// through the Unstringing like a mobile relay.
 /// </summary>
-public sealed class WGLanternAnchorSystem : EntitySystem
+public sealed partial class WGLanternAnchorSystem : EntitySystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -89,7 +89,7 @@ public sealed class WGLanternAnchorSystem : EntitySystem
         var centre = _transform.WithEntityId(xform.Coordinates, grid).Position;
         for (var i = 0; i < ent.Comp.SealOffsets.Count; i++)
         {
-            var seal = Spawn(ent.Comp.SealPrototype, new EntityCoordinates(grid, centre + ent.Comp.SealOffsets[i]));
+            var seal = SpawnAttachedTo(ent.Comp.SealPrototype, new EntityCoordinates(grid, centre + ent.Comp.SealOffsets[i]));
             var comp = EnsureComp<WGLanternSealComponent>(seal);
             comp.Anchor = ent;
             comp.Index = i;

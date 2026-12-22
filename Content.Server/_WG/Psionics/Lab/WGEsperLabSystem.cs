@@ -19,7 +19,7 @@ namespace Content.Server._WG.Psionics.Lab;
 /// The Esper lab's small machines: the survey fork, the isolation chamber's rules and lights, the reservoir gauges,
 /// the relay pads' spin and the kinetic balance. Everything visual is polled once a second; nothing here makes noise.
 /// </summary>
-public sealed class WGEsperLabSystem : EntitySystem
+public sealed partial class WGEsperLabSystem : EntitySystem
 {
     [Dependency] private WGNoiseSystem _noise = default!;
     [Dependency] private WGFieldPerceptionSystem _fields = default!;

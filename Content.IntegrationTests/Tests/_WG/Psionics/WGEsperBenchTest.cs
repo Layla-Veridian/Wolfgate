@@ -25,9 +25,9 @@ public sealed class WGEsperBenchTest
         {
             server.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
             var at = new EntityCoordinates(map.Grid, 1.5f, 0.5f);
-            var user = entities.SpawnEntity("MobHuman", at);
-            var bench = entities.SpawnEntity("WGEsperThermalBench", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            var sink = entities.SpawnEntity("WGEsperHeatSink", at);
+            var user = entities.SpawnAttachedTo("MobHuman", at);
+            var bench = entities.SpawnAttachedTo("WGEsperThermalBench", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var sink = entities.SpawnAttachedTo("WGEsperHeatSink", at);
             var psion = psionics.MakePsion(user, 4, "WGPsionicKinesis", "WGPsionicEcho");
             psionics.SetHolds(psion, 3);
             var hot = entities.GetComponent<WGTestReservoirComponent>(bench);
@@ -63,9 +63,9 @@ public sealed class WGEsperBenchTest
         await server.WaitAssertion(() =>
         {
             var at = new MapCoordinates(new Vector2(80, 80), map.MapId);
-            var user = entities.SpawnEntity("MobHuman", at);
-            var first = entities.SpawnEntity("WGEsperRelayPad", at);
-            var second = entities.SpawnEntity("WGEsperRelayPad", new MapCoordinates(new Vector2(81, 80), map.MapId));
+            var user = entities.Spawn("MobHuman", at);
+            var first = entities.Spawn("WGEsperRelayPad", at);
+            var second = entities.Spawn("WGEsperRelayPad", new MapCoordinates(new Vector2(81, 80), map.MapId));
             var psion = psionics.MakePsion(user, 1, "WGPsionicKinesis");
             psionics.SetHolds(psion, 2);
             Assert.That(psionics.TryCast(psion, "WGPsionicPair", second, null), Is.False);

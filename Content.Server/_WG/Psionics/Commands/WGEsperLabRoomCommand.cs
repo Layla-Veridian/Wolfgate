@@ -150,6 +150,6 @@ public sealed partial class WGEsperLabRoomCommand : LocalizedEntityCommands
 
     private EntityUid Put(EntityUid grid, string prototype, int x, int y)
     {
-        return EntityManager.SpawnEntity(prototype, new EntityCoordinates(grid, new Vector2(x + 0.5f, y + 0.5f)));
+        return EntityManager.SpawnAttachedTo(prototype, new EntityCoordinates(grid, new Vector2(x + 0.5f, y + 0.5f)));
     }
 }

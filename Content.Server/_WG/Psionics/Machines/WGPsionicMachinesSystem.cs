@@ -24,7 +24,7 @@ namespace Content.Server._WG.Psionics.Machines;
 /// Null's discipline: kills the power in things for a while and brings it back, silently, through each kind of
 /// thing's own code. No EMP sound, no sparks.
 /// </summary>
-public sealed class WGPsionicMachinesSystem : EntitySystem
+public sealed partial class WGPsionicMachinesSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;

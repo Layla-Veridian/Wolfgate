@@ -42,7 +42,7 @@ public sealed class WGPsionicsCoreTest
         await server.WaitAssertion(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(400f, 400f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(400f, 400f), map.MapId));
             var ent = psionics.MakePsion(mob, 2, Hush);
             psion = ent.Comp;
             Assert.That(psion.PrimaryDepth, Is.EqualTo(2));
@@ -97,7 +97,7 @@ public sealed class WGPsionicsCoreTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-400f, 400f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-400f, 400f), map.MapId));
             var ent = psionics.MakePsion(mob, 6, Hush);
             psion = ent.Comp;
             psionics.SetHolds(ent, 6);
@@ -145,7 +145,7 @@ public sealed class WGPsionicsCoreTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(400f, -400f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(400f, -400f), map.MapId));
             var ent = psionics.MakePsion(mob, 1, Hush);
             var psion = ent.Comp;
 
@@ -177,7 +177,7 @@ public sealed class WGPsionicsCoreTest
         {
             var usual = server.CfgMan.GetCVar(WGPsionicsCVars.OverdrawBrainChance);
             server.CfgMan.SetCVar(WGPsionicsCVars.OverdrawBrainChance, chance);
-            var mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(450f, -400f), map.MapId));
+            var mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(450f, -400f), map.MapId));
             var ent = psionics.MakePsion(mob, 1, "WGPsionicKinesis");
             var brain = server.System<WolfmedLifeSystem>().GetBrainOrgan(mob)!.Value;
             var before = brain.Comp.Health;
@@ -205,7 +205,7 @@ public sealed class WGPsionicsCoreTest
 
         await server.WaitAssertion(() =>
         {
-            var mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(300f, -200f), map.MapId));
+            var mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(300f, -200f), map.MapId));
             server.PlayerMan.SetAttachedEntity(player, mob);
             Assert.That(scouts.Scout(map.MapId), Is.Null);
             Assert.That(nullSystem.HandlePanel(player, new WGNullScoutMessage(WGNullScoutOrder.Release)).Error, "releasing a scout that isn't there went through.");

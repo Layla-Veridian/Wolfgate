@@ -7,7 +7,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Stasis;
 
 /// <summary>Stasis in the world: Barrier's shell, Catch's ring, the held, the Stop dome and the rims of caught rounds.</summary>
-public sealed class WGPsionicStasisOverlay : Overlay
+public sealed partial class WGPsionicStasisOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IGameTiming _timing = default!;

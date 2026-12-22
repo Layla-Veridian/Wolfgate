@@ -61,7 +61,7 @@ public sealed partial class WGManifestSystem : EntitySystem
 
     private EntityUid? Make(EntityUid user, WGPsionComponent psion, EntProtoId form, Hand hand, float wear = 0f)
     {
-        var item = Spawn(form, Transform(user).Coordinates);
+        var item = SpawnAttachedTo(form, Transform(user).Coordinates);
         if (!TryComp<WGManifestFormComponent>(item, out var shape))
         {
             QueueDel(item);

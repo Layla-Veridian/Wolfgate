@@ -43,8 +43,8 @@ public sealed class WGPsionicWaysTest
 
         await server.WaitAssertion(() =>
         {
-            var human = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(200f, 200f), map.MapId));
-            var synth = entMan.SpawnEntity("MobIPC", new MapCoordinates(new Vector2(205f, 200f), map.MapId));
+            var human = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(200f, 200f), map.MapId));
+            var synth = entMan.Spawn("MobIPC", new MapCoordinates(new Vector2(205f, 200f), map.MapId));
             entMan.AddComponent<WGStillMindComponent>(human);
             entMan.AddComponent<WGStillMindComponent>(synth);
 
@@ -84,9 +84,9 @@ public sealed class WGPsionicWaysTest
 
         await server.WaitAssertion(() =>
         {
-            var first = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-200f, 200f), map.MapId));
-            var second = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-205f, 200f), map.MapId));
-            var lobe = entMan.SpawnEntity("WGOrganPsionicLobe", new MapCoordinates(new Vector2(-200f, 202f), map.MapId));
+            var first = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-200f, 200f), map.MapId));
+            var second = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-205f, 200f), map.MapId));
+            var lobe = entMan.Spawn("WGOrganPsionicLobe", new MapCoordinates(new Vector2(-200f, 202f), map.MapId));
             var lobeComp = entMan.GetComponent<WGPsionicLobeComponent>(lobe);
 
             var head = body.GetBodyChildrenOfType(first, BodyPartType.Head).First().Id;
@@ -105,8 +105,8 @@ public sealed class WGPsionicWaysTest
             Assert.That(psionics.IsPsion(second), Is.False, "a spent lobe woke a second body.");
             Assert.That(entMan.GetComponent<MetaDataComponent>(lobe).EntityName, Is.EqualTo(name));
 
-            var synth = entMan.SpawnEntity("MobIPC", new MapCoordinates(new Vector2(-210f, 200f), map.MapId));
-            var fresh = entMan.SpawnEntity("WGOrganPsionicLobe", new MapCoordinates(new Vector2(-210f, 202f), map.MapId));
+            var synth = entMan.Spawn("MobIPC", new MapCoordinates(new Vector2(-210f, 200f), map.MapId));
+            var fresh = entMan.Spawn("WGOrganPsionicLobe", new MapCoordinates(new Vector2(-210f, 202f), map.MapId));
             var synthHead = body.GetBodyChildrenOfType(synth, BodyPartType.Head).FirstOrDefault().Id;
             if (synthHead.IsValid() && body.TryCreateOrganSlot(synthHead, Slot, out _))
                 body.InsertOrgan(synthHead, fresh, Slot);
@@ -137,13 +137,13 @@ public sealed class WGPsionicWaysTest
 
         await server.WaitAssertion(() =>
         {
-            var node = entMan.SpawnEntity("WGXenoArtifactStillness", MapCoordinates.Nullspace);
+            var node = entMan.Spawn("WGXenoArtifactStillness", MapCoordinates.Nullspace);
             Assert.That(entMan.HasComponent<WGXAEStillnessComponent>(node), "the relic's node has no effect.");
             entMan.DeleteEntity(node);
 
             var at = new MapCoordinates(new Vector2(200f, -200f), map.MapId);
             var minded = Minded(entMan, minds, new MapCoordinates(new Vector2(201f, -200f), map.MapId), "MobHuman");
-            var mindless = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(199f, -200f), map.MapId));
+            var mindless = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(199f, -200f), map.MapId));
             var far = Minded(entMan, minds, new MapCoordinates(new Vector2(210f, -200f), map.MapId), "MobHuman");
             var synth = Minded(entMan, minds, new MapCoordinates(new Vector2(200f, -201f), map.MapId), "MobIPC");
 
@@ -189,9 +189,9 @@ public sealed class WGPsionicWaysTest
 
         await server.WaitAssertion(() =>
         {
-            surgeon = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            patient = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            lobe = entMan.SpawnEntity("WGOrganPsionicLobe", map.GridCoords);
+            surgeon = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            patient = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            lobe = entMan.SpawnAttachedTo("WGOrganPsionicLobe", map.GridCoords);
             head = body.GetBodyChildrenOfType(patient, BodyPartType.Head).First().Id;
 
             Assert.That(Valid(entMan, patient, head, Insert, StepInsert, surgeon), Is.False, "the lobe can be set before a cavity is carved.");

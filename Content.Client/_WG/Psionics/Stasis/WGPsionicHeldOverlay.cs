@@ -7,7 +7,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Stasis;
 
 /// <summary>A border in the psion's colour round the screen of whoever they hold.</summary>
-public sealed class WGPsionicHeldOverlay : Overlay
+public sealed partial class WGPsionicHeldOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IPlayerManager _player = default!;

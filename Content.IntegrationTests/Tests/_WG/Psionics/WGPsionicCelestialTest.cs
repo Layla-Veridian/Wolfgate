@@ -37,7 +37,7 @@ public sealed class WGPsionicCelestialTest
         var nullSystem = server.System<WGNullSystem>();
         await server.WaitAssertion(() =>
         {
-            var ent = psionics.MakePsion(entMan.SpawnEntity("MobHuman", At(map, 0f)), 5, Hush);
+            var ent = psionics.MakePsion(entMan.Spawn("MobHuman", At(map, 0f)), 5, Hush);
             foreach (var keystone in new[] { Tempest, KingTide })
             {
                 Assert.That(ent.Comp.Powers, Does.Not.Contain(keystone), $"{keystone} came without being granted.");
@@ -73,11 +73,11 @@ public sealed class WGPsionicCelestialTest
         await server.WaitAssertion(() =>
         {
             Floor(server, map);
-            esper = entMan.SpawnEntity("MobHuman", At(map, 0f));
-            under = entMan.SpawnEntity("MobHuman", At(map, 5f));
-            outside = entMan.SpawnEntity("MobHuman", At(map, 9.5f));
-            entMan.SpawnEntity("WallSolid", At(map, 6f, 1f));
-            sheltered = entMan.SpawnEntity("MobHuman", At(map, 6.9f, 1.75f));
+            esper = entMan.Spawn("MobHuman", At(map, 0f));
+            under = entMan.Spawn("MobHuman", At(map, 5f));
+            outside = entMan.Spawn("MobHuman", At(map, 9.5f));
+            entMan.Spawn("WallSolid", At(map, 6f, 1f));
+            sheltered = entMan.Spawn("MobHuman", At(map, 6.9f, 1.75f));
             var ent = psionics.MakePsion(esper, 6, Hush);
             psionics.GrantKeystone(ent, Tempest);
             psionics.SetHolds(ent, 6);
@@ -121,13 +121,13 @@ public sealed class WGPsionicCelestialTest
         await server.WaitAssertion(() =>
         {
             Floor(server, map);
-            esper = entMan.SpawnEntity("MobHuman", At(map, 0f));
-            ahead = entMan.SpawnEntity("MobHuman", At(map, 3f));
+            esper = entMan.Spawn("MobHuman", At(map, 0f));
+            ahead = entMan.Spawn("MobHuman", At(map, 3f));
             for (var y = -2; y <= 2; y++)
-                entMan.SpawnEntity("WallSolid", At(map, 6f, y));
-            sheltered = entMan.SpawnEntity("MobHuman", At(map, 6.9f));
-            behind = entMan.SpawnEntity("MobHuman", At(map, -2f));
-            item = entMan.SpawnEntity("Crowbar", At(map, 4f, 0.7f));
+                entMan.Spawn("WallSolid", At(map, 6f, y));
+            sheltered = entMan.Spawn("MobHuman", At(map, 6.9f));
+            behind = entMan.Spawn("MobHuman", At(map, -2f));
+            item = entMan.Spawn("Crowbar", At(map, 4f, 0.7f));
             var ent = psionics.MakePsion(esper, 6, Hush);
             psionics.GrantKeystone(ent, KingTide);
             psionics.SetHolds(ent, 6);

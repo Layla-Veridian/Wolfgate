@@ -287,7 +287,7 @@ public sealed class WGEsperLabControlTest
             var esper = psionics.MakePsion(person, 6, "WGPsionicKinesis");
             Assert.That(control.StartTrial(Desk(server, desk), WGEsperTrialKind.ControlledCast, out var why), why);
             var marked = Desk(server, desk).Comp.Trial!.Plate!.Value;
-            var target = server.EntMan.SpawnEntity("MobHuman", server.EntMan.GetComponent<TransformComponent>(marked).Coordinates);
+            var target = server.EntMan.SpawnAttachedTo("MobHuman", server.EntMan.GetComponent<TransformComponent>(marked).Coordinates);
             psionics.SetHolds(esper, 6);
             Assert.That(psionics.TryCast(esper, "WGPsionicPull", target, null));
             Assert.That(Desk(server, desk).Comp.Trial!.Hits, Is.EqualTo(1), "A clean cast on the marked plate wasn't counted.");
@@ -404,7 +404,7 @@ public sealed class WGEsperLabControlTest
 
     private static EntityUid Put(RobustIntegrationTest.ServerIntegrationInstance server, TestMapData map, string prototype, int x, int y)
     {
-        var uid = server.EntMan.SpawnEntity(prototype, Tile(map, x, y));
+        var uid = server.EntMan.SpawnAttachedTo(prototype, Tile(map, x, y));
         if (server.EntMan.HasComponent<ApcPowerReceiverComponent>(uid))
             server.System<PowerReceiverSystem>().SetNeedsPower(uid, false);
         return uid;

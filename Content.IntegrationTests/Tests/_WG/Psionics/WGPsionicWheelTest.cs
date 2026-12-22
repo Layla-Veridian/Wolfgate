@@ -23,7 +23,7 @@ public sealed class WGPsionicWheelTest
 
         await server.WaitAssertion(() =>
         {
-            var mob = server.EntMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(0f, 0f), map.MapId));
+            var mob = server.EntMan.Spawn("MobHuman", new MapCoordinates(new Vector2(0f, 0f), map.MapId));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
             var system = server.System<WGPsionicsSystem>();
             var psion = system.MakePsion(mob);
@@ -77,7 +77,7 @@ public sealed class WGPsionicWheelTest
             Assert.That(inner, Is.EqualTo(WGPsionicWheelLayout.InnerCells), "unearned inner slots should still be drawn.");
 
             // The Undercurrent page, if this psion has one, is centred on its first power.
-            string? first = null;
+            string first = null;
             foreach (var id in wheel.LocalPsion()!.Powers)
             {
                 if (prototypes.Index(id).Page == WGPsionicPage.Undercurrent)

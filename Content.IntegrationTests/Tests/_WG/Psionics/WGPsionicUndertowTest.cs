@@ -46,8 +46,8 @@ public sealed class WGPsionicUndertowTest
         await server.WaitAssertion(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            psion = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(400f, 400f), map.MapId));
-            bystander = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(402f, 400f), map.MapId));
+            psion = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(400f, 400f), map.MapId));
+            bystander = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(402f, 400f), map.MapId));
             var ent = psionics.MakePsion(psion, 1, Hush);
             comp = ent.Comp;
             psionics.SetHolds(ent, 2);
@@ -116,7 +116,7 @@ public sealed class WGPsionicUndertowTest
 
         await server.WaitAssertion(() =>
         {
-            sunk = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(400f, 400f), map.MapId));
+            sunk = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(400f, 400f), map.MapId));
             entMan.AddComponent<WGPsionicSunkComponent>(sunk);
 
             // A beam is a ray: it finds nothing where the sunk stand.
@@ -124,7 +124,7 @@ public sealed class WGPsionicUndertowTest
             var hits = physics.IntersectRay(map.MapId, ray, 6f).Select(h => h.HitEntity).ToList();
             Assert.That(hits, Does.Not.Contain(sunk), "a beam hit someone sunk.");
 
-            bullet = entMan.SpawnEntity("BulletDisabler", new MapCoordinates(new Vector2(397f, 400f), map.MapId));
+            bullet = entMan.Spawn("BulletDisabler", new MapCoordinates(new Vector2(397f, 400f), map.MapId));
             physics.SetLinearVelocity(bullet, new Vector2(20f, 0f));
 
             // A walled row of floor on the test grid.
@@ -132,8 +132,8 @@ public sealed class WGPsionicUndertowTest
             var plating = tiles["Plating"].TileId;
             for (var x = 0; x < 8; x++)
                 maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, 0), new Tile(plating));
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid.Owner, new Vector2(4.5f, 0.5f)));
-            walker = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid.Owner, new Vector2(1.5f, 0.5f)));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid.Owner, new Vector2(4.5f, 0.5f)));
+            walker = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid.Owner, new Vector2(1.5f, 0.5f)));
             entMan.AddComponent<WGPsionicSunkComponent>(walker);
         });
 
@@ -173,8 +173,8 @@ public sealed class WGPsionicUndertowTest
 
         await server.WaitAssertion(() =>
         {
-            near = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(400f, 400f), map.MapId));
-            far = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(430f, 400f), map.MapId));
+            near = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(400f, 400f), map.MapId));
+            far = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(430f, 400f), map.MapId));
             entMan.AddComponent<WGPsionicSunkComponent>(near);
             entMan.AddComponent<WGPsionicSunkComponent>(far);
             var ev = new WGNoiseEvent(new MapCoordinates(new Vector2(408f, 400f), map.MapId), 25f, 1.5f, WGNoiseKind.Blast);
@@ -210,8 +210,8 @@ public sealed class WGPsionicUndertowTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0.3f, 0.6f)));
-            other = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(0.3f, 0.6f)));
+            other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             from = entMan.GetComponent<TransformComponent>(mob).Coordinates;
             Assert.That(deep.Exile(mob, TimeSpan.FromSeconds(2)), "Exile failed.");
             Assert.That(deep.Exile(other, TimeSpan.FromSeconds(10)), "a second Exile failed.");

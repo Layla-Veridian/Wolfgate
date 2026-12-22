@@ -54,7 +54,7 @@ public sealed class WGFieldRehearsalTest
 
             var deck = new List<string>();
             var cards = new List<string>();
-            WGEsperLabControlComponent? control = null;
+            WGEsperLabControlComponent control = null;
             var query = em.EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
             while (query.MoveNext(out var uid, out var meta, out var xform))
             {

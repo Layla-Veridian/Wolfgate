@@ -11,7 +11,7 @@ using Content.Shared.Throwing;
 namespace Content.Shared._WG.Psionics.Kinesis;
 
 /// <summary>A lifted body on both sides: it cannot move, act, fall or be pulled away.</summary>
-public sealed class WGPsionicLiftedSystem : EntitySystem
+public sealed partial class WGPsionicLiftedSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _blocker = default!;
 

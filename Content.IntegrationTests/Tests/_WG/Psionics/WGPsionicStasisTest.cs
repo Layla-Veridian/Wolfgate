@@ -64,8 +64,8 @@ public sealed class WGPsionicStasisTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(300f, 300f), map.MapId));
-            shooter = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(296f, 300f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(300f, 300f), map.MapId));
+            shooter = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(296f, 300f), map.MapId));
             var ent = psionics.MakePsion(mob, 1, Stasis);
             psionics.SetHolds(ent, 1);
             Assert.That(psionics.TryCast(ent, "WGPsionicCatch", null, null), "Catch was refused.");
@@ -108,8 +108,8 @@ public sealed class WGPsionicStasisTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-300f, 300f), map.MapId));
-            shooter = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-304f, 300f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-300f, 300f), map.MapId));
+            shooter = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-304f, 300f), map.MapId));
             psionics.MakePsion(mob, 2, Stasis);
             stasis.RaiseBarrier(mob, Color.White, TimeSpan.FromSeconds(20), 30f, 0.8f);
             Fire(entMan, shooter, mob);
@@ -152,9 +152,9 @@ public sealed class WGPsionicStasisTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(300f, -300f), map.MapId));
-            target = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(302f, -300f), map.MapId));
-            shooter = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(302f, -305f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(300f, -300f), map.MapId));
+            target = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(302f, -300f), map.MapId));
+            shooter = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(302f, -305f), map.MapId));
             var ent = psionics.MakePsion(mob, 4, Stasis);
             psionics.SetHolds(ent, 3);
             Assert.That(psionics.TryCast(ent, "WGPsionicHold", target, null), "Hold was refused.");
@@ -197,8 +197,8 @@ public sealed class WGPsionicStasisTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-300f, -300f), map.MapId));
-            shooter = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-306f, -300f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-300f, -300f), map.MapId));
+            shooter = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-306f, -300f), map.MapId));
             ent = psionics.MakePsion(mob, 6, Stasis);
             psionics.SetHolds(ent, 6);
             Assert.That(psionics.TryCast(ent, "WGPsionicReturn", null, null), Is.False, "Return worked with no dome.");

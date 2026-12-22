@@ -14,7 +14,7 @@ namespace Content.Client._WG.Psionics.Undercurrent;
 /// The Undercurrent on the reached person's own screen: a tint and a feeling at the very edge of their sight, and a
 /// thread's glow on the side that faces the psion. It never reaches past the outer edge.
 /// </summary>
-public sealed class WGUndercurrentOverlay : Overlay
+public sealed partial class WGUndercurrentOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IPlayerManager _player = default!;

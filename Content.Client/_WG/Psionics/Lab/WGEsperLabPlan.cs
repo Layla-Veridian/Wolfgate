@@ -241,7 +241,7 @@ public sealed class WGEsperLabPlan : Control
                 if (number > 0)
                 {
                     var text = number.ToString();
-                    var wide = Width(font, text, uiScale);
+                    var wide = TextWidth(font, text, uiScale);
                     handle.DrawString(font, at - new Vector2(wide / 2f, font.GetLineHeight(uiScale) / 2f), text, uiScale, White.WithAlpha(fade));
                 }
 
@@ -373,7 +373,7 @@ public sealed class WGEsperLabPlan : Control
         foreach (var word in text.Split(' '))
         {
             var longer = line.Length == 0 ? word : $"{line} {word}";
-            if (line.Length > 0 && Width(_font, longer, UIScale) > CalloutWidth * UIScale)
+            if (line.Length > 0 && TextWidth(_font, longer, UIScale) > CalloutWidth * UIScale)
             {
                 _lines.Add((line, colour));
                 longer = word;
@@ -392,7 +392,7 @@ public sealed class WGEsperLabPlan : Control
         var box = new Vector2(0f, _lines.Count * line + pad * 2f);
         foreach (var (text, _) in _lines)
         {
-            box.X = MathF.Max(box.X, Width(_font, text, UIScale) + pad * 2f);
+            box.X = MathF.Max(box.X, TextWidth(_font, text, UIScale) + pad * 2f);
         }
 
         // Above the mark if there is room, else below it, and never off the plan.
@@ -410,7 +410,7 @@ public sealed class WGEsperLabPlan : Control
         }
     }
 
-    private static float Width(Font font, string text, float uiScale)
+    private static float TextWidth(Font font, string text, float uiScale)
     {
         var width = 0f;
         foreach (var rune in text.EnumerateRunes())

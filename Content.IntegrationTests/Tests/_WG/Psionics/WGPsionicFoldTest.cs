@@ -53,8 +53,8 @@ public sealed class WGPsionicFoldTest
 
         await server.WaitAssertion(() =>
         {
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
-            entMan.SpawnEntity("Window", new EntityCoordinates(grid, new Vector2(8.5f, 0.5f)));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            entMan.SpawnAttachedTo("Window", new EntityCoordinates(grid, new Vector2(8.5f, 0.5f)));
             var ent = psionics.MakePsion(mob, 6, Fold);
             psionics.SetHolds(ent, 3);
 
@@ -88,8 +88,8 @@ public sealed class WGPsionicFoldTest
 
         await server.WaitAssertion(() =>
         {
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
-            var crate = entMan.SpawnEntity("CrateGenericSteel", new EntityCoordinates(grid, new Vector2(5.5f, 0.5f)));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            var crate = entMan.SpawnAttachedTo("CrateGenericSteel", new EntityCoordinates(grid, new Vector2(5.5f, 0.5f)));
             var ent = psionics.MakePsion(mob, 6, Fold);
             psionics.SetHolds(ent, 2);
 
@@ -127,8 +127,8 @@ public sealed class WGPsionicFoldTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
-            victim = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(3.5f, 0.5f)));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            victim = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(3.5f, 0.5f)));
             var consent = entMan.EnsureComponent<ConsentComponent>(victim);
             consent.ConsentSettings.Toggles["WGPsionicHorror"] = "on";
             ent = psionics.MakePsion(mob, 6, Fold);
@@ -173,7 +173,7 @@ public sealed class WGPsionicFoldTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
             var ent = psionics.MakePsion(mob, 6, Fold);
             psionics.SetHolds(ent, 6);
             Assert.That(psionics.TryCast(ent, "WGPsionicGate", null, null), Is.False, "Gate opened with no Seam.");
@@ -186,7 +186,7 @@ public sealed class WGPsionicFoldTest
             Assert.That(psionics.TryCast(ent, "WGPsionicGate", null, null), "Gate with a Seam was refused.");
             Assert.That(ent.Comp.Holds, Is.Zero);
             ent.Comp.Attention = 0f;
-            walker = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(8.5f, 0.5f)));
+            walker = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(8.5f, 0.5f)));
         });
 
         await pair.RunTicksSync(5);
@@ -221,11 +221,11 @@ public sealed class WGPsionicFoldTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
             psionics.MakePsion(mob, 6, Fold);
             fold.PressSeam(mob);
             xforms.SetCoordinates(mob, new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
-            generator = entMan.SpawnEntity("WGPsionicWhiteNoiseGenerator", new EntityCoordinates(grid, new Vector2(5.5f, 0.5f)));
+            generator = entMan.SpawnAttachedTo("WGPsionicWhiteNoiseGenerator", new EntityCoordinates(grid, new Vector2(5.5f, 0.5f)));
             xforms.AnchorEntity(generator);
             server.System<SharedPowerReceiverSystem>().SetNeedsPower(generator, false);
         });

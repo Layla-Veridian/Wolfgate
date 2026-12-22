@@ -14,7 +14,7 @@ namespace Content.Client._WG.Psionics.Null;
 /// Null, on one player's view: her eyes, the cooling of the view's edges while she is near, and the flash and the
 /// words of her order to be silent. The eyes are drawn by a shader until there is art for them.
 /// </summary>
-public sealed class WGNullVisionOverlay : Overlay
+public sealed partial class WGNullVisionOverlay : Overlay
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;

@@ -36,8 +36,8 @@ public sealed class WGUndercurrentTest
         await server.WaitAssertion(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            var psion = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(380f, -400f), map.MapId));
-            var target = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(382f, -400f), map.MapId));
+            var psion = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(380f, -400f), map.MapId));
+            var target = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(382f, -400f), map.MapId));
             var ent = psionics.MakePsion(psion);
             Assert.That(ent.Comp.Powers, Does.Contain((ProtoId<WGPsionicPowerPrototype>) Reach), "a latent has no Undercurrent page.");
 
@@ -102,8 +102,8 @@ public sealed class WGUndercurrentTest
         await server.WaitAssertion(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            var psion = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(380f, -420f), map.MapId));
-            var target = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(382f, -420f), map.MapId));
+            var psion = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(380f, -420f), map.MapId));
+            var target = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(382f, -420f), map.MapId));
             var ent = psionics.MakePsion(psion);
             var consent = entMan.EnsureComponent<ConsentComponent>(target);
             consent.ConsentSettings.Toggles[WGUndercurrentSystem.Gentle] = "on";

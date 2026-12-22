@@ -41,13 +41,13 @@ public sealed class WGManifestTest
         await server.WaitAssertion(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            owner = entities.SpawnEntity("MobHuman", pos);
-            var other = entities.SpawnEntity("MobHuman", pos);
+            owner = entities.Spawn("MobHuman", pos);
+            var other = entities.Spawn("MobHuman", pos);
             var psion = psionics.MakePsion(owner, 1, "WGPsionicKinesis");
             psionics.SetHolds(psion, 2);
 
             // A real tool in the active hand: the projection goes in the other one.
-            var real = entities.SpawnEntity("Crowbar", pos);
+            var real = entities.Spawn("Crowbar", pos);
             Assert.That(hands.TryPickup(owner, real), Is.True);
             Assert.That(psionics.TryCast(psion, Manifest, null, null), Is.True);
             Assert.That(hands.GetActiveItem(owner), Is.EqualTo(real));
@@ -113,8 +113,8 @@ public sealed class WGManifestTest
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
             // Rotation 0 faces south, where the foe stands.
-            owner = entities.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(300f, 200f), map.MapId));
-            foe = entities.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(300f, 199f), map.MapId));
+            owner = entities.Spawn("MobHuman", new MapCoordinates(new Vector2(300f, 200f), map.MapId));
+            foe = entities.Spawn("MobHuman", new MapCoordinates(new Vector2(300f, 199f), map.MapId));
             server.System<SharedTransformSystem>().SetWorldRotation(owner, Angle.Zero);
             var psion = psionics.MakePsion(owner, 4, "WGPsionicKinesis");
             psionics.SetHolds(psion, 3);

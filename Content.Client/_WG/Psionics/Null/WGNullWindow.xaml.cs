@@ -434,7 +434,7 @@ public sealed partial class WGNullWindow : DefaultWindow
                 var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
                 row.AddChild(new Label
                 {
-                    Text = Loc.TryGetString(key, out var label) ? label : name,
+                    Text = IoCManager.Resolve<ILocalizationManager>().TryGetString(key, out var label) ? label : name,
                     ToolTip = name,
                     MinWidth = 430,
                     ClipText = true,

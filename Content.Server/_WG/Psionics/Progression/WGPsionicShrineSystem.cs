@@ -214,7 +214,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
         // Found by feel and by eye, not read off a scanner.
         _shuttle.AddIFFFlag(grid.Owner, IFFFlags.HideLabel);
 
-        return Spawn(trial == WGPsionicTrial.Relic ? RelicShrine : PhantomShrine, new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
+        return SpawnAttachedTo(trial == WGPsionicTrial.Relic ? RelicShrine : PhantomShrine, new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
     }
 
     /// <summary>Tells every psion with something to find which way the nearest shrine lies.</summary>

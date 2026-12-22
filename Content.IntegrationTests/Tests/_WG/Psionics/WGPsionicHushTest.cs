@@ -39,8 +39,8 @@ public sealed class WGPsionicHushTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(300f, 300f), map.MapId));
-            victim = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(302f, 300f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(300f, 300f), map.MapId));
+            victim = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(302f, 300f), map.MapId));
             var ent = psionics.MakePsion(mob, 1, Discipline);
             psion = ent.Comp;
             psionics.SetHolds(ent, 1);
@@ -85,8 +85,8 @@ public sealed class WGPsionicHushTest
         await server.WaitAssertion(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(spot, map.MapId));
-            bystander = entMan.SpawnEntity("MobHuman", new MapCoordinates(spot + new Vector2(1f, 0f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(spot, map.MapId));
+            bystander = entMan.Spawn("MobHuman", new MapCoordinates(spot + new Vector2(1f, 0f), map.MapId));
             var ent = psionics.MakePsion(mob, 2, Discipline);
             psionics.SetHolds(ent, 2);
 
@@ -141,8 +141,8 @@ public sealed class WGPsionicHushTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(300f, -300f), map.MapId));
-            victim = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(302f, -300f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(300f, -300f), map.MapId));
+            victim = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(302f, -300f), map.MapId));
             var ent = psionics.MakePsion(mob, 4, Discipline);
             psionics.SetHolds(ent, 4);
 
@@ -188,8 +188,8 @@ public sealed class WGPsionicHushTest
         await server.WaitAssertion(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-300f, -300f), map.MapId));
-            bystander = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-295f, -300f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-300f, -300f), map.MapId));
+            bystander = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-295f, -300f), map.MapId));
             var ent = psionics.MakePsion(mob, 6, Discipline);
             psionics.SetHolds(ent, 6);
             Assert.That(ent.Comp.Powers, Does.Contain(new ProtoId<WGPsionicPowerPrototype>("WGPsionicDeadAir")));

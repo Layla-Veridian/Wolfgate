@@ -47,10 +47,10 @@ public sealed class WGPsionicMachinesTest
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
             var spot = new Vector2(500f, 500f);
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(spot, map.MapId));
-            light = entMan.SpawnEntity("Poweredlight", new MapCoordinates(spot + new Vector2(2f, 0f), map.MapId));
-            laser = entMan.SpawnEntity("WeaponLaserGun", new MapCoordinates(spot + new Vector2(0f, 2f), map.MapId));
-            crowbar = entMan.SpawnEntity("Crowbar", new MapCoordinates(spot + new Vector2(-2f, 0f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(spot, map.MapId));
+            light = entMan.Spawn("Poweredlight", new MapCoordinates(spot + new Vector2(2f, 0f), map.MapId));
+            laser = entMan.Spawn("WeaponLaserGun", new MapCoordinates(spot + new Vector2(0f, 2f), map.MapId));
+            crowbar = entMan.Spawn("Crowbar", new MapCoordinates(spot + new Vector2(-2f, 0f), map.MapId));
             var ent = psionics.MakePsion(mob, 1, Discipline);
             psion = ent.Comp;
             psionics.SetHolds(ent, 1);
@@ -106,10 +106,10 @@ public sealed class WGPsionicMachinesTest
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
             var spot = new Vector2(-500f, 500f);
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(spot, map.MapId));
-            laser = entMan.SpawnEntity("WeaponLaserGun", new MapCoordinates(spot + new Vector2(5f, 0f), map.MapId));
-            pistol = entMan.SpawnEntity("WeaponPistolViper", new MapCoordinates(spot + new Vector2(5f, 1f), map.MapId));
-            far = entMan.SpawnEntity("WeaponPistolViper", new MapCoordinates(spot + new Vector2(5f, 9f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(spot, map.MapId));
+            laser = entMan.Spawn("WeaponLaserGun", new MapCoordinates(spot + new Vector2(5f, 0f), map.MapId));
+            pistol = entMan.Spawn("WeaponPistolViper", new MapCoordinates(spot + new Vector2(5f, 1f), map.MapId));
+            far = entMan.Spawn("WeaponPistolViper", new MapCoordinates(spot + new Vector2(5f, 9f), map.MapId));
             var ent = psionics.MakePsion(mob, 2, Discipline);
             psionics.SetHolds(ent, 2);
 
@@ -159,10 +159,10 @@ public sealed class WGPsionicMachinesTest
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
             var spot = new Vector2(500f, -500f);
-            var mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(spot, map.MapId));
-            var near = entMan.SpawnEntity("Poweredlight", new MapCoordinates(spot + new Vector2(4f, 0f), map.MapId));
-            var laser = entMan.SpawnEntity("WeaponLaserGun", new MapCoordinates(spot + new Vector2(0f, 5f), map.MapId));
-            var far = entMan.SpawnEntity("Poweredlight", new MapCoordinates(spot + new Vector2(12f, 0f), map.MapId));
+            var mob = entMan.Spawn("MobHuman", new MapCoordinates(spot, map.MapId));
+            var near = entMan.Spawn("Poweredlight", new MapCoordinates(spot + new Vector2(4f, 0f), map.MapId));
+            var laser = entMan.Spawn("WeaponLaserGun", new MapCoordinates(spot + new Vector2(0f, 5f), map.MapId));
+            var far = entMan.Spawn("Poweredlight", new MapCoordinates(spot + new Vector2(12f, 0f), map.MapId));
             spawned.AddRange(new[] { mob, near, laser, far });
             var ent = psionics.MakePsion(mob, 4, Discipline);
             psionics.SetHolds(ent, 3);
@@ -212,10 +212,10 @@ public sealed class WGPsionicMachinesTest
                     mapSystem.SetTile(grid, new Vector2i(x, y), map.Tile.Tile);
             }
 
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 0.5f, 1.5f));
-            var console = entMan.SpawnEntity("Poweredlight", new EntityCoordinates(grid, 1.5f, 1.5f));
-            var aft = entMan.SpawnEntity("Poweredlight", new EntityCoordinates(grid, 5.5f, 0.5f));
-            var offShip = entMan.SpawnEntity("Poweredlight", new MapCoordinates(new Vector2(-480f, -500f), map.MapId));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 0.5f, 1.5f));
+            var console = entMan.SpawnAttachedTo("Poweredlight", new EntityCoordinates(grid, 1.5f, 1.5f));
+            var aft = entMan.SpawnAttachedTo("Poweredlight", new EntityCoordinates(grid, 5.5f, 0.5f));
+            var offShip = entMan.Spawn("Poweredlight", new MapCoordinates(new Vector2(-480f, -500f), map.MapId));
             spawned.AddRange(new[] { mob, console, aft, offShip, grid.Owner });
             var ent = psionics.MakePsion(mob, 6, Discipline);
             psionics.SetHolds(ent, 6);
@@ -249,7 +249,7 @@ public sealed class WGPsionicMachinesTest
             Assert.That(machines.IsDead(spawned[1]) || machines.IsDead(spawned[2]), Is.False, "the ship never came back.");
 
             var mob = spawned[0];
-            var thruster = entMan.SpawnEntity("Thruster", new EntityCoordinates(spawned[4], 3.5f, 1.5f));
+            var thruster = entMan.SpawnAttachedTo("Thruster", new EntityCoordinates(spawned[4], 3.5f, 1.5f));
             spawned.Add(thruster);
             var ent = new Entity<WGPsionComponent>(mob, entMan.GetComponent<WGPsionComponent>(mob));
             psionics.SetHolds(ent, 6);

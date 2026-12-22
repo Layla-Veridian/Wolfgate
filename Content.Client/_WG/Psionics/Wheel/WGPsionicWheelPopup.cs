@@ -14,7 +14,7 @@ namespace Content.Client._WG.Psionics.Wheel;
 /// The wheel as it opens over the game: the page switch, the honeycomb, the readout of the cell under the pointer,
 /// the strip about the psion, and the colour and settings corner.
 /// </summary>
-public sealed class WGPsionicWheelPopup : Popup
+public sealed partial class WGPsionicWheelPopup : Popup
 {
     [Dependency] private IPrototypeManager _proto = default!;
 

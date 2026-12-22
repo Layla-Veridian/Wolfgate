@@ -9,7 +9,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Kinesis;
 
 /// <summary>The edges of a crushed person's own screen darken, closing in as the weight grows.</summary>
-public sealed class WGPsionicCrushOverlay : Overlay
+public sealed partial class WGPsionicCrushOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IGameTiming _timing = default!;

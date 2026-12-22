@@ -20,7 +20,7 @@ namespace Content.Server._WG.Psionics.Lab;
 /// Esper's Resonance on a sealed cradle decides it there instead. Noise, a lost supply or too much distance
 /// decoheres the pair and the specimen stays where it was put.
 /// </summary>
-public sealed class WGSuperpositionCradleSystem : EntitySystem
+public sealed partial class WGSuperpositionCradleSystem : EntitySystem
 {
     [Dependency] private SharedEntityStorageSystem _storage = default!;
     [Dependency] private PowerReceiverSystem _power = default!;

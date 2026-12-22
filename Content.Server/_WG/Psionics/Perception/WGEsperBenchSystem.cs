@@ -35,7 +35,7 @@ public sealed partial class WGRelayPadComponent : Component
 }
 
 /// <summary>Use the instrument in hand as one endpoint and the ordinary action target as the other.</summary>
-public sealed class WGEsperBenchSystem : EntitySystem
+public sealed partial class WGEsperBenchSystem : EntitySystem
 {
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedContainerSystem _containers = default!;

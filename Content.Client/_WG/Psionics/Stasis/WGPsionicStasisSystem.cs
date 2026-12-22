@@ -11,7 +11,7 @@ using Robust.Shared.Physics.Systems;
 namespace Content.Client._WG.Psionics.Stasis;
 
 /// <summary>Stasis on the client: halts a predicted round at a field and draws the fields.</summary>
-public sealed class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
+public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IConfigurationManager _cfg = default!;

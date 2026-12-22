@@ -10,7 +10,7 @@ namespace Content.Client._WG.Psionics.Hush;
 /// A silence's shell: a hex in its psion's colour, bright at the rim and barely tinted within, that breathes,
 /// flickers as it cracks and fades as it lifts.
 /// </summary>
-public sealed class WGPsionicSilenceOverlay : Overlay
+public sealed partial class WGPsionicSilenceOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IGameTiming _timing = default!;

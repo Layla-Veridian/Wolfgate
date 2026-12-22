@@ -14,7 +14,7 @@ namespace Content.Client._WG.Psionics.Undercurrent;
 /// The psion's picker for one Undercurrent power: a colour and a pattern for Tint, words in a frame for Thought, one
 /// of a list for Urge, Feeling and Touch, a length of time for Thread. The server checks whatever it sends.
 /// </summary>
-public sealed class WGUndercurrentPickWindow : DefaultWindow
+public sealed partial class WGUndercurrentPickWindow : DefaultWindow
 {
     [Dependency] private IPrototypeManager _proto = default!;
 

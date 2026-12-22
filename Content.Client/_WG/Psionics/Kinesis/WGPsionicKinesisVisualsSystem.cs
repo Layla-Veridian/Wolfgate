@@ -10,7 +10,7 @@ namespace Content.Client._WG.Psionics.Kinesis;
 /// What Kinesis looks like: a gripped object tinted in its psion's colour, a lifted body hanging and swaying above
 /// the floor, and the dark closing in on the screen of someone being crushed.
 /// </summary>
-public sealed class WGPsionicKinesisVisualsSystem : EntitySystem
+public sealed partial class WGPsionicKinesisVisualsSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IOverlayManager _overlays = default!;

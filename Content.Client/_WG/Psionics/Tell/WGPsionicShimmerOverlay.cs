@@ -7,7 +7,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Tell;
 
 /// <summary>The hex shimmer in a psion's colour on whatever a power touched: a ring of hexes that opens and fades.</summary>
-public sealed class WGPsionicShimmerOverlay : Overlay
+public sealed partial class WGPsionicShimmerOverlay : Overlay
 {
     [Dependency] private IGameTiming _timing = default!;
 

@@ -14,7 +14,7 @@ namespace Content.Client._WG.Psionics.Progression;
 /// The pull of a shrine on a psion with something to find there: while they are still, a faint glow on the side of
 /// their sight that faces it, stronger the nearer it is. Nothing says what it is.
 /// </summary>
-public sealed class WGPsionicPullOverlay : Overlay
+public sealed partial class WGPsionicPullOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IPlayerManager _player = default!;

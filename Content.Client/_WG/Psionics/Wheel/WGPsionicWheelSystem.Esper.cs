@@ -119,7 +119,7 @@ public sealed partial class WGPsionicWheelSystem
 
     private WGCursorKind Classify(EntityUid? candidate)
     {
-        if (candidate is not { Valid: true } uid || !TryComp<TransformComponent>(uid, out var xform))
+        if (candidate is not { Valid: true } uid || !TryComp(uid, out TransformComponent? xform))
             return WGCursorKind.Empty;
         if (HasComp<MobStateComponent>(uid))
             return WGCursorKind.Person;

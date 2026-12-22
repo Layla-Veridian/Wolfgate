@@ -98,7 +98,7 @@ public sealed class WGNoiseTest
 
         await server.WaitAssertion(() =>
         {
-            gun = entMan.SpawnEntity("WGNoiseTestGun", new MapCoordinates(new Vector2(-300f, 300f), map.MapId));
+            gun = entMan.Spawn("WGNoiseTestGun", new MapCoordinates(new Vector2(-300f, 300f), map.MapId));
             var here = transforms.GetMapCoordinates(gun);
             Assert.That(noise.LoudnessAt(here), Is.Zero);
             entMan.System<SharedGunSystem>().AttemptShoot(gun, gun, entMan.GetComponent<GunComponent>(gun),
@@ -106,7 +106,7 @@ public sealed class WGNoiseTest
             Assert.That(noise.LoudnessAt(here), Is.GreaterThan(0.05f), "a gunshot never reached the ledger.");
             Assert.That(noise.Read(here).Steady, Is.Zero);
 
-            siren = entMan.SpawnEntity("WGNoiseTestSiren", new MapCoordinates(new Vector2(300f, -300f), map.MapId));
+            siren = entMan.Spawn("WGNoiseTestSiren", new MapCoordinates(new Vector2(300f, -300f), map.MapId));
             var beside = transforms.GetMapCoordinates(siren);
             Assert.That(noise.Read(beside).Steady, Is.EqualTo(0.8f).Within(0.01f), "a running source wasn't counted.");
             Assert.That(noise.Read(beside.Offset(new Vector2(3f, 0f))).Steady, Is.EqualTo(0.4f).Within(0.05f));

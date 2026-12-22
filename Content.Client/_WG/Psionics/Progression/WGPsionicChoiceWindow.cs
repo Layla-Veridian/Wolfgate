@@ -10,7 +10,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.Psionics.Progression;
 
 /// <summary>The choice of a discipline: read them all, pick one, then say so again. It is not undone.</summary>
-public sealed class WGPsionicChoiceWindow : DefaultWindow
+public sealed partial class WGPsionicChoiceWindow : DefaultWindow
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IEntityManager _entMan = default!;

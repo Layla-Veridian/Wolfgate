@@ -19,7 +19,7 @@ namespace Content.Client._WG.Psionics.Kinesis;
 /// Grip on the client: streams the cursor to the server while the psion holds something, and a click lets it go,
 /// flung if it was moving.
 /// </summary>
-public sealed class WGPsionicGripInputSystem : EntitySystem
+public sealed partial class WGPsionicGripInputSystem : EntitySystem
 {
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IGameTiming _timing = default!;

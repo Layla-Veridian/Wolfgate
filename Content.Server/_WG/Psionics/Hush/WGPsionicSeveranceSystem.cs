@@ -108,7 +108,7 @@ public sealed partial class WGPsionicSeveranceSystem : EntitySystem
     private bool TryGetSevered(EntityUid device, out Entity<WGPsionicSeveredComponent> severed)
     {
         severed = default;
-        if (EntityManager.Count<WGPsionicSeveredComponent>() == 0)
+        if (Count<WGPsionicSeveredComponent>() == 0)
             return false;
 
         var uid = device;

@@ -7,7 +7,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Fold;
 
 /// <summary>Fold in the world: the Gate's rifts, and Seams for those who can see them.</summary>
-public sealed class WGPsionicFoldOverlay : Overlay
+public sealed partial class WGPsionicFoldOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IGameTiming _timing = default!;

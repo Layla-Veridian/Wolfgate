@@ -37,7 +37,7 @@ public sealed partial class WGPsionicLookSystem
     }
 
     internal string ContactName(WGFieldContact contact)
-        => GetEntity(contact.Target) is { Valid: true } uid && TryComp<MetaDataComponent>(uid, out var meta)
+        => GetEntity(contact.Target) is { Valid: true } uid && TryComp(uid, out MetaDataComponent? meta)
             ? meta.EntityName : string.Empty;
 
     /// <summary>Reject a sample from another body, map or expired Look session.</summary>
@@ -47,7 +47,7 @@ public sealed partial class WGPsionicLookSystem
         {
             if (!Looking || !_cfg.GetCVar(WGPsionicsCVars.Enabled) || _sample == null
                 || _timing.RealTime >= _sampleUntil || _player.LocalEntity is not { } owner
-                || GetEntity(_sample.Owner) != owner || !TryComp<TransformComponent>(owner, out var xform)
+                || GetEntity(_sample.Owner) != owner || !TryComp(owner, out TransformComponent? xform)
                 || xform.MapUid != GetEntity(_sample.Map))
                 return null;
 
@@ -61,7 +61,7 @@ public sealed partial class WGPsionicLookSystem
         world = relative = default;
         if ((filtered && (contact.Bands & Band) == 0) || _player.LocalEntity is not { } user
             || GetEntity(contact.Target) is not { Valid: true } uid
-            || !TryComp<TransformComponent>(uid, out var xform)
+            || !TryComp(uid, out TransformComponent? xform)
             || !xform.Anchored || xform.MapID != Transform(user).MapID)
             return false;
 

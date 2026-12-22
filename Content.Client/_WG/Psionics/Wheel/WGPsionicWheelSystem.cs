@@ -223,7 +223,7 @@ public sealed partial class WGPsionicWheelSystem : EntitySystem
             if (_hidden.Contains(proto.ID) || !WGPerception.Matches(proto.Context, _context))
                 return;
             if (_context != WGCursorKind.Empty && proto.ContextPrototype is { } required
-                && (_cursorTarget is not { } uid || !TryComp<MetaDataComponent>(uid, out var metadata)
+                && (_cursorTarget is not { } uid || !TryComp(uid, out MetaDataComponent? metadata)
                     || metadata.EntityPrototype?.ID != required.Id))
                 return;
             cell.Power = proto;

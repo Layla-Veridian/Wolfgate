@@ -10,7 +10,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Echo;
 
 /// <summary>Dread on its victim's own screen: the colour drains, hex seams creep in from the edges, a shape passes beneath.</summary>
-public sealed class WGPsionicDreadOverlay : Overlay
+public sealed partial class WGPsionicDreadOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IPlayerManager _player = default!;

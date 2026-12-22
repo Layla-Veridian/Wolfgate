@@ -71,7 +71,7 @@ public sealed partial class WGPsionicCountersSystem : EntitySystem
     /// <summary>Whether someone stands within reach of a screaming grenade.</summary>
     public bool NearGrenade(EntityUid uid)
     {
-        if (EntityManager.Count<WGPsionicNoiseGrenadeComponent>() == 0)
+        if (Count<WGPsionicNoiseGrenadeComponent>() == 0)
             return false;
 
         var at = _transform.GetMapCoordinates(uid);

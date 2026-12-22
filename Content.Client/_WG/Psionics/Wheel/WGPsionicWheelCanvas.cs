@@ -14,7 +14,7 @@ namespace Content.Client._WG.Psionics.Wheel;
 /// The honeycomb itself. It draws every cell of the page being shown, the centre of the Powers page as the gauge of
 /// Holds, and knows which cell the pointer is on.
 /// </summary>
-public sealed class WGPsionicWheelCanvas : Control
+public sealed partial class WGPsionicWheelCanvas : Control
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IResourceCache _cache = default!;
@@ -23,7 +23,7 @@ public sealed class WGPsionicWheelCanvas : Control
     public const float CellRadius = 42f;
 
     private const float CellGap = 2.5f;
-    private const float Margin = 12f;
+    private const float Border = 12f;
     private const float IconSize = 64f;
     private const float OpenSeconds = 0.12f;
     private const float FlipSeconds = 0.16f;
@@ -67,7 +67,7 @@ public sealed class WGPsionicWheelCanvas : Control
         _view = view;
         _font = _cache.GetFont("/Fonts/NotoSans/NotoSans-Bold.ttf", 13);
         MouseFilter = MouseFilterMode.Stop;
-        MinSize = new Vector2(8f * CellRadius + 2f * Margin, 5f * Sqrt3 * CellRadius + 2f * Margin);
+        MinSize = new Vector2(8f * CellRadius + 2f * Border, 5f * Sqrt3 * CellRadius + 2f * Border);
         HorizontalAlignment = HAlignment.Center;
     }
 

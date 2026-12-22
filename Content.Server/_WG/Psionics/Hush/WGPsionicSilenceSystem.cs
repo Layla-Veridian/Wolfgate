@@ -107,7 +107,7 @@ public sealed partial class WGPsionicSilenceSystem : EntitySystem
     public bool TryGetSilence(EntityUid uid, out Entity<WGPsionicSilenceComponent> field)
     {
         field = default;
-        return EntityManager.Count<WGPsionicSilenceComponent>() != 0
+        return Count<WGPsionicSilenceComponent>() != 0
             && TryGetSilence(_transform.GetMapCoordinates(uid), out field);
     }
 
@@ -115,7 +115,7 @@ public sealed partial class WGPsionicSilenceSystem : EntitySystem
     public bool TryGetSilence(MapCoordinates at, out Entity<WGPsionicSilenceComponent> field)
     {
         field = default;
-        if (at.MapId == MapId.Nullspace || EntityManager.Count<WGPsionicSilenceComponent>() == 0)
+        if (at.MapId == MapId.Nullspace || Count<WGPsionicSilenceComponent>() == 0)
             return false;
 
         var found = false;

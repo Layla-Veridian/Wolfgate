@@ -44,7 +44,7 @@ public sealed class WGLanternAnchorTest
             // Air, so nothing hurts the Espers out of their stillness.
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
 
-            anchor = server.EntMan.SpawnEntity("WGAsfLanternAnchor", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            anchor = server.EntMan.SpawnAttachedTo("WGAsfLanternAnchor", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             var lantern = server.EntMan.GetComponent<WGLanternAnchorComponent>(anchor);
             lantern.NeedsResearch = research;
             lantern.Fuel = 600f;
@@ -62,7 +62,7 @@ public sealed class WGLanternAnchorTest
         for (var i = 0; i < count; i++)
         {
             var at = server.EntMan.GetComponent<TransformComponent>(lantern.Seals[i]).Coordinates;
-            var mob = server.EntMan.SpawnEntity("MobHuman", at);
+            var mob = server.EntMan.SpawnAttachedTo("MobHuman", at);
             var psion = psionics.MakePsion(mob, 1, "WGPsionicKinesis");
             held.Add(psion);
         }
@@ -156,7 +156,7 @@ public sealed class WGLanternAnchorTest
             Assert.That(server.System<SharedAppearanceSystem>().TryGetData<WGLanternMode>(anchor, WGLanternVisuals.Mode, out var mode));
             Assert.That(mode, Is.EqualTo(WGLanternMode.Failure));
 
-            rd = entities.SpawnEntity("WGAsfResearchServer", new EntityCoordinates(map.Grid.Owner, -4.5f, -4.5f));
+            rd = entities.SpawnAttachedTo("WGAsfResearchServer", new EntityCoordinates(map.Grid.Owner, -4.5f, -4.5f));
             server.System<PowerReceiverSystem>().SetNeedsPower(rd, false);
             server.System<ResearchSystem>().AddTechnology(rd, lantern.Technology.Id);
         });

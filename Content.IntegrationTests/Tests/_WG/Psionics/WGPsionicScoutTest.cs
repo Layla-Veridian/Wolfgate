@@ -44,7 +44,7 @@ public sealed class WGPsionicScoutTest
             auto = server.CfgMan.GetCVar(WGPsionicScoutCVars.Auto);
             server.CfgMan.SetCVar(WGPsionicScoutCVars.Auto, false);
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(500f, 500f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(500f, 500f), map.MapId));
             psionics.MakePsion(mob, 1, Hush);
             scout = scouts.Summon(new MapCoordinates(new Vector2(510f, 500f), map.MapId));
             Assert.That(scouts.Scout(map.MapId), Is.EqualTo(scout));
@@ -94,7 +94,7 @@ public sealed class WGPsionicScoutTest
             var ads = new List<EntityUid>();
             foreach (var spot in spots)
             {
-                var uid = entMan.SpawnEntity(null, new MapCoordinates(spot, map.MapId));
+                var uid = entMan.Spawn(null, new MapCoordinates(spot, map.MapId));
                 entMan.EnsureComponent<WGAdsSweepComponent>(uid);
                 ads.Add(uid);
             }

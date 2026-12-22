@@ -315,7 +315,7 @@ public sealed partial class WGPsionicDeepSystem : EntitySystem
             for (var y = 0; y < Island; y++)
             {
                 if (x == 0 || y == 0 || x == Island - 1 || y == Island - 1)
-                    Spawn(Edge, _map.GridTileToLocal(grid, gridEnt.Comp, new Vector2i(x, y)));
+                    SpawnAttachedTo(Edge, _map.GridTileToLocal(grid, gridEnt.Comp, new Vector2i(x, y)));
             }
         }
 

@@ -5,7 +5,7 @@ using Robust.Shared.Configuration;
 namespace Content.Client._WG.Psionics.Fold;
 
 /// <summary>Draws Fold's rifts and Seams.</summary>
-public sealed class WGPsionicFoldVisualsSystem : EntitySystem
+public sealed partial class WGPsionicFoldVisualsSystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IConfigurationManager _cfg = default!;

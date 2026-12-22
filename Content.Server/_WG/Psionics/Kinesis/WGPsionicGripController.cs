@@ -6,7 +6,7 @@ using Robust.Shared.Physics.Controllers;
 namespace Content.Server._WG.Psionics.Kinesis;
 
 /// <summary>Steers each gripped object towards its psion's cursor, within reach, slower the heavier it is.</summary>
-public sealed class WGPsionicGripController : VirtualController
+public sealed partial class WGPsionicGripController : VirtualController
 {
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private WGPsionicKinesisSystem _kinesis = default!;

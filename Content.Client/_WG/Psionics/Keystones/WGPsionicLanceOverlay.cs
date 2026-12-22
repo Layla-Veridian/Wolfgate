@@ -8,11 +8,13 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Keystones;
 
 /// <summary>The Lance: a thin near-white core from the head of the sprite to where the trace ended, in a glow of the psion's colour.</summary>
-public sealed class WGPsionicLanceOverlay : Overlay
+public sealed partial class WGPsionicLanceOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
+
+    private static readonly ProtoId<ShaderPrototype> Unshaded = "unshaded";
 
     private readonly SharedTransformSystem _transform;
     private readonly ShaderInstance _unshaded;
@@ -33,7 +35,7 @@ public sealed class WGPsionicLanceOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
         _transform = _entMan.System<SharedTransformSystem>();
-        _unshaded = _proto.Index<ShaderPrototype>("unshaded").Instance();
+        _unshaded = _proto.Index(Unshaded).Instance();
     }
 
     protected override void Draw(in OverlayDrawArgs args)

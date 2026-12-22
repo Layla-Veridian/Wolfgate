@@ -14,7 +14,7 @@ namespace Content.Client._WG.Psionics.Breach;
 /// piece, the view is thrown and the middle is empty, and for a moment they stand in the palm of a hand. The camera
 /// itself never moves. With reduced motion only the broken view shows, and nothing is thrown.
 /// </summary>
-public sealed class WGPsionicBreachOverlay : Overlay
+public sealed partial class WGPsionicBreachOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IPlayerManager _player = default!;

@@ -32,8 +32,8 @@ public sealed class WGEsperLabTest
         await server.WaitAssertion(() =>
         {
             var at = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
-            user = entities.SpawnEntity("MobHuman", at);
-            chamber = entities.SpawnEntity("WGMeditationChamber", at);
+            user = entities.SpawnAttachedTo("MobHuman", at);
+            chamber = entities.SpawnAttachedTo("WGMeditationChamber", at);
             psionics.MakePsion(user, 1, "WGPsionicKinesis");
             Assert.That(server.System<SharedEntityStorageSystem>().Insert(user, chamber));
             server.System<PowerReceiverSystem>().SetNeedsPower(chamber, false);
@@ -75,8 +75,8 @@ public sealed class WGEsperLabTest
             // Air, so nothing hurts the subject out of their stillness.
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
             var at = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
-            chair = entities.SpawnEntity("WGEsperMindScanner", at);
-            user = entities.SpawnEntity("MobHuman", at);
+            chair = entities.SpawnAttachedTo("WGEsperMindScanner", at);
+            user = entities.SpawnAttachedTo("MobHuman", at);
             psionics.MakePsion(user, 4, "WGPsionicKinesis");
             entities.GetComponent<WGMindScannerComponent>(chair).Session = 2f;
             server.System<PowerReceiverSystem>().SetNeedsPower(chair, false);
@@ -102,8 +102,9 @@ public sealed class WGEsperLabTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entities.EntityQuery<ResearchDiskComponent>().Count(), Is.EqualTo(1), "The cooldown let a second record through.");
-            foreach (var disk in entities.EntityQuery<ResearchDiskComponent>().ToList())
-                entities.DeleteEntity(disk.Owner);
+            var disks = entities.EntityQueryEnumerator<ResearchDiskComponent>();
+            while (disks.MoveNext(out var disk, out _))
+                entities.DeleteEntity(disk);
             entities.DeleteEntity(user);
             entities.DeleteEntity(chair);
         });
@@ -141,10 +142,10 @@ public sealed class WGEsperLabTest
             var mapSystem = server.System<SharedMapSystem>();
             for (var x = 1; x < 4; x++)
                 mapSystem.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
-            a = entities.SpawnEntity("WGEsperSuperpositionCradle", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            b = entities.SpawnEntity("WGEsperSuperpositionCradle", new EntityCoordinates(map.Grid, 3.5f, 0.5f));
-            user = entities.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
-            puck = entities.SpawnEntity("WGEsperCalibrationPuck", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            a = entities.SpawnAttachedTo("WGEsperSuperpositionCradle", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            b = entities.SpawnAttachedTo("WGEsperSuperpositionCradle", new EntityCoordinates(map.Grid, 3.5f, 0.5f));
+            user = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
+            puck = entities.SpawnAttachedTo("WGEsperCalibrationPuck", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             server.System<PowerReceiverSystem>().SetNeedsPower(a, false);
             server.System<PowerReceiverSystem>().SetNeedsPower(b, false);
             Assert.That(entities.GetComponent<WGSuperpositionCradleComponent>(a).Partner, Is.EqualTo(b), "Anchored cradles didn't pair.");

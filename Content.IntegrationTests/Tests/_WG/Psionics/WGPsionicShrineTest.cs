@@ -38,8 +38,8 @@ public sealed class WGPsionicShrineTest
 
         await server.WaitAssertion(() =>
         {
-            shrine = entMan.SpawnEntity(WGPsionicShrineSystem.RelicShrine, map.GridCoords);
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(1.5f, 0.5f)));
+            shrine = entMan.SpawnAttachedTo(WGPsionicShrineSystem.RelicShrine, map.GridCoords);
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(1.5f, 0.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
             var comp = entMan.GetComponent<WGPsionicShrineComponent>(shrine);
 
@@ -123,9 +123,9 @@ public sealed class WGPsionicShrineTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(600f, 600f), map.MapId));
-            near = entMan.SpawnEntity(WGPsionicShrineSystem.PhantomShrine, new MapCoordinates(new Vector2(602f, 600f), map.MapId));
-            far = entMan.SpawnEntity(WGPsionicShrineSystem.RelicShrine, new MapCoordinates(new Vector2(600f, 1400f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(600f, 600f), map.MapId));
+            near = entMan.Spawn(WGPsionicShrineSystem.PhantomShrine, new MapCoordinates(new Vector2(602f, 600f), map.MapId));
+            far = entMan.Spawn(WGPsionicShrineSystem.RelicShrine, new MapCoordinates(new Vector2(600f, 1400f), map.MapId));
             var ent = psionics.MakePsion(mob);
             Assert.That(ent.Comp.Pulled, Is.False);
 

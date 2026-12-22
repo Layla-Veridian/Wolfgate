@@ -10,7 +10,7 @@ namespace Content.Client._WG.Psionics.Tell;
 /// The tell, for the eyes: a ripple in the psion's colour runs in from the edge of the view as the sound drops out.
 /// Null's presence uses the same ripple, slower and deeper.
 /// </summary>
-public sealed class WGPsionicTellOverlay : Overlay
+public sealed partial class WGPsionicTellOverlay : Overlay
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;

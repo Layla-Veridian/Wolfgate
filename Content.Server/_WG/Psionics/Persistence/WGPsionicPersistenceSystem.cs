@@ -18,7 +18,7 @@ namespace Content.Server._WG.Psionics.Persistence;
 /// Keeps a psion a psion between rounds: loads a spawned character's saved psionics, writes them back as they change,
 /// and forgets them when psionics is taken for good.
 /// </summary>
-public sealed class WGPsionicPersistenceSystem : EntitySystem
+public sealed partial class WGPsionicPersistenceSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;

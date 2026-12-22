@@ -11,7 +11,7 @@ namespace Content.Client._WG.Psionics.Undertow;
 /// The Deep: once in a while something vast and slow passes below, a darker shape under the floor with a faint blue
 /// line along its back. With reduced motion it rises and sinks in place instead.
 /// </summary>
-public sealed class WGPsionicDeepOverlay : Overlay
+public sealed partial class WGPsionicDeepOverlay : Overlay
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;

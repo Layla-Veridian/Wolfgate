@@ -56,7 +56,7 @@ public sealed partial class WGMeditationChamberComponent : Component
 public readonly record struct WGPublicRadioPulse(EntityUid Source);
 
 /// <summary>Reads the room on the existing Look cadence. This system never produces audible noise.</summary>
-public sealed class WGFieldPerceptionSystem : EntitySystem
+public sealed partial class WGFieldPerceptionSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _air = default!;
     [Dependency] private DestructibleSystem _destruction = default!;

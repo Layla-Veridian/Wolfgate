@@ -15,7 +15,7 @@ namespace Content.Server._WG.Psionics.Lab;
 /// they can carry. Interrupting the session, standing up or losing power starts it again. Messages go to the seated
 /// person only.
 /// </summary>
-public sealed class WGMindScannerSystem : EntitySystem
+public sealed partial class WGMindScannerSystem : EntitySystem
 {
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -102,7 +102,7 @@ public sealed class WGMindScannerSystem : EntitySystem
 
             scanner.Progress = 0f;
             record.Next = now + scanner.Cooldown;
-            var disk = Spawn(scanner.Record, Transform(uid).Coordinates);
+            var disk = SpawnAttachedTo(scanner.Record, Transform(uid).Coordinates);
             if (TryComp<ResearchDiskComponent>(disk, out var points))
                 points.Points = Points(scanner, psion.PrimaryDepth);
             _popup.PopupEntity(Loc.GetString("wg-esper-scanner-done"), subject, subject);

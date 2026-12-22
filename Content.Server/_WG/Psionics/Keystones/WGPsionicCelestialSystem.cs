@@ -78,7 +78,7 @@ public sealed partial class WGPsionicCelestialSystem : EntitySystem
         if (!at.IsValid(EntityManager))
             return false;
 
-        var storm = Spawn(effect.Prototype, at);
+        var storm = SpawnAttachedTo(effect.Prototype, at);
         _transform.SetLocalRotation(storm, Angle.Zero);
         Paint(storm, args.Colour);
         var comp = EnsureComp<WGPsionicTempestComponent>(storm);

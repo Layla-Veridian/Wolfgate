@@ -7,7 +7,7 @@ using Robust.Shared.Map.Components;
 namespace Content.Server._WG.Psionics.Hooks;
 
 /// <summary>What the module needs to know about ships: which grids are vessels and whether their engines burn.</summary>
-public sealed class WGPsionicShipHooks : EntitySystem
+public sealed partial class WGPsionicShipHooks : EntitySystem
 {
     [Dependency] private WGShipAdminSystem _ships = default!;
 

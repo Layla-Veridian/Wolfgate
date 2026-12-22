@@ -45,7 +45,7 @@ public readonly record struct WGPsionicStasisField(
 /// Stasis on both sides: the fields beams are cut short on, so a predicted beam stops where the server's does, the
 /// held body's frozen state, and caught rounds that can no longer hit.
 /// </summary>
-public abstract class SharedWGPsionicStasisSystem : EntitySystem
+public abstract partial class SharedWGPsionicStasisSystem : EntitySystem
 {
     [Dependency] protected IGameTiming Timing = default!;
     [Dependency] protected INetManager Net = default!;

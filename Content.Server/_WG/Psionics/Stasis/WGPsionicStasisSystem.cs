@@ -28,7 +28,7 @@ namespace Content.Server._WG.Psionics.Stasis;
 /// Stasis on the server: catches rounds and thrown things as they cross into a field, once a tick before the
 /// projectile sweep moves them, holds them still, soaks the Barrier, and lets go or throws back when a field ends.
 /// </summary>
-public sealed class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
+public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
 {
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedProjectileSystem _projectile = default!;

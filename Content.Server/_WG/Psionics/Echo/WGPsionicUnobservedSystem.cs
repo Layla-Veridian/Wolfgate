@@ -147,7 +147,7 @@ public sealed partial class WGPsionicUnobservedSystem : EntitySystem
         if (!_map.TryGetTileRef(grid, gridComp, tile, out var tileRef) || _turf.IsSpace(tileRef))
             return false;
 
-        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, gridComp, tile);
+        var anchored = _map.GetAnchoredEntities(grid, gridComp, tile);
         while (anchored.MoveNext(out var uid))
         {
             if (HasComp<DoorComponent>(uid) || HasComp<AirtightComponent>(uid))

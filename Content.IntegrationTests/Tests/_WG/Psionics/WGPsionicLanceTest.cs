@@ -37,8 +37,8 @@ public sealed class WGPsionicLanceTest
 
         await server.WaitAssertion(() =>
         {
-            var human = psionics.MakePsion(entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(300f, 300f), map.MapId)), 6, Hush);
-            var moyo = psionics.MakePsion(entMan.SpawnEntity("WGMobMoyo", new MapCoordinates(new Vector2(305f, 300f), map.MapId)), 6, Hush);
+            var human = psionics.MakePsion(entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(300f, 300f), map.MapId)), 6, Hush);
+            var moyo = psionics.MakePsion(entMan.Spawn("WGMobMoyo", new MapCoordinates(new Vector2(305f, 300f), map.MapId)), 6, Hush);
             Assert.That(moyo.Comp.Powers, Does.Not.Contain(Lance), "a Moyo has the Lance without being granted it.");
 
             Assert.That(psionics.GrantKeystone(human, Lance));
@@ -84,10 +84,10 @@ public sealed class WGPsionicLanceTest
         {
             // Out in the open, where the map's air is: a grid made here would be a vacuum, and the cold would hurt.
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            moyo = entMan.SpawnEntity("WGMobMoyo", At(map, 1.5f));
-            victim = entMan.SpawnEntity("MobHuman", At(map, 3.5f));
-            entMan.SpawnEntity("WallSolid", At(map, 5.5f));
-            hidden = entMan.SpawnEntity("MobHuman", At(map, 7.5f));
+            moyo = entMan.Spawn("WGMobMoyo", At(map, 1.5f));
+            victim = entMan.Spawn("MobHuman", At(map, 3.5f));
+            entMan.Spawn("WallSolid", At(map, 5.5f));
+            hidden = entMan.Spawn("MobHuman", At(map, 7.5f));
 
             var ent = psionics.MakePsion(moyo, 6, Hush);
             psion = ent.Comp;

@@ -19,7 +19,7 @@ namespace Content.Server._WG.Psionics.Scout;
 /// The fleet's scout: at most one on each sector map, on the Undertow's layer. It wanders round the Lattice's centre,
 /// keeps clear of the ADS, strengthens the field near it and presses on psions who come close. A storyteller can hold it.
 /// </summary>
-public sealed class WGPsionicScoutSystem : EntitySystem
+public sealed partial class WGPsionicScoutSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -360,7 +360,7 @@ public sealed class WGPsionicScoutSystem : EntitySystem
 
             foreach (var ship in encounter.Ships.Values)
             {
-                if (TryComp<TransformComponent>(ship.Grid, out var shipXform) && shipXform.MapID == map && !TerminatingOrDeleted(ship.Grid))
+                if (TryComp(ship.Grid, out TransformComponent? shipXform) && shipXform.MapID == map && !TerminatingOrDeleted(ship.Grid))
                     into.Add(_transform.GetWorldPosition(shipXform));
             }
         }

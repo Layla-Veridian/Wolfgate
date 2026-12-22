@@ -108,7 +108,7 @@ public sealed partial class WGEsperLabCatSystem : EntitySystem
 
         if (here)
         {
-            Spawn(Hearts, Transform(cat).Coordinates);
+            SpawnAttachedTo(Hearts, Transform(cat).Coordinates);
             _audio.PlayPvs(Meow, cat);
             _popup.PopupEntity(Loc.GetString("wg-esper-cat-here"), cat, args.User);
         }
@@ -177,7 +177,7 @@ public sealed partial class WGEsperLabCatSystem : EntitySystem
         if (ent.Comp.Echo || ent.Comp.Other != null || Elsewhere(ent) is not { } at)
             return false;
 
-        var echo = Spawn(EchoPrototype, at);
+        var echo = SpawnAttachedTo(EchoPrototype, at);
         var other = EnsureComp<WGEsperLabCatComponent>(echo);
         other.Echo = true;
         other.Other = ent;

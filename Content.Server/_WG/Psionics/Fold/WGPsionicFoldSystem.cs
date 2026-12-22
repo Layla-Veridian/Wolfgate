@@ -300,7 +300,7 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
         if (SeamOf(user) is { } old)
             QueueDel(old);
 
-        var seam = Spawn(SeamProto, Transform(user).Coordinates);
+        var seam = SpawnAttachedTo(SeamProto, Transform(user).Coordinates);
         var comp = EnsureComp<WGPsionicSeamComponent>(seam);
         comp.Psion = user;
         comp.Colour = ColourOf(user);
@@ -376,7 +376,7 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
 
     private EntityUid SpawnRift(EntityCoordinates at, Color colour, TimeSpan time)
     {
-        var rift = Spawn(RiftProto, at);
+        var rift = SpawnAttachedTo(RiftProto, at);
         var comp = EnsureComp<WGPsionicRiftComponent>(rift);
         comp.Start = _timing.CurTime;
         comp.Until = _timing.CurTime + time;

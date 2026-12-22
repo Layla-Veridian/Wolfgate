@@ -27,10 +27,10 @@ public sealed class WGEsperWetsuitTest
         await server.WaitAssertion(() =>
         {
             var position = new MapCoordinates(Vector2.Zero, map.MapId);
-            var wearer = ents.SpawnEntity("MobHuman", position);
+            var wearer = ents.Spawn("MobHuman", position);
             foreach (var name in new[] { "Sounding", "Current", "Mantle", "Riptide", "Nacre" })
             {
-                var item = ents.SpawnEntity($"WGClothingUniformJumpsuitEsper{name}", position);
+                var item = ents.Spawn($"WGClothingUniformJumpsuitEsper{name}", position);
                 Assert.That(ents.HasComponent<WGEsperWetsuitComponent>(item), Is.True, name);
                 var fold = ents.GetComponent<FoldableComponent>(item);
                 Assert.That(inventory.TryEquip(wearer, item, "jumpsuit", silent: true, force: true), Is.True, name);

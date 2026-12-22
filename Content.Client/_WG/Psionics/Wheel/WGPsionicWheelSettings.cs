@@ -9,7 +9,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Wheel;
 
 /// <summary>The wheel's settings corner: the psion's colour, and whether the tell shows at the screen's edge.</summary>
-public sealed class WGPsionicWheelSettings : BoxContainer
+public sealed partial class WGPsionicWheelSettings : BoxContainer
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;

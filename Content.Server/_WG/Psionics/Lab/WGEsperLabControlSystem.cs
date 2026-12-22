@@ -280,7 +280,7 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
         var placed = new List<EntityUid>();
         foreach (var (prototype, x, y) in WGEsperLabRoomKit.Fixtures)
         {
-            var uid = Spawn(prototype, new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
+            var uid = SpawnAttachedTo(prototype, new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
             if (HasComp<ApcPowerReceiverComponent>(uid))
                 _power.SetNeedsPower(uid, false);
             if (HasComp<WGEsperLabControlComponent>(uid))
@@ -397,7 +397,7 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
             return;
 
         ent.Comp.NextPrint = now + PrintDelay;
-        var paper = Spawn("Paper", Transform(ent).Coordinates);
+        var paper = SpawnAttachedTo("Paper", Transform(ent).Coordinates);
         _meta.SetEntityName(paper, Loc.GetString("wg-esper-report-title", ("name", Identity.Name(subject, EntityManager))));
         if (TryComp<PaperComponent>(paper, out var comp))
             _paper.SetContent((paper, comp), string.Join("\n", Report(ent, subject)));

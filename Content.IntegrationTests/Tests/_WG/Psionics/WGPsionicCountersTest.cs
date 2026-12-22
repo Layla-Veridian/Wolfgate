@@ -35,10 +35,10 @@ public sealed class WGPsionicCountersTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(200f, 200f), map.MapId));
-            sunk = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(203f, 200f), map.MapId));
-            far = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(220f, 200f), map.MapId));
-            grenade = entMan.SpawnEntity("WGPsionicNoiseGrenade", new MapCoordinates(new Vector2(201f, 200f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(200f, 200f), map.MapId));
+            sunk = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(203f, 200f), map.MapId));
+            far = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(220f, 200f), map.MapId));
+            grenade = entMan.Spawn("WGPsionicNoiseGrenade", new MapCoordinates(new Vector2(201f, 200f), map.MapId));
             psionics.MakePsion(mob, 1, Hush);
             psionics.MakePsion(far, 1, Hush);
             entMan.AddComponent<WGPsionicSunkComponent>(sunk);
@@ -85,11 +85,11 @@ public sealed class WGPsionicCountersTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            victim = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            victim = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var ent = psionics.MakePsion(mob, 1, Hush);
             psionics.SetHolds(ent, 1);
-            var cuffs = entMan.SpawnEntity("WGPsionicDampingCuffs", map.GridCoords);
+            var cuffs = entMan.SpawnAttachedTo("WGPsionicDampingCuffs", map.GridCoords);
             Assert.That(cuffable.TryAddNewCuffs(mob, mob, cuffs));
             Assert.That(counters.IsDampingRestrained(mob));
             Assert.That(psionics.Listen(mob).Dampened, "damping cuffs don't dampen.");
@@ -118,9 +118,9 @@ public sealed class WGPsionicCountersTest
         {
             // A second tile, so the psion stands clear of the machine and stays aboard.
             server.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
             psionics.MakePsion(mob, 1, Hush);
-            generator = entMan.SpawnEntity("WGPsionicWhiteNoiseGenerator", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            generator = entMan.SpawnAttachedTo("WGPsionicWhiteNoiseGenerator", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             server.System<SharedTransformSystem>().AnchorEntity(generator);
             Assert.That(psionics.GridIsLoud(map.Grid), Is.False, "an unpowered generator keeps the grid loud.");
             receivers.SetNeedsPower(generator, false);
@@ -157,7 +157,7 @@ public sealed class WGPsionicCountersTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-200f, 200f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-200f, 200f), map.MapId));
             var ent = psionics.MakePsion(mob, 2, Hush);
             psionics.SetHolds(ent, 2);
             var ev = new WGPsionicDullEvent(mob, System.TimeSpan.FromSeconds(3));

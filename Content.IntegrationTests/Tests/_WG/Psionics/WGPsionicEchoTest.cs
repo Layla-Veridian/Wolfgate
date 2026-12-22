@@ -46,9 +46,9 @@ public sealed class WGPsionicEchoTest
 
         await server.WaitAssertion(() =>
         {
-            var mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(200f, 200f), map.MapId));
-            var near = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(204f, 200f), map.MapId));
-            var far = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(225f, 200f), map.MapId));
+            var mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(200f, 200f), map.MapId));
+            var near = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(204f, 200f), map.MapId));
+            var far = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(225f, 200f), map.MapId));
             Assert.That(read.Minds(mob), Is.Empty, "someone without Read reads minds.");
 
             var ent = psionics.MakePsion(mob, 6, Echo);
@@ -94,10 +94,10 @@ public sealed class WGPsionicEchoTest
             {
                 // A wall above the corridor, between the psion and where the second observer stands.
                 server.System<SharedMapSystem>().SetTile(grid, map.Grid.Comp, new Vector2i(3, 1), map.Tile.Tile);
-                entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, new Vector2(3.5f, 1.5f)));
+                entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, new Vector2(3.5f, 1.5f)));
 
-                var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
-                var observer = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(4.5f, 0.5f)));
+                var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+                var observer = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(4.5f, 0.5f)));
                 var ent = psionics.MakePsion(mob, 6, Echo);
                 psionics.SetHolds(ent, 3);
                 var spot = new EntityCoordinates(grid, new Vector2(8.5f, 0.5f));
@@ -139,8 +139,8 @@ public sealed class WGPsionicEchoTest
 
         await server.WaitAssertion(() =>
         {
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
-            var victim = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(3.5f, 0.5f)));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            var victim = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(3.5f, 0.5f)));
             var consent = entMan.EnsureComponent<ConsentComponent>(victim);
             consent.ConsentSettings.Toggles["WGPsionicHorror"] = "off";
             var ent = psionics.MakePsion(mob, 6, Echo);
@@ -182,7 +182,7 @@ public sealed class WGPsionicEchoTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
             var ent = psionics.MakePsion(mob, 6, Echo);
             psionics.SetHolds(ent, 6);
             Assert.That(psionics.TryCast(ent, "WGPsionicSummon", null, new EntityCoordinates(grid, new Vector2(3.5f, 0.5f))),
