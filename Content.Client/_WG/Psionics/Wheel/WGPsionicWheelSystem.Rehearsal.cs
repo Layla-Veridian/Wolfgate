@@ -30,10 +30,35 @@ public sealed partial class WGPsionicWheelSystem
     private float _frameSeconds;
     private int _step;
     private float _waiting;
+    private float _stormAge;
+    private bool _stormCaptured;
+    private bool _restorePanel;
 
     /// <summary>Capture the actual rendered game window to this preview's private user data.</summary>
     private void CaptureField(float dt)
     {
+        if (!_stormCaptured && _cfg.GetCVar(WGPsionicsCVars.FieldCapture) && LocalPsion() is { Strain: > 0 })
+        {
+            if (_stormAge == 0f)
+            {
+                _restorePanel = _panel is { IsOpen: true };
+                _panel?.Close();
+            }
+
+            _stormAge += dt;
+            if (_stormAge < 2.55f)
+                return;
+            CaptureFrame(14);
+            _stormCaptured = true;
+            return;
+        }
+
+        if (_restorePanel)
+        {
+            _restorePanel = false;
+            OnPanel(new WGOpenEsperEvent());
+        }
+
         if (_step >= 13)
             return;
         if (_cfg.GetCVar(WGFieldDemoVars.ReviewHandler))

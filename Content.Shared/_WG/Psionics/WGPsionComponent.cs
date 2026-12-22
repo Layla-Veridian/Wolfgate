@@ -22,6 +22,27 @@ public sealed partial class WGPsionComponent : Component
     [DataField, AutoNetworkedField]
     public int Debt;
 
+    /// <summary>Three grades of resonance burn, independent of the Focus still owed.</summary>
+    [DataField, AutoNetworkedField]
+    public int Strain;
+
+    /// <summary>Seconds of ordinary recovery left. Separate from a storyteller's Stilling.</summary>
+    [DataField, AutoNetworkedField]
+    public float BurnoutRemaining;
+
+    [DataField]
+    public float RestSeconds;
+
+    [DataField, AutoPausedField]
+    public TimeSpan BlackoutWindow;
+
+    [DataField]
+    public bool SawBreach;
+
+    public int UsableCapacity => BurnoutRemaining > 0f || Chrome
+        ? 0
+        : Math.Max(1, WGPsionicHolds.Capacity(PrimaryDepth) - Math.Max(0, Strain - 1));
+
     [DataField, AutoNetworkedField]
     public ProtoId<WGPsionicDisciplinePrototype>? Primary;
 

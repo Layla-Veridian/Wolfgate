@@ -29,7 +29,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Psionics.Keystones;
 
 /// <summary>
-/// The Celestial Keystones. Tempest is a five-tile square of rain that warns, then strikes three times. King Tide is
+/// The Celestial Keystones. Tempest is a five-tile square of rain that warns, then strikes six times. King Tide is
 /// one widening wave that shoves everything loose in front of the Esper, once. Walls and windows stop both.
 /// </summary>
 public sealed partial class WGPsionicCelestialSystem : EntitySystem
@@ -151,7 +151,7 @@ public sealed partial class WGPsionicCelestialSystem : EntitySystem
         }
     }
 
-    /// <summary>One strike: everyone under the rain, the Esper too, is hurt, and anything burning there goes out.</summary>
+    /// <summary>One strike: everyone under the rain, the Esper too, is hurt, and only the last hit knocks down.</summary>
     private void Strike(Entity<WGPsionicTempestComponent> ent, bool last)
     {
         var storm = ent.Comp;
@@ -179,7 +179,7 @@ public sealed partial class WGPsionicCelestialSystem : EntitySystem
             if (!HasComp<MobStateComponent>(hit))
                 continue;
 
-            _damage.TryChangeDamage(hit, storm.Damage, origin: Exists(storm.Psion) ? storm.Psion : null, canSever: false);
+            _bodies.StormHit(hit, storm.Damage, Exists(storm.Psion) ? storm.Psion : null);
             if (last)
                 _stun.TryKnockdown(hit, TimeSpan.FromSeconds(storm.Knockdown), true);
         }

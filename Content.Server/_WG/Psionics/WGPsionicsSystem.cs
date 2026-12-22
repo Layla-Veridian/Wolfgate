@@ -189,7 +189,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     /// <summary>How many edges a psion can light. None while their body carries powered implants.</summary>
     public int Capacity(WGPsionComponent psion)
     {
-        return psion.Chrome ? 0 : WGPsionicHolds.Capacity(psion.PrimaryDepth);
+        return psion.UsableCapacity;
     }
 
     /// <summary>The depths a psion's rank carries. A discipline that hasn't been chosen has no depth.</summary>
@@ -460,6 +460,8 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         psion.Field = MathF.Round(field, 2);
         psion.Quiet = listen.Dampened ? WGPsionicQuiet.Dampened : WGPsionicHolds.Quiet(felt, ceiling, floor);
 
+        var recovering = Recover(ent, seconds);
+
         // Noise strips what they carry.
         var slip = listen.Dampened
             ? 1f / Math.Max(0.1f, _cfg.GetCVar(WGPsionicsCVars.DampenedSlipSeconds))
@@ -489,6 +491,8 @@ public sealed partial class WGPsionicsSystem : EntitySystem
             && WGPsionicHolds.CanDraw(psion.Holds, psion.Debt, capacity))
         {
             rate = WGPsionicHolds.DrawRate(felt, field, _cfg.GetCVar(WGPsionicsCVars.DrawSeconds), ceiling, listen.Multiplier);
+            if (psion.Strain > 0)
+                rate *= 0.8f;
         }
 
         if (rate <= 0f)
@@ -522,11 +526,45 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         _null.Watch(ent, seconds, now);
 
         var after = (psion.Holds, psion.Debt, psion.Quiet, psion.Still, rate > 0f, psion.Chrome, Stilled(psion, now));
-        if (before != after || rate > 0f)
+        if (before != after || rate > 0f || recovering)
         {
             UpdateAlert(ent);
             Dirty(ent);
         }
+    }
+
+    /// <summary>True when the owner's readout needs updating. Opening the chamber removes its bonus immediately.</summary>
+    private bool Recover(Entity<WGPsionComponent> ent, float seconds)
+    {
+        var psion = ent.Comp;
+        if (psion.Strain == 0 && psion.BurnoutRemaining <= 0f)
+            return false;
+
+        var sheltered = _fields.Isolated(ent.Owner);
+        if (psion.BurnoutRemaining > 0f)
+        {
+            var before = MathF.Ceiling(psion.BurnoutRemaining);
+            psion.BurnoutRemaining = Math.Max(0f, psion.BurnoutRemaining - seconds * (sheltered ? 2f : 1f));
+            if (psion.BurnoutRemaining == 0f)
+            {
+                psion.Strain = 0;
+                _popup.PopupEntity(Loc.GetString("wg-psionics-burnout-clear"), ent, ent);
+            }
+            return before != MathF.Ceiling(psion.BurnoutRemaining);
+        }
+
+        if (!psion.Still || psion.Quiet is not (WGPsionicQuiet.Quiet or WGPsionicQuiet.Silent))
+            return false;
+
+        psion.RestSeconds += seconds * (sheltered ? 2f : 1f);
+        if (psion.RestSeconds < 60f)
+            return false;
+
+        psion.RestSeconds = 0f;
+        psion.Strain--;
+        if (psion.Strain == 0)
+            _popup.PopupEntity(Loc.GetString("wg-psionics-strain-clear"), ent, ent);
+        return true;
     }
 
     public static bool Stilled(WGPsionComponent psion, TimeSpan now)
@@ -547,6 +585,8 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     public bool BeginStill(Entity<WGPsionComponent> ent)
     {
         var psion = ent.Comp;
+        if (psion.BurnoutRemaining > 0f)
+            return Refuse(ent, "wg-psionics-burnout");
         if (psion.Still)
             return true;
 
@@ -610,7 +650,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         var capacity = WGPsionicHolds.Capacity(psion.PrimaryDepth);
         var now = _timing.CurTime;
         int severity;
-        if (Stilled(psion, now) || psion.Chrome)
+        if (Stilled(psion, now) || psion.Chrome || psion.BurnoutRemaining > 0f)
             severity = capacity + 3;
         else if (psion.Debt > 0)
             severity = capacity + Math.Min(psion.Debt, 2);
@@ -636,8 +676,13 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     public void ToggleOverdraw(Entity<WGPsionComponent> ent)
     {
         var psion = ent.Comp;
+        if (psion.BurnoutRemaining > 0f)
+            return;
+
         psion.OverdrawArmed = !psion.OverdrawArmed;
-        _popup.PopupEntity(Loc.GetString(psion.OverdrawArmed ? "wg-psionics-overdraw-armed" : "wg-psionics-overdraw-disarmed"), ent, ent,
+        var warning = _timing.CurTime < psion.BlackoutWindow ? "wg-psionics-overdraw-last"
+            : psion.Strain > 0 ? "wg-psionics-overdraw-risk" : "wg-psionics-overdraw-armed";
+        _popup.PopupEntity(Loc.GetString(psion.OverdrawArmed ? warning : "wg-psionics-overdraw-disarmed"), ent, ent,
             psion.OverdrawArmed ? PopupType.MediumCaution : PopupType.Small);
         UpdateAlert(ent);
         Dirty(ent);

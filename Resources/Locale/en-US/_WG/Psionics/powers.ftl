@@ -5,6 +5,6 @@ ent-WGActionPsionicBeStill = Be Still
     .desc = Draw Focus somewhere quiet. Move, act or get hurt and you'll have to start again.
 
 wg-psionics-power-overdraw = Overdraw
-wg-psionics-power-overdraw-desc = Borrow up to two Focus for your next power. Costs blood and risks brain damage.
+wg-psionics-power-overdraw-desc = Borrow up to two Focus. Costs blood. Borrow while strained and you risk brain damage.
 ent-WGActionPsionicOverdraw = Overdraw
-    .desc = Borrow up to two Focus for your next power. Costs blood and risks brain damage.
+    .desc = Borrow up to two Focus. Costs blood. Borrow while strained and you risk brain damage.

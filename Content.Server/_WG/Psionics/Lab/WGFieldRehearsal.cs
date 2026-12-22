@@ -53,6 +53,7 @@ public sealed partial class WGFieldRehearsal : EntitySystem
     private EntityUid _reviewEsper;
     private EntityUid? _reviewTarget;
     private float _reviewDelay;
+    private float _stormDelay;
     private EntityUid? _lab;
     private readonly HashSet<EntityUid> _placed = new();
 
@@ -88,6 +89,17 @@ public sealed partial class WGFieldRehearsal : EntitySystem
             _reviewTarget = null;
             if (TryComp<WGPsionComponent>(_reviewEsper, out var subject))
                 Log.Info($"ASF recorded Resonance cast: {_psionics.TryCast((_reviewEsper, subject), "WGPsionicResonance", winding, null)}.");
+        }
+
+        // Only the scripted two-client capture. One borrowed edge lights the alert around the hex.
+        if (_stormDelay > 0f && (_stormDelay -= frameTime) <= 0f && _lab is { } deck
+            && TryComp<WGPsionComponent>(_reviewEsper, out var psion))
+        {
+            var caster = (_reviewEsper, psion);
+            _psionics.SetHolds(caster, 5);
+            _psionics.ToggleOverdraw(caster);
+            var storm = new EntityCoordinates(deck, -6.5f, -1.5f);
+            Log.Info($"ASF recorded Tempest cast: {_psionics.TryCast(caster, "WGPsionicTempest", null, storm)}.");
         }
 
         if (_reviewHandler is { } operatorId && (_screenDelay -= frameTime) <= 0)
@@ -164,6 +176,7 @@ public sealed partial class WGFieldRehearsal : EntitySystem
                     _ui.OpenUi(_monitor, WGRelayUiKey.Trace, uid);
                     _reviewHandler = uid;
                     _screenDelay = 12;
+                    _stormDelay = 5;
                 }
             }
             else

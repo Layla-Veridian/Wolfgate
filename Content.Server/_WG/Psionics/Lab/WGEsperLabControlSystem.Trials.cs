@@ -427,6 +427,11 @@ public sealed partial class WGEsperLabControlSystem
                 ("level", Loc.GetString($"wg-esper-interference-name-{WGEsperInterference.Key(psion.Interference)}"))));
         }
 
+        if (psion.BurnoutRemaining > 0f)
+            lines.Add(Loc.GetString("wg-esper-report-burnout", ("seconds", (int) MathF.Ceiling(psion.BurnoutRemaining))));
+        else if (psion.Strain > 0)
+            lines.Add(Loc.GetString("wg-esper-report-strain", ("grade", psion.Strain)));
+
         lines.Add(Loc.GetString("wg-esper-report-holds", ("holds", psion.Holds), ("capacity", _psionics.Capacity(psion)), ("debt", psion.Debt)));
         lines.Add(Loc.GetString(psion.DrawRate > 0f ? "wg-esper-report-drawing" : psion.Still ? "wg-esper-report-still" : "wg-esper-report-moving",
             ("seconds", psion.DrawRate > 0f ? (int) MathF.Ceiling(1f / psion.DrawRate) : 0)));

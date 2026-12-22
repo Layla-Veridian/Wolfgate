@@ -18,13 +18,15 @@
 
   Engines, crowds, alarms.. the louder it gets, the longer you'll be waiting. Enough noise and you'll start losing what you had. The field is strongest near Central and thins as you head out. A fallen anchor thins it everywhere.
 
-  **Overdraw** lets you borrow up to two Focus for your next power. Red edges are what you owe. Pay those off before you get any more. Borrowing costs blood and can cause brain damage or a blackout. Mannitol helps with the brain damage.
+  **Overdraw** lets you borrow up to two Focus for your next power. Red edges are what you owe. Pay those off before you get any more. The ring around them is strain. Be Still somewhere quiet to let it fade. Borrow again while strained and you risk brain damage.
 
-  Spend Focus and there's a little gap in the sound around you. Anyone nearby can pick up on it. Spend too much too quickly and you might catch someone else's attention.
+  Borrow both and you'll black out. Twice in ten minutes and you're burnt out. Give it time. A working isolation chamber helps.
+
+  Spend Focus and there's a little gap in the sound around you. Anyone nearby can pick up on it. Occasionally the quiet lasts a little longer than you'd like.
 
   A headache. A nosebleed. Did someone just ask you to keep it down?
 
-  Best listen. You can lose your sight, hearing and movement for a few seconds. Keep going and the **Stilling** can shut you out of the field for minutes.
+  Best listen. You can lose your sight, hearing and movement for a few seconds. The **Stilling** can shut you out of the field for minutes.
 
   ## A little practice
 
@@ -121,7 +123,7 @@
   These are given in play. Rank alone won't do it. Overdraw works on them too. Look on the outer ring of the wheel. A Keystone can go quiet for a while and still be yours.
 
   - **Lance** (6). Moyo only. A line of cold light from your antennae, up to twelve tiles for six seconds. Walls, windows and shut doors stop it. Move, take a hit or use it again to let go.
-  - **Tempest** (6, rank 6). A second of rain, then three lightning strikes over five by five tiles. Puts out fires. Walls and windows offer cover. It can hit you too. **Flashing lightning.**
+  - **Tempest** (6, rank 6). Six strikes over five by five tiles. One every half second. Only the last knocks you down. Step outside the square or take cover behind a wall or window. Puts out fires. **Flashing lightning.**
   - **King Tide** (6, rank 6). A shove seven tiles long, widening to five across. Loose things and people go with it. Magboots and seats hold. Walls make for a rather abrupt stop.
 
   ## The Undertow

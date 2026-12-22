@@ -44,6 +44,7 @@ public sealed partial class WGPsionicWheelCanvas : Control
 
     private readonly WGPsionicWheelView _view;
     private readonly Vector2[] _quad = new Vector2[4];
+    private readonly Vector2[] _strainArc = new Vector2[WGStrainRing.VertexCount];
     private readonly Vector2[] _hex = new Vector2[6];
     private readonly Vector2[] _fan = new Vector2[10];
     private readonly Font _font;
@@ -179,6 +180,7 @@ public sealed partial class WGPsionicWheelCanvas : Control
         if (gauge)
         {
             DrawGauge(handle, psion, at, drawn, squash, fade);
+            WGStrainRing.Paint(handle, _strainArc, psion, at, drawn * 0.72f, scale, squash, fade);
         }
         else
         {
@@ -205,7 +207,7 @@ public sealed partial class WGPsionicWheelCanvas : Control
     private void DrawGauge(DrawingHandleScreen handle, WGPsionComponent psion, Vector2 at, float radius, float squash, float fade)
     {
         var scale = UIScale;
-        var capacity = WGPsionicHolds.Capacity(psion.PrimaryDepth);
+        var capacity = psion.BurnoutRemaining > 0f || psion.Chrome ? WGPsionicHolds.Capacity(psion.PrimaryDepth) : psion.UsableCapacity;
         var shut = _view.Shut;
         var progress = Progress(psion);
         var drawing = psion.DrawRate > 0f;

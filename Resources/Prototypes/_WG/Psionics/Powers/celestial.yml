@@ -1,7 +1,7 @@
 # The Celestial Keystones, for any species that is granted one: Tempest and King Tide. Both take the last rank and a
 # full hex, and Null's panel can hold each back. Walls and windows stop both.
 
-# Tempest: five tiles by five of rain. It warns for a second, then strikes three times, and spares nobody under it.
+# Tempest: five tiles by five of rain. Six half-second strikes. Only the last knocks down.
 - type: wgPsionicPower
   id: WGPsionicTempest
   context: Point
@@ -58,7 +58,7 @@
       shader: unshaded
   - type: WGPsionicCelestial
   - type: TimedDespawn
-    lifetime: 2.94
+    lifetime: 3.2
   - type: PointLight
     radius: 4
     energy: 1.2

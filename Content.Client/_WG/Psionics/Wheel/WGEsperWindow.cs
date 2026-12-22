@@ -310,8 +310,8 @@ public sealed partial class WGEsperWindow : DefaultWindow
 
         _view.Psion = psion;
         _state.Text = Loc.GetString("wg-plot-state", ("holds", psion.Holds),
-            ("max", WGPsionicHolds.Capacity(psion.PrimaryDepth)),
-            ("quiet", WGPsionicWheelPopup.QuietWord(psion)), ("field", psion.Field.ToString("0.00")));
+            ("max", psion.UsableCapacity),
+            ("quiet", WGPsionicWheelPopup.StrainWord(psion) ?? WGPsionicWheelPopup.QuietWord(psion)), ("field", psion.Field.ToString("0.00")));
         ShowJam(psion.Interference);
         if (psion.Debt > 0)
             _state.Text += Loc.GetString("wg-plot-debt", ("debt", psion.Debt));

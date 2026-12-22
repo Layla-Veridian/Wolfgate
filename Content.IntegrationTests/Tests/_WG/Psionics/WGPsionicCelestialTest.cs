@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Psionics;
@@ -8,6 +9,7 @@ using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Keystones;
 using Content.Shared.Damage;
 using Content.Shared.Gravity;
+using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -62,7 +64,7 @@ public sealed class WGPsionicCelestialTest
     }
 
     [Test]
-    public async Task TempestWarnsThenStrikesThreeTimesInsideItsSquare()
+    public async Task TempestHitsSixTimesAndOnlyKnocksDownThoseCaughtAtTheEnd()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -70,12 +72,18 @@ public sealed class WGPsionicCelestialTest
         var entMan = server.EntMan;
         var psionics = server.System<WGPsionicsSystem>();
         EntityUid esper = default, under = default, outside = default, sheltered = default;
+        EntityUid leaving = default, entering = default;
+        var transform = server.System<SharedTransformSystem>();
+        var start = TimeSpan.Zero;
         await server.WaitAssertion(() =>
         {
             Floor(server, map);
             esper = entMan.Spawn("MobHuman", At(map, 0f));
             under = entMan.Spawn("MobHuman", At(map, 5f));
             outside = entMan.Spawn("MobHuman", At(map, 9.5f));
+            leaving = entMan.Spawn("MobHuman", At(map, 4f, -1f));
+            entering = entMan.Spawn("MobHuman", At(map, 9f, -1f));
+            start = server.Timing.CurTime;
             entMan.Spawn("WallSolid", At(map, 6f, 1f));
             sheltered = entMan.Spawn("MobHuman", At(map, 6.9f, 1.75f));
             var ent = psionics.MakePsion(esper, 6, Hush);
@@ -83,25 +91,59 @@ public sealed class WGPsionicCelestialTest
             psionics.SetHolds(ent, 6);
             Assert.That(psionics.TryCast(ent, Tempest, null, server.System<SharedTransformSystem>().ToCoordinates(At(map, 6f))));
             Assert.That(ent.Comp.Holds, Is.Zero, "Tempest should take the full hex.");
+            var storm = entMan.EntityQuery<WGPsionicTempestComponent>().Single();
+            Assert.That(storm.Damage.DamageDict["Shock"].Float(), Is.EqualTo(18f));
+            Assert.That(storm.Strikes, Is.EqualTo(new[] { 0.5f, 1f, 1.5f, 2f, 2.5f, 3f }));
         });
-        await pair.RunTicksSync((int) (server.Timing.TickRate * 0.8f));
+        async Task AtTime(double seconds)
+        {
+            var remaining = seconds - (server.Timing.CurTime - start).TotalSeconds;
+            await pair.RunTicksSync(Math.Max(1, (int) Math.Ceiling(remaining * server.Timing.TickRate)));
+        }
+
+        await AtTime(0.35);
         await server.WaitAssertion(() => Assert.That(Hurt(entMan, under, "Shock"), Is.Zero, "Tempest struck without warning."));
-        await pair.RunTicksSync((int) (server.Timing.TickRate * 0.5f));
         var once = 0f;
+        for (var pulse = 1; pulse <= 5; pulse++)
+        {
+            await AtTime(0.5 * pulse + 0.16);
+            await server.WaitAssertion(() =>
+            {
+                if (pulse == 1)
+                    once = Hurt(entMan, under, "Shock");
+                Assert.That(once, Is.GreaterThan(0f));
+                Assert.That(entMan.HasComponent<StunnedComponent>(leaving), Is.False, $"Stunned on pulse {pulse}.");
+                Assert.That(Hurt(entMan, under, "Shock"), Is.EqualTo(once * pulse).Within(0.05f));
+                Assert.That(entMan.HasComponent<KnockedDownComponent>(leaving), Is.False, $"Pinned on pulse {pulse}.");
+                Assert.That(Hurt(entMan, entering, "Shock"), Is.Zero);
+            });
+        }
+
         await server.WaitAssertion(() =>
         {
-            once = Hurt(entMan, under, "Shock");
-            Assert.That(once, Is.GreaterThan(0f), "The first strike missed who stood under it.");
+            transform.SetCoordinates(leaving, transform.ToCoordinates(At(map, 3f, -1f)));
+            transform.SetCoordinates(entering, transform.ToCoordinates(At(map, 8f, -1f)));
         });
-        await pair.RunTicksSync((int) (server.Timing.TickRate * 2f));
+        await AtTime(3.1);
         await server.WaitAssertion(() =>
         {
-            Assert.That(Hurt(entMan, under, "Shock"), Is.EqualTo(once * 3f).Within(once * 0.2f), "Tempest should strike three times.");
+            Assert.That(Hurt(entMan, under, "Shock"), Is.EqualTo(once * 6f).Within(0.05f));
+            Assert.That(Hurt(entMan, leaving, "Shock"), Is.EqualTo(once * 5f).Within(0.05f));
+            Assert.That(entMan.HasComponent<KnockedDownComponent>(leaving), Is.False, "Hit after leaving.");
+            Assert.That(Hurt(entMan, entering, "Shock"), Is.EqualTo(once).Within(0.05f));
+            Assert.That(entMan.HasComponent<KnockedDownComponent>(entering), "Last pulse should knock down late arrivals.");
+        });
+        await AtTime(3.6);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Hurt(entMan, under, "Shock"), Is.EqualTo(once * 6f).Within(0.05f));
             Assert.That(Hurt(entMan, outside, "Shock"), Is.Zero, "Tempest struck outside its square.");
             Assert.That(Hurt(entMan, sheltered, "Shock"), Is.Zero, "Tempest struck through a wall.");
             Assert.That(entMan.Count<WGPsionicTempestComponent>(), Is.Zero, "The storm never ended.");
             entMan.DeleteEntity(esper);
             entMan.DeleteEntity(under);
+            entMan.DeleteEntity(leaving);
+            entMan.DeleteEntity(entering);
             entMan.DeleteEntity(outside);
             entMan.DeleteEntity(sheltered);
         });

@@ -121,8 +121,8 @@ def tide():
 
 
 # ---- Tempest -------------------------------------------------------------------------------------------------------
-SW, SH, SN, SKY, HALO = 160, 224, 42, 64, 26      # the ground is the bottom 160 rows, five tiles square
-STRIKES = (14, 23, 32)
+SW, SH, SN, SKY, HALO = 160, 224, 66, 64, 26      # the ground is the bottom 160 rows, five tiles square
+STRIKES = (10, 20, 30, 40, 50, 60)  # 20 fps, with two spare frames to avoid looping on despawn
 
 
 def bolt(draw, core, rng, a, b, wide, depth=0):
@@ -153,14 +153,27 @@ def tempest():
     N = 92
     x0 = rng.integers(3, SW - 3, N); land = rng.integers(SKY + 6, SH - 5, N)
     phase = rng.random(N); kind = rng.random(N)            # some drops fall upwards: the rain has not decided
-    hits = [[(52, SKY + 58)], [(112, SKY + 96)], [(80, SKY + 80), (30, SKY + 126), (132, SKY + 34)]]
+    hits = [[(52, SKY + 58)], [(112, SKY + 96)], [(40, SKY + 118)], [(120, SKY + 53)],
+            [(78, SKY + 92)], [(80, SKY + 80), (30, SKY + 126), (132, SKY + 34)]]
     body, core = [], []
     for f in range(SN):
         tone = np.full((SH, SW), -1); alpha = np.zeros((SH, SW), int)
         ck = np.zeros((SH, SW), bool)
         rise = min(1, (f + 1) / 9); fall = min(1, (SN - f) / 7)
         level = min(rise, fall)
-        # the warned square: four corners that light up as a strike nears, and never a filled floor
+        # Continuous perimeter with tile marks. A second rail warns of the final hit.
+        if f <= STRIKES[-1]:
+            for layer in range(4):
+                edge = np.rot90(tone[SKY:], layer)
+                opacity = np.rot90(alpha[SKY:], layer)
+                marks = np.rot90(ck[SKY:], layer)
+                edge[1, 8:-8], opacity[1, 8:-8] = 0, 210
+                edge[2, 8:-8], opacity[2, 8:-8] = 4, 240
+                marks[2:7, 31:-8:32] = True
+                marks[2:7, 32:-8:32] = True
+                if f >= STRIKES[-2]:
+                    marks[5, 8:-8] = np.arange(SW - 16) % 8 < 5
+        # Four corners light up as a strike nears.
         nxt = min([s - f for s in STRIKES if s >= f] or [99]); ed = 2; arm = 26 if nxt < 5 else 20
         if fall > .4:
             for sx in (0, 1):
@@ -286,5 +299,5 @@ def save(out, name, size, states):
 if __name__ == '__main__':
     out = sys.argv[1]
     b, c = tide(); save(out, 'king_tide.rsi', (TW, TH), [('wave-c1', sheet(b), [.05] * TN), ('wave-core', sheet(c), [.05] * TN)])
-    b, c = tempest(); save(out, 'tempest.rsi', (SW, SH), [('storm-c1', sheet(b), [.07] * SN), ('storm-core', sheet(c), [.07] * SN)])
+    b, c = tempest(); save(out, 'tempest.rsi', (SW, SH), [('storm-c1', sheet(b), [.05] * SN), ('storm-core', sheet(c), [.05] * SN)])
     save(out, 'icons.rsi', (32, 32), [('tempest', icon('storm'), None), ('king_tide', icon('tide'), None)])

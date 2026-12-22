@@ -63,7 +63,7 @@ public sealed class WGPsionicsCVars
     public static readonly CVarDef<float> OverdrawBlackout =
         CVarDef.Create("wg.psionics.overdraw.blackout", 4f, CVar.SERVERONLY);
 
-    /// <summary>The chance, 0 to 1, that a cast paid for with borrowed Holds hurts the brain.</summary>
+    /// <summary>The chance of brain injury at maximum strain. Lower grades scale it down.</summary>
     public static readonly CVarDef<float> OverdrawBrainChance =
         CVarDef.Create("wg.psionics.overdraw.brain_chance", 0.25f, CVar.SERVERONLY);
 
@@ -121,7 +121,7 @@ public sealed class WGPsionicsCVars
 
     /// <summary>Whether Null answers loud psions by herself. Off, only a storyteller sends her responses.</summary>
     public static readonly CVarDef<bool> NullAutonomy =
-        CVarDef.Create("wg.psionics.null.autonomy", true, CVar.SERVERONLY);
+        CVarDef.Create("wg.psionics.null.autonomy", false, CVar.SERVERONLY);
 
     /// <summary>Attention a psion loses each minute they stay quiet.</summary>
     public static readonly CVarDef<float> AttentionDecay =
@@ -145,7 +145,7 @@ public sealed class WGPsionicsCVars
 
     /// <summary>Whether Null offers latency by herself to people who fit: no powered implants, and a round spent in company.</summary>
     public static readonly CVarDef<bool> NullOffers =
-        CVarDef.Create("wg.psionics.null.offers", true, CVar.SERVERONLY);
+        CVarDef.Create("wg.psionics.null.offers", false, CVar.SERVERONLY);
 
     /// <summary>Time in company someone needs before Null may make her offer. One is earned about every twenty seconds of talk.</summary>
     public static readonly CVarDef<float> OfferCompany =

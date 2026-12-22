@@ -8,7 +8,7 @@ using Robust.Shared.Player;
 
 namespace Content.Client._WG.Psionics.Breach;
 
-/// <summary>Breaks an Esper's own view for a moment when they borrow a Hold. Nobody else sees it.</summary>
+/// <summary>Breaks an Esper's own view for a moment on the first severe burn. Nobody else sees it.</summary>
 public sealed partial class WGPsionicBreachSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;

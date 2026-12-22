@@ -1,5 +1,6 @@
 using Content.Server._WG.Synthetics;
 using Content.Server._WG.Wolfmed.Life;
+using Content.Server._WG.Wolfmed.Wounds;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Fluids.EntitySystems;
@@ -8,6 +9,7 @@ using Content.Shared._Shitmed.Cybernetics;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Humanoid;
@@ -36,6 +38,14 @@ public sealed partial class WGPsionicBodyHooks : EntitySystem
     [Dependency] private WGLowPowerSystem _synthetics = default!;
     [Dependency] private PuddleSystem _puddle = default!;
     [Dependency] private StandingStateSystem _standing = default!;
+
+    [Dependency] private WolfmedElectricalBurnSystem _electrical = default!;
+
+    /// <summary>Tempest leaves the limbs free until its final beat.</summary>
+    public void StormHit(EntityUid body, DamageSpecifier damage, EntityUid? origin)
+    {
+        _electrical.ApplyWithoutSpasm(body, damage, origin);
+    }
 
     /// <summary>Blood a nosebleed puts on the floor.</summary>
     private const float NosebleedDrip = 1.5f;

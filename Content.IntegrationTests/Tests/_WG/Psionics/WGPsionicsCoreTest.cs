@@ -18,7 +18,7 @@ using Robust.Shared.Map;
 
 namespace Content.IntegrationTests.Tests._WG.Psionics;
 
-/// <summary>The core loop: a psion draws while still, loses Holds to noise, can borrow at a price, and Null answers the loud.</summary>
+/// <summary>The core loop: a psion draws while still, loses Holds to noise, can borrow at a price, and Null can be called on by staff.</summary>
 [TestFixture]
 [TestOf(typeof(WGPsionicsSystem))]
 public sealed class WGPsionicsCoreTest
@@ -82,7 +82,7 @@ public sealed class WGPsionicsCoreTest
     }
 
     [Test]
-    public async Task NullAnswersTheLoud()
+    public async Task NullOnlyActsWhenDirectedByAnAdminByDefault()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -104,14 +104,17 @@ public sealed class WGPsionicsCoreTest
             Assert.That(psion.Holds, Is.EqualTo(6));
             Assert.That(blocker.CanSpeak(mob), "a fresh psion can't speak.");
 
-            // Attention past the fourth rung is answered once, at the highest rung reached.
+            // High attention alone must not turn a medical event into an intervention.
+            Assert.That(server.CfgMan.GetCVar(WGPsionicsCVars.NullAutonomy), Is.False);
+            Assert.That(server.CfgMan.GetCVar(WGPsionicsCVars.NullOffers), Is.False);
             nullSystem.SetAttention(ent, 90f, answer: true);
         });
 
         await pair.RunTicksSync(40);
         await server.WaitAssertion(() =>
         {
-            Assert.That(psion.Rung, Is.EqualTo(WGNullSystem.EyesRung), "Null didn't answer a loud psion.");
+            Assert.That(psion.Rung, Is.Zero, "Null responded without an admin.");
+            nullSystem.Answer((mob, psion), WGNullSystem.EyesRung);
             Assert.That(psion.Holds, Is.EqualTo(6), "her eyes alone should take nothing.");
 
             nullSystem.BeSilent(mob);
@@ -164,9 +167,10 @@ public sealed class WGPsionicsCoreTest
         await pair.CleanReturnAsync();
     }
 
-    [TestCase(0f)]
-    [TestCase(1f)]
-    public async Task OverdrawHurtsTheBrainOnlyByChance(float chance)
+    [TestCase(0, 1f, false)]
+    [TestCase(3, 0f, false)]
+    [TestCase(3, 1f, true)]
+    public async Task AFirstBorrowWarnsBeforeTheBrainCanBeHurt(int strain, float chance, bool hurt)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -181,13 +185,106 @@ public sealed class WGPsionicsCoreTest
             var ent = psionics.MakePsion(mob, 1, "WGPsionicKinesis");
             var brain = server.System<WolfmedLifeSystem>().GetBrainOrgan(mob)!.Value;
             var before = brain.Comp.Health;
+            ent.Comp.Strain = strain;
             psionics.SetHolds(ent, 0);
             ent.Comp.OverdrawArmed = true;
             Assert.That(psionics.TryCast(ent, "WGPsionicManifest", null, null), "Overdraw wouldn't borrow one Hold.");
             Assert.That(ent.Comp.Debt, Is.EqualTo(1));
-            Assert.That((before - brain.Comp.Health).Float(), Is.EqualTo(chance * server.CfgMan.GetCVar(WGPsionicsCVars.OverdrawBrain)).Within(0.01f));
+            Assert.That((before - brain.Comp.Health).Float(), Is.EqualTo((hurt ? 1f : 0f) * server.CfgMan.GetCVar(WGPsionicsCVars.OverdrawBrain)).Within(0.01f));
+            Assert.That(ent.Comp.Strain, Is.EqualTo(Math.Min(3, strain + 1)));
+            Assert.That(ent.Comp.UsableCapacity, Is.GreaterThanOrEqualTo(1));
             server.CfgMan.SetCVar(WGPsionicsCVars.OverdrawBrainChance, usual);
             entMan.DeleteEntity(mob);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task QuietRestLiftsOneGradeEvenAtFullFocus()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        Entity<WGPsionComponent> ent = default;
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            ent = psionics.MakePsion(entities.Spawn("MobHuman", new MapCoordinates(new Vector2(400f, 400f), map.MapId)), 6, Hush);
+            ent.Comp.Strain = 3;
+            ent.Comp.RestSeconds = 59.5f;
+            psionics.SetHolds(ent, 6);
+            Assert.That(ent.Comp.Holds, Is.EqualTo(4));
+        });
+        await pair.RunTicksSync((int) server.Timing.TickRate);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(ent.Comp.Strain, Is.EqualTo(3), "Just waiting cleared a burn.");
+            Assert.That(psionics.BeginStill(ent));
+        });
+        await pair.RunTicksSync((int) server.Timing.TickRate);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(ent.Comp.Strain, Is.EqualTo(2));
+            Assert.That(ent.Comp.UsableCapacity, Is.EqualTo(5));
+            Assert.That(ent.Comp.Holds, Is.EqualTo(4));
+            Assert.That(ent.Comp.DrawRate, Is.EqualTo(0.2f).Within(0.01f));
+            entities.DeleteEntity(ent.Owner);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TwoOverdrawBlackoutsLockDrawingButLeaveGrowthAlone()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var spot = new Vector2(350f, 300f);
+        var aim = new EntityCoordinates(map.MapUid, spot + new Vector2(0.5f, 0f));
+        Entity<WGPsionComponent> ent = default;
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            ent = psionics.MakePsion(entities.Spawn("MobHuman", new MapCoordinates(spot, map.MapId)), 6, Hush);
+            psionics.SetHolds(ent, 2);
+            Assert.That(psionics.TryCast(ent, "WGPsionicStillwater", null, aim));
+            Assert.That(ent.Comp.Strain, Is.Zero, "A paid cast caused strain.");
+            Assert.That(psionics.TryCast(ent, "WGPsionicStillwater", null, aim), Is.False);
+            Assert.That(ent.Comp.Strain, Is.Zero, "A refusal caused strain.");
+            ent.Comp.OverdrawArmed = true;
+            Assert.That(psionics.TryCast(ent, "WGPsionicStillwater", null, aim));
+            Assert.That(ent.Comp.Strain, Is.EqualTo(2));
+            Assert.That(ent.Comp.UsableCapacity, Is.EqualTo(5));
+            Assert.That(ent.Comp.BurnoutRemaining, Is.Zero);
+            Assert.That(ent.Comp.BlackoutWindow, Is.GreaterThan(server.Timing.CurTime));
+        });
+        await pair.RunTicksSync((int) (server.Timing.TickRate * 16f));
+        await server.WaitAssertion(() =>
+        {
+            psionics.SetHolds(ent, 0);
+            ent.Comp.OverdrawArmed = true;
+            Assert.That(psionics.TryCast(ent, "WGPsionicStillwater", null, aim));
+            Assert.That(ent.Comp.BurnoutRemaining, Is.EqualTo(360f));
+            Assert.That(ent.Comp.Holds, Is.Zero);
+            Assert.That(ent.Comp.UsableCapacity, Is.Zero);
+            Assert.That(psionics.BeginStill(ent), Is.False);
+            Assert.That(psionics.TryCast(ent, WGPsionics.Overdraw, null, null), Is.False);
+            server.System<WGNullSystem>().Release(ent);
+            Assert.That(ent.Comp.BurnoutRemaining, Is.EqualTo(360f), "A storyteller's release cured a burn.");
+            ent.Comp.BurnoutRemaining = 0.4f;
+        });
+        await pair.RunTicksSync((int) (server.Timing.TickRate * 2f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(ent.Comp.Strain, Is.Zero);
+            Assert.That(ent.Comp.BurnoutRemaining, Is.Zero);
+            Assert.That(ent.Comp.Rank, Is.EqualTo(6));
+            Assert.That(ent.Comp.UsableCapacity, Is.EqualTo(6));
+            entities.DeleteEntity(ent.Owner);
         });
         await pair.CleanReturnAsync();
     }

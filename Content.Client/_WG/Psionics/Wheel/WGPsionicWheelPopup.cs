@@ -330,6 +330,8 @@ public sealed partial class WGPsionicWheelPopup : Popup
         string state;
         if (psion.Chrome)
             state = Loc.GetString("wg-psionics-wheel-chrome");
+        else if (StrainWord(psion) is { } strain)
+            state = strain;
         else if (psion.StilledUntil > _view.Now)
             state = Loc.GetString("wg-psionics-wheel-stilled");
         else
@@ -359,6 +361,14 @@ public sealed partial class WGPsionicWheelPopup : Popup
             < 1.1f => "wg-psionics-wheel-field-steady",
             _ => "wg-psionics-wheel-field-strong",
         });
+    }
+
+    internal static string? StrainWord(WGPsionComponent psion)
+    {
+        if (psion.BurnoutRemaining > 0f)
+            return Loc.GetString("wg-psionics-wheel-burnout", ("seconds", (int) MathF.Ceiling(psion.BurnoutRemaining)));
+
+        return psion.Strain > 0 ? Loc.GetString("wg-psionics-wheel-strain", ("grade", psion.Strain)) : null;
     }
 
     /// <summary>How quiet it is here for a psion, or what is jamming them: a silent room says nothing about that.</summary>

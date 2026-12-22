@@ -72,7 +72,7 @@ public sealed class WGPsionicShimmerEvent(NetCoordinates at, Color colour, float
     public readonly float Seconds = seconds;
 }
 
-/// <summary>Sent to an Esper who has just borrowed a Hold: for a moment something looks back.</summary>
+/// <summary>Private visual cue on first reaching severe resonance burn.</summary>
 [Serializable, NetSerializable]
 public sealed class WGPsionicBreachEvent : EntityEventArgs;
 

@@ -70,7 +70,7 @@ public sealed class WGPsionicWheelView
     }
 
     /// <summary>Whether the psion has been shut out, by Null or by their own implants.</summary>
-    public bool Shut => Psion is { } psion && (psion.Chrome || psion.StilledUntil > Now);
+    public bool Shut => Psion is { } psion && (psion.Chrome || psion.BurnoutRemaining > 0f || psion.StilledUntil > Now);
 
     /// <summary>How a cell's power would be paid for right now.</summary>
     public WGPsionicWheelPay Pay(WGPsionicPowerPrototype power, out int total, out int borrowed)

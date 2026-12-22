@@ -146,12 +146,12 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 26. **Controlled cast.** Put any power that costs a Hold on or over the marked plate, three times, against the clock.
     Borrowing for it doesn't count.
 27. **Report and log.** Stand on a plate with yourself as the subject: rank, growth and trial results. Print it.
-28. **Tempest.** Six Holds, on open floor up to 10 tiles away. Corners mark five tiles by five, a halo opens, and after about a
-    second three strikes land. It hurts everyone inside, you too, puts out fires and stops at walls.
+28. **Tempest.** Six Holds, on open floor up to 10 tiles away. A square marks five tiles by five. Six hits of 18 shock land half a second
+    apart, ending at three seconds. Only the sixth knocks down. Check entry, escape, cover and extinguishing fires.
     Open the wheel with the pointer on open floor: it only shows what can reach the spot under it.
 29. **King Tide.** Six Holds, aimed. The wave crosses seven tiles and widens to five. Loose bodies and items are thrown
     once; hitting something solid hurts. Magboots, buckles and anchors hold. Walls stop it.
-30. **The flash.** Arm Overdraw, empty your Holds, use anything. The view breaks for under half a second. Watch it slowly
+30. **The flash.** Reach severe strain for the first time. The view breaks for under half a second. Watch it slowly
     with `wg_psion_flash 10`. With Reduced Motion on it is one still picture.
 31. **Perhaps.** The lab's cat. Leave her alone and quiet for 15 seconds and she is in two places, half dark and half
     pale. Pet either. Use Resonance on either. Try to hurt her.
@@ -168,8 +168,10 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
     them. Let go: they are set down, not thrown. If they stand up they slip out. A standing person is still refused.
 36. **Thrown weight.** Grip a tool, swing it and let go at someone, then do it with a crate. Both hit; the crate hurts
     much more. A raised shield takes the hit.
-37. **Overdraw.** With five Holds, arm Overdraw and cast Tempest. Borrowing hurts the brain one time in four now, by 2
-    of its 15 health a Hold borrowed. Both numbers are in the Null panel. Mannitol mends it.
+37. **Overdraw.** With five Focus, arm Overdraw and cast Tempest. Check one red arc and an unharmed brain.
+    The chance on later borrows scales with existing strain to 25% at grade three. Injury costs 2 per borrowed Focus.
+    Be Still somewhere quiet for a minute per grade. Black out twice in ten minutes to test six minutes of burnout.
+    Close a powered chamber around the subject and check that recovery doubles. Cut power and check it returns to normal.
 38. **Suppression readouts.** Turn the interference on and stand in it. The fork names the setting and its needle is
     pinned; examining it says so too. The Esper's window has a red banner on every tab, and the wheel marks what can't
     be used and what costs more.

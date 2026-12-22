@@ -48,6 +48,16 @@ public sealed class WGEsperLabTest
             Assert.That(fields.Shelter(user), Is.GreaterThan(0f));
             Assert.That(fields.Isolated(user), "A powered chamber let the noise in.");
 
+            // Start the measurement after the receiver has reported its power state.
+            var subject = entities.GetComponent<Content.Shared._WG.Psionics.WGPsionComponent>(user);
+            subject.Strain = 3;
+            subject.BurnoutRemaining = 60f;
+        });
+        await pair.RunTicksSync((int) server.Timing.TickRate);
+        await server.WaitAssertion(() =>
+        {
+            var subject = entities.GetComponent<Content.Shared._WG.Psionics.WGPsionComponent>(user);
+            Assert.That(subject.BurnoutRemaining, Is.EqualTo(58f).Within(0.2f));
             server.System<PowerReceiverSystem>().SetNeedsPower(chamber, true);
         });
         await pair.RunTicksSync((int) server.Timing.TickRate);
@@ -55,6 +65,14 @@ public sealed class WGEsperLabTest
         {
             Assert.That(fields.Shelter(user), Is.GreaterThan(0f), "An unpowered chamber lost its Drift shelter.");
             Assert.That(fields.Isolated(user), Is.False, "An unpowered chamber still shut out the noise.");
+            var subject = entities.GetComponent<Content.Shared._WG.Psionics.WGPsionComponent>(user);
+            subject.BurnoutRemaining = 58f;
+        });
+        await pair.RunTicksSync((int) server.Timing.TickRate);
+        await server.WaitAssertion(() =>
+        {
+            var subject = entities.GetComponent<Content.Shared._WG.Psionics.WGPsionComponent>(user);
+            Assert.That(subject.BurnoutRemaining, Is.EqualTo(57f).Within(0.2f));
             entities.DeleteEntity(chamber);
             entities.DeleteEntity(user);
         });

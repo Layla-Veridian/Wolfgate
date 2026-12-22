@@ -7,9 +7,14 @@ wg-psionics-still-begin = You settle.
 wg-psionics-hold-slips = Too loud. One Focus slips away.
 wg-psionics-overdraw-armed = Overdraw ready. Just this once..
 wg-psionics-overdraw-disarmed = On second thought.. Overdraw off.
-wg-psionics-overdraw = Something warm runs over your lip.
+wg-psionics-overdraw = Something warm runs over your lip. Easy now..
+wg-psionics-overdraw-risk = Still strained. Borrow again and you risk brain damage.
+wg-psionics-overdraw-last = Another blackout this soon means burnout.
+wg-psionics-burnout = Burnt out. Give it a little time..
+wg-psionics-burnout-clear = There you are~ You can draw again.
+wg-psionics-strain-clear = The ache lets go.
 wg-psionics-overdraw-brain = Something tears behind your eyes.
-wg-psionics-overdraw-blackout = Too much. Everything goes dark.
+wg-psionics-overdraw-blackout = Everything goes dark. Another blackout risks burnout.
 
 # Why nothing happened
 wg-psionics-refuse-off = Nothing answers.

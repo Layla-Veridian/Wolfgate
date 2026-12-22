@@ -1,8 +1,8 @@
 # The Celestial Keystones
 wg-psionics-power-tempest = Tempest
-wg-psionics-power-tempest-desc = A second of rain, then three lightning strikes over five by five tiles. Puts out fires. Take cover behind a wall or window. It can hit you too. Six Focus.
+wg-psionics-power-tempest-desc = Six strikes in three seconds. Step out of the square before the last one knocks you down. Yes, you too.
 ent-WGActionPsionicTempest = Tempest
-    .desc = A second of rain, then three lightning strikes over five by five tiles. Puts out fires. Take cover behind a wall or window. It can hit you too. Six Focus.
+    .desc = Six strikes in three seconds. Step out of the square before the last one knocks you down. Yes, you too.
 ent-WGPsionicTempestStorm = tempest
     .desc = The rain's going the wrong way..
 

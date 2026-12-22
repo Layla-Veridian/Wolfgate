@@ -16,7 +16,7 @@ public sealed partial class WGPsionicTempest : WGPsionicEffect
 
     /// <summary>Seconds after it begins that each strike lands. The sprite is drawn to these.</summary>
     [DataField]
-    public List<float> Strikes = new() { 0.98f, 1.61f, 2.24f };
+    public List<float> Strikes = new() { 0.5f, 1f, 1.5f, 2f, 2.5f, 3f };
 
     [DataField]
     public float Half = 2.5f;

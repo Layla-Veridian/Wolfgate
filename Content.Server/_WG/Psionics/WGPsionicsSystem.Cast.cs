@@ -65,6 +65,10 @@ public sealed partial class WGPsionicsSystem
         if (!_cfg.GetCVar(WGPsionicsCVars.Enabled))
             return Refuse(user, "wg-psionics-refuse-off");
 
+        if (psion.BurnoutRemaining > 0f && (power.Cost > 0 || power.SpendsAll || power.SpendsAllOnSpot
+            || id == WGPsionics.Overdraw || id == WGPsionics.BeStill))
+            return Refuse(user, "wg-psionics-burnout");
+
         if (power.Effects.Count == 0)
             return Refuse(user, "wg-psionics-refuse-unready");
 
@@ -157,17 +161,45 @@ public sealed partial class WGPsionicsSystem
     private void PayInBlood(Entity<WGPsionComponent> ent, int borrowed, bool last)
     {
         _bodies.Nosebleed(ent, 0.3f * borrowed);
-        var hurt = _random.Prob(Math.Clamp(_cfg.GetCVar(WGPsionicsCVars.OverdrawBrainChance), 0f, 1f));
+        // A first borrow always gives a warning. Only borrowing again while strained risks an injury.
+        var psion = ent.Comp;
+        var risk = Math.Clamp(_cfg.GetCVar(WGPsionicsCVars.OverdrawBrainChance), 0f, 1f) * psion.Strain / 3f;
+        var hurt = risk > 0f && _random.Prob(risk);
+        psion.Strain = Math.Min(3, psion.Strain + borrowed);
+        psion.RestSeconds = 0f;
         if (hurt)
             _bodies.BrainDamage(ent, _cfg.GetCVar(WGPsionicsCVars.OverdrawBrain) * borrowed);
         _bodies.StaminaDamage(ent, _cfg.GetCVar(WGPsionicsCVars.OverdrawStamina) * borrowed);
-        _popup.PopupEntity(Loc.GetString(last ? "wg-psionics-overdraw-blackout" : "wg-psionics-overdraw"), ent, ent, PopupType.LargeCaution);
+        if (psion.Strain >= 3 && !psion.SawBreach && TryComp<ActorComponent>(ent, out var actor))
+        {
+            psion.SawBreach = true;
+            RaiseNetworkEvent(new WGPsionicBreachEvent(), actor.PlayerSession);
+        }
+
+        var message = "wg-psionics-overdraw";
+        if (last)
+        {
+            _stun.TryParalyze(ent, TimeSpan.FromSeconds(_cfg.GetCVar(WGPsionicsCVars.OverdrawBlackout)), true);
+            var now = _timing.CurTime;
+            if (now < psion.BlackoutWindow)
+            {
+                // The body recovers on its own. Neither rank nor a storyteller's Stilling is touched.
+                psion.BlackoutWindow = TimeSpan.Zero;
+                psion.BurnoutRemaining = 360f;
+                psion.Holds = 0;
+                psion.Progress = 0f;
+                message = "wg-psionics-burnout";
+            }
+            else
+            {
+                psion.BlackoutWindow = now + TimeSpan.FromMinutes(10);
+                message = "wg-psionics-overdraw-blackout";
+            }
+        }
+
+        _popup.PopupEntity(Loc.GetString(message), ent, ent, PopupType.LargeCaution);
         if (hurt)
             _popup.PopupEntity(Loc.GetString("wg-psionics-overdraw-brain"), ent, ent, PopupType.LargeCaution);
-        if (TryComp<ActorComponent>(ent, out var actor))
-            RaiseNetworkEvent(new WGPsionicBreachEvent(), actor.PlayerSession);
-        if (last)
-            _stun.TryParalyze(ent, TimeSpan.FromSeconds(_cfg.GetCVar(WGPsionicsCVars.OverdrawBlackout)), true);
     }
 
     /// <summary>The silence a power makes as it lands, for everyone near, and a shimmer in the psion's colour where it touched.</summary>

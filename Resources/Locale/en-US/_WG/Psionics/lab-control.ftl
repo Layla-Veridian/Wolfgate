@@ -175,6 +175,8 @@ wg-esper-report-ordinary = Plate { $plate } · No response to the field.
 wg-esper-report-esper = Plate { $plate } · Field response · Rank { $rank }
 wg-esper-report-interference = Interference · { $level }
 wg-esper-report-chrome = Powered implants detected. Unable to draw.
+wg-esper-report-strain = Resonance burn · grade { $grade }/3
+wg-esper-report-burnout = Burnout · { $seconds }s of rest left
 wg-esper-report-holds = Focus { $holds }/{ $capacity }{ $debt ->
         [0] {""}
        *[other] {" · "}{ $debt } owed

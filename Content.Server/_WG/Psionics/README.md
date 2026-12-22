@@ -412,6 +412,7 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelSystem.Esper.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelSystem.Esper.cs)
 - [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelSystem.Rehearsal.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelSystem.Rehearsal.cs)
 - [`Content.Client/_WG/Psionics/Wheel/WGPsionicWheelView.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGPsionicWheelView.cs)
+- [`Content.Client/_WG/Psionics/Wheel/WGStrainRing.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGStrainRing.cs)
 
 ### Integration tests
 
@@ -684,6 +685,7 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`.github/workflows/esper-playtest.yml`](../../../.github/workflows/esper-playtest.yml): isolated playtest build for the Esper controls
 - [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs): opens the psionic wheel
 - [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): opens the psionic wheel
+- [`Content.Client/UserInterface/Systems/Alerts/Controls/AlertControl.cs`](../../../Content.Client/UserInterface/Systems/Alerts/Controls/AlertControl.cs): Keep the owner's strain visible even with the wheel closed.
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs)
   - shrines are grids other tests' maps don't expect
   - the scout would change the field under other tests
