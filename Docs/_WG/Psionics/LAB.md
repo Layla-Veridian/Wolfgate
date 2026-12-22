@@ -34,6 +34,23 @@ Null, and nothing here makes an Esper stronger by itself. Built on GPT Astra's R
 The chamber's Drift shelter is Astra's 50 %. Drift's own code gives 20 % asleep and 50 % asleep on a sheltered ship,
 so the chamber matches a good night's sleep on a stabilised ship and does not stack into immunity.
 
+### Lab control (2026-12-22)
+
+The console finds every lab door, lamp, coil, plate and generator on its own grid within 14 tiles, so nothing is linked by
+hand. Anyone at it can read, test and dim the lights; interference, doors and containment need ASF access. Console 400 W,
+service panel 300 W. Trials give no research points: they are for finding out what someone can do, and an ordinary person
+can sit every one of them except the cast, which makes them the control.
+
+| Piece | ID | Notes |
+| --- | --- | --- |
+| Lab control console | `WGEsperLabControl` | Two tiles wide |
+| Service panel | `WGEsperInterference` | The interference generator, named so that it gives nothing away. 13 tiles |
+| Detector plate | `WGEsperTestPlate` | Logs powers used on or over it; needs no power |
+| Blast door | `WGEsperLabBlastDoor`, `WGEsperLabBlastDoorClosed` | |
+| Lab lamp | `WGEsperLabLamp` | Normal, Low, Emergency, Off |
+| Perhaps | `WGEsperLabCat` | A cat |
+| Tempest, King Tide | `WGPsionicTempest`, `WGPsionicKingTide` | Rank 6, six Holds; granted, and switched by Null |
+
 ## Hooks
 
 - `WGFieldPerceptionSystem.Isolated(uid)`: inside a closed chamber that is silencing. `Listen()` uses it for ambient
@@ -110,6 +127,33 @@ crystals).
     supply fault. Hit it with a weapon past 150 damage: engineering fault; weld it to repair.
 20. **The fall.** Run `wglattice unstring` on its map: a held anchor keeps holding, its crystal burning faster, while
     the station anchors fade.
+
+### Lab control, Keystones and the flash (2026-12-22)
+
+One command builds all of this on a map of its own: `wg_esper_lab <player> [more players]`. The first player becomes a
+rank 6 Kinesis and Echo Esper with both Celestial Keystones and lands on the test side; anyone else named lands on the
+Handler's side. Refill with `wg_psion holds <player> 6`.
+
+21. **The console.** The big desk by the glass. Its screen wakes into a turning orbital when someone opens it. Room shows
+    the plan, noise, interference, lights, doors and the coil. Shut the blast door, dim the lights, cut the coil.
+22. **Interference.** Dampen: every power costs one more Hold. Suppress: only depth 1 powers, no Keystones, no
+    borrowing. Silence: nothing but Be Still. Only the Esper hears the whine and sees the rings round the two service
+    panels. A non-Esper next to them notices nothing. Glass lets it through, walls and the shut blast door don't.
+23. **Containment.** Press it twice. Doors shut, emergency lights, Silence. Lifting it puts everything back as it was.
+24. **Stillness.** Pick a subject on Trials, press Start, stand on any plate and don't move for 20, 40 or 60 seconds.
+25. **Blind plate.** One plate is live and the console doesn't say which. Five rounds. An Esper near it gets a feeling;
+    from level 2 only while Still. Let a non-Esper try too: the result says how likely plain guessing would do as well.
+26. **Controlled cast.** Put any power that costs a Hold on or over the marked plate, three times, against the clock.
+    Borrowing for it doesn't count.
+27. **Report and log.** Stand on a plate with yourself as the subject: rank, growth and trial results. Print it.
+28. **Tempest.** Six Holds, on open floor up to 10 tiles away. Corners mark five tiles by five, a halo opens, and after about a
+    second three strikes land. It hurts everyone inside, you too, puts out fires and stops at walls.
+29. **King Tide.** Six Holds, aimed. The wave crosses seven tiles and widens to five. Loose bodies and items are thrown
+    once; hitting something solid hurts. Magboots, buckles and anchors hold. Walls stop it.
+30. **The flash.** Arm Overdraw, empty your Holds, use anything. The view breaks for under half a second. Watch it slowly
+    with `wg_psion_flash 10`. With Reduced Motion on it is one still picture.
+31. **Perhaps.** The lab's cat. Leave her alone and quiet for 15 seconds and she is in two places, half dark and half
+    pale. Pet either. Use Resonance on either. Try to hurt her.
 
 ## Later
 

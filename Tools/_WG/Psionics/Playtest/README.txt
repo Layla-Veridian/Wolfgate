@@ -67,8 +67,17 @@ THE THREE-MINUTE DEMO
            superposition cradles, the survey fork and the kinetic balance.
            See Docs/_WG/Psionics/LAB.md for what each one does.
 
-  There is no mapped ASF lab building in this kit. The scanning chair prints a
-  research disk; there is no research server here to read it.
+THE WHOLE LAB
+  exec labroom.cfg builds a complete lab on its own map and takes you there as
+  a rank 6 Esper with Tempest and King Tide: control console, blast door,
+  detector plates, interference, scanning chair, chamber, coil and a cat.
+  exec refill.cfg gives you your Holds back. wg_psion_flash 10 plays the
+  overdraw flash slowly. The steps to try are 21 to 31 in
+  Docs/_WG/Psionics/LAB.md. For two people, run this instead:
+    wg_esper_lab <Esper's player name> <Handler's player name>
+
+  The scanning chair prints a research disk; there is no research server here
+  to read it.
 
 EXIT AND RECOVERY
   Quit the client, then type shutdown in the separate server console.

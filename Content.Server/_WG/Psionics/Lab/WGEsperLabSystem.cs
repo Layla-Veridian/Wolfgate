@@ -114,10 +114,10 @@ public sealed class WGEsperLabSystem : EntitySystem
         _appearance.SetData(ent, WGEsperLabVisuals.Active, closed && _fields.Silencing(ent));
     }
 
-    /// <summary>Kiki's rule: nothing is cast from inside a closed chamber. The lining takes it.</summary>
+    /// <summary>Kiki's rule: nothing is cast from inside a closed chamber. The lining takes it. Going still is what it is for.</summary>
     private void OnCastAttempt(ref WGPsionicCastAttemptEvent args)
     {
-        if (args.Cancelled)
+        if (args.Cancelled || args.Power.ID == WGEsperInterferenceSystem.BeStill.Id)
             return;
 
         var parent = Transform(args.Psion).ParentUid;

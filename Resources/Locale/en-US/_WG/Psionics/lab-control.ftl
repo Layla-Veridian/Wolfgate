@@ -1,0 +1,171 @@
+# The lab control console and the machines it runs
+ent-WGEsperLabControl = Esper lab control
+    .desc = The whole lab on one desk: its doors, its lights, its plates and what it does to an Esper's hold on the field. The stick leans with the picture. Anyone may read it and run a trial. The rest takes ASF access.
+ent-WGEsperInterference = service panel
+    .desc = A blank panel with a vent. It looks like every other service panel.
+ent-WGEsperTestPlate = detector plate
+    .desc = A plate set in the lab floor. Amber means it is waiting, cyan that it is recording, red that it was interrupted. It reads whoever stands on it, and nobody who doesn't.
+ent-WGEsperLabBlastDoor = lab blast door
+    .desc = Shuts from the lab's control console, and nowhere else.
+ent-WGEsperLabBlastDoorClosed = { ent-WGEsperLabBlastDoor }
+    .desc = { ent-WGEsperLabBlastDoor.desc }
+ent-WGEsperLabLamp = lab strip light
+    .desc = A strip light on the lab console's circuit.
+
+wg-esper-interference-off = The pressure behind your eyes lets go.
+wg-esper-interference-felt-dampen = A thin whine starts behind your eyes. Everything will take more out of you here.
+wg-esper-interference-felt-suppress = The whine climbs. Only the shallows are left to you here.
+wg-esper-interference-felt-silence = The whine closes over you, and the field is gone.
+wg-esper-interference-suppress = The whine is in the way. Nothing that deep will come.
+wg-esper-interference-silence = There is nothing to reach for. Only the whine.
+
+# The window
+wg-esper-control-title = Esper lab control
+wg-esper-control-tab-room = Room
+wg-esper-control-tab-trials = Trials
+wg-esper-control-tab-subject = Subject
+wg-esper-control-tab-log = Log
+wg-esper-control-not-cleared = That part of the desk needs ASF access.
+wg-esper-control-interference = Interference
+wg-esper-control-interference-count = { $live } of { $all } generators have power
+wg-esper-control-interference-none = No generator in reach
+wg-esper-interference-name-off = Off
+wg-esper-interference-name-dampen = Dampen
+wg-esper-interference-name-suppress = Suppress
+wg-esper-interference-name-silence = Silence
+wg-esper-interference-off-tip = Nothing. Espers hear nothing either.
+wg-esper-interference-dampen-tip = Every power costs one more Hold, and drawing takes twice as long.
+wg-esper-interference-suppress-tip = Only the shallowest powers work, nothing can be borrowed, and drawing takes twice as long.
+wg-esper-interference-silence-tip = No powers at all, as inside the closed chamber.
+wg-esper-control-lights = Lights
+wg-esper-control-lights-normal = Normal
+wg-esper-control-lights-low = Low
+wg-esper-control-lights-emergency = Emergency
+wg-esper-control-lights-off = Off
+wg-esper-control-doors = Blast doors
+wg-esper-control-doors-count = { $shut } of { $all } shut
+wg-esper-control-doors-none = No lab door in reach
+wg-esper-control-doors-open = Open
+wg-esper-control-doors-shut = Shut
+wg-esper-control-coil = Calibration coil
+wg-esper-control-coil-none = No coil in reach
+wg-esper-control-on = On
+wg-esper-control-off = Off
+wg-esper-control-noise = Room noise
+wg-esper-control-band-0 = Silent
+wg-esper-control-band-1 = Quiet
+wg-esper-control-band-2 = A murmur
+wg-esper-control-band-3 = Loud
+wg-esper-control-contain = Containment
+wg-esper-control-contain-sure = Press again to contain
+wg-esper-control-contain-lift = Lift containment
+wg-esper-control-contain-tip = Shuts every lab door, turns the lights to emergency and every generator to Silence. Lifting it puts back what was there.
+wg-esper-control-legend = Hexagon: plate. Square: generator. Bar: door. Ring: coil. Cross: subject.
+wg-esper-control-subject = Subject
+wg-esper-control-subject-none = Nobody chosen
+wg-esper-control-difficulty = Level
+wg-esper-control-plates = { $count ->
+        [0] No plate in reach
+        [one] 1 plate in reach
+       *[other] { $count } plates in reach
+    }
+wg-esper-control-start = Start
+wg-esper-control-stop = Stop the trial
+wg-esper-control-no-trial = No trial running.
+wg-esper-control-running = { $trial }: { $name }
+wg-esper-control-round = Round { $round } of { $rounds }, { $hits } right
+wg-esper-control-print = Print the report
+wg-esper-control-pick = Choose a subject to read them.
+wg-esper-control-log-empty = Nothing logged yet.
+
+# Trials
+wg-esper-trial-stillness = Stillness
+wg-esper-trial-stillness-desc = Step on a plate and stay exactly where you are until the time is up: 20, 40 or 60 seconds.
+wg-esper-trial-stillness-brief = Step onto a plate and stay still.
+wg-esper-trial-stillness-held = Held for the full { $goal } seconds.
+wg-esper-trial-stillness-moved = Moved after { $seconds } of { $goal } seconds.
+wg-esper-trial-blind = Blind plate
+wg-esper-trial-blind-desc = One plate is live, and not even this desk knows which. Five rounds: step onto the live one and wait. An Esper can feel it, past the first level only while Still. Anyone else is guessing, which makes them the control.
+wg-esper-trial-blind-brief = One plate is live. Step onto it.
+wg-esper-trial-blind-score = { $hits } of { $rounds } right. { $odds ->
+        [one] Guessing always does this well.
+       *[other] Guessing does this well about 1 time in { $odds }.
+    }
+wg-esper-trial-cast = Controlled cast
+wg-esper-trial-cast-desc = Three rounds. Put any power that costs a Hold on or over the marked plate, or use it while standing there, without borrowing for it. The time gets shorter: 40, 25 or 15 seconds.
+wg-esper-trial-cast-brief = Put a power on the plate that lights up, and don't borrow for it.
+wg-esper-trial-score = { $hits } of { $rounds } right.
+wg-esper-trial-result = { $trial }, level { $level }: { $result }
+wg-esper-trial-no-subject = Choose a subject first.
+wg-esper-trial-no-plates = That needs { $count ->
+        [one] a detector plate
+       *[other] { $count } detector plates
+    } in reach of the desk.
+wg-esper-trial-contained = Not while the lab is contained.
+wg-esper-trial-stopped = The trial was stopped.
+wg-esper-trial-lost = The trial ended: the desk lost its subject, its plates or its power.
+
+wg-esper-step-plate = Waiting for them to step onto a plate.
+wg-esper-step-still = Recording. They must not move.
+wg-esper-step-choose = Waiting for them to choose a plate.
+wg-esper-step-off = Waiting for them to step off the plates.
+wg-esper-step-ready = The next plate is about to light.
+wg-esper-step-cast = Waiting for a power on plate { $plate }.
+
+# Log
+wg-esper-log-line = { $time }  { $text }
+wg-esper-log-interference = Interference set to { $level }.
+wg-esper-log-doors-shut = Lab doors shut.
+wg-esper-log-doors-open = Lab doors opened.
+wg-esper-log-coil-on = Calibration coil on.
+wg-esper-log-coil-off = Calibration coil off.
+wg-esper-log-contained = CONTAINMENT.
+wg-esper-log-lifted = Containment lifted.
+wg-esper-log-power = Plate { $plate }: { $power } for { $cost ->
+        [one] 1 Hold
+       *[other] { $cost } Holds
+    }, { $name }.
+wg-esper-log-power-borrowed = Plate { $plate }: { $power } for { $cost ->
+        [one] 1 Hold
+       *[other] { $cost } Holds
+    }, some of it borrowed, { $name }.
+wg-esper-log-trial = { $trial }, level { $level }, begun with { $name }.
+wg-esper-log-hit = Round { $round } of { $rounds }: right.
+wg-esper-log-miss = Round { $round } of { $rounds }: wrong.
+wg-esper-log-result = { $name }. { $result }
+wg-esper-contained-popup = The lab seals itself!
+
+# Report
+wg-esper-report-title = Lab report: { $name }
+wg-esper-report-no-reading = No reading. The plates only read whoever stands on them.
+wg-esper-report-ordinary = Plate { $plate }: no coupling to the field. A good control.
+wg-esper-report-esper = Plate { $plate }: coupled to the field, rank { $rank }.
+wg-esper-report-chrome = Powered implants stand in the way. Nothing can be drawn through them.
+wg-esper-report-holds = Holds: { $holds } of { $capacity }{ $debt ->
+        [0] {""}
+       *[other] , { $debt } owed
+    }.
+wg-esper-report-drawing = Still and drawing: one Hold about every { $seconds } seconds here.
+wg-esper-report-still = Still, but not drawing.
+wg-esper-report-moving = Not Still.
+wg-esper-report-growth = Growth: { $percent }% of the way to rank { $rank }.
+wg-esper-report-pace = At this round's pace, about { $rounds ->
+        [one] one more round like it
+       *[other] { $rounds } more rounds like it
+    }.
+wg-esper-report-ready = Growth: ready to stand the trial for rank { $rank } at a shrine.
+wg-esper-report-last-rank = Growth: at the last rank.
+wg-esper-report-trial = { $result }
+wg-esper-report-cat = Subject is a cat. Coupling to the field: she would rather not say.
+wg-esper-report-cat-both = Subject is a cat. Two readings, one cat. The desk stands by both.
+
+# Perhaps
+ent-WGEsperLabCat = Perhaps
+    .desc = The lab's cat. She is black from one side and white from the other. Leave her alone somewhere quiet and she is in two places, until somebody decides the matter by petting one.
+ent-WGEsperLabCatEcho = { ent-WGEsperLabCat }
+    .desc = { ent-WGEsperLabCat.desc }
+wg-esper-cat-here = She was here all along. She allows it.
+wg-esper-cat-elsewhere = Your hand closes on nothing. She was over there all along.
+wg-esper-cat-observed = You feel for her, and she is here.
+wg-esper-log-hunt-started = Echo hunt: a fault is live.
+wg-esper-log-hunt-ended = Echo hunt: the fault is gone.

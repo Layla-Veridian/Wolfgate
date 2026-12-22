@@ -25,6 +25,8 @@ it learns from other forks' code but never calls it.
   (`wg_nullpanel`: announcements in words or silence code, her presence across the server, the ship-scale switch,
   Keystone gates, the scout) and move the fleet's scout with `wg_scout`. Everything hostile is logged under the
   `WGPsionics` admin log type.
+- **The Esper lab** (`Docs/_WG/Psionics/LAB.md`) is run from its control console: doors, lights, interference and three
+  trials. `wg_esper_lab` builds a furnished one to test in, and `wg_psion_flash` plays the overdraw flash.
 - **Everyone else** has counters: noise itself, the depth charge, damping cuffs, the white-noise generator and
   hebetine.
 - **Tuning** is all cvars under `wg.psionics.*` (`WGPsionicsCVars` and each part's own cvar file), changeable while a
@@ -168,6 +170,7 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 
 ### Server
 
+- [`Content.Server/_WG/Psionics/Commands/WGEsperLabRoomCommand.cs`](Commands/WGEsperLabRoomCommand.cs)
 - [`Content.Server/_WG/Psionics/Commands/WGNullPanelCommand.cs`](Commands/WGNullPanelCommand.cs)
 - [`Content.Server/_WG/Psionics/Commands/WGPsionCommand.cs`](Commands/WGPsionCommand.cs)
 - [`Content.Server/_WG/Psionics/Counters/WGPsionicCounterComponents.cs`](Counters/WGPsionicCounterComponents.cs)
@@ -191,6 +194,8 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Content.Server/_WG/Psionics/Hush/WGPsionicSeveranceSystem.cs`](Hush/WGPsionicSeveranceSystem.cs)
 - [`Content.Server/_WG/Psionics/Hush/WGPsionicSeveredComponent.cs`](Hush/WGPsionicSeveredComponent.cs)
 - [`Content.Server/_WG/Psionics/Hush/WGPsionicSilenceSystem.cs`](Hush/WGPsionicSilenceSystem.cs)
+- [`Content.Server/_WG/Psionics/Keystones/WGPsionicCelestialEffects.cs`](Keystones/WGPsionicCelestialEffects.cs)
+- [`Content.Server/_WG/Psionics/Keystones/WGPsionicCelestialSystem.cs`](Keystones/WGPsionicCelestialSystem.cs)
 - [`Content.Server/_WG/Psionics/Keystones/WGPsionicKeystoneEffects.cs`](Keystones/WGPsionicKeystoneEffects.cs)
 - [`Content.Server/_WG/Psionics/Keystones/WGPsionicLanceSystem.cs`](Keystones/WGPsionicLanceSystem.cs)
 - [`Content.Server/_WG/Psionics/Kinesis/WGPsionicGripController.cs`](Kinesis/WGPsionicGripController.cs)
@@ -198,7 +203,13 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Content.Server/_WG/Psionics/Kinesis/WGPsionicKinesisSystem.cs`](Kinesis/WGPsionicKinesisSystem.cs)
 - [`Content.Server/_WG/Psionics/Kinesis/WGPsionicKinesisSystem.Grip.cs`](Kinesis/WGPsionicKinesisSystem.Grip.cs)
 - [`Content.Server/_WG/Psionics/Kinesis/WGPsionicYankedComponent.cs`](Kinesis/WGPsionicYankedComponent.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGEsperInterferenceSystem.cs`](Lab/WGEsperInterferenceSystem.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGEsperLabCatSystem.cs`](Lab/WGEsperLabCatSystem.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGEsperLabComponents.cs`](Lab/WGEsperLabComponents.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGEsperLabControlComponents.cs`](Lab/WGEsperLabControlComponents.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGEsperLabControlSystem.cs`](Lab/WGEsperLabControlSystem.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGEsperLabControlSystem.Trials.cs`](Lab/WGEsperLabControlSystem.Trials.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGEsperLabRoomKit.cs`](Lab/WGEsperLabRoomKit.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGEsperLabSystem.cs`](Lab/WGEsperLabSystem.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGMindScannerSystem.cs`](Lab/WGMindScannerSystem.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGSuperpositionCradleSystem.cs`](Lab/WGSuperpositionCradleSystem.cs)
@@ -258,9 +269,13 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Content.Shared/_WG/Psionics/Hush/WGPsionicSilenceComponent.cs`](../../../Content.Shared/_WG/Psionics/Hush/WGPsionicSilenceComponent.cs)
 - [`Content.Shared/_WG/Psionics/Hush/WGPsionicSilencedComponent.cs`](../../../Content.Shared/_WG/Psionics/Hush/WGPsionicSilencedComponent.cs)
 - [`Content.Shared/_WG/Psionics/Hush/WGPsionicSilencedSystem.cs`](../../../Content.Shared/_WG/Psionics/Hush/WGPsionicSilencedSystem.cs)
+- [`Content.Shared/_WG/Psionics/Keystones/WGPsionicCelestialComponent.cs`](../../../Content.Shared/_WG/Psionics/Keystones/WGPsionicCelestialComponent.cs)
 - [`Content.Shared/_WG/Psionics/Keystones/WGPsionicLanceBeamComponent.cs`](../../../Content.Shared/_WG/Psionics/Keystones/WGPsionicLanceBeamComponent.cs)
 - [`Content.Shared/_WG/Psionics/Kinesis/WGPsionicKinesisComponents.cs`](../../../Content.Shared/_WG/Psionics/Kinesis/WGPsionicKinesisComponents.cs)
 - [`Content.Shared/_WG/Psionics/Kinesis/WGPsionicLiftedSystem.cs`](../../../Content.Shared/_WG/Psionics/Kinesis/WGPsionicLiftedSystem.cs)
+- [`Content.Shared/_WG/Psionics/Lab/WGEsperLabCatComponent.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabCatComponent.cs)
+- [`Content.Shared/_WG/Psionics/Lab/WGEsperLabControlUi.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabControlUi.cs)
+- [`Content.Shared/_WG/Psionics/Lab/WGEsperLabControlVisualsComponents.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabControlVisualsComponents.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGEsperLabVisuals.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabVisuals.cs)
 - [`Content.Shared/_WG/Psionics/Lantern/WGLanternVisuals.cs`](../../../Content.Shared/_WG/Psionics/Lantern/WGLanternVisuals.cs)
 - [`Content.Shared/_WG/Psionics/Machines/WGPsionicJammedComponent.cs`](../../../Content.Shared/_WG/Psionics/Machines/WGPsionicJammedComponent.cs)
@@ -292,6 +307,9 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 
 ### Client
 
+- [`Content.Client/_WG/Psionics/Breach/WGPsionicBreachCommand.cs`](../../../Content.Client/_WG/Psionics/Breach/WGPsionicBreachCommand.cs)
+- [`Content.Client/_WG/Psionics/Breach/WGPsionicBreachOverlay.cs`](../../../Content.Client/_WG/Psionics/Breach/WGPsionicBreachOverlay.cs)
+- [`Content.Client/_WG/Psionics/Breach/WGPsionicBreachSystem.cs`](../../../Content.Client/_WG/Psionics/Breach/WGPsionicBreachSystem.cs)
 - [`Content.Client/_WG/Psionics/Clothing/WGEsperWetsuitVisualsSystem.cs`](../../../Content.Client/_WG/Psionics/Clothing/WGEsperWetsuitVisualsSystem.cs)
 - [`Content.Client/_WG/Psionics/Echo/WGPsionicDreadOverlay.cs`](../../../Content.Client/_WG/Psionics/Echo/WGPsionicDreadOverlay.cs)
 - [`Content.Client/_WG/Psionics/Echo/WGPsionicEchoSystem.cs`](../../../Content.Client/_WG/Psionics/Echo/WGPsionicEchoSystem.cs)
@@ -299,11 +317,18 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Content.Client/_WG/Psionics/Fold/WGPsionicFoldVisualsSystem.cs`](../../../Content.Client/_WG/Psionics/Fold/WGPsionicFoldVisualsSystem.cs)
 - [`Content.Client/_WG/Psionics/Hush/WGPsionicSilenceHearingSystem.cs`](../../../Content.Client/_WG/Psionics/Hush/WGPsionicSilenceHearingSystem.cs)
 - [`Content.Client/_WG/Psionics/Hush/WGPsionicSilenceOverlay.cs`](../../../Content.Client/_WG/Psionics/Hush/WGPsionicSilenceOverlay.cs)
+- [`Content.Client/_WG/Psionics/Keystones/WGPsionicCelestialVisualsSystem.cs`](../../../Content.Client/_WG/Psionics/Keystones/WGPsionicCelestialVisualsSystem.cs)
 - [`Content.Client/_WG/Psionics/Keystones/WGPsionicLanceOverlay.cs`](../../../Content.Client/_WG/Psionics/Keystones/WGPsionicLanceOverlay.cs)
 - [`Content.Client/_WG/Psionics/Keystones/WGPsionicLanceVisualsSystem.cs`](../../../Content.Client/_WG/Psionics/Keystones/WGPsionicLanceVisualsSystem.cs)
 - [`Content.Client/_WG/Psionics/Kinesis/WGPsionicCrushOverlay.cs`](../../../Content.Client/_WG/Psionics/Kinesis/WGPsionicCrushOverlay.cs)
 - [`Content.Client/_WG/Psionics/Kinesis/WGPsionicGripInputSystem.cs`](../../../Content.Client/_WG/Psionics/Kinesis/WGPsionicGripInputSystem.cs)
 - [`Content.Client/_WG/Psionics/Kinesis/WGPsionicKinesisVisualsSystem.cs`](../../../Content.Client/_WG/Psionics/Kinesis/WGPsionicKinesisVisualsSystem.cs)
+- [`Content.Client/_WG/Psionics/Lab/WGEsperInterferenceVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lab/WGEsperInterferenceVisualizerSystem.cs)
+- [`Content.Client/_WG/Psionics/Lab/WGEsperLabCatVisualsSystem.cs`](../../../Content.Client/_WG/Psionics/Lab/WGEsperLabCatVisualsSystem.cs)
+- [`Content.Client/_WG/Psionics/Lab/WGEsperLabControlBoundUserInterface.cs`](../../../Content.Client/_WG/Psionics/Lab/WGEsperLabControlBoundUserInterface.cs)
+- [`Content.Client/_WG/Psionics/Lab/WGEsperLabControlVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lab/WGEsperLabControlVisualizerSystem.cs)
+- [`Content.Client/_WG/Psionics/Lab/WGEsperLabControlWindow.cs`](../../../Content.Client/_WG/Psionics/Lab/WGEsperLabControlWindow.cs)
+- [`Content.Client/_WG/Psionics/Lab/WGEsperLabPlan.cs`](../../../Content.Client/_WG/Psionics/Lab/WGEsperLabPlan.cs)
 - [`Content.Client/_WG/Psionics/Lab/WGKineticBalanceVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lab/WGKineticBalanceVisualizerSystem.cs)
 - [`Content.Client/_WG/Psionics/Lantern/WGLanternAnchorVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lantern/WGLanternAnchorVisualizerSystem.cs)
 - [`Content.Client/_WG/Psionics/Lantern/WGLanternSealVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lantern/WGLanternSealVisualizerSystem.cs)
@@ -350,10 +375,12 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabControlTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabControlTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperWetsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperWetsuitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGLanternAnchorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGLanternAnchorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGManifestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGManifestTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCelestialTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCelestialTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicFoldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicFoldTest.cs)
@@ -395,10 +422,12 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Resources/Prototypes/_WG/Psionics/guidebook.yml`](../../../Resources/Prototypes/_WG/Psionics/guidebook.yml)
 - [`Resources/Prototypes/_WG/Psionics/Hush/fields.yml`](../../../Resources/Prototypes/_WG/Psionics/Hush/fields.yml)
 - [`Resources/Prototypes/_WG/Psionics/Lab/architecture.yml`](../../../Resources/Prototypes/_WG/Psionics/Lab/architecture.yml)
+- [`Resources/Prototypes/_WG/Psionics/Lab/control.yml`](../../../Resources/Prototypes/_WG/Psionics/Lab/control.yml)
 - [`Resources/Prototypes/_WG/Psionics/Lab/equipment.yml`](../../../Resources/Prototypes/_WG/Psionics/Lab/equipment.yml)
 - [`Resources/Prototypes/_WG/Psionics/Lab/instruments.yml`](../../../Resources/Prototypes/_WG/Psionics/Lab/instruments.yml)
 - [`Resources/Prototypes/_WG/Psionics/Lantern/anchor.yml`](../../../Resources/Prototypes/_WG/Psionics/Lantern/anchor.yml)
 - [`Resources/Prototypes/_WG/Psionics/Manifest/forms.yml`](../../../Resources/Prototypes/_WG/Psionics/Manifest/forms.yml)
+- [`Resources/Prototypes/_WG/Psionics/Powers/celestial.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/celestial.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/core.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/core.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/echo.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/echo.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/fold.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/fold.yml)
@@ -420,6 +449,7 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Psionics/celestial.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/celestial.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/commands.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/commands.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/consent.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/consent.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/counters.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/counters.ftl)
@@ -431,6 +461,7 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Resources/Locale/en-US/_WG/Psionics/hush.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/hush.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/keystones.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/keystones.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/kinesis.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/kinesis.ftl)
+- [`Resources/Locale/en-US/_WG/Psionics/lab-control.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/lab-control.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/Lantern/lantern.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/Lantern/lantern.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/machines.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/machines.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/Manifest/forms.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/Manifest/forms.ftl)
@@ -449,6 +480,16 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 
 ### Textures
 
+- [`Resources/Textures/_WG/Psionics/Breach/attributions.yml`](../../../Resources/Textures/_WG/Psionics/Breach/attributions.yml)
+- [`Resources/Textures/_WG/Psionics/Breach/cells.png`](../../../Resources/Textures/_WG/Psionics/Breach/cells.png)
+- [`Resources/Textures/_WG/Psionics/Breach/cells.png.yml`](../../../Resources/Textures/_WG/Psionics/Breach/cells.png.yml)
+- [`Resources/Textures/_WG/Psionics/Breach/glass-0.png`](../../../Resources/Textures/_WG/Psionics/Breach/glass-0.png)
+- [`Resources/Textures/_WG/Psionics/Breach/glass-1.png`](../../../Resources/Textures/_WG/Psionics/Breach/glass-1.png)
+- [`Resources/Textures/_WG/Psionics/Breach/glass-2.png`](../../../Resources/Textures/_WG/Psionics/Breach/glass-2.png)
+- [`Resources/Textures/_WG/Psionics/Breach/glass-3.png`](../../../Resources/Textures/_WG/Psionics/Breach/glass-3.png)
+- [`Resources/Textures/_WG/Psionics/Breach/glass-4.png`](../../../Resources/Textures/_WG/Psionics/Breach/glass-4.png)
+- [`Resources/Textures/_WG/Psionics/Breach/glass-5.png`](../../../Resources/Textures/_WG/Psionics/Breach/glass-5.png)
+- [`Resources/Textures/_WG/Psionics/Breach/glass-6.png`](../../../Resources/Textures/_WG/Psionics/Breach/glass-6.png)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_current.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_current.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_mantle.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_mantle.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_nacre.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_nacre.rsi/)
@@ -466,13 +507,21 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Resources/Textures/_WG/Psionics/Interface/holds.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/holds.rsi/)
 - [`Resources/Textures/_WG/Psionics/Interface/powers.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/powers.rsi/)
 - [`Resources/Textures/_WG/Psionics/Interface/undercurrent.rsi/`](../../../Resources/Textures/_WG/Psionics/Interface/undercurrent.rsi/)
+- [`Resources/Textures/_WG/Psionics/Keystones/icons.rsi/`](../../../Resources/Textures/_WG/Psionics/Keystones/icons.rsi/)
+- [`Resources/Textures/_WG/Psionics/Keystones/king_tide.rsi/`](../../../Resources/Textures/_WG/Psionics/Keystones/king_tide.rsi/)
+- [`Resources/Textures/_WG/Psionics/Keystones/tempest.rsi/`](../../../Resources/Textures/_WG/Psionics/Keystones/tempest.rsi/)
 - [`Resources/Textures/_WG/Psionics/Lab/calibration_coil.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/calibration_coil.rsi/)
 - [`Resources/Textures/_WG/Psionics/Lab/cradle.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/cradle.rsi/)
 - [`Resources/Textures/_WG/Psionics/Lab/heat_cell.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/heat_cell.rsi/)
 - [`Resources/Textures/_WG/Psionics/Lab/instruments.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/instruments.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/interference.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/interference.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/interference_aura.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/interference_aura.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/lab_console.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/lab_console.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/perhaps.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/perhaps.rsi/)
 - [`Resources/Textures/_WG/Psionics/Lab/relay_pad.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/relay_pad.rsi/)
 - [`Resources/Textures/_WG/Psionics/Lab/reservoir.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/reservoir.rsi/)
 - [`Resources/Textures/_WG/Psionics/Lab/scan_record.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/scan_record.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/test_plate.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/test_plate.rsi/)
 - [`Resources/Textures/_WG/Psionics/Lab/Tiles/attributions.yml`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/attributions.yml)
 - [`Resources/Textures/_WG/Psionics/Lab/Tiles/ceramic.png`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/ceramic.png)
 - [`Resources/Textures/_WG/Psionics/Lab/Tiles/sensitive.png`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/sensitive.png)
@@ -494,6 +543,7 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Resources/Textures/_WG/Psionics/Manifest/ward.rsi/`](../../../Resources/Textures/_WG/Psionics/Manifest/ward.rsi/)
 - [`Resources/Textures/_WG/Psionics/Manifest/wheel.rsi/`](../../../Resources/Textures/_WG/Psionics/Manifest/wheel.rsi/)
 - [`Resources/Textures/_WG/Psionics/Scout/scout.rsi/`](../../../Resources/Textures/_WG/Psionics/Scout/scout.rsi/)
+- [`Resources/Textures/_WG/Psionics/Shaders/breach.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/breach.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/null_eyes.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/null_eyes.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/tell.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/tell.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/undercurrent.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/undercurrent.swsl)
@@ -518,6 +568,8 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 
 ### Tools
 
+- [`Tools/_WG/Psionics/Breach/breach_glass.py`](../../../Tools/_WG/Psionics/Breach/breach_glass.py)
+- [`Tools/_WG/Psionics/Celestial/draw_celestial.py`](../../../Tools/_WG/Psionics/Celestial/draw_celestial.py)
 - [`Tools/_WG/Psionics/gen_angler.py`](../../../Tools/_WG/Psionics/gen_angler.py)
 - [`Tools/_WG/Psionics/gen_deep.py`](../../../Tools/_WG/Psionics/gen_deep.py)
 - [`Tools/_WG/Psionics/gen_icons.py`](../../../Tools/_WG/Psionics/gen_icons.py)
@@ -525,13 +577,23 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Tools/_WG/Psionics/gen_shrine.py`](../../../Tools/_WG/Psionics/gen_shrine.py)
 - [`Tools/_WG/Psionics/gen_silence_code.py`](../../../Tools/_WG/Psionics/gen_silence_code.py)
 - [`Tools/_WG/Psionics/gen_ways.py`](../../../Tools/_WG/Psionics/gen_ways.py)
+- [`Tools/_WG/Psionics/Lab/console/console.py`](../../../Tools/_WG/Psionics/Lab/console/console.py)
+- [`Tools/_WG/Psionics/Lab/console/export.py`](../../../Tools/_WG/Psionics/Lab/console/export.py)
+- [`Tools/_WG/Psionics/Lab/console/quantum.py`](../../../Tools/_WG/Psionics/Lab/console/quantum.py)
+- [`Tools/_WG/Psionics/Lab/control_sprites.py`](../../../Tools/_WG/Psionics/Lab/control_sprites.py)
 - [`Tools/_WG/Psionics/Lab/lab_sprites.py`](../../../Tools/_WG/Psionics/Lab/lab_sprites.py)
 - [`Tools/_WG/Psionics/Lab/qpix.py`](../../../Tools/_WG/Psionics/Lab/qpix.py)
 - [`Tools/_WG/Psionics/Lab/refine.py`](../../../Tools/_WG/Psionics/Lab/refine.py)
+- [`Tools/_WG/Psionics/Manifest/export.py`](../../../Tools/_WG/Psionics/Manifest/export.py)
+- [`Tools/_WG/Psionics/Manifest/look.py`](../../../Tools/_WG/Psionics/Manifest/look.py)
+- [`Tools/_WG/Psionics/Manifest/man0.py`](../../../Tools/_WG/Psionics/Manifest/man0.py)
+- [`Tools/_WG/Psionics/Manifest/manifest.py`](../../../Tools/_WG/Psionics/Manifest/manifest.py)
+- [`Tools/_WG/Psionics/Manifest/preview.py`](../../../Tools/_WG/Psionics/Manifest/preview.py)
 - [`Tools/_WG/Psionics/Playtest/console/bench.cfg`](../../../Tools/_WG/Psionics/Playtest/console/bench.cfg)
 - [`Tools/_WG/Psionics/Playtest/console/coil.cfg`](../../../Tools/_WG/Psionics/Playtest/console/coil.cfg)
 - [`Tools/_WG/Psionics/Playtest/console/esper.cfg`](../../../Tools/_WG/Psionics/Playtest/console/esper.cfg)
 - [`Tools/_WG/Psionics/Playtest/console/lab.cfg`](../../../Tools/_WG/Psionics/Playtest/console/lab.cfg)
+- [`Tools/_WG/Psionics/Playtest/console/labroom.cfg`](../../../Tools/_WG/Psionics/Playtest/console/labroom.cfg)
 - [`Tools/_WG/Psionics/Playtest/console/pads.cfg`](../../../Tools/_WG/Psionics/Playtest/console/pads.cfg)
 - [`Tools/_WG/Psionics/Playtest/console/quiet.cfg`](../../../Tools/_WG/Psionics/Playtest/console/quiet.cfg)
 - [`Tools/_WG/Psionics/Playtest/console/refill.cfg`](../../../Tools/_WG/Psionics/Playtest/console/refill.cfg)

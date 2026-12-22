@@ -1,0 +1,429 @@
+using System.Numerics;
+using Content.Client.UserInterface.Controls;
+using Content.Shared._WG.Psionics.Lab;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Timing;
+
+namespace Content.Client._WG.Psionics.Lab;
+
+/// <summary>
+/// The lab control console: the room's plan and machines, the trials, the subject's report and the log. Everything shown
+/// comes from the console's state; the window only keeps which tab is open and a containment press waiting to be sure.
+/// </summary>
+public sealed class WGEsperLabControlWindow : FancyWindow
+{
+    private static readonly Color Dim = Color.FromHex("#9AA4B1");
+    private static readonly Color Good = Color.FromHex("#35B8B0");
+    private static readonly Color Warn = Color.FromHex("#E0A33A");
+    private static readonly Color Bad = Color.FromHex("#E0607A");
+    private const float SureSeconds = 3f;
+
+    /// <summary>Raised with a message for the console.</summary>
+    public event Action<BoundUserInterfaceMessage>? OnSend;
+
+    private readonly WGEsperLabPlan _plan = new();
+    private readonly Label _noise = new();
+    private readonly Dictionary<WGEsperInterferenceLevel, Button> _interference = new();
+    private readonly Label _generators = new() { FontColorOverride = Dim };
+    private readonly Dictionary<WGEsperLabLights, Button> _lights = new();
+    private readonly Label _doors = new() { FontColorOverride = Dim };
+    private readonly Button _doorsOpen;
+    private readonly Button _doorsShut;
+    private readonly Label _coil = new() { FontColorOverride = Dim };
+    private readonly Button _coilOn;
+    private readonly Button _coilOff;
+    private readonly Button _contain;
+
+    private readonly OptionButton _subject = new() { HorizontalExpand = true };
+    private readonly List<NetEntity> _people = new();
+    private readonly Dictionary<int, Button> _levels = new();
+    private readonly Label _plates = new() { FontColorOverride = Dim };
+    private readonly List<Button> _starts = new();
+    private readonly Label _running = new();
+    private readonly Label _step = new() { FontColorOverride = Dim };
+    private readonly Label _round = new();
+    private readonly ProgressBar _clock = new() { MinValue = 0f, MaxValue = 1f, MinHeight = 14, Margin = new Thickness(0, 4) };
+    private readonly Button _stop;
+
+    private readonly BoxContainer _report = Column();
+    private readonly Button _print;
+    private readonly BoxContainer _log = Column();
+
+    private bool _contained;
+    private float _sure;
+    private int _difficulty = 1;
+    private string _logged = string.Empty;
+    private string _reported = string.Empty;
+
+    public WGEsperLabControlWindow()
+    {
+        Title = Loc.GetString("wg-esper-control-title");
+        SetSize = new Vector2(720, 520);
+        MinSize = new Vector2(620, 440);
+
+        var tabs = new TabContainer { VerticalExpand = true, Margin = new Thickness(8) };
+        ContentsContainer.AddChild(tabs);
+
+        // Room
+        var room = Row();
+        _plan.HorizontalExpand = true;
+        _plan.VerticalExpand = true;
+        var left = Column();
+        left.HorizontalExpand = true;
+        left.AddChild(_plan);
+        var legend = new RichTextLabel { Margin = new Thickness(0, 4, 0, 0) };
+        legend.SetMessage(Loc.GetString("wg-esper-control-legend"), Dim);
+        left.AddChild(legend);
+        room.AddChild(left);
+
+        var right = Column();
+        right.MinWidth = 290;
+        right.Margin = new Thickness(10, 0, 0, 0);
+        room.AddChild(right);
+
+        var noise = Row();
+        noise.AddChild(new Label { Text = Loc.GetString("wg-esper-control-noise"), HorizontalExpand = true });
+        noise.AddChild(_noise);
+        right.AddChild(noise);
+
+        Head(right, "wg-esper-control-interference", _generators);
+        var interference = Row();
+        var group = new ButtonGroup();
+        foreach (var level in Enum.GetValues<WGEsperInterferenceLevel>())
+        {
+            var key = level.ToString().ToLowerInvariant();
+            _interference[level] = Choice(interference, group, $"wg-esper-interference-name-{key}", $"wg-esper-interference-{key}-tip",
+                () => OnSend?.Invoke(new WGEsperLabInterferenceMessage(level)));
+        }
+
+        right.AddChild(interference);
+
+        Head(right, "wg-esper-control-lights", null);
+        var lights = Row();
+        group = new ButtonGroup();
+        foreach (var light in Enum.GetValues<WGEsperLabLights>())
+        {
+            _lights[light] = Choice(lights, group, $"wg-esper-control-lights-{light.ToString().ToLowerInvariant()}", null,
+                () => OnSend?.Invoke(new WGEsperLabLightsMessage(light)));
+        }
+
+        right.AddChild(lights);
+
+        Head(right, "wg-esper-control-doors", _doors);
+        var doors = Row();
+        _doorsOpen = Press(doors, "wg-esper-control-doors-open", () => OnSend?.Invoke(new WGEsperLabDoorsMessage(false)));
+        _doorsShut = Press(doors, "wg-esper-control-doors-shut", () => OnSend?.Invoke(new WGEsperLabDoorsMessage(true)));
+        right.AddChild(doors);
+
+        Head(right, "wg-esper-control-coil", _coil);
+        var coil = Row();
+        group = new ButtonGroup();
+        _coilOn = Choice(coil, group, "wg-esper-control-on", null, () => OnSend?.Invoke(new WGEsperLabCoilMessage(true)));
+        _coilOff = Choice(coil, group, "wg-esper-control-off", null, () => OnSend?.Invoke(new WGEsperLabCoilMessage(false)));
+        right.AddChild(coil);
+
+        right.AddChild(new Control { VerticalExpand = true });
+        _contain = new Button { Text = Loc.GetString("wg-esper-control-contain"), ToolTip = Loc.GetString("wg-esper-control-contain-tip"), MinHeight = 34 };
+        _contain.StyleClasses.Add("Caution");
+        _contain.OnPressed += _ => Contain();
+        right.AddChild(_contain);
+        Tab(tabs, room, "wg-esper-control-tab-room");
+
+        // Trials
+        var trials = Column();
+        var who = Row();
+        who.AddChild(new Label { Text = Loc.GetString("wg-esper-control-subject"), MinWidth = 80 });
+        who.AddChild(_subject);
+        _subject.OnItemSelected += args =>
+        {
+            _subject.SelectId(args.Id);
+            OnSend?.Invoke(new WGEsperLabSubjectMessage(args.Id <= 0 || args.Id > _people.Count ? null : _people[args.Id - 1]));
+        };
+        trials.AddChild(who);
+
+        var hard = Row();
+        hard.Margin = new Thickness(0, 6);
+        hard.AddChild(new Label { Text = Loc.GetString("wg-esper-control-difficulty"), MinWidth = 80 });
+        group = new ButtonGroup();
+        for (var i = 1; i <= 3; i++)
+        {
+            var level = i;
+            var button = new Button { Text = i.ToString(), ToggleMode = true, Group = group, MinWidth = 40, Pressed = i == 1 };
+            button.OnPressed += _ => _difficulty = level;
+            _levels[i] = button;
+            hard.AddChild(button);
+        }
+
+        hard.AddChild(new Control { HorizontalExpand = true });
+        hard.AddChild(_plates);
+        trials.AddChild(hard);
+
+        foreach (var (kind, key) in new[]
+                 {
+                     (WGEsperTrialKind.Stillness, "wg-esper-trial-stillness"),
+                     (WGEsperTrialKind.BlindPlate, "wg-esper-trial-blind"),
+                     (WGEsperTrialKind.ControlledCast, "wg-esper-trial-cast"),
+                 })
+        {
+            var row = Row();
+            row.Margin = new Thickness(0, 6, 0, 0);
+            row.AddChild(new Label { Text = Loc.GetString(key), StyleClasses = { "LabelHeading" }, HorizontalExpand = true });
+            var start = new Button { Text = Loc.GetString("wg-esper-control-start"), MinWidth = 90 };
+            start.OnPressed += _ => OnSend?.Invoke(new WGEsperLabTrialMessage(kind, _difficulty));
+            _starts.Add(start);
+            row.AddChild(start);
+            trials.AddChild(row);
+            var desc = new RichTextLabel();
+            desc.SetMessage(Loc.GetString($"{key}-desc"), Dim);
+            trials.AddChild(desc);
+        }
+
+        trials.AddChild(new Control { VerticalExpand = true });
+        trials.AddChild(_running);
+        trials.AddChild(_step);
+        trials.AddChild(_clock);
+        var foot = Row();
+        _round.HorizontalExpand = true;
+        foot.AddChild(_round);
+        _stop = Press(foot, "wg-esper-control-stop", () => OnSend?.Invoke(new WGEsperLabTrialMessage(null, _difficulty)));
+        _stop.HorizontalExpand = false;
+        trials.AddChild(foot);
+        Tab(tabs, trials, "wg-esper-control-tab-trials");
+
+        // Subject
+        var subject = Column();
+        var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
+        _report.HorizontalExpand = true;
+        scroll.AddChild(_report);
+        subject.AddChild(scroll);
+        _print = Press(subject, "wg-esper-control-print", () => OnSend?.Invoke(new WGEsperLabPrintMessage()));
+        Tab(tabs, subject, "wg-esper-control-tab-subject");
+
+        // Log
+        var logs = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
+        _log.HorizontalExpand = true;
+        logs.AddChild(_log);
+        Tab(tabs, logs, "wg-esper-control-tab-log");
+    }
+
+    private static BoxContainer Row()
+    {
+        return new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+    }
+
+    private static BoxContainer Column()
+    {
+        return new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+    }
+
+    private static void Tab(TabContainer tabs, Control page, string title)
+    {
+        page.Margin = new Thickness(6);
+        tabs.AddChild(page);
+        TabContainer.SetTabTitle(page, Loc.GetString(title));
+    }
+
+    /// <summary>A section's name, with what the console found for it on the right.</summary>
+    private static void Head(BoxContainer into, string title, Label? found)
+    {
+        var row = Row();
+        row.Margin = new Thickness(0, 10, 0, 2);
+        row.AddChild(new Label { Text = Loc.GetString(title), HorizontalExpand = true });
+        if (found != null)
+            row.AddChild(found);
+        into.AddChild(row);
+    }
+
+    private static Button Choice(BoxContainer into, ButtonGroup group, string text, string? tip, Action act)
+    {
+        var button = new Button { Text = Loc.GetString(text), ToggleMode = true, Group = group, HorizontalExpand = true };
+        if (tip != null)
+            button.ToolTip = Loc.GetString(tip);
+        button.OnPressed += _ => act();
+        into.AddChild(button);
+        return button;
+    }
+
+    private static Button Press(BoxContainer into, string text, Action act)
+    {
+        var button = new Button { Text = Loc.GetString(text), HorizontalExpand = true };
+        button.OnPressed += _ => act();
+        into.AddChild(button);
+        return button;
+    }
+
+    /// <summary>Containment takes two presses; lifting it takes one.</summary>
+    private void Contain()
+    {
+        if (_contained)
+        {
+            OnSend?.Invoke(new WGEsperLabContainMessage(false));
+            return;
+        }
+
+        if (_sure > 0f)
+        {
+            _sure = 0f;
+            OnSend?.Invoke(new WGEsperLabContainMessage(true));
+            return;
+        }
+
+        _sure = SureSeconds;
+        _contain.Text = Loc.GetString("wg-esper-control-contain-sure");
+    }
+
+    protected override void FrameUpdate(FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+        if (_sure <= 0f)
+            return;
+
+        _sure -= args.DeltaSeconds;
+        if (_sure <= 0f)
+            _contain.Text = Loc.GetString(_contained ? "wg-esper-control-contain-lift" : "wg-esper-control-contain");
+    }
+
+    public void UpdateState(WGEsperLabControlState state)
+    {
+        _contained = state.Contained;
+        if (_contained)
+            _sure = 0f;
+        if (_sure <= 0f)
+            _contain.Text = Loc.GetString(_contained ? "wg-esper-control-contain-lift" : "wg-esper-control-contain");
+
+        _plan.Show(state.Plan);
+        _noise.Text = Loc.GetString($"wg-esper-control-band-{state.Band}");
+        _noise.FontColorOverride = state.Band <= 1 ? Good : state.Band == 2 ? Warn : Bad;
+
+        _generators.Text = state.Generators == 0
+            ? Loc.GetString("wg-esper-control-interference-none")
+            : Loc.GetString("wg-esper-control-interference-count", ("live", state.GeneratorsLive), ("all", state.Generators));
+        foreach (var (level, button) in _interference)
+        {
+            button.Pressed = level == state.Interference;
+            button.Disabled = state.Contained || state.Generators == 0;
+        }
+
+        foreach (var (light, button) in _lights)
+        {
+            button.Pressed = light == state.Lights;
+            button.Disabled = state.Lamps == 0;
+        }
+
+        _doors.Text = state.Doors == 0
+            ? Loc.GetString("wg-esper-control-doors-none")
+            : Loc.GetString("wg-esper-control-doors-count", ("shut", state.DoorsShut), ("all", state.Doors));
+        _doorsOpen.Disabled = state.Contained || state.DoorsShut == 0;
+        _doorsShut.Disabled = state.Contained || state.DoorsShut == state.Doors;
+
+        _coil.Text = state.Coils == 0 ? Loc.GetString("wg-esper-control-coil-none") : string.Empty;
+        _coilOn.Pressed = state.CoilOn;
+        _coilOff.Pressed = !state.CoilOn;
+        _coilOn.Disabled = _coilOff.Disabled = state.Coils == 0;
+
+        UpdateTrials(state);
+        UpdateReport(state);
+        UpdateLog(state);
+    }
+
+    private void UpdateTrials(WGEsperLabControlState state)
+    {
+        _people.Clear();
+        _subject.Clear();
+        _subject.AddItem(Loc.GetString("wg-esper-control-subject-none"), 0);
+        var chosen = 0;
+        foreach (var person in state.People)
+        {
+            _people.Add(person.Entity);
+            _subject.AddItem(person.Name, _people.Count);
+            if (person.Entity == state.Subject)
+                chosen = _people.Count;
+        }
+
+        _subject.SelectId(chosen);
+        _plates.Text = Loc.GetString("wg-esper-control-plates", ("count", state.Plates));
+        foreach (var start in _starts)
+        {
+            start.Disabled = state.Trial != null || state.Subject == null || state.Plates == 0 || state.Contained;
+        }
+
+        foreach (var button in _levels.Values)
+        {
+            button.Disabled = state.Trial != null;
+        }
+
+        _stop.Disabled = state.Trial == null;
+        _clock.Visible = state.Trial is { Total: > 0f };
+        if (state.Trial is not { } trial)
+        {
+            _running.Text = Loc.GetString("wg-esper-control-no-trial");
+            _step.Text = string.Empty;
+            _round.Text = string.Empty;
+            return;
+        }
+
+        var name = trial.Kind switch
+        {
+            WGEsperTrialKind.Stillness => "wg-esper-trial-stillness",
+            WGEsperTrialKind.BlindPlate => "wg-esper-trial-blind",
+            _ => "wg-esper-trial-cast",
+        };
+        _running.Text = Loc.GetString("wg-esper-control-running", ("trial", Loc.GetString(name)), ("name", trial.Subject));
+        _step.Text = trial.Step;
+        _round.Text = trial.Rounds > 1
+            ? Loc.GetString("wg-esper-control-round", ("round", trial.Round), ("rounds", trial.Rounds), ("hits", trial.Hits))
+            : string.Empty;
+        if (trial.Total > 0f)
+            _clock.Value = Math.Clamp(trial.Left / trial.Total, 0f, 1f);
+    }
+
+    private void UpdateReport(WGEsperLabControlState state)
+    {
+        _print.Disabled = state.Subject == null;
+        var text = string.Join("\n", state.Report);
+        if (_reported == text && _report.ChildCount > 0)
+            return;
+
+        _reported = text;
+        _report.RemoveAllChildren();
+        if (state.Report.Count == 0)
+        {
+            _report.AddChild(new Label { Text = Loc.GetString("wg-esper-control-pick"), FontColorOverride = Dim });
+            return;
+        }
+
+        for (var i = 0; i < state.Report.Count; i++)
+        {
+            _report.AddChild(Line(state.Report[i], i == 0 ? null : Dim));
+        }
+    }
+
+    private void UpdateLog(WGEsperLabControlState state)
+    {
+        var text = string.Join("\n", state.Log);
+        if (_logged == text && _log.ChildCount > 0)
+            return;
+
+        _logged = text;
+        _log.RemoveAllChildren();
+        if (state.Log.Count == 0)
+        {
+            _log.AddChild(new Label { Text = Loc.GetString("wg-esper-control-log-empty"), FontColorOverride = Dim });
+            return;
+        }
+
+        foreach (var line in state.Log)
+        {
+            _log.AddChild(Line(line, Dim));
+        }
+    }
+
+    /// <summary>A line that wraps. Set as plain text, since it can hold a character's name.</summary>
+    private static Control Line(string text, Color? colour)
+    {
+        var line = new RichTextLabel { Margin = new Thickness(0, 1) };
+        line.SetMessage(text, colour);
+        return line;
+    }
+}

@@ -270,6 +270,7 @@ public sealed partial class WGPsionicResonance : WGPsionicEffect
     {
         if (args.Target is { } target
             && (args.EntMan.System<WGSuperpositionCradleSystem>().Observe(args.User, target)
+                || args.EntMan.System<WGEsperLabCatSystem>().Observe(args.User, target)
                 || args.EntMan.System<WGFieldPerceptionSystem>().Diagnose(args.User, target)))
             return true;
 
