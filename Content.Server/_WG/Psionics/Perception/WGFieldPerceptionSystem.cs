@@ -8,7 +8,6 @@ using Content.Server.Power.Components;
 using Content.Server.Radiation.Components;
 using Content.Server.Radiation.Systems;
 using Content.Server.Shuttles.Components;
-using Content.Server.Storage.Components;
 using Content.Server.Temperature.Components;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Psionics;
@@ -39,18 +38,6 @@ public sealed partial class WGMagneticSignatureComponent : Component
     public bool RequiresPower = true;
 }
 
-/// <summary>Closed, intact transport shell. Its occupant alone gets the shelter.</summary>
-[RegisterComponent]
-public sealed partial class WGMeditationChamberComponent : Component
-{
-    [DataField]
-    public float DriftReduction = 0.5f;
-
-    /// <summary>The shell keeps Drift out on its own; shutting out noise as well takes a powered dock.</summary>
-    [DataField]
-    public bool SilenceNeedsPower = true;
-}
-
 /// <summary>A public transmission, with no speaker, message or frequency.</summary>
 [ByRefEvent]
 public readonly record struct WGPublicRadioPulse(EntityUid Source);
@@ -61,6 +48,7 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
     [Dependency] private AtmosphereSystem _air = default!;
     [Dependency] private DestructibleSystem _destruction = default!;
     [Dependency] private PainSystem _pain = default!;
+    [Dependency] private WGMeditationChamberSystem _chambers = default!;
     [Dependency] private WGNoiseSystem _noise = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
@@ -104,20 +92,15 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
         }
     }
 
-    /// <summary>Only an actual occupant of the closed storage can benefit.</summary>
+    /// <summary>Only somebody strapped in under a closed, intact canopy can benefit.</summary>
     public float Shelter(EntityUid uid)
     {
         if (!_cfg.GetCVar(WGPsionicsCVars.Enabled) || !HasComp<WGPsionComponent>(uid))
             return 0f;
 
-        var parent = Transform(uid).ParentUid;
-        if (!TryComp<WGMeditationChamberComponent>(parent, out var chamber)
-            || !TryComp<EntityStorageComponent>(parent, out var storage)
-            || storage.Open || !storage.Contents.Contains(uid)
-            || Condition(parent) == WGFieldBand.Critical)
-            return 0f;
-
-        return Math.Clamp(chamber.DriftReduction, 0f, 1f);
+        return _chambers.SealedIn(uid) is { } chamber && Whole(chamber)
+            ? Math.Clamp(chamber.Comp.DriftReduction, 0f, 1f)
+            : 0f;
     }
 
     /// <summary>Whether a chamber's shell can shut out noise right now: powered, or built not to need it.</summary>
@@ -130,11 +113,13 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
     /// <summary>A sheltered occupant whose chamber is also silencing: ambient noise doesn't reach them.</summary>
     public bool Isolated(EntityUid uid)
     {
-        if (Shelter(uid) <= 0)
-            return false;
+        return Shelter(uid) > 0 && _chambers.SealedIn(uid) is { } chamber && Silencing(chamber);
+    }
 
-        var parent = Transform(uid).ParentUid;
-        return TryComp<WGMeditationChamberComponent>(parent, out var chamber) && Silencing((parent, chamber));
+    /// <summary>Whether a chamber's shell is sound enough to keep anything out.</summary>
+    public bool Whole(EntityUid chamber)
+    {
+        return Condition(chamber) != WGFieldBand.Critical;
     }
 
     private WGFieldBand Condition(EntityUid uid)

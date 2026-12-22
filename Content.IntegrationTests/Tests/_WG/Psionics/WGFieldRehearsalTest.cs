@@ -67,7 +67,8 @@ public sealed class WGFieldRehearsalTest
                     cards.Add(em.GetComponent<PaperComponent>(uid).Content);
             }
             foreach (var item in new[] { "WGEsperLabTerminal", "WGEsperFieldMeter", "WGEsperTestMat",
-                         "WGEsperThermalBench", "WGEsperMindScanner", "WGMeditationChamber" })
+                         "WGEsperThermalBench", "WGEsperMindScanner", "WGMeditationChamber",
+                         "WGEsperPatientMonitor" })
                 Assert.That(deck, Does.Contain(item), item);
             Assert.That(cards.Count(text => text.Length > 200), Is.EqualTo(2), "Each seat needs a readable briefing.");
             Assert.That(deck.Count(id => id == "WGEsperHuntCoil"), Is.EqualTo(3));

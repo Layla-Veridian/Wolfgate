@@ -9,6 +9,7 @@ using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Content.Shared._WG.Psionics.Lab;
 
 namespace Content.Server._WG.Psionics.Kinesis;
 
@@ -150,7 +151,7 @@ public sealed partial class WGPsionicKinesisSystem
     /// <summary>Whether Grip can keep what it has: a person who gets back on their feet slips out of it.</summary>
     public bool CanKeep(EntityUid held)
     {
-        return !HasComp<MobStateComponent>(held) || _bodies.IsLying(held);
+        return !HasComp<MobStateComponent>(held) || _bodies.IsLying(held) && !HasComp<WGChamberOccupantComponent>(held);
     }
 
     /// <summary>Lets go of whatever the psion grips. An object that was moving is flung; a person is set down.</summary>

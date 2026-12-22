@@ -20,7 +20,8 @@ Null, and nothing here makes an Esper stronger by itself. Built on GPT Astra's R
 
 | Piece | ID | Power | Behaviour |
 |---|---|---|---|
-| Isolation chamber | `WGMeditationChamber` | 400 W | Holds one person. Closed: halves their felt Drift, powered or not, carried or docked. Anchored and powered: also shuts out ambient noise. Nothing can be cast from inside a closed chamber. Neutral blue interference pulse while isolating. |
+| Isolation chamber | `WGMeditationChamber` | 400 W | A bed for one with straps and a separate canopy, which is moved by hand. Canopy down: halves the patient's felt Drift, powered or not, carried or docked. Anchored and powered: also shuts out ambient noise and feeds them air. Nothing is cast into or out of a closed chamber, and nobody outside can touch the patient. Neutral blue interference pulse while isolating. |
+| Patient monitor | `WGEsperPatientMonitor` | 100 W | Watches one chamber within 6 tiles: Wolfmed's vital signs for whoever is strapped in, and a vague reading across the six disciplines once they have lain sealed in a powered bed for 6 s. |
 | Neural scanning chair | `WGEsperMindScanner` | 300 W | An Esper who sits and holds Be Still for 60 s gets a research disk (`WGEsperScanRecord`) worth 1,500 + 250 per Hold of capacity: 1,750 latent to 3,000 at depth 4. 10 min between records per Esper. Breaking Still, standing up or losing power restarts the session. The halo sweeps for anyone seated, so it reveals nothing. |
 | Noise survey fork | `WGEsperSurveyFork` | none | Anyone strikes it in hand: silent, quiet, murmuring or loud. Meter keeps the last reading. Belt slot. |
 | Kinetic balance | `WGEsperKineticBalance` | none | Spins in the gripper's colour while someone holds it with Grip. |
@@ -53,10 +54,14 @@ can sit every one of them except the cast, which makes them the control.
 
 ## Hooks
 
+- `WGMeditationChamberSystem.SealedIn(uid)`: the chamber somebody is sealed in, or null. The strap says who is in the bed
+  and `Closed` says whether the canopy is down; ask this instead of keeping another record. `Occupant(chamber)` is
+  whoever is strapped in, canopy up or down, and `SetCanopy` is the only thing that moves it.
 - `WGFieldPerceptionSystem.Isolated(uid)`: inside a closed chamber that is silencing. `Listen()` uses it for ambient
   noise. `WGMeditationChamberComponent.SilenceNeedsPower` (default true) turns the power rule off for a mapped,
   always-on chamber.
-- `WGEsperLabSystem` cancels `WGPsionicCastAttemptEvent` for anyone inside a closed chamber.
+- `WGMeditationChamberSystem` cancels `WGPsionicCastAttemptEvent` for anyone inside a closed chamber, and for anyone
+  outside aiming at them.
 - Resonance tries `WGSuperpositionCradleSystem.Observe` before `Diagnose`.
 - Scan records are ordinary `ResearchDisk`s, so the existing research console takes them.
 
@@ -66,15 +71,16 @@ Use Astra's playtest kit (`Tools/_WG/Psionics/Playtest`) or any dev server with 
 first, then `exec lab.cfg` (scanner, two cradles, fork, balance, wrench), `exec quiet.cfg`, `exec coil.cfg`,
 `exec bench.cfg` and `exec pads.cfg`. Work in a lit, powered room; check the APC is on.
 
-1. **Look.** Every piece shows its own sprite, not a placeholder. The chamber is two tiles tall and its door opens
-   and closes. Lab floors are in the tile spawner (`WGEsperLab...`).
+1. **Look.** Every piece shows its own sprite, not a placeholder. The chamber is two tiles tall and its canopy
+   slides down and up. Lab floors are in the tile spawner (`WGEsperLab...`).
 2. **Fork.** Strike it in hand in a quiet corridor, then next to a running machine or someone talking. The reading
    changes and the meter on the sprite follows. Another player sees only the sprite, not your popup.
-3. **Chamber, unpowered.** Unanchored, close yourself in. Examine says the dock light is dark. Try any power: it
-   fails with the chamber line. Felt Drift (admin panel) halves; ambient noise does not change.
-4. **Chamber, powered.** Wrench it down, close yourself in. Examine from outside shows the lit dock; the door shows
-   the blue ripple. Your draw now behaves as in silence. Cut the APC: the ripple stops and noise returns.
-   Open the door from inside: you can always get out.
+3. **Chamber, unpowered.** Unanchored, lie down in it (drag yourself on or click it), then press E on it to bring the
+   canopy down. Examine says the dock light is dark. Try any power: it fails with the chamber line. Felt Drift (admin
+   panel) halves; ambient noise does not change.
+4. **Chamber, powered.** Wrench it down, lie down and close the canopy. Examine from outside shows the lit dock; the
+   canopy shows the blue ripple. Your draw now behaves as in silence. Cut the APC: the ripple stops and noise returns.
+   Walk in any direction from inside: the canopy lifts, with or without power.
 5. **Scanner.** As the Esper, buckle in and use Be Still. After about a minute a disk drops. Feed it to a research
    console and check the points (1,750 to 3,000 by Hold capacity). Sit again: the chair says the record is too
    recent. Stand up or break Still mid-session: it starts again. A non-Esper in the chair sees the halo sweep but gets nothing.
@@ -202,6 +208,25 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
     with an empty hex. Look at it with Reduced motion on: nothing travels, and it all still reads.
 50. **A second Esper.** With both windows open, each is a light without a face to the other. Sink one: it goes faint.
 
+### The bed and its monitor
+
+51. **Straps and canopy.** Strap somebody in and close the canopy: you see them through the glass. Try to undo the
+    straps: the canopy lifts first and they stay strapped in; a second click undoes the straps. Start a bandage on
+    them and try to close the canopy: it refuses until you have finished.
+52. **From outside.** With the canopy down, hit the patient, shoot at them, inject them and pull them. None of it gets
+    through. Stand a Tempest over the chamber: the patient is untouched. Break the shell (150 damage): they are let go.
+53. **Bad air.** Close the canopy with the power on and vent the room: the patient breathes. Do it with the power off:
+    they last on what was in there when it closed.
+54. **Monitor.** Click it. It names its bed by distance and direction. Strap in a hurt patient and compare its lines with
+    a health analyzer. A chassis shows machine lines. Nothing it can't read is shown as nought.
+55. **The six corners.** Seal somebody in a powered bed and wait. Rings go out, then a shape grows from the middle. Try
+    an ordinary person, an Esper awake, the same Esper Being Still, and a burnt-out one. Do it twice: the shape is a
+    little different each time. Does it hint without telling? The numbers are in `WGPatientReading`.
+56. **Letting go of it.** Lift the canopy, cut the bed's power, swap patients fast, wheel the bed away. Each clears the
+    shape at once, and a lost bed stays lost until you press Next bed. With two beds, each monitor keeps to its own.
+57. **Tempest on people and chassis.** Stand under it with something in hand. The first strikes burn but nobody drops
+    anything or locks up; the last one knocks down.
+
 ## Later
 
 - **Esper ranks** (Kiki, 2026-12-20): Spark, Luminary, Radiant, Astral. The wetsuits (Sounding, Current, Esper
@@ -219,6 +244,6 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 - Astra (OpenAI Codex) for Kiki, 2026-12-21: Esper wetsuits R2 with their zip code, the ASF cloaks, the Manifest
   forms with their pilot code, and the Lantern Anchor and seal art to Kiki's design. CC-BY-SA-3.0 proposed.
 - Claude (Anthropic) for Kiki, in Astra's palette: reservoir, heat cell, relay pad, calibration coil, cradle, scan
-  record, the chamber's interference pulse and the chair's paired motes, and the resonance, exchange, pair and esper
-  icons. CC-BY-SA-3.0. Generators in `Tools/_WG/Psionics/Lab` (`lab_sprites.py`, `refine.py`) and
+  record, the chamber's interference pulse, straps and canopy, the patient monitor, the chair's paired motes, and the resonance, exchange, pair and esper
+  icons. CC-BY-SA-3.0. Generators in `Tools/_WG/Psionics/Lab` (`lab_sprites.py`, `refine.py`, `chamber_bed.py`, `bedside_sprites.py`) and
   `Tools/_WG/Psionics/gen_icons.py`.

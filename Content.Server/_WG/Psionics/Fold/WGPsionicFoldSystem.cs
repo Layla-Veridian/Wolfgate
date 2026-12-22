@@ -23,6 +23,7 @@ using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using Content.Shared._WG.Psionics.Lab;
 
 namespace Content.Server._WG.Psionics.Fold;
 
@@ -201,7 +202,8 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
         var a = _transform.GetMapCoordinates(user);
         var b = _transform.GetMapCoordinates(marked);
         if (a.MapId != b.MapId || (a.Position - b.Position).Length() > range
-            || _containers.IsEntityInContainer(marked) || _containers.IsEntityInContainer(user) || _deep.IsInDeep(marked))
+            || _containers.IsEntityInContainer(marked) || _containers.IsEntityInContainer(user) || _deep.IsInDeep(marked)
+            || HasComp<WGChamberOccupantComponent>(marked))
         {
             refusal = Loc.GetString("wg-psionics-swap-too-far");
             return false;

@@ -25,7 +25,7 @@ ent-WGEsperLabStrip = strip light
     .desc = A soft strip of light along the foot of the wall.
 
 ent-WGMeditationChamber = isolation chamber
-    .desc = Room for one. Shuts out the pull of the field. Give it power and it'll shut out the noise too.
+    .desc = A bed for one, with straps and a canopy. Shuts out the pull of the field. Give it power and it'll shut out the noise too.
 
 ent-WGEsperMindScanner = neural scanning chair
     .desc = A rather well worn chair. Sit still a minute and let it listen.
@@ -70,8 +70,18 @@ wg-esper-fork-murmur = murmuring
 wg-esper-fork-loud = loud
 
 wg-esper-chamber-refuse = The lining swallows it.
-wg-esper-chamber-powered = Dock light on. Close it to shut out the noise and the pull.
-wg-esper-chamber-unpowered = Dock light off. Close it to shut out the pull. You'll still hear the room.
+wg-esper-chamber-powered = Dock light on. The canopy shuts out the noise and the pull.
+wg-esper-chamber-unpowered = Dock light off. The canopy shuts out the pull. You'll still hear the room.
+wg-esper-chamber-open-empty = The canopy's up and the straps are loose.
+wg-esper-chamber-open-held = The canopy's up. { $name } is strapped in.
+wg-esper-chamber-closed-empty = The canopy's down. Nobody's in there.
+wg-esper-chamber-closed-held = The canopy's down over { $name }. It lifts by hand from either side.
+wg-esper-chamber-cracked = The shell's cracked. It isn't keeping anything out.
+wg-esper-chamber-verb-open = Lift the canopy
+wg-esper-chamber-verb-close = Close the canopy
+wg-esper-chamber-shut = The canopy's down. Lift it first.
+wg-esper-chamber-lifts = The canopy lifts. The straps are still done up.
+wg-esper-chamber-hands = Somebody's still working on them.
 
 wg-esper-scanner-ready = The halo's warm. Sit still for about a minute.
 wg-esper-scanner-unpowered = The halo's dark.

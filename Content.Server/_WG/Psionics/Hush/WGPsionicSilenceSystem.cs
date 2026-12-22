@@ -4,6 +4,7 @@ using Content.Server._WG.Noise;
 using Content.Server.Radio;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Hush;
+using Content.Shared._WG.Psionics.Lab;
 using Content.Shared._WG.RMCCore.Deafness;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs.Components;
@@ -212,7 +213,7 @@ public sealed partial class WGPsionicSilenceSystem : EntitySystem
         _lookup.GetEntitiesInRange(at, silence.Radius, _mobs);
         foreach (var mob in _mobs)
         {
-            if (!Within(at, silence.Radius, _transform.GetMapCoordinates(mob)))
+            if (HasComp<WGChamberOccupantComponent>(mob) || !Within(at, silence.Radius, _transform.GetMapCoordinates(mob)))
                 continue;
 
             var fresh = !HasComp<WGPsionicSilencedComponent>(mob);

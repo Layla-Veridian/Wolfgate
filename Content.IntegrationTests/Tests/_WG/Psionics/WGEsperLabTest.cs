@@ -7,6 +7,7 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Research.Disk;
 using Content.Server.Storage.Components;
+using Content.Shared._WG.Psionics.Lab;
 using Content.Shared.Buckle;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.GameObjects;
@@ -35,8 +36,15 @@ public sealed class WGEsperLabTest
             user = entities.SpawnAttachedTo("MobHuman", at);
             chamber = entities.SpawnAttachedTo("WGMeditationChamber", at);
             psionics.MakePsion(user, 1, "WGPsionicKinesis");
-            Assert.That(server.System<SharedEntityStorageSystem>().Insert(user, chamber));
+            Assert.That(server.System<SharedBuckleSystem>().TryBuckle(user, user, chamber));
             server.System<PowerReceiverSystem>().SetNeedsPower(chamber, false);
+        });
+        await pair.RunTicksSync((int) server.Timing.TickRate);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(fields.Shelter(user), Is.Zero, "An open canopy sheltered somebody.");
+            var bed = entities.GetComponent<WGMeditationChamberComponent>(chamber);
+            Assert.That(server.System<WGMeditationChamberSystem>().SetCanopy((chamber, bed), true, user));
         });
         await pair.RunTicksSync((int) server.Timing.TickRate);
         await server.WaitAssertion(() =>

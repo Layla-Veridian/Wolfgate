@@ -3,6 +3,7 @@ using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Psionics.Kinesis;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Lab;
 using Content.Shared._WG.Psionics.Keystones;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Damage;
@@ -163,7 +164,8 @@ public sealed partial class WGPsionicCelestialSystem : EntitySystem
         _lookup.GetEntitiesInRange(centre.MapId, centre.Position, storm.Half * 1.5f, _near, LookupFlags.Dynamic | LookupFlags.Sundries);
         foreach (var near in _near)
         {
-            if (HasComp<GhostComponent>(near) || !HasComp<MobStateComponent>(near) && !HasComp<FlammableComponent>(near))
+            if (HasComp<GhostComponent>(near) || HasComp<WGChamberOccupantComponent>(near)
+                || !HasComp<MobStateComponent>(near) && !HasComp<FlammableComponent>(near))
                 continue;
 
             var at = Vector2.Transform(_transform.GetWorldPosition(near), into);

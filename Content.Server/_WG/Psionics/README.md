@@ -79,9 +79,15 @@ Colour still follows the character. The server grants all actions and validates 
 Furniture, instruments and a room kit for the ASF's Esper lab, in `Lab/` (server, shared and client) and
 `Resources/Prototypes/_WG/Psionics/Lab`. Design, power draw and the in-game test plan: `Docs/_WG/Psionics/LAB.md`.
 
-- **Isolation chamber** (400 W). Closes round one person. Closed, its shell halves the occupant's felt Drift with or
-  without power, so it can carry an Esper anywhere. Wrenched down to a powered cable it also shuts out ambient noise,
-  so they draw as if in silence. Nothing can be cast from inside a closed chamber. The occupant can always climb out.
+- **Isolation chamber** (400 W). A bed with straps and a glass canopy that is moved by hand. Canopy down, its shell
+  halves the patient's felt Drift with or without power, so it can carry an Esper anywhere. Wrenched down to a powered
+  cable it also shuts out ambient noise, so they draw as if in silence, and feeds them air. Nothing is cast into or out
+  of a closed chamber and nobody outside can touch the patient. Walking from inside lifts the canopy, power or not.
+  `WGMeditationChamberSystem.SealedIn(body)` is the one answer to who is inside.
+- **Patient monitor** (100 W). Watches one chamber within six tiles (alternative verb: next bed). It shows Wolfmed's own
+  vital signs, with anything it can't read marked as missing, and a vague six-cornered reading of which disciplines the
+  patient leans to once they have lain sealed in a powered bed. An ordinary person, a chromed one and an Esper it can't
+  make out all read flat. The client is only ever sent the six coarse values (`WGPatientReading`).
 - **Neural scanning chair** (300 W). An Esper who sits and stays Still for a whole session (60 s) gets a
   `WGEsperScanRecord` research disk: 1,500 points plus 250 per Hold they can carry (1,750 to 3,000). Ten minutes
   between records per Esper. The halo sweeps for anyone seated, so watching it reveals nothing.
@@ -253,7 +259,9 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Content.Server/_WG/Psionics/Lab/WGEsperLabRoomKit.cs`](Lab/WGEsperLabRoomKit.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGEsperLabSystem.cs`](Lab/WGEsperLabSystem.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGFieldRehearsal.cs`](Lab/WGFieldRehearsal.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGMeditationChamberSystem.cs`](Lab/WGMeditationChamberSystem.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGMindScannerSystem.cs`](Lab/WGMindScannerSystem.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGPatientMonitorSystem.cs`](Lab/WGPatientMonitorSystem.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGRelayMonitorSystem.cs`](Lab/WGRelayMonitorSystem.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGRelaySystem.cs`](Lab/WGRelaySystem.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGSuperpositionCradleSystem.cs`](Lab/WGSuperpositionCradleSystem.cs)
@@ -317,11 +325,15 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Content.Shared/_WG/Psionics/Keystones/WGPsionicLanceBeamComponent.cs`](../../../Content.Shared/_WG/Psionics/Keystones/WGPsionicLanceBeamComponent.cs)
 - [`Content.Shared/_WG/Psionics/Kinesis/WGPsionicKinesisComponents.cs`](../../../Content.Shared/_WG/Psionics/Kinesis/WGPsionicKinesisComponents.cs)
 - [`Content.Shared/_WG/Psionics/Kinesis/WGPsionicLiftedSystem.cs`](../../../Content.Shared/_WG/Psionics/Kinesis/WGPsionicLiftedSystem.cs)
+- [`Content.Shared/_WG/Psionics/Lab/SharedWGMeditationChamberSystem.cs`](../../../Content.Shared/_WG/Psionics/Lab/SharedWGMeditationChamberSystem.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGEsperInterference.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperInterference.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGEsperLabCatComponent.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabCatComponent.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGEsperLabControlUi.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabControlUi.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGEsperLabControlVisualsComponents.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabControlVisualsComponents.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGEsperLabVisuals.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabVisuals.cs)
+- [`Content.Shared/_WG/Psionics/Lab/WGMeditationChamberComponent.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGMeditationChamberComponent.cs)
+- [`Content.Shared/_WG/Psionics/Lab/WGPatientMonitorUi.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGPatientMonitorUi.cs)
+- [`Content.Shared/_WG/Psionics/Lab/WGPatientReading.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGPatientReading.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGRelayUi.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGRelayUi.cs)
 - [`Content.Shared/_WG/Psionics/Lantern/WGLanternVisuals.cs`](../../../Content.Shared/_WG/Psionics/Lantern/WGLanternVisuals.cs)
 - [`Content.Shared/_WG/Psionics/Machines/WGPsionicJammedComponent.cs`](../../../Content.Shared/_WG/Psionics/Machines/WGPsionicJammedComponent.cs)
@@ -376,6 +388,10 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Content.Client/_WG/Psionics/Lab/WGEsperLabControlWindow.cs`](../../../Content.Client/_WG/Psionics/Lab/WGEsperLabControlWindow.cs)
 - [`Content.Client/_WG/Psionics/Lab/WGEsperLabPlan.cs`](../../../Content.Client/_WG/Psionics/Lab/WGEsperLabPlan.cs)
 - [`Content.Client/_WG/Psionics/Lab/WGKineticBalanceVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lab/WGKineticBalanceVisualizerSystem.cs)
+- [`Content.Client/_WG/Psionics/Lab/WGMeditationChamberSystem.cs`](../../../Content.Client/_WG/Psionics/Lab/WGMeditationChamberSystem.cs)
+- [`Content.Client/_WG/Psionics/Lab/WGPatientMonitorBoundUserInterface.cs`](../../../Content.Client/_WG/Psionics/Lab/WGPatientMonitorBoundUserInterface.cs)
+- [`Content.Client/_WG/Psionics/Lab/WGPatientMonitorWindow.cs`](../../../Content.Client/_WG/Psionics/Lab/WGPatientMonitorWindow.cs)
+- [`Content.Client/_WG/Psionics/Lab/WGPatientPlot.cs`](../../../Content.Client/_WG/Psionics/Lab/WGPatientPlot.cs)
 - [`Content.Client/_WG/Psionics/Lab/WGRelayBoundUserInterface.cs`](../../../Content.Client/_WG/Psionics/Lab/WGRelayBoundUserInterface.cs)
 - [`Content.Client/_WG/Psionics/Lantern/WGLanternAnchorVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lantern/WGLanternAnchorVisualizerSystem.cs)
 - [`Content.Client/_WG/Psionics/Lantern/WGLanternSealVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lantern/WGLanternSealVisualizerSystem.cs)
@@ -442,6 +458,8 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGFieldRehearsalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGFieldRehearsalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGLanternAnchorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGLanternAnchorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGManifestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGManifestTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGMeditationChamberTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGMeditationChamberTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPatientMonitorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPatientMonitorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCelestialTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCelestialTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs)
@@ -464,6 +482,7 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 
 ### Unit tests
 
+- [`Content.Tests/_WG/Psionics/WGPatientReadingTest.cs`](../../../Content.Tests/_WG/Psionics/WGPatientReadingTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPerceptionTest.cs`](../../../Content.Tests/_WG/Psionics/WGPerceptionTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicHoldsTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicHoldsTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicMindTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicMindTest.cs)
@@ -535,6 +554,7 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Resources/Locale/en-US/_WG/Psionics/mind.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/mind.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/null-panel.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/null-panel.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/null.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/null.ftl)
+- [`Resources/Locale/en-US/_WG/Psionics/patient-monitor.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/patient-monitor.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/powers.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/powers.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/progression.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/progression.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/psionics.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/psionics.ftl)
@@ -600,6 +620,7 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Resources/Textures/_WG/Psionics/Keystones/icons.rsi/`](../../../Resources/Textures/_WG/Psionics/Keystones/icons.rsi/)
 - [`Resources/Textures/_WG/Psionics/Keystones/king_tide.rsi/`](../../../Resources/Textures/_WG/Psionics/Keystones/king_tide.rsi/)
 - [`Resources/Textures/_WG/Psionics/Keystones/tempest.rsi/`](../../../Resources/Textures/_WG/Psionics/Keystones/tempest.rsi/)
+- [`Resources/Textures/_WG/Psionics/Lab/bedside.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/bedside.rsi/)
 - [`Resources/Textures/_WG/Psionics/Lab/calibration_coil.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/calibration_coil.rsi/)
 - [`Resources/Textures/_WG/Psionics/Lab/cradle.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/cradle.rsi/)
 - [`Resources/Textures/_WG/Psionics/Lab/heat_cell.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/heat_cell.rsi/)
@@ -677,6 +698,8 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Tools/_WG/Psionics/gen_shrine.py`](../../../Tools/_WG/Psionics/gen_shrine.py)
 - [`Tools/_WG/Psionics/gen_silence_code.py`](../../../Tools/_WG/Psionics/gen_silence_code.py)
 - [`Tools/_WG/Psionics/gen_ways.py`](../../../Tools/_WG/Psionics/gen_ways.py)
+- [`Tools/_WG/Psionics/Lab/bedside_sprites.py`](../../../Tools/_WG/Psionics/Lab/bedside_sprites.py)
+- [`Tools/_WG/Psionics/Lab/chamber_bed.py`](../../../Tools/_WG/Psionics/Lab/chamber_bed.py)
 - [`Tools/_WG/Psionics/Lab/console/console.py`](../../../Tools/_WG/Psionics/Lab/console/console.py)
 - [`Tools/_WG/Psionics/Lab/console/export.py`](../../../Tools/_WG/Psionics/Lab/console/export.py)
 - [`Tools/_WG/Psionics/Lab/console/quantum.py`](../../../Tools/_WG/Psionics/Lab/console/quantum.py)

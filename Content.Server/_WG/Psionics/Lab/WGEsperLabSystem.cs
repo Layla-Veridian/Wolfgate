@@ -1,30 +1,24 @@
 using Content.Server._WG.Noise;
 using Content.Server._WG.Psionics.Perception;
-using Content.Server.Power.EntitySystems;
-using Content.Server.Storage.Components;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Kinesis;
 using Content.Shared._WG.Psionics.Lab;
 using Content.Shared.Examine;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
-using Content.Shared.Power;
-using Content.Shared.Storage.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.Timing;
 
 namespace Content.Server._WG.Psionics.Lab;
 
 /// <summary>
-/// The Esper lab's small machines: the survey fork, the isolation chamber's rules and lights, the reservoir gauges,
-/// the relay pads' spin and the kinetic balance. Everything visual is polled once a second; nothing here makes noise.
+/// The Esper lab's small machines: the survey fork, the reservoir gauges, the relay pads' spin and the kinetic
+/// balance. Everything visual is polled once a second; nothing here makes noise.
 /// </summary>
 public sealed partial class WGEsperLabSystem : EntitySystem
 {
     [Dependency] private WGNoiseSystem _noise = default!;
-    [Dependency] private WGFieldPerceptionSystem _fields = default!;
     [Dependency] private WGEsperInterferenceSystem _interference = default!;
-    [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -41,11 +35,6 @@ public sealed partial class WGEsperLabSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<WGSurveyForkComponent, UseInHandEvent>(OnStrike);
         SubscribeLocalEvent<WGSurveyForkComponent, ExaminedEvent>(OnForkExamined);
-        SubscribeLocalEvent<WGMeditationChamberComponent, StorageAfterOpenEvent>(OnChamberOpened);
-        SubscribeLocalEvent<WGMeditationChamberComponent, StorageAfterCloseEvent>(OnChamberClosed);
-        SubscribeLocalEvent<WGMeditationChamberComponent, PowerChangedEvent>(OnChamberPower);
-        SubscribeLocalEvent<WGMeditationChamberComponent, ExaminedEvent>(OnChamberExamined);
-        SubscribeLocalEvent<WGPsionicCastAttemptEvent>(OnCastAttempt);
     }
 
     private void OnStrike(Entity<WGSurveyForkComponent> ent, ref UseInHandEvent args)
@@ -99,47 +88,6 @@ public sealed partial class WGEsperLabSystem : EntitySystem
             args.PushMarkup(Loc.GetString("wg-esper-fork-unstruck"));
         else
             args.PushMarkup(ForkText(ent.Comp, "wg-esper-fork-last"));
-    }
-
-    private void OnChamberOpened(Entity<WGMeditationChamberComponent> ent, ref StorageAfterOpenEvent args)
-    {
-        UpdateChamber(ent);
-    }
-
-    private void OnChamberClosed(Entity<WGMeditationChamberComponent> ent, ref StorageAfterCloseEvent args)
-    {
-        UpdateChamber(ent);
-    }
-
-    private void OnChamberPower(Entity<WGMeditationChamberComponent> ent, ref PowerChangedEvent args)
-    {
-        UpdateChamber(ent);
-    }
-
-    private void OnChamberExamined(Entity<WGMeditationChamberComponent> ent, ref ExaminedEvent args)
-    {
-        var silent = !ent.Comp.SilenceNeedsPower || _power.IsPowered(ent);
-        args.PushMarkup(Loc.GetString(silent ? "wg-esper-chamber-powered" : "wg-esper-chamber-unpowered"));
-    }
-
-    /// <summary>The canopy light shows the shell isolating: closed and powered. It is the same for anyone inside.</summary>
-    private void UpdateChamber(Entity<WGMeditationChamberComponent> ent)
-    {
-        var closed = TryComp<EntityStorageComponent>(ent, out var storage) && !storage.Open;
-        _appearance.SetData(ent, WGEsperLabVisuals.Active, closed && _fields.Silencing(ent));
-    }
-
-    /// <summary>Kiki's rule: nothing is cast from inside a closed chamber. The lining takes it. Going still is what it is for.</summary>
-    private void OnCastAttempt(ref WGPsionicCastAttemptEvent args)
-    {
-        if (args.Cancelled || args.Power.ID == WGEsperInterferenceSystem.BeStill.Id)
-            return;
-
-        var parent = Transform(args.Psion).ParentUid;
-        if (HasComp<WGMeditationChamberComponent>(parent)
-            && TryComp<EntityStorageComponent>(parent, out var storage)
-            && !storage.Open && storage.Contents.Contains(args.Psion))
-            args.Cancel("wg-esper-chamber-refuse");
     }
 
     public override void Update(float frameTime)

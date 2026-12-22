@@ -33,6 +33,7 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Content.Shared._WG.Psionics.Lab;
 
 namespace Content.Server._WG.Psionics.Kinesis;
 
@@ -212,7 +213,8 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
         var armed = new List<(EntityUid Person, EntityUid Weapon, float Distance)>();
         foreach (var other in _lookup.GetEntitiesInRange<HandsComponent>(spot, radius))
         {
-            if (other.Owner == user || FindWeapon(other, meleeMinimum) is not { } weapon)
+            if (other.Owner == user || HasComp<WGChamberOccupantComponent>(other)
+                || FindWeapon(other, meleeMinimum) is not { } weapon)
                 continue;
 
             var at = _transform.GetMapCoordinates(other);

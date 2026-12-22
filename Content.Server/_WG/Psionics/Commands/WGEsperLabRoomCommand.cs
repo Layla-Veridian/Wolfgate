@@ -45,6 +45,7 @@ public sealed partial class WGEsperLabRoomCommand : LocalizedEntityCommands
         ("WGEsperLabLamp", -8, -6),
         ("WGEsperLabLamp", -3, -6),
         ("WGMeditationChamber", -9, 5),
+        ("WGEsperPatientMonitor", -8, 5),
         ("WGEsperMindScanner", -6, 5),
         ("WGFieldCalibrationCoil", -9, -5),
         ("WGEsperThermalBench", -5, -5),

@@ -6,6 +6,7 @@ using Content.Shared.Popups;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
+using Content.Shared._WG.Psionics.Lab;
 
 namespace Content.Server._WG.Psionics.Hush;
 
@@ -83,7 +84,7 @@ public sealed partial class WGPsionicSeveranceSystem : EntitySystem
         _lookup.GetEntitiesInRange(at, radius, _mobs);
         foreach (var mob in _mobs)
         {
-            if (mob.Owner == except || !_bodies.IsLivingMind(mob))
+            if (mob.Owner == except || HasComp<WGChamberOccupantComponent>(mob) || !_bodies.IsLivingMind(mob))
                 continue;
 
             Sever(mob, TimeSpan.FromSeconds(seconds * (_bodies.HasChrome(mob) ? chrome : 1f)));

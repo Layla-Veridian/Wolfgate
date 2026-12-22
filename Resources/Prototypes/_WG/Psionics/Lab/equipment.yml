@@ -1,59 +1,89 @@
 # The Esper lab's furniture and wearables. Art by OpenAI Codex (Astra) for Kiki; see Docs/_WG/Psionics/LAB.md.
 
-# Isolation chamber. Its shell keeps Drift off the occupant even while it is being hauled around; docked and powered,
-# it shuts out noise too, so an Esper inside draws as if in silence. Nothing can be cast from inside.
+# Isolation chamber: a bed with straps and a separate canopy. Lie down, buckle in, bring the canopy down. The shell keeps
+# Drift off the occupant even while it is being hauled around; docked and powered, it shuts out noise too, so an Esper
+# inside draws as if in silence. Nothing is cast into or out of it. The canopy is moved by hand and never needs power.
 - type: entity
   id: WGMeditationChamber
-  parent: ClosetBase
+  parent: BaseStructureDynamic
   components:
+  - type: Transform
+    noRot: true
   - type: Sprite
     sprite: _WG/Psionics/Equipment/isolation_chamber.rsi
     noRot: true
     offset: 0, 0.25
     layers:
-    - state: closed
-      map: ["enum.StorageVisualLayers.Door"]
+    - state: open
+      map: ["enum.WGChamberLayers.Pod"]
+    - state: strap
+      map: ["enum.WGChamberLayers.Strap"]
+      visible: false
+    - state: canopy
+      map: ["enum.WGChamberLayers.Canopy"]
+      visible: false
     - state: pulse-1-c1
       map: ["enum.WGEsperLabLayers.Channel"]
       shader: unshaded
       color: "#6FB6FF"
       visible: false
-    - state: welded
-      visible: false
-      sprite: _WG/Resprites/Wizden/Storage/Closets/closet-effects.rsi
-      map: ["enum.WeldableLayers.BaseWelded"]
-    - state: paper
-      visible: false
-      sprite: _WG/Resprites/Wizden/Storage/Closets/closet-effects.rsi
-      map: ["enum.PaperLabelVisuals.Layer"]
   - type: Icon
     sprite: _WG/Psionics/Equipment/isolation_chamber.rsi
     state: icon
-  - type: EntityStorageVisuals
-    stateDoorOpen: open
-    stateDoorClosed: closed
-  - type: EntityStorage
-    capacity: 1
+  - type: Appearance
   - type: GenericVisualizer
     visuals:
-      enum.PaperLabelVisuals.HasLabel:
-        enum.PaperLabelVisuals.Layer:
-          True: { visible: true }
-          False: { visible: false }
-      enum.StorageVisuals.Open:
-        enum.PaperLabelVisuals.Layer:
-          True: { visible: false }
-      enum.PaperLabelVisuals.LabelType:
-        enum.PaperLabelVisuals.Layer:
-          Paper: { state: paper }
-          Bounty: { state: bounty }
-          CaptainsPaper: { state: captains_paper }
-          Invoice: { state: invoice }
       enum.WGEsperLabVisuals.Active:
         enum.WGEsperLabLayers.Channel:
           True: { visible: true }
           False: { visible: false }
+  - type: Strap
+    position: Down
+    rotation: 0
+    buckleOffset: 0, 0.40625
+    maintainSpriteLayers: true
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.48,0.25,0.48"
+        density: 75
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: MovedByPressure
+  - type: Pullable
   - type: Anchorable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+          params:
+            volume: -6
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 1
   - type: ApcPowerReceiver
     powerLoad: 400
   - type: ExtensionCableReceiver
@@ -61,6 +91,96 @@
     driftReduction: 0.5
   - type: StaticPrice
     price: 900
+
+# The well behind somebody lying in the chamber. Each client puts its own there while the bed is taken.
+- type: entity
+  id: WGMeditationChamberBack
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    sprite: _WG/Psionics/Equipment/isolation_chamber.rsi
+    noRot: true
+    offset: 0, 0.25
+    drawdepth: HighFloorObjects
+    layers:
+    - state: open
+
+# The patient monitor. Wheeled up beside an isolation chamber, it watches that one bed: vital signs for whoever is strapped
+# in, and a vague reading of their mind once they have lain sealed in for a while.
+- type: entity
+  id: WGEsperPatientMonitor
+  parent: BaseStructureDynamic
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    sprite: _WG/Psionics/Lab/bedside.rsi
+    noRot: true
+    layers:
+    - state: body
+    - state: idle-1-c1
+      map: ["enum.WGEsperLabLayers.Channel"]
+      shader: unshaded
+      visible: false
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.WGPatientMonitorVisuals.Screen:
+        enum.WGEsperLabLayers.Channel:
+          Dark: { visible: false }
+          Idle: { state: idle-1-c1, visible: true }
+          Live: { state: live-1-c1, visible: true }
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.45,0.25,0.25"
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: MovedByPressure
+  - type: Pullable
+  - type: Anchorable
+  - type: ActivatableUI
+    key: enum.WGPatientMonitorUiKey.Key
+  - type: ActivatableUIRequiresPower
+  - type: UserInterface
+    interfaces:
+      enum.WGPatientMonitorUiKey.Key:
+        type: WGPatientMonitorBoundUserInterface
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 80
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+          params:
+            volume: -6
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 1
+  - type: ApcPowerReceiver
+    powerLoad: 100
+  - type: ExtensionCableReceiver
+  - type: WGPatientMonitor
+  - type: StaticPrice
+    price: 300
 
 # The scanning chair. Powered, it sweeps whoever sits in it; an Esper who stays Still for a whole session gets a
 # research record printed beside the chair.

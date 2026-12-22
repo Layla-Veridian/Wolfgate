@@ -260,6 +260,7 @@ public sealed partial class WGFieldRehearsal : EntitySystem
         Put("WGEsperSuperpositionCradle", -5, 4);
         Put("WGEsperCalibrationPuck", -7, 3, false);
         Put("WGMeditationChamber", -9, 1);
+        Put("WGEsperPatientMonitor", -8, 1);
         Put("WGEsperMindScanner", -9, -2);
         Put("WGEsperThermalBench", -7, -3);
         Put("WGEsperHeatSink", -6, -3, false);

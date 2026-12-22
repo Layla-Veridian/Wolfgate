@@ -133,6 +133,7 @@ wg-mind-echo-death-plain = A death, { $tiles ->
 
 # The Esper Lab's own things.
 wg-mind-felt-WGMeditationChamber = A held breath.
+wg-mind-felt-WGEsperPatientMonitor = Somebody else's heartbeat, borrowed.
 wg-mind-felt-WGEsperMindScanner = It is waiting for somebody to lie down.
 wg-mind-felt-WGEsperLabControl = A great deal of power, and every wire of it ends here.
 wg-mind-felt-WGEsperLabService = It would rather be asked nicely.

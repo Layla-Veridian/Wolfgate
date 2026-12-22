@@ -2,13 +2,18 @@ using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Psionics;
+using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Psionics.Keystones;
 using Content.Server._WG.Psionics.Null;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Keystones;
+using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared.Damage;
 using Content.Shared.Gravity;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory;
+using Content.Shared.Standing;
 using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -189,6 +194,81 @@ public sealed class WGPsionicCelestialTest
             Assert.That(entMan.Count<WGPsionicKingTideComponent>(), Is.Zero, "The wave never ended.");
             foreach (var uid in new[] { esper, ahead, behind, item, sheltered })
                 entMan.DeleteEntity(uid);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A strike leaves out only the reflex. The burn, the armour, the hands and any stun already running stay as they were,
+    /// and an ordinary shock in the same moment still locks its own patient up.
+    /// </summary>
+    [Test]
+    public async Task AStrikeLeavesOutOnlyTheReflex()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var bodies = server.System<WGPsionicBodyHooks>();
+        var hands = server.System<SharedHandsSystem>();
+        var standing = server.System<StandingStateSystem>();
+        var shock = new DamageSpecifier { DamageDict = { ["Shock"] = 18 } };
+        EntityUid person = default, chassis = default, suited = default, stunned = default, other = default, tool = default;
+        await server.WaitAssertion(() =>
+        {
+            Floor(server, map);
+            person = entMan.Spawn("MobHuman", At(map, 0f));
+            chassis = entMan.Spawn("MobIPC", At(map, 2f));
+            suited = entMan.Spawn("MobHuman", At(map, 4f));
+            stunned = entMan.Spawn("MobHuman", At(map, 6f));
+            other = entMan.Spawn("MobHuman", At(map, 8f));
+            tool = entMan.Spawn("Crowbar", At(map, 0f));
+            Assert.That(hands.TryPickupAnyHand(person, tool));
+            var suit = entMan.Spawn("ClothingOuterHardsuitEngineering", At(map, 4f));
+            Assert.That(server.System<InventorySystem>().TryEquip(suited, suit, "outerClothing", force: true));
+            Assert.That(server.System<SharedStunSystem>().TryParalyze(stunned, TimeSpan.FromSeconds(4), true));
+        });
+        for (var strike = 1; strike <= 5; strike++)
+        {
+            await server.WaitAssertion(() =>
+            {
+                foreach (var body in new[] { person, chassis, suited, stunned })
+                    bodies.StormHit(body, new DamageSpecifier(shock), null);
+            });
+            await pair.RunTicksSync(server.Timing.TickRate / 2);
+            await server.WaitAssertion(() =>
+            {
+                foreach (var body in new[] { person, chassis, suited })
+                {
+                    // Enough burns put anybody on the floor, a chassis soonest. That is the wound, not the reflex.
+                    var overcome = entMan.GetComponent<WolfmedConsciousnessComponent>(body).Cause != WolfmedCause.None;
+                    var who = $"{entMan.ToPrettyString(body)} on strike {strike}";
+                    Assert.That(overcome, Is.False.Or.EqualTo(strike > 3), who + " was overcome early.");
+                    if (overcome)
+                        continue;
+
+                    Assert.That(entMan.HasComponent<StunnedComponent>(body), Is.False, who + " was stunned.");
+                    Assert.That(entMan.HasComponent<KnockedDownComponent>(body), Is.False, who + " was knocked down.");
+                    Assert.That(standing.IsDown(body), Is.False, who + " fell.");
+                }
+
+                Assert.That(entMan.HasComponent<StunnedComponent>(stunned), "A strike cleared a stun that was already there.");
+                if (strike == 1)
+                    Assert.That(hands.EnumerateHeld(person), Does.Contain(tool), "A strike emptied their hands.");
+            });
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Hurt(entMan, person, "Shock"), Is.GreaterThan(0f));
+            Assert.That(Hurt(entMan, chassis, "Shock"), Is.GreaterThan(0f));
+            Assert.That(Hurt(entMan, suited, "Shock"), Is.LessThan(Hurt(entMan, person, "Shock")), "The suit did nothing.");
+
+            // The exception ends with the strike: the next shock is anybody's.
+            bodies.StormHit(person, new DamageSpecifier(shock), null);
+            var burn = new DamageSpecifier { DamageDict = { ["Shock"] = 40 } };
+            server.System<DamageableSystem>().TryChangeDamage(other, burn);
+            Assert.That(entMan.HasComponent<StunnedComponent>(other), "An ordinary shock lost its reflex.");
         });
         await pair.CleanReturnAsync();
     }
