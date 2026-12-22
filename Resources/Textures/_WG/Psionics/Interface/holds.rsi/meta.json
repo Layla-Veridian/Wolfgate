@@ -1,11 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Made for Wolfgate by Tools/_WG/Psionics/gen_icons.py",
-  "size": {
-    "x": 32,
-    "y": 32
-  },
+  "copyright": "Original pixel art for Wolfgate, directed by Oriana Faeryline and drawn with OpenAI Codex (2026). Source in ASF-Handler-R1/Source.",
   "states": [
     {
       "name": "c1h0"
@@ -115,5 +111,9 @@
     {
       "name": "c6x"
     }
-  ]
+  ],
+  "size": {
+    "x": 32,
+    "y": 32
+  }
 }

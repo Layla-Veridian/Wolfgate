@@ -100,6 +100,10 @@ public sealed partial class WGPsionicPowerPrototype : IPrototype
     [DataField]
     public int Cost;
 
+    /// <summary>Requires the full cost in personal Focus even when Overdraw is armed.</summary>
+    [DataField]
+    public bool NoBorrow;
+
     /// <summary>Spends every Hold the psion carries, and needs at least <see cref="Cost"/>.</summary>
     [DataField]
     public bool SpendsAll;

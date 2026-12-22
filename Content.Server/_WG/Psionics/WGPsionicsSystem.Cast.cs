@@ -106,7 +106,8 @@ public sealed partial class WGPsionicsSystem
         var holds = psion.Holds;
         var debt = psion.Debt;
         var maxDebt = _cfg.GetCVar(WGPsionicsCVars.OverdrawMax);
-        if (!WGPsionicHolds.TrySpend(ref holds, ref debt, cost, psion.OverdrawArmed && !attempt.NoBorrow, maxDebt, out var borrowed))
+        if (!WGPsionicHolds.TrySpend(ref holds, ref debt, cost, psion.OverdrawArmed && !power.NoBorrow && !attempt.NoBorrow,
+                maxDebt, out var borrowed))
             return Refuse(user, "wg-psionics-refuse-holds", ("cost", cost), ("holds", psion.Holds));
 
         var cast = new WGPsionicCastArgs(EntityManager, user, psion, power)

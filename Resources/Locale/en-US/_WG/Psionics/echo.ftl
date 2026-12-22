@@ -1,8 +1,8 @@
 # Echo: the powers
 wg-psionics-power-read = Read
-wg-psionics-power-read-desc = While you Look, every mind within ten tiles shows through the walls: calm, afraid, hurt or dying. Spend one Hold to mark one person and see their light wherever they go for a minute.
+wg-psionics-power-read-desc = With Sense active, every mind within ten tiles shows through the walls: calm, afraid, hurt or dying. Spend one Focus to mark one person and see their light wherever they go for a minute.
 ent-WGActionPsionicRead = Read
-    .desc = While you Look, every mind within ten tiles shows through the walls: calm, afraid, hurt or dying. Spend one Hold to mark one person and see their light wherever they go for a minute.
+    .desc = With Sense active, every mind within ten tiles shows through the walls: calm, afraid, hurt or dying. Spend one Focus to mark one person and see their light wherever they go for a minute.
 
 wg-psionics-power-unobserved = Unobserved
 wg-psionics-power-unobserved-desc = While nobody has you in sight, step to a place within eight tiles that nobody has in sight either, and that you could walk to without passing a door. No shimmer, no sound.

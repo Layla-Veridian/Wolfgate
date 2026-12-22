@@ -1,12 +1,12 @@
 # The Undertow: Look, Sink and the Deep.
 
-wg-psionics-power-look = Look
-wg-psionics-power-look-desc = Turn your eyes to the Undertow. The world goes dark and blue and the sound falls away. You see other psions in their colours, the sunk among them, and where the noise has been. Free. Being stunned or stilled ends it.
-ent-WGActionPsionicLook = Look
-    .desc = Turn your eyes to the Undertow, or back.
+wg-psionics-power-look = Sense
+wg-psionics-power-look-desc = See nearby signals on the Field plot. Switch bands to separate power, heat, magnetism, damage and vibration. Costs no Focus. A stun or suppression can interrupt it.
+ent-WGActionPsionicLook = Sense
+    .desc = Show or hide the local field.
 
 wg-psionics-power-sink = Sink
-wg-psionics-power-sink-desc = Step half out of the world. Nobody sees you but psions. Shots and people pass through you; walls do not. You can touch nothing and say nothing. Standing still down there draws fastest of all; walking costs Holds. Noise drags you up. Use it again to rise, which takes half a second.
+wg-psionics-power-sink-desc = Step half out of the world. Nobody sees you but psions. Shots and people pass through you; walls do not. You can touch nothing and say nothing. Standing still down there draws fastest of all; walking drains Focus. Noise drags you up. Use it again to rise, which takes half a second.
 ent-WGActionPsionicSink = Sink
     .desc = Step half out of the world, or rise.
 

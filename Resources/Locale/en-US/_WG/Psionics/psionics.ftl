@@ -1,10 +1,10 @@
 # The gauge
-alerts-wg-psionic-holds-name = Holds
-alerts-wg-psionic-holds-desc = Each lit edge is one Hold. Stand still somewhere quiet to light them; noise takes them away. Red edges are borrowed and are paid back first. Click to be still, or to stop.
+alerts-wg-psionic-holds-name = Focus
+alerts-wg-psionic-holds-desc = Each lit edge is one point of Focus. Click to gather Focus in a quiet spot. Click again to stop. Noise drains Focus. Red edges show what you owe.
 
 # Drawing and losing Holds
 wg-psionics-still-begin = You go still.
-wg-psionics-hold-slips = The noise takes a Hold from you.
+wg-psionics-hold-slips = The noise costs you one Focus.
 wg-psionics-overdraw-armed = You will take what you do not have.
 wg-psionics-overdraw-disarmed = You let the thought go.
 wg-psionics-overdraw = Something behind your eyes tears.
@@ -18,10 +18,7 @@ wg-psionics-refuse-stilled = You have been shut out. There is nothing to draw.
 wg-psionics-refuse-dampened = Something nearby is screaming. You cannot hold a thought still.
 wg-psionics-refuse-sight = You cannot see that.
 wg-psionics-refuse-synthetic = Too loud to grip. There is nothing in there to hold.
-wg-psionics-refuse-holds = That takes { $cost } { $cost ->
-        [one] Hold
-       *[other] Holds
-    }. You carry { $holds }.
+wg-psionics-refuse-holds = That takes { $cost } Focus. You have { $holds }.
 wg-psionics-nothing-to-hold = Your reach finds nothing to hold.
 
 # Hush

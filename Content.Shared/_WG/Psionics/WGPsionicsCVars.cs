@@ -6,6 +6,14 @@ namespace Content.Shared._WG.Psionics;
 [CVarDefs]
 public sealed class WGPsionicsCVars
 {
+#if DEBUG
+    public static readonly CVarDef<bool> FieldRehearsal =
+        CVarDef.Create("wg.psionics.field_rehearsal", false, CVar.SERVERONLY);
+    public static readonly CVarDef<bool> LabReview =
+        CVarDef.Create("wg.psionics.lab_review", false, CVar.SERVERONLY);
+    public static readonly CVarDef<bool> FieldCapture =
+        CVarDef.Create("wg.psionics.field_capture", false, CVar.CLIENTONLY);
+#endif
     /// <summary>Local power IDs, independent of the character's current action entities.</summary>
     public static readonly CVarDef<string> Shortcuts =
         CVarDef.Create("wg.psionics.shortcuts", "", CVar.CLIENTONLY | CVar.ARCHIVE);

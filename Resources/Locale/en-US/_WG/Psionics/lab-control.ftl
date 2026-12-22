@@ -20,21 +20,25 @@ wg-esper-interference-suppress = The whine is in the way. Nothing that deep will
 wg-esper-interference-silence = There is nothing to reach for. Only the whine.
 
 # The window
-wg-esper-control-title = Esper lab control
+wg-esper-control-title = ASF / LAB CONTROL
+wg-esper-plan-heading = 01 / ROOM PLAN
+wg-esper-control-heading = 02 / ENVIRONMENT
+wg-esper-legend-instruments = Hexagon · plate    Square · panel
+wg-esper-legend-people = Ring · coil   Bar · door   + subject
 wg-esper-control-tab-room = Room
 wg-esper-control-tab-trials = Trials
 wg-esper-control-tab-subject = Subject
 wg-esper-control-tab-log = Log
 wg-esper-control-not-cleared = That part of the desk needs ASF access.
 wg-esper-control-interference = Interference
-wg-esper-control-interference-count = { $live } of { $all } generators have power
+wg-esper-control-interference-count = { $live } / { $all } powered
 wg-esper-control-interference-none = No generator in reach
 wg-esper-interference-name-off = Off
 wg-esper-interference-name-dampen = Dampen
 wg-esper-interference-name-suppress = Suppress
 wg-esper-interference-name-silence = Silence
 wg-esper-interference-off-tip = Nothing. Espers hear nothing either.
-wg-esper-interference-dampen-tip = Every power costs one more Hold, and drawing takes twice as long.
+wg-esper-interference-dampen-tip = Paid powers cost one extra Focus. Drawing takes twice as long.
 wg-esper-interference-suppress-tip = Only the shallowest powers work, nothing can be borrowed, and drawing takes twice as long.
 wg-esper-interference-silence-tip = No powers at all, as inside the closed chamber.
 wg-esper-control-lights = Lights
@@ -47,7 +51,7 @@ wg-esper-control-doors-count = { $shut } of { $all } shut
 wg-esper-control-doors-none = No lab door in reach
 wg-esper-control-doors-open = Open
 wg-esper-control-doors-shut = Shut
-wg-esper-control-coil = Calibration coil
+wg-esper-control-coil = Coils
 wg-esper-control-coil-none = No coil in reach
 wg-esper-control-on = On
 wg-esper-control-off = Off
@@ -75,7 +79,7 @@ wg-esper-control-no-trial = No trial running.
 wg-esper-control-running = { $trial }: { $name }
 wg-esper-control-round = Round { $round } of { $rounds }, { $hits } right
 wg-esper-control-print = Print the report
-wg-esper-control-pick = Choose a subject to read them.
+wg-esper-control-pick = Choose a participant in Trials to view their report.
 wg-esper-control-log-empty = Nothing logged yet.
 
 # Trials
@@ -85,14 +89,14 @@ wg-esper-trial-stillness-brief = Step onto a plate and stay still.
 wg-esper-trial-stillness-held = Held for the full { $goal } seconds.
 wg-esper-trial-stillness-moved = Moved after { $seconds } of { $goal } seconds.
 wg-esper-trial-blind = Blind plate
-wg-esper-trial-blind-desc = One plate is live, and not even this desk knows which. Five rounds: step onto the live one and wait. An Esper can feel it, past the first level only while Still. Anyone else is guessing, which makes them the control.
+wg-esper-trial-blind-desc = Find the live plate in each of five rounds. Stand on your choice for 1.5 seconds. At levels 2 and 3 an Esper must be Still to feel it. Compare with a volunteer guessing.
 wg-esper-trial-blind-brief = One plate is live. Step onto it.
 wg-esper-trial-blind-score = { $hits } of { $rounds } right. { $odds ->
         [one] Guessing always does this well.
        *[other] Guessing does this well about 1 time in { $odds }.
     }
 wg-esper-trial-cast = Controlled cast
-wg-esper-trial-cast-desc = Three rounds. Put any power that costs a Hold on or over the marked plate, or use it while standing there, without borrowing for it. The time gets shorter: 40, 25 or 15 seconds.
+wg-esper-trial-cast-desc = Three rounds. Spend Focus on or above the marked plate, or cast while standing on it. Use only your own Focus. Each round lasts 40, 25 or 15 seconds depending on level.
 wg-esper-trial-cast-brief = Put a power on the plate that lights up, and don't borrow for it.
 wg-esper-trial-score = { $hits } of { $rounds } right.
 wg-esper-trial-result = { $trial }, level { $level }: { $result }
@@ -121,14 +125,8 @@ wg-esper-log-coil-on = Calibration coil on.
 wg-esper-log-coil-off = Calibration coil off.
 wg-esper-log-contained = CONTAINMENT.
 wg-esper-log-lifted = Containment lifted.
-wg-esper-log-power = Plate { $plate }: { $power } for { $cost ->
-        [one] 1 Hold
-       *[other] { $cost } Holds
-    }, { $name }.
-wg-esper-log-power-borrowed = Plate { $plate }: { $power } for { $cost ->
-        [one] 1 Hold
-       *[other] { $cost } Holds
-    }, some of it borrowed, { $name }.
+wg-esper-log-power = Plate { $plate }: { $power } for { $cost } Focus, { $name }.
+wg-esper-log-power-borrowed = Plate { $plate }: { $power } for { $cost } Focus, some of it borrowed, { $name }.
 wg-esper-log-trial = { $trial }, level { $level }, begun with { $name }.
 wg-esper-log-hit = Round { $round } of { $rounds }: right.
 wg-esper-log-miss = Round { $round } of { $rounds }: wrong.
@@ -141,11 +139,11 @@ wg-esper-report-no-reading = No reading. The plates only read whoever stands on 
 wg-esper-report-ordinary = Plate { $plate }: no coupling to the field. A good control.
 wg-esper-report-esper = Plate { $plate }: coupled to the field, rank { $rank }.
 wg-esper-report-chrome = Powered implants stand in the way. Nothing can be drawn through them.
-wg-esper-report-holds = Holds: { $holds } of { $capacity }{ $debt ->
+wg-esper-report-holds = Focus  { $holds } of { $capacity }{ $debt ->
         [0] {""}
        *[other] , { $debt } owed
     }.
-wg-esper-report-drawing = Still and drawing: one Hold about every { $seconds } seconds here.
+wg-esper-report-drawing = Drawing one Focus roughly every { $seconds } seconds.
 wg-esper-report-still = Still, but not drawing.
 wg-esper-report-moving = Not Still.
 wg-esper-report-growth = Growth: { $percent }% of the way to rank { $rank }.

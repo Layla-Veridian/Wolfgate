@@ -79,7 +79,7 @@ public sealed class WGPsionicWheelView
         if (Psion is not { } psion)
             return WGPsionicWheelPay.Short;
 
-        return WGPsionicWheelLayout.Pay(power.Cost, power.SpendsAll, psion.Holds, psion.Debt, psion.OverdrawArmed,
+        return WGPsionicWheelLayout.Pay(power.Cost, power.SpendsAll, psion.Holds, psion.Debt, psion.OverdrawArmed && !power.NoBorrow,
             WGPsionicWheelLayout.AssumedOverdraw, out total, out borrowed);
     }
 

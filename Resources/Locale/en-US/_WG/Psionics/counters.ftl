@@ -23,4 +23,4 @@ wg-reagent-effect-guidebook-psionic-dull =
     { $chance ->
         [1] Stops
         *[other] stop
-    } a psion drawing any new Hold for { NATURALFIXED($time, 0) } seconds
+    } a psion gathering Focus for { NATURALFIXED($time, 0) } seconds

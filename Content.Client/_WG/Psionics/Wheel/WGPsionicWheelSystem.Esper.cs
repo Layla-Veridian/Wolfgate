@@ -86,7 +86,7 @@ public sealed partial class WGPsionicWheelSystem
         _owner = _player.LocalEntity;
         _panel ??= new WGEsperWindow(this);
         _panel.ShowCurrent();
-        _panel.OpenCentered();
+        _panel.OpenCenteredAt(new System.Numerics.Vector2(0.81f, 0.5f));
     }
 
     internal string Shortcut(int slot) => _shortcuts[slot];

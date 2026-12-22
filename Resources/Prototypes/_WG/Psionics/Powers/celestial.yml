@@ -10,6 +10,7 @@
   page: Keystone
   order: 1
   cost: 6
+  noBorrow: true
   tell: Capstone
   hostile: true
   needsSight: true
@@ -81,6 +82,7 @@
   page: Keystone
   order: 2
   cost: 6
+  noBorrow: true
   tell: Capstone
   hostile: true
   needsSight: false

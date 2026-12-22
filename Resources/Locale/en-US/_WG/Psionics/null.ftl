@@ -30,7 +30,7 @@ wg-null-offer-text = [color=#9cc4e4][italic]You have been easy to hear tonight. 
 
     There is a quiet under everything. It has noticed you, and it is asking whether you would like to hear it too.[/italic][/color]
 
-    If you say yes, your character becomes a latent psion: one Hold, the core powers, and a long way to go.
+    If you say yes, your character becomes a latent psion: one Focus, the core powers, and a long way to go.
 wg-null-offer-accept = Listen
 wg-null-offer-decline = Turn away
 wg-null-offer-accepted = Then be still, and listen.

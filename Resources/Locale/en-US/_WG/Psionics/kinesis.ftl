@@ -1,9 +1,9 @@
 ## Kinesis: the weight of the deep.
 
 wg-psionics-power-grip = Grip
-wg-psionics-power-grip-desc = Take hold of something loose and keep it at your cursor. Swing it; let go while it moves and it flies. It costs a Hold every few seconds you hold it. Deeper, you lift heavier things, and at the bottom, the fallen.
+wg-psionics-power-grip-desc = Take hold of something loose and keep it at your cursor. Swing it; let go while it moves and it flies. It costs one Focus every few seconds you hold it. Deeper, you lift heavier things, and at the bottom, the fallen.
 ent-WGActionPsionicGrip = Grip
-    .desc = Take hold of something loose and keep it at your cursor. Swing it; let go while it moves and it flies. It costs a Hold every few seconds you hold it. Deeper, you lift heavier things, and at the bottom, the fallen.
+    .desc = Take hold of something loose and keep it at your cursor. Swing it; let go while it moves and it flies. It costs one Focus every few seconds you hold it. Deeper, you lift heavier things, and at the bottom, the fallen.
 
 wg-psionics-power-pull = Pull
 wg-psionics-power-pull-desc = Yank one person you can see to your feet, and down. Whoever is buckled, bolted or magbooted holds.
@@ -11,9 +11,9 @@ ent-WGActionPsionicPull = Pull
     .desc = Yank one person you can see to your feet, and down. Whoever is buckled, bolted or magbooted holds.
 
 wg-psionics-power-wrest = Wrest
-wg-psionics-power-wrest-desc = Tear a weapon away. On a person, theirs comes to your hand. On a spot, it takes every Hold you carry, and the armed nearest it lose one weapon for each Hold past the second.
+wg-psionics-power-wrest-desc = Tear a weapon away. On a person, theirs comes to your hand. On a spot, it takes all your Focus, and the armed nearest it lose one weapon for each point beyond two.
 ent-WGActionPsionicWrest = Wrest
-    .desc = Tear a weapon away. On a person, theirs comes to your hand. On a spot, it takes every Hold you carry, and the armed nearest it lose one weapon for each Hold past the second.
+    .desc = Tear a weapon away. On a person, theirs comes to your hand. On a spot, it takes all your Focus, and the armed nearest it lose one weapon for each point beyond two.
 
 wg-psionics-power-lift = Lift
 wg-psionics-power-lift-desc = Raise one person off the floor for four seconds. They hang there, helpless. If you are hit, they fall.

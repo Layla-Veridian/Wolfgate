@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Client._WG.CombatConsole;
+using Deck = Content.Client._WG.CombatConsole.WGInstrumentTheme;
 using Content.Client._WG.Psionics.Undertow;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Perception;
@@ -14,7 +16,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.Psionics.Wheel;
 
 /// <summary>A normal Wolfgate window so the standard pop-out control can host it on a second display.</summary>
-public sealed class WGEsperWindow : DefaultWindow
+public sealed partial class WGEsperWindow : DefaultWindow
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -24,9 +26,24 @@ public sealed class WGEsperWindow : DefaultWindow
     private readonly WGPsionicLookSystem _look;
     private readonly WGPsionicWheelSettings _colour;
     private readonly WGPsionicWheelView _view = new();
-    private readonly Label _state = new();
+    private readonly Label _state = new() { HorizontalExpand = true };
+    private readonly Button _sense = new() { ToggleMode = true, MinWidth = 143 };
+    private readonly Button _sweep = new() { MinWidth = 80 };
+    private readonly Label _contact = new() { HorizontalExpand = true, ClipText = true };
+    private readonly Label _bearing = new();
+    private readonly WGFieldPlot _plot;
+#if DEBUG
+    private readonly Button _northButton;
+    internal void PreviewNorth()
+    {
+        _northButton.Pressed = true;
+        _plot.NorthUp = true;
+    }
+#endif
+    private readonly List<(Button Button, string Key, WGFieldBand Band)> _filters = new();
     private readonly Label _air = new();
     private readonly Label _body = new();
+    private readonly InterferenceMeter _meter = new();
     private readonly Label _reading = new();
     private readonly Label _rank = new();
     private readonly Label _growth = new();
@@ -38,6 +55,8 @@ public sealed class WGEsperWindow : DefaultWindow
     private readonly BoxContainer _list = Column();
     private readonly Label _assignment = new();
     private readonly Button[] _slots = new Button[4];
+    private readonly List<Button> _tabs = new();
+    private readonly List<Button> _orientations = new();
     private readonly List<string> _known = new();
     private int _slot;
     private float _refresh;
@@ -49,13 +68,17 @@ public sealed class WGEsperWindow : DefaultWindow
         _look = _entities.System<WGPsionicLookSystem>();
         _colour = new WGPsionicWheelSettings(system);
         Title = Loc.GetString("wg-field-title");
-        MinSize = new Vector2(490, 510);
-        SetSize = new Vector2(540, 600);
+        MinSize = new Vector2(492, 480);
+        Deck.FitWindow(this, new Vector2(616, 873));
         Resizable = true;
 
         var stack = Column();
-        stack.Margin = new Thickness(10);
-        stack.AddChild(_state);
+        stack.Margin = new Thickness(7);
+        _state.FontColorOverride = Deck.Cream;
+        _sense.OnPressed += _ => _system.Activate("WGPsionicLook");
+        _sweep.Text = Loc.GetString("wg-plot-pulse");
+        _sweep.OnPressed += _ => _look.Pulse();
+        stack.AddChild(Deck.Row(_state, _sense, _sweep));
         var tabs = Row();
         var group = new ButtonGroup();
         foreach (var (label, page) in new[]
@@ -79,6 +102,7 @@ public sealed class WGEsperWindow : DefaultWindow
                 _refresh = 0;
             };
             tabs.AddChild(button);
+            _tabs.Add(button);
         }
 
         stack.AddChild(tabs);
@@ -87,10 +111,33 @@ public sealed class WGEsperWindow : DefaultWindow
         body.AddChild(_powers);
         body.AddChild(_profile);
         body.AddChild(_setup);
-        stack.AddChild(new ScrollContainer { VerticalExpand = true, Children = { body } });
+        stack.AddChild(Deck.Scroll(body));
         Contents.AddChild(stack);
 
+        var orientation = new ButtonGroup();
+        var bearing = new Label { Text = Loc.GetString("wg-plot-title"), FontColorOverride = Deck.Accent, HorizontalExpand = true };
+        var view = new Button { Text = Loc.GetString("wg-plot-view"), MinWidth = 96, ToggleMode = true, Group = orientation, Pressed = true };
+        var north = new Button { Text = Loc.GetString("wg-plot-north"), MinWidth = 96, ToggleMode = true, Group = orientation };
+        _plot = new WGFieldPlot(_look) { HorizontalExpand = true, VerticalExpand = true };
+        view.OnPressed += _ => _plot.NorthUp = false;
+        north.OnPressed += _ => _plot.NorthUp = true;
+        _orientations.Add(view);
+        _orientations.Add(north);
+#if DEBUG
+        _northButton = north;
+#endif
+        OnClose += () => _look.Trace = null;
+        var bezel = new WGScreenBezel { HorizontalExpand = true, VerticalExpand = true };
+        // Keep both instrument readouts visible on a short, paired client window.
+        var scopeHeight = Math.Clamp(SetSize.Y - 495, 210, 383);
+        bezel.AddChild(Deck.ScopeLayers(_plot, new Vector2(300, scopeHeight)));
+        var plotPanel = new WGInstrumentPanel(9) { HorizontalExpand = true, VerticalExpand = true };
+        var instruments = Deck.Column(Deck.Row(bearing, view, north), bezel);
+        instruments.VerticalExpand = true;
+        plotPanel.AddChild(instruments);
+        _field.AddChild(plotPanel);
         var modes = Row();
+        _field.AddChild(modes);
         var filters = new ButtonGroup();
         foreach (var (key, band) in new[]
         {
@@ -103,19 +150,28 @@ public sealed class WGEsperWindow : DefaultWindow
             var select = new Button
             {
                 Text = Loc.GetString(key), ToggleMode = true, Group = filters,
-                HorizontalExpand = true, Pressed = _look.Band == band,
+                HorizontalExpand = true,
             };
-            select.OnPressed += _ => _look.Band = band;
+            if (_look.Band == band)
+                select.Pressed = true;
+            if (_filters.Count == 3)
+            {
+                modes = Row();
+                _field.AddChild(modes);
+            }
+            select.OnPressed += _ => { _look.Band = band; _refresh = 0; };
+            _filters.Add((select, key, band));
             modes.AddChild(select);
         }
 
-        _field.AddChild(Click("wg-field-look", () => _system.Activate("WGPsionicLook")));
-        _field.AddChild(new Scope(_look) { MinSize = new Vector2(360, 220), HorizontalExpand = true });
-        _field.AddChild(modes);
-        _field.AddChild(_air);
-        _field.AddChild(_body);
-        _field.AddChild(_reading);
-        _field.AddChild(Help("wg-field-legend"));
+        var previous = Click("wg-plot-prev", () => _plot.Step(-1));
+        var next = Click("wg-plot-next", () => _plot.Step(1));
+        var readout = new WGInstrumentPanel(8) { HorizontalExpand = true };
+        _reading.FontColorOverride = Deck.Accent;
+        _bearing.FontColorOverride = Deck.Cream;
+        readout.AddChild(Deck.Column(Deck.Row(_reading, _contact, _bearing, previous, next), _air, _meter, _body));
+        _field.AddChild(readout);
+        _colour.AddStyleClass("WgNativeStyle");
 
         _powers.AddChild(Help("wg-field-bind-help"));
         var shortcuts = Row();
@@ -139,6 +195,35 @@ public sealed class WGEsperWindow : DefaultWindow
         _setup.AddChild(Preference("wg-field-context", WGPsionicsCVars.ContextWheel));
         _setup.AddChild(Preference("wg-field-quick", WGPsionicsCVars.QuickItems));
         _setup.AddChild(_colour);
+        Deck.Install(stack);
+    }
+
+    // Robust removes button groups in BaseButton.ExitedTree, including on pop-out.
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        if (_tabs.Count == 0 || _tabs[0].Group != null)
+            return;
+        Rebind(_tabs);
+        Rebind(_orientations);
+        Rebind(_slots);
+        var bands = new List<Button>();
+        foreach (var (button, _, _) in _filters)
+            bands.Add(button);
+        Rebind(bands);
+    }
+
+    private static void Rebind(IReadOnlyList<Button> buttons)
+    {
+        var group = new ButtonGroup();
+        var active = buttons[0];
+        foreach (var button in buttons)
+        {
+            if (button.Pressed)
+                active = button;
+            button.Group = group;
+        }
+        active.Pressed = true;
     }
 
     private static BoxContainer Column() => new()
@@ -209,17 +294,40 @@ public sealed class WGEsperWindow : DefaultWindow
             return;
 
         _view.Psion = psion;
-        _state.Text = Loc.GetString("wg-field-state", ("holds", psion.Holds),
-            ("max", WGPsionicHolds.Capacity(psion.PrimaryDepth)), ("debt", psion.Debt),
-            ("quiet", WGPsionicWheelPopup.QuietWord(psion.Quiet)), ("field", MathF.Round(psion.Field, 2)));
-        _state.FontColorOverride = psion.Colour;
+        _state.Text = Loc.GetString("wg-plot-state", ("holds", psion.Holds),
+            ("max", WGPsionicHolds.Capacity(psion.PrimaryDepth)),
+            ("quiet", WGPsionicWheelPopup.QuietWord(psion.Quiet)), ("field", psion.Field.ToString("0.00")));
+        if (psion.Debt > 0)
+            _state.Text += Loc.GetString("wg-plot-debt", ("debt", psion.Debt));
+        _sense.Text = Loc.GetString(_look.Looking ? "wg-plot-on" : "wg-plot-off");
+        _sense.Pressed = _look.Looking;
+        _sweep.Disabled = !_look.Looking;
+        _plot.Refresh();
+        foreach (var (button, key, band) in _filters)
+        {
+            if (_look.Band == band && !button.Pressed)
+                button.Pressed = true;
+            button.Text = Loc.GetString("wg-plot-filter", ("name", Loc.GetString(key)), ("count", _plot.Count(band)));
+            if (button.Pressed)
+                button.Label.FontColorOverride = Deck.Ink;
+            else if (band != WGFieldBand.All)
+                button.Label.FontColorOverride = WGPsionicLookSystem.Tint(band == (WGFieldBand.Damage | WGFieldBand.Critical) ? WGFieldBand.Critical : band);
+            else
+                button.Label.FontColorOverride = Deck.Cream;
+        }
+        _contact.Text = _plot.NameText;
+        _contact.FontColorOverride = _plot.Ink;
+        _bearing.Text = _plot.BearingText;
+        _reading.Text = _plot.CountText;
+        _meter.Value = _look.Sample?.Interference ?? 0;
         if (_look.Sample is { } s)
         {
             _air.Text = Loc.GetString("wg-field-air", ("pressure", Value(s.Pressure)), ("heat", Value(s.AirCelsius)),
                 ("noise", s.Airborne), ("total", s.Interference));
             _body.Text = Loc.GetString("wg-field-body", ("pain", Value(s.Pain)), ("rad", Value(s.Radiation)),
                 ("radio", Loc.GetString(s.Radio ? "wg-field-pulse" : "wg-field-idle")));
-            _reading.Text = Loc.GetString(s.Sheltered ? "wg-field-sheltered" : "wg-field-visible", ("count", s.Contacts.Count));
+            if (s.Sheltered)
+                _contact.Text = Loc.GetString("wg-field-sheltered");
         }
         else
         {
@@ -227,7 +335,7 @@ public sealed class WGEsperWindow : DefaultWindow
             _body.Text = _reading.Text = string.Empty;
         }
 
-        _rank.Text = Loc.GetString("wg-field-rank", ("rank", psion.Rank), ("experience", MathF.Round(psion.Experience, 1)));
+        _rank.Text = Loc.GetString("wg-field-rank", ("rank", psion.Rank), ("experience", psion.Experience.ToString("0.#")));
         _disciplines.Text = Loc.GetString("wg-field-depth", ("first", Discipline(psion.Primary)), ("a", psion.PrimaryDepth),
             ("second", Discipline(psion.Secondary)), ("b", psion.SecondaryDepth));
         _growth.Text = Loc.GetString(psion.Rank >= WGPsionicRanks.Max ? "wg-field-max" :
@@ -250,6 +358,33 @@ public sealed class WGEsperWindow : DefaultWindow
     }
 
     private static string Value(int? n) => n?.ToString() ?? Loc.GetString("wg-field-none");
+
+    private sealed class InterferenceMeter : Control
+    {
+        public int Value;
+
+        public InterferenceMeter()
+        {
+            MinHeight = 8;
+            HorizontalExpand = true;
+        }
+
+        protected override void Draw(DrawingHandleScreen handle)
+        {
+            var cell = PixelSize.X / 40f;
+            var end = Value * 0.4f;
+            for (var i=0;i<40;i++)
+            {
+                var start = new Vector2(i*cell,0);
+                var size = new Vector2(Math.Max(1,cell-2), PixelSize.Y);
+                handle.DrawRect(UIBox2.FromDimensions(start,size), Color.FromHex("#48443D"));
+                if (i >= end)
+                    continue;
+                size.X *= Math.Min(1,end-i);
+                handle.DrawRect(UIBox2.FromDimensions(start,size),i>=30?Deck.Red:Deck.Accent);
+            }
+        }
+    }
 
     private string Discipline(ProtoId<WGPsionicDisciplinePrototype>? id) =>
         id is { } key && _proto.TryIndex(key, out var discipline)
@@ -278,38 +413,6 @@ public sealed class WGEsperWindow : DefaultWindow
             row.AddChild(Click("wg-field-assign", () => _system.Assign(_slot, p.ID)));
             row.AddChild(show);
             _list.AddChild(row);
-        }
-    }
-
-    /// <summary>Map north is up. Marks follow the world overlay's filter and contact lifetime.</summary>
-    private sealed class Scope(WGPsionicLookSystem look) : Control
-    {
-        protected override void Draw(DrawingHandleScreen handle)
-        {
-            var centre = PixelSize / 2f;
-            var radius = MathF.Min(centre.X, centre.Y) - 8f;
-            if (radius <= 0)
-                return;
-            var grid = WGPsionics.FleetBlueDim;
-            handle.DrawRect(UIBox2.FromDimensions(Vector2.Zero, PixelSize), Color.FromHex("#0A1421"));
-            for (var i = 1; i <= 3; i++)
-                handle.DrawCircle(centre, radius * i / 3, grid, false);
-            handle.DrawLine(centre - Vector2.UnitX * radius, centre + Vector2.UnitX * radius, grid);
-            handle.DrawLine(centre - Vector2.UnitY * radius, centre + Vector2.UnitY * radius, grid);
-            handle.DrawCircle(centre, 4, WGPsionics.FleetBlue, false);
-            if (look.Sample is not { } sample)
-                return;
-            foreach (var mark in sample.Contacts)
-            {
-                if (!look.Locate(mark, out _, out var rel))
-                    continue;
-                var point = centre + new Vector2(rel.X, -rel.Y) * (radius / WGPerception.Radius);
-                var band = mark.Bands & look.Band;
-                var tint = WGPsionicLookSystem.Tint(band);
-                handle.DrawCircle(point, 4, tint);
-                if ((band & WGFieldBand.Critical) != 0)
-                    handle.DrawCircle(point, 7, tint, false);
-            }
         }
     }
 }

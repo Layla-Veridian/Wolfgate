@@ -4,46 +4,38 @@ using Content.Shared._WG.Psionics.Undertow;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Enums;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Client._WG.Psionics.Undertow;
 
 /// <summary>
-/// The Look view: the world graded to black and fleet blue under a faint hex lattice, other psions as glows in their
+/// The field view keeps the room visible beneath a standing wave. Other psions appear in their
 /// own colour, and noise as ripples in the water where it happened.
 /// </summary>
-public sealed class WGPsionicLookOverlay : Overlay
+public sealed partial class WGPsionicLookOverlay : Overlay
 {
-    private static readonly ProtoId<ShaderPrototype> ShaderId = "WGPsionicLookView";
 
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    private const float HexRadius = 1.6f;
     private const float FadeIn = 0.4f;
     private const float RingSeconds = 5f;
     private const float EchoSeconds = 120f;
 
     private readonly WGPsionicLookSystem _system;
-    private readonly ShaderInstance _shader;
     private readonly SharedTransformSystem _transform;
-    private readonly Vector2[] _corners = new Vector2[6];
     private TimeSpan _start;
 
     /// <summary>True with reduced motion: nothing ripples outward, it only fades.</summary>
     public bool Still;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
-    public override bool RequestScreenTexture => true;
 
     public WGPsionicLookOverlay(WGPsionicLookSystem system)
     {
         IoCManager.InjectDependencies(this);
         _system = system;
-        _shader = _proto.Index(ShaderId).InstanceUnique();
         _transform = _entMan.System<SharedTransformSystem>();
     }
 
@@ -64,22 +56,11 @@ public sealed class WGPsionicLookOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (ScreenTexture == null)
-            return;
-
         var handle = args.WorldHandle;
         var now = _timing.RealTime;
         var strength = Math.Clamp((float) (now - _start).TotalSeconds / FadeIn, 0f, 1f);
 
-        _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
-        _shader.SetParameter("fleet", WGPsionics.FleetBlue);
-        _shader.SetParameter("strength", strength);
-        handle.UseShader(_shader);
-        handle.DrawRect(args.WorldBounds, Color.White);
-        handle.UseShader(null);
-
-        DrawLattice(handle, args.WorldAABB, WGPsionics.FleetBlue.WithAlpha(0.1f * strength));
-
+        DrawWave(handle, strength);
         var time = (float) now.TotalSeconds;
         foreach (var (ripple, heard) in _system.Ripples)
         {
@@ -113,33 +94,44 @@ public sealed class WGPsionicLookOverlay : Overlay
         _system.InvokeDrawExtra(handle, args.WorldBounds, args.MapId);
     }
 
-    /// <summary>The field's lattice, fixed to the world: each hex draws three of its edges so none is drawn twice.</summary>
-    private void DrawLattice(DrawingHandleWorld handle, Box2 bounds, Color colour)
+    private void DrawWave(DrawingHandleWorld handle, float strength)
     {
-        var width = MathF.Sqrt(3f) * HexRadius;
-        var height = 1.5f * HexRadius;
-        var rowMin = (int) MathF.Floor(bounds.Bottom / height) - 1;
-        var rowMax = (int) MathF.Ceiling(bounds.Top / height) + 1;
-        var colMin = (int) MathF.Floor(bounds.Left / width) - 1;
-        var colMax = (int) MathF.Ceiling(bounds.Right / width) + 1;
-        for (var row = rowMin; row <= rowMax; row++)
+        if (!_entMan.TryGetComponent(_player.LocalEntity,out TransformComponent? observer))
+            return;
+        var at = _transform.GetWorldPosition(observer);
+        var colour = _system.Signature;
+        var time = Still ? 0f : _system.Clock;
+        handle.DrawCircle(at, .66f,colour.WithAlpha(.07f*strength));
+        handle.DrawCircle(at, .65f,colour.WithAlpha(.6f*strength),false);
+        for (var j=0;j<6;j++)
         {
-            var shift = (row & 1) == 0 ? 0f : width / 2f;
-            for (var col = colMin; col <= colMax; col++)
+            Vector2 prior=default;
+            for (var i=0;i<=120;i++)
             {
-                var centre = new Vector2(col * width + shift, row * height);
-                var top = centre + new Vector2(0f, HexRadius);
-                var upper = centre + new Vector2(width / 2f, HexRadius / 2f);
-                var lower = centre + new Vector2(width / 2f, -HexRadius / 2f);
-                var bottom = centre + new Vector2(0f, -HexRadius);
-                handle.DrawLine(top, upper, colour);
-                handle.DrawLine(upper, lower, colour);
-                handle.DrawLine(lower, bottom, colour);
+                var q=MathF.Tau*i/120;
+                var r=1.25f+.095f*j+.22f*MathF.Sin(3*q+time*.65f+j*.45f)+.18f*MathF.Cos(2*q-time-j*.34f);
+                var p=at+new Vector2(MathF.Cos(q),.77f*MathF.Sin(q))*r;
+                if (i>0)
+                    handle.DrawLine(prior,p,colour.WithAlpha((j%3==0?.6f:.3f)*strength));
+                prior=p;
             }
+        }
+        for(var i=0;i<84;i++)
+        {
+            var q=i*2.39996f+time*.16f;
+            var d=.9f+.34f*MathF.Sin(i*61-time*.6f)+.48f*MathF.Cos(2*q-time*.35f)+1.27f*(i%17)/17;
+            var p=at+d*new Vector2(MathF.Cos(q),MathF.Sin(q)*.77f);
+            handle.DrawCircle(p,i%8==0?.028f:.016f,colour.WithAlpha((.5f+.4f*MathF.Cos(i+time))*strength));
+        }
+        if (_system.Age < 1.8f)
+        {
+            var q = _system.Age/1.8f;
+            var r = Still ? 6 : 6*(1-(1-q)*(1-q));
+            handle.DrawCircle(at,r,colour.WithAlpha(1-q),false);
+            handle.DrawCircle(at,r+.08f,colour.WithAlpha((1-q)*.5f),false);
         }
     }
 
-    /// <summary>A psion in sight: a soft glow in their colour; a sunk one is a dark heart inside a ring.</summary>
     private void DrawGlow(DrawingHandleWorld handle, Vector2 at, Color colour, bool sunk, float time, float strength)
     {
         var pulse = Still ? 1f : 0.85f + 0.15f * MathF.Sin(time * 2.2f + at.X);
@@ -176,7 +168,7 @@ public sealed class WGPsionicLookOverlay : Overlay
 
         var size = ripple.Kind == WGUndertowRippleKind.Blast ? 2.5f : 1f;
         size *= 0.6f + Math.Clamp(ripple.Strength, 0f, 3f) * 0.4f;
-        var colour = ripple.Kind == WGUndertowRippleKind.Blast ? new Color(0.75f, 0.85f, 1f) : WGPsionics.FleetBlue;
+        var colour = ripple.Kind == WGUndertowRippleKind.Blast ? new Color(0.75f, 0.85f, 1f) : _system.Signature;
 
         if (age < RingSeconds)
         {
@@ -189,23 +181,9 @@ public sealed class WGPsionicLookOverlay : Overlay
             }
         }
 
-        // The water stays disturbed: a slow, uneven hex where it happened.
+        // Two faint, counter-pulsing wavefronts linger at the source.
         var wobble = Still ? 0f : 0.12f * MathF.Sin(time * 1.3f + at.Y);
-        DrawHex(handle, at, size * (1.2f + wobble), colour.WithAlpha(0.22f * fade));
-        DrawHex(handle, at, size * (0.7f - wobble), colour.WithAlpha(0.14f * fade));
-    }
-
-    private void DrawHex(DrawingHandleWorld handle, Vector2 centre, float radius, Color colour)
-    {
-        for (var i = 0; i < 6; i++)
-        {
-            var angle = MathF.PI / 2f + i * MathF.PI / 3f;
-            _corners[i] = centre + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius;
-        }
-
-        for (var i = 0; i < 6; i++)
-        {
-            handle.DrawLine(_corners[i], _corners[(i + 1) % 6], colour);
-        }
+        handle.DrawCircle(at, size * (1.2f + wobble), colour.WithAlpha(0.22f * fade), false);
+        handle.DrawCircle(at, size * (0.7f - wobble), colour.WithAlpha(0.14f * fade), false);
     }
 }

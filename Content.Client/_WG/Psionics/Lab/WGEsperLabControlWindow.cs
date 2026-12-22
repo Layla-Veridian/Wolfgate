@@ -1,4 +1,6 @@
 using System.Numerics;
+using System.Linq;
+using Deck = Content.Client._WG.CombatConsole.WGInstrumentTheme;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._WG.Psionics.Lab;
 using Robust.Client.UserInterface;
@@ -36,7 +38,10 @@ public sealed class WGEsperLabControlWindow : FancyWindow
     private readonly Button _contain;
 
     private readonly OptionButton _subject = new() { HorizontalExpand = true };
+    private WGEsperLabPerson[]? _choices;
     private readonly List<NetEntity> _people = new();
+    private readonly BoxContainer _pages = Deck.Column();
+    private readonly ButtonGroup _pageButtons = new();
     private readonly Dictionary<int, Button> _levels = new();
     private readonly Label _plates = new() { FontColorOverride = Dim };
     private readonly List<Button> _starts = new();
@@ -59,29 +64,34 @@ public sealed class WGEsperLabControlWindow : FancyWindow
     public WGEsperLabControlWindow()
     {
         Title = Loc.GetString("wg-esper-control-title");
-        SetSize = new Vector2(720, 520);
-        MinSize = new Vector2(620, 440);
-
-        var tabs = new TabContainer { VerticalExpand = true, Margin = new Thickness(8) };
-        ContentsContainer.AddChild(tabs);
+        MinSize = new Vector2(808, 550);
+        Deck.FitWindow(this, new Vector2(968, 636));
+        Resizable = true;
+        var tabs = Deck.Row();
+        _pages.VerticalExpand = true;
+        var stack = Deck.Column(tabs, _pages);
+        stack.Margin = new Thickness(8);
+        ContentsContainer.AddChild(stack);
 
         // Room
-        var page = Column();
         var room = Row();
-        room.VerticalExpand = true;
-        page.AddChild(room);
-        page.AddChild(new Label { Text = Loc.GetString("wg-esper-control-legend"), FontColorOverride = Dim, ClipText = true, Margin = new Thickness(0, 4, 0, 0) });
         _plan.HorizontalExpand = true;
         _plan.VerticalExpand = true;
         var left = Column();
         left.HorizontalExpand = true;
         left.AddChild(_plan);
-        room.AddChild(left);
+        left.VerticalExpand = true;
+        left.AddChild(Deck.Label("wg-esper-legend-instruments", Deck.Cream));
+        left.AddChild(Deck.Label("wg-esper-legend-people", Deck.Muted));
+        var plan = Deck.Panel("wg-esper-plan-heading", left, true, padding: 8);
+        room.AddChild(plan);
 
         var right = Column();
-        right.MinWidth = 290;
-        right.Margin = new Thickness(10, 0, 0, 0);
-        room.AddChild(right);
+        right.VerticalExpand = true;
+        var controls = Deck.Panel("wg-esper-control-heading", right, true, padding: 10);
+        controls.HorizontalExpand = false;
+        controls.SetWidth = 412;
+        room.AddChild(controls);
 
         var noise = Row();
         noise.AddChild(new Label { Text = Loc.GetString("wg-esper-control-noise"), HorizontalExpand = true });
@@ -109,6 +119,7 @@ public sealed class WGEsperLabControlWindow : FancyWindow
                 () => OnSend?.Invoke(new WGEsperLabLightsMessage(light)));
         }
 
+        _lights[WGEsperLabLights.Emergency].MinWidth = 116;
         right.AddChild(lights);
 
         Head(right, "wg-esper-control-doors", _doors);
@@ -127,9 +138,10 @@ public sealed class WGEsperLabControlWindow : FancyWindow
         right.AddChild(new Control { VerticalExpand = true });
         _contain = new Button { Text = Loc.GetString("wg-esper-control-contain"), ToolTip = Loc.GetString("wg-esper-control-contain-tip"), MinHeight = 34 };
         _contain.StyleClasses.Add("Caution");
+        _contain.AddStyleClass("WgNativeStyle");
         _contain.OnPressed += _ => Contain();
         right.AddChild(_contain);
-        Tab(tabs, page, "wg-esper-control-tab-room");
+        Tab(tabs, room, "wg-esper-control-tab-room");
 
         // Trials
         var trials = Column();
@@ -189,8 +201,9 @@ public sealed class WGEsperLabControlWindow : FancyWindow
         foot.AddChild(_round);
         _stop = Press(foot, "wg-esper-control-stop", () => OnSend?.Invoke(new WGEsperLabTrialMessage(null, _difficulty)));
         _stop.HorizontalExpand = false;
+        _stop.MinWidth = 180;
         trials.AddChild(foot);
-        Tab(tabs, trials, "wg-esper-control-tab-trials");
+        Tab(tabs, Deck.Scroll(trials), "wg-esper-control-tab-trials");
 
         // Subject
         var subject = Column();
@@ -206,31 +219,63 @@ public sealed class WGEsperLabControlWindow : FancyWindow
         _log.HorizontalExpand = true;
         logs.AddChild(_log);
         Tab(tabs, logs, "wg-esper-control-tab-log");
+        Deck.Install(stack);
     }
 
     private static BoxContainer Row()
     {
-        return new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+        return Deck.Row();
     }
 
     private static BoxContainer Column()
     {
-        return new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        return Deck.Column();
     }
 
-    private static void Tab(TabContainer tabs, Control page, string title)
+#if DEBUG
+    private readonly List<(Button Button, Control Page)> _reviewTabs = new();
+
+    internal void PreviewPage(int index)
     {
-        page.Margin = new Thickness(6);
-        tabs.AddChild(page);
-        TabContainer.SetTabTitle(page, Loc.GetString(title));
+        var (button, page) = _reviewTabs[index];
+        button.Pressed = true;
+        ShowPage(page);
+    }
+#endif
+
+    private void ShowPage(Control page)
+    {
+        foreach (var child in _pages.Children)
+            child.Visible = child == page;
+    }
+
+    private void Tab(BoxContainer tabs, Control page, string title)
+    {
+        page.VerticalExpand = true;
+        page.HorizontalExpand = true;
+        page.Visible = _pages.ChildCount == 0;
+        _pages.AddChild(page);
+        var button = new Button
+        {
+            Text = Loc.GetString(title),
+            ToggleMode = true,
+            Group = _pageButtons,
+            HorizontalExpand = true,
+            Pressed = page.Visible,
+        };
+        button.OnPressed += _ => ShowPage(page);
+#if DEBUG
+        _reviewTabs.Add((button, page));
+#endif
+        tabs.AddChild(button);
     }
 
     /// <summary>A section's name, with what the console found for it on the right.</summary>
     private static void Head(BoxContainer into, string title, Label? found)
     {
         var row = Row();
-        row.Margin = new Thickness(0, 10, 0, 2);
-        row.AddChild(new Label { Text = Loc.GetString(title), HorizontalExpand = true });
+        row.Margin = new Thickness(0, 5, 0, 0);
+        row.AddChild(new Label { Text = Loc.GetString(title), FontColorOverride = Deck.Accent, HorizontalExpand = true });
         if (found != null)
             row.AddChild(found);
         into.AddChild(row);
@@ -330,19 +375,21 @@ public sealed class WGEsperLabControlWindow : FancyWindow
 
     private void UpdateTrials(WGEsperLabControlState state)
     {
-        _people.Clear();
-        _subject.Clear();
-        _subject.AddItem(Loc.GetString("wg-esper-control-subject-none"), 0);
-        var chosen = 0;
-        foreach (var person in state.People)
+        // Keep the picker open while the timer and room telemetry refresh.
+        if (_choices == null || !_choices.SequenceEqual(state.People))
         {
-            _people.Add(person.Entity);
-            _subject.AddItem(person.Name, _people.Count);
-            if (person.Entity == state.Subject)
-                chosen = _people.Count;
+            _choices = state.People.ToArray();
+            _people.Clear();
+            _subject.Clear();
+            _subject.AddItem(Loc.GetString("wg-esper-control-subject-none"), 0);
+            foreach (var person in _choices)
+            {
+                _people.Add(person.Entity);
+                _subject.AddItem(person.Name, _people.Count);
+            }
         }
 
-        _subject.SelectId(chosen);
+        _subject.SelectId(state.Subject is { } selected ? _people.IndexOf(selected) + 1 : 0);
         _plates.Text = Loc.GetString("wg-esper-control-plates", ("count", state.Plates));
         foreach (var start in _starts)
         {

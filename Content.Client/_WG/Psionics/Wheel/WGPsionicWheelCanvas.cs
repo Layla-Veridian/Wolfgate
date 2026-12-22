@@ -290,7 +290,7 @@ public sealed class WGPsionicWheelCanvas : Control
         handle.DrawRect(UIBox2.FromDimensions(new Vector2(left - size * 1.7f * squash, y - size * 1.7f), new Vector2(width, size * 3.4f)),
             Fill.WithAlpha(0.92f * fade));
 
-        var borrowable = psion.OverdrawArmed ? Math.Max(0, WGPsionicWheelLayout.AssumedOverdraw - psion.Debt) : 0;
+        var borrowable = psion.OverdrawArmed && !power.NoBorrow ? Math.Max(0, WGPsionicWheelLayout.AssumedOverdraw - psion.Debt) : 0;
         for (var i = 0; i < pips; i++)
         {
             var spot = new Vector2(left + i * step, y);

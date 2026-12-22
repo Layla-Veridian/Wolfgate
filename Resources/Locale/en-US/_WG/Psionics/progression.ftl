@@ -64,7 +64,7 @@ wg-psionics-riddle-noise-3 = Cold
 wg-psionics-riddle-noise-4 = Company
 
 wg-psionics-riddle-hold = What comes to you only when you stop?
-wg-psionics-riddle-hold-1 = A Hold
+wg-psionics-riddle-hold-1 = Focus
 wg-psionics-riddle-hold-2 = A wound
 wg-psionics-riddle-hold-3 = An answer
 wg-psionics-riddle-hold-4 = An enemy

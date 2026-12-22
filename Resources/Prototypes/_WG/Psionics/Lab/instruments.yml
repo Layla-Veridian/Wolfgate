@@ -244,6 +244,13 @@
   id: WGEsperLabTerminal
   parent: BaseStructure
   components:
+  - type: WGRelayMonitor
+  - type: ActivatableUI
+    key: enum.WGRelayUiKey.Trace
+  - type: UserInterface
+    interfaces:
+      enum.WGRelayUiKey.Trace:
+        type: WGRelayBoundUserInterface
   - type: Sprite
     sprite: _WG/Psionics/Lab/instruments.rsi
     noRot: true

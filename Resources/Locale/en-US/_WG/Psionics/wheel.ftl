@@ -14,16 +14,10 @@ wg-psionics-wheel-hidden = { $count } more { $count ->
 } in the Esper panel.
 
 wg-psionics-wheel-cost-free = Costs nothing
-wg-psionics-wheel-cost = Costs { $cost } { $cost ->
-    [one] Hold
-   *[other] Holds
-}
-wg-psionics-wheel-cost-all = Every Hold you carry, at least { $cost }
-wg-psionics-wheel-cost-all-spot = { $cost } { $cost ->
-    [one] Hold
-   *[other] Holds
-}, or every Hold you carry when aimed at a spot
-wg-psionics-wheel-short = you do not hold enough
+wg-psionics-wheel-cost = Costs { $cost } Focus
+wg-psionics-wheel-cost-all = All your Focus, at least { $cost }
+wg-psionics-wheel-cost-all-spot = { $cost } Focus, or all your Focus when aimed at a spot
+wg-psionics-wheel-short = insufficient Focus
 wg-psionics-wheel-borrow = borrows { $borrowed } in blood
 wg-psionics-wheel-cooldown = ready in { $seconds } s
 wg-psionics-wheel-joined = { $first } · { $second }

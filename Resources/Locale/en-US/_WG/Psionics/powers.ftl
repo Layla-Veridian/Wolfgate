@@ -5,6 +5,6 @@ ent-WGActionPsionicBeStill = Be Still
     .desc = Stand quiet and draw. Edges light one by one, faster the quieter it is. Moving, acting or being hurt ends it.
 
 wg-psionics-power-overdraw = Overdraw
-wg-psionics-power-overdraw-desc = Let your next power borrow up to two Holds you do not have. Each one costs blood, and she will notice.
+wg-psionics-power-overdraw-desc = Borrow up to two Focus for your next power. Each borrowed point costs blood.
 ent-WGActionPsionicOverdraw = Overdraw
-    .desc = Let your next power borrow up to two Holds you do not have. Each one costs blood, and she will notice.
+    .desc = Borrow up to two Focus for your next power. Each borrowed point costs blood.

@@ -64,6 +64,11 @@ public sealed partial class WGPsionicWheelSystem : EntitySystem
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
+#if DEBUG
+        if (_cfg.GetCVar(WGPsionicsCVars.FieldCapture) || _cfg.GetCVar(WGFieldDemoVars.FieldOpen) ||
+            _cfg.GetCVar(WGFieldDemoVars.ReviewHandler))
+            CaptureField(frameTime);
+#endif
         if (_owner != _player.LocalEntity || !Awake())
         {
             if (IsOpen)
