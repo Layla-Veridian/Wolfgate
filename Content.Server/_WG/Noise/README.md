@@ -6,7 +6,7 @@ when somebody asks. Speech is never a noise.
 
 `WGNoiseSystem` is the entry point. `Make` records a noise and raises it as a broadcast `WGNoiseEvent`; `LoudnessAt`
 and `LoudnessFor` read a place or a listener (a vacuum carries nothing), on a scale where one gunshot nearby is
-about a third and a hard firefight is about 1. The system is the one subscriber to a gun's `GunShotEvent`, which
+about a third and a hard firefight is about 1. The system is the one listener to numob's `MobGunHeardEvent`, which
 can only have one, so other modules listen for `WGNoiseEvent` instead: the Remade Director hears gunfire and blasts
 through it, and Psionics reads it to decide where a psion can draw. Tuning is under `wg.noise.*`. Admins with the
 Debug flag can read or make a noise where they stand with `wg_noise`.

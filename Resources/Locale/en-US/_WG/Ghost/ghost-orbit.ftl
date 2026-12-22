@@ -6,10 +6,11 @@ wg-ghost-orbit-summary = {$players} playing · {$ssd} SSD · {$dead} dead · {$g
 
 wg-ghost-orbit-view-faction = By faction
 wg-ghost-orbit-view-place = By place
+wg-ghost-orbit-view-status = By status
 
 wg-ghost-orbit-section-places = Stations & Sites
 wg-ghost-orbit-faction-independent = Independent
-wg-ghost-orbit-faction-tsf = Trans-Solarian Federation
+wg-ghost-orbit-faction-tsf = United Nations Trans-Solar Federation
 wg-ghost-orbit-faction-pdv = Phaethon Dynasty
 wg-ghost-orbit-place-sector = Sector
 wg-ghost-orbit-place-transit = In transit

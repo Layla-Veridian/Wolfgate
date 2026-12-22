@@ -32,6 +32,10 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
     private readonly Dictionary<NetUserId, TimeSpan> _nextRequest = new();
     private readonly Dictionary<NetUserId, TimeSpan> _nextCodeAttempt = new();
     private TimeSpan _nextUpdate;
+
+    /// <summary>The part of the two-second check the next tick runs; 0 waits for the next check.</summary>
+    private int _checkPart;
+    private bool _checkChanged;
     private TimeSpan _nextBroadcast;
     private bool _broadcastPending;
     private int _nextId;
@@ -52,6 +56,8 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
         public bool Ready;
         public bool Spawned;
         public EntityUid? Body;
+        /// <summary>The mind of the character they joined with, which moves to a new body with them.</summary>
+        public EntityUid? Mind;
         public WGShipAccessKey? AccessKey;
         /// <summary>Joined with a character already in the round instead of spawning through the crew.</summary>
         public bool Live;
@@ -111,16 +117,13 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
         base.Update(frameTime);
         UpdateCrewSignals();
         var now = _timing.CurTime;
-        if (now >= _nextUpdate)
+        if (_checkPart == 0 && now >= _nextUpdate)
         {
             _nextUpdate = now + TimeSpan.FromSeconds(2);
-            var pruned = PrunePendingAdmissions();
-            UpdateDemo();
-            SyncCrewShips();
-            var locks = SyncCompanyLocks();
-            SyncCompanyShips();
-            BroadcastIfChanged(pruned | locks | UpdateCrewStatus());
+            _checkChanged = false;
+            _checkPart = 1;
         }
+        RunCheckPart();
         if (_broadcastPending && now >= _nextBroadcast)
         {
             _broadcastPending = false;
@@ -128,6 +131,34 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
             FlushBroadcast();
         }
         SendQueuedStates();
+    }
+
+    /// <summary>Runs one part of the two-second check, so the whole of it never falls on one tick.</summary>
+    private void RunCheckPart()
+    {
+        switch (_checkPart)
+        {
+            case 1:
+                _checkChanged |= PrunePendingAdmissions();
+                UpdateDemo();
+                break;
+            case 2:
+                SyncCrewShips();
+                break;
+            case 3:
+                _checkChanged |= SyncCompanyLocks();
+                break;
+            case 4:
+                SyncCompanyShips();
+                break;
+            case 5:
+                BroadcastIfChanged(UpdateCrewStatus() | _checkChanged);
+                break;
+            default:
+                return;
+        }
+
+        _checkPart = (_checkPart + 1) % 6;
     }
 
     /// <summary>Discards round-scoped membership and pending spawn authorization.</summary>
@@ -242,6 +273,12 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 success = SetPersonalTitle(own, user, msg.RoleName);
                 break;
             case WGRoundSetupAction.Create when own == null && msg.Scenario == WGRoundScenario.Formed && CanJoinLive(session):
+                // A xeno belongs to the hive, not a crew.
+                if (RefuseXenoCrew(session))
+                {
+                    error = XenoCrewRefused;
+                    break;
+                }
                 if (_lobbies.Count >= 64)
                     break;
                 if (!WGRoundSetupPolicy.TryNormalizeTitle(msg.Title, out var formedTitle))
@@ -281,7 +318,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                     Code = NewCode(), Title = title, Description = description };
                 _lobbies.Add(created.Id, created);
                 RegisterMember(created, session, new Member { Name = session.Name });
-                if (msg.CompanyId is { } createdCompany && _companies.CanFieldCrew(session, createdCompany))
+                if (msg.Scenario != WGRoundScenario.FactionShip && msg.CompanyId is { } createdCompany && _companies.CanFieldCrew(session, createdCompany))
                     created.CompanyId = createdCompany;
                 success = true;
                 break;
@@ -327,6 +364,8 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 break;
             case WGRoundSetupAction.Leave when own != null && msg.LobbyId == own.Id:
                 RemoveMember(own, user);
+                var left = new WGCrewLeftEvent(user, own.Id);
+                RaiseLocalEvent(ref left);
                 success = true;
                 break;
             case WGRoundSetupAction.AssignShip when own != null && msg.LobbyId == own.Id:
@@ -488,6 +527,9 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 lobby.ShipStart = WGShipStartLocation.RandomSpace;
                 if (lobby.Scenario == WGRoundScenario.FactionShip)
                 {
+                    // A faction crew serves its faction, never a player company.
+                    if (lobby.CompanyId != null)
+                        SetCrewCompany(lobby, session, null);
                     foreach (var entry in lobby.Members.Values)
                         entry.Title = string.Empty;
                     foreach (var entry in lobby.Roles.Values)

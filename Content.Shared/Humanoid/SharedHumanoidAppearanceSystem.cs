@@ -10,6 +10,7 @@ using Content.Shared._WG.Prototypes; // WOLFGATE(Prototypes)
 using Content.Shared._WG.Biotype; // WOLFGATE(Biotype)
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.IdentityManagement;
+using Content.Shared.IdentityManagement.Components; // WOLFGATE(Humanoid)
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Robust.Shared;
@@ -113,7 +114,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
     private void OnExamined(EntityUid uid, HumanoidAppearanceComponent component, ExaminedEvent args)
     {
         var identity = Identity.Entity(uid, EntityManager);
-        var species = GetSpeciesRepresentation(component.Species, component.CustomSpeciesName).ToLower(); // WOLFGATE(Humanoid)
+        var species = GetVisibleSpecies(uid, component).ToLower(); // WOLFGATE(Humanoid): the custom species name shows only while the face does
         var age = GetAgeRepresentation(component.Species, component.Age);
 
         // WWDP EDIT
@@ -124,6 +125,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
 
         args.PushText(Loc.GetString(locale, ("user", identity), ("age", age), ("species", species)), 100); // priority for examine
         // WWDP EDIT END
+        EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().Examine(args); // WOLFGATE(CharacterSize): compare the two standing heights
     }
 
     /// <summary>
@@ -174,11 +176,16 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         targetHumanoid.MarkingGlow = new(sourceHumanoid.MarkingGlow); // WOLFGATE(MarkingGlow): copies glow alike
         targetHumanoid.LegStyle = sourceHumanoid.LegStyle; // WOLFGATE(LegStyle): copies keep the clothing fit of the copied legs
         targetHumanoid.BodyRig = sourceHumanoid.BodyRig; // WOLFGATE(BodyRig): copies have the same custom body
+        targetHumanoid.BodyRigUnderwear = sourceHumanoid.BodyRigUnderwear; // WOLFGATE(BodyRig): and show the same underwear on it
 
         targetHumanoid.Gender = sourceHumanoid.Gender;
         if (TryComp<GrammarComponent>(target, out var grammar))
             grammar.Gender = sourceHumanoid.Gender;
 
+        // WOLFGATE(CharacterSize) START: back at 100%, drop stale scaling so the species' own sprite scale returns
+        if (sourceHumanoid.Height == 1.0f && sourceHumanoid.Width == 1.0f)
+            RemComp<ScaleVisualsComponent>(target);
+        // WOLFGATE END
         // Apply scaling (height and width)
         if (sourceHumanoid.Height != 1.0f || sourceHumanoid.Width != 1.0f)
         {
@@ -187,6 +194,10 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
             _appearance.SetData(target, ScaleVisuals.Scale, new Vector2(sourceHumanoid.Width, sourceHumanoid.Height), appearance);
         }
 
+        // WOLFGATE(CharacterSize) START: copy the fitted measurements alongside the appearance
+        var sizeCopy = new Content.Shared._WG.CharacterSize.SizeCopiedEvent(source);
+        RaiseLocalEvent(target, ref sizeCopy);
+        // WOLFGATE END
         Dirty(target, targetHumanoid);
     }
 
@@ -477,9 +488,11 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         EnsureDefaultMarkings(uid, humanoid);
         humanoid.CustomMarkings = ProfileCustomMarkings(profile); // WOLFGATE(CustomMarkings): the profile's custom markings
         humanoid.BodyRig = ProfileBodyRig(profile); // WOLFGATE(BodyRig): the profile's custom body
+        humanoid.BodyRigUnderwear = profile.BodyRigUnderwear; // WOLFGATE(BodyRig): whether underwear shows on it
         humanoid.BodyRigPresent = ulong.MaxValue; // WOLFGATE(BodyRig): a loaded body has all its parts
         humanoid.MarkingGlow = ProfileMarkingGlow(profile); // WOLFGATE(MarkingGlow): what the profile makes glow
         humanoid.HiddenCustomMarkings.Clear(); // WOLFGATE(MarkingToggles): a loaded character shows all its markings
+        profile.ApplyUnderwearDefaults(humanoid); // WOLFGATE(Underwear): start each garment as the wearer chose
 
         humanoid.Gender = profile.Gender;
         if (TryComp<GrammarComponent>(uid, out var grammar))
@@ -491,6 +504,10 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         humanoid.Height = profile.Appearance.Height;
         humanoid.Width = profile.Appearance.Width;
 
+        // WOLFGATE(CharacterSize) START: back at 100%, drop stale scaling so the species' own sprite scale returns
+        if (profile.Appearance.Height == 1.0f && profile.Appearance.Width == 1.0f)
+            RemComp<ScaleVisualsComponent>(uid);
+        // WOLFGATE END
         // Apply scaling (height and width)
         if (profile.Appearance.Height != 1.0f || profile.Appearance.Width != 1.0f)
         {
@@ -583,6 +600,19 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         return string.IsNullOrWhiteSpace(customSpeciesName)
             ? GetSpeciesRepresentation(speciesId)
             : customSpeciesName;
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(Humanoid) START: the custom species name shows only while the face does
+    /// <summary>
+    /// The species others see on a humanoid: its custom species name while its face shows, else the base species,
+    /// so a free-text name can't give away a masked character.
+    /// </summary>
+    public string GetVisibleSpecies(EntityUid uid, HumanoidAppearanceComponent humanoid)
+    {
+        var see = new SeeIdentityAttemptEvent();
+        RaiseLocalEvent(uid, see);
+        return GetSpeciesRepresentation(humanoid.Species, see.Cancelled ? null : humanoid.CustomSpeciesName);
     }
     // WOLFGATE END
 

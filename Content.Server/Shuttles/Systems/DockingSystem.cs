@@ -107,7 +107,7 @@ namespace Content.Server.Shuttles.Systems
                 args.Cancel();
         }
 
-        private void OnShutdown(EntityUid uid, DockingComponent component, ComponentShutdown args)
+        private void OnShutdown(EntityUid uid, DockingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             if (component.DockedWith == null ||
                 EntityManager.GetComponent<MetaDataComponent>(uid).EntityLifeStage > EntityLifeStage.MapInitialized)
@@ -484,7 +484,8 @@ namespace Content.Server.Shuttles.Systems
             var otherShuttleUid = Transform(targetDock.Value).GridUid; // Mono
 
             // Mono - check both grids
-            if (!CanShuttleDock(shuttleUid, ourDockComp) || !CanShuttleDock(otherShuttleUid, targetDockComp))
+            if (!CanShuttleDock(shuttleUid, ourDockComp)
+                || !CanShuttleDock(otherShuttleUid, targetDockComp) && !HasComp<Content.Server._WG.Drydock.WGVisitorDocksComponent>(otherShuttleUid)) // WOLFGATE(Drydock): the drydocks can't be piloted, but take visitors
             {
                 _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"));
                 return;

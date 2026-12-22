@@ -5,12 +5,14 @@ using Content.Server.GameTicking;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.Companies;
+using Content.Shared._WG.FactionLock;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Players.PlayTimeTracking;
 using Content.Shared.Preferences;
+using Content.Shared.Roles;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
@@ -39,6 +41,10 @@ public sealed partial class WGCompanySystem : EntitySystem
     private readonly Dictionary<NetUserId, Dictionary<int, int>> _profileIds = new();
     /// <summary>The slot each player spawned this round, so the window acts as the character being played.</summary>
     private readonly Dictionary<NetUserId, int> _spawnedSlots = new();
+    /// <summary>Players whose spawn this round is in a faction job, which suspends their company perks.</summary>
+    private readonly HashSet<NetUserId> _factionSpawns = new();
+    /// <summary>Characters whose last spawn this round was into a faction job; kept by profile so a disconnect doesn't lift it.</summary>
+    private readonly HashSet<int> _factionProfiles = new();
     /// <summary>The mind each spawned character was given.</summary>
     private readonly Dictionary<NetUserId, EntityUid> _spawnedMinds = new();
     private readonly Dictionary<NetUserId, TimeSpan> _nextRequest = new();
@@ -187,14 +193,14 @@ public sealed partial class WGCompanySystem : EntitySystem
             company.OwnerRank = new Rank
             {
                 Id = -row.Id, Title = row.OwnerTitle.Length > 0 ? row.OwnerTitle : Loc.GetString("wg-company-owner"),
-                BaseJob = row.OwnerJob.Length > 0 ? row.OwnerJob : "Contractor", Permissions = WGCompanyPermissions.All,
+                BaseJob = row.OwnerJob.Length > 0 && IsVagrantJob(row.OwnerJob) ? row.OwnerJob : "Contractor", Permissions = WGCompanyPermissions.All,
                 Icon = row.OwnerIcon?.Length == WGCompanyPolicy.IconBytes ? row.OwnerIcon : null, IconVersion = row.OwnerIconVersion,
                 Loadout = SplitLoadout(row.OwnerLoadout),
             };
             foreach (var rank in row.Ranks.OrderBy(rank => rank.Order))
             {
                 company.Ranks.Add(new Rank { Id = rank.Id, Title = rank.Title, Permissions = (WGCompanyPermissions) rank.Permissions,
-                    Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = rank.BaseJob,
+                    Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = IsVagrantJob(rank.BaseJob) ? rank.BaseJob : "Contractor",
                     Icon = rank.Icon?.Length == WGCompanyPolicy.IconBytes ? rank.Icon : null, IconVersion = rank.IconVersion,
                     Loadout = SplitLoadout(rank.Loadout) });
             }
@@ -254,6 +260,8 @@ public sealed partial class WGCompanySystem : EntitySystem
         // Saved on the next update: a write started here would still be running when the restart adds the new round.
         _nextSave = TimeSpan.Zero;
         _spawnedSlots.Clear();
+        _factionSpawns.Clear();
+        _factionProfiles.Clear();
         _spawnedMinds.Clear();
         _rankJoins.Clear();
         _newRecords.Clear();
@@ -283,9 +291,37 @@ public sealed partial class WGCompanySystem : EntitySystem
         else
             _spawnedMinds.Remove(args.Player.UserId);
         EnsureComp<WGCompanyRankHudComponent>(args.Mob);
+        int? profile = _profileIds.TryGetValue(args.Player.UserId, out var ids) && ids.TryGetValue(slot, out var id) ? id : null;
+        if (!IsVagrantJob(args.JobId))
+        {
+            _factionSpawns.Add(args.Player.UserId);
+            _rankJoins.Remove(args.Player.UserId);
+            if (profile is { } suspended)
+            {
+                _factionProfiles.Add(suspended);
+                // A respawn under the same name reuses the ID's record key, so a key captured on a Vagrant spawn would still open company doors.
+                if (_memberKeys.Remove(suspended))
+                    _nextAccessSync = TimeSpan.Zero;
+            }
+            return;
+        }
+        _factionSpawns.Remove(args.Player.UserId);
+        if (profile is { } resumed)
+            _factionProfiles.Remove(resumed);
         ApplyMemberIdentity(args.Player, args.Mob, slot, args.JobId, records);
         IssueRankLoadout(args.Player, args.Mob, slot);
     }
+
+    /// <summary>Whether a job is strictly Vagrant (no faction), so player company perks apply.</summary>
+    private bool IsVagrantJob(string? jobId) =>
+        string.IsNullOrEmpty(jobId) ||
+        _prototypes.TryIndex<JobPrototype>(jobId, out var job) && WGFactionLockPolicy.IsVagrant(job.AssignedCompany.Id);
+
+    /// <summary>Whether a spawned session is currently playing a Vagrant job (or hasn't spawned yet).</summary>
+    private bool IsPlayingVagrant(ICommonSession session) => !_factionSpawns.Contains(session.UserId);
+
+    /// <summary>Whether this round's last spawn of the character was into a faction job, which suspends its company.</summary>
+    private bool IsFactionProfile(int profileId) => _factionProfiles.Contains(profileId);
 
     private void OnPlayerStatus(object? sender, SessionStatusEventArgs args)
     {
@@ -551,12 +587,12 @@ public sealed partial class WGCompanySystem : EntitySystem
         }
         return new WGCompanyDetail
         {
-            Id = company.Id, Name = company.Name, Tag = company.Tag, Description = company.Description, Colour = company.Colour,
+            Id = company.Id, Name = company.Name, Tag = company.Tag, Description = company.Description, Colour = company.Colour, Players = PlayerCount(company),
             OwnerProfile = company.Owner, OwnerName = company.Members.TryGetValue(company.Owner, out var owner) ? owner.Name : string.Empty,
             Balance = company.Balance, Cut = company.Cut, Recruiting = company.Recruiting, Frozen = company.Frozen,
             ArtLocked = company.ArtLocked, LogoVersion = company.Logo == null ? 0 : company.LogoVersion,
             LaunchFee = company.LaunchFee, OpenRankId = OpenRankOf(company), Private = company.Private, LaunchedThisRound = LaunchedCount(company), Licences = SnapshotLicences(company),
-            LicenceOffers = you.Profile == company.Owner ? LicenceOffers(company) : Array.Empty<WGCompanyLicenceOffer>(),
+            LicenceOffers = (permissions & WGCompanyPermissions.ManageHangar) != 0 ? LicenceOffers(company) : Array.Empty<WGCompanyLicenceOffer>(),
             Ranks = company.Ranks.Select((rank, order) => new WGCompanyRank(rank.Id, order, rank.Title, rank.Permissions, rank.Wage,
                 rank.WithdrawCap, rank.BaseJob, rank.Icon == null ? 0 : rank.IconVersion, rank.Loadout.ToArray())).ToArray(),
             OwnerRank = new WGCompanyRank(company.OwnerRank.Id, -1, company.OwnerRank.Title, WGCompanyPermissions.All, 0, 0,
@@ -568,7 +604,7 @@ public sealed partial class WGCompanySystem : EntitySystem
                 ? company.Applications.Select(pair => new WGCompanyApplicant(pair.Key, pair.Value.Name, pair.Value.RankId, pair.Value.Message)).ToArray()
                 : Array.Empty<WGCompanyApplicant>(),
             YourProfile = you.Profile, YourRank = you.Rank, YourPermissions = permissions,
-            WithdrawnToday = you.WithdrawDay == DateTime.UtcNow.Date ? you.WithdrawnToday : 0,
+            WithdrawnToday = WithdrawnToday(company, you.User),
             UnpaidSeconds = you.UnpaidSeconds,
             Ledger = company.Ledger.Where(entry => seesLedger || entry.ActorProfileId == you.Profile).Take(WGCompanyPolicy.LedgerPage)
                 .Select(entry => new WGCompanyLedgerEntry(entry.Time, (WGCompanyLedgerKind) entry.Kind, entry.Amount, entry.BalanceAfter,
@@ -589,7 +625,7 @@ public sealed partial class WGCompanySystem : EntitySystem
                 RefreshProfileIdsLater(session.UserId);
             if (session.Status != SessionStatus.InGame || CurrentCharacter(session) is not { } character ||
                 CompanyOf(character.ProfileId) != null || IsIronman(character.Profile) || company.Invitations.Contains(character.ProfileId) ||
-                HasPlayer(company, session.UserId))
+                AtCharacterLimit(company, session.UserId))
                 continue;
             targets.Add(new WGCompanyPlayer(session.UserId, character.Profile.Name));
         }

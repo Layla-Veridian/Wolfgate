@@ -112,6 +112,11 @@ public enum BodyRigAnchorSlot : byte
     Penis,
 
     Vagina,
+
+    /// <summary>Optional manual fits for the three standard garment slots.</summary>
+    Undershirt,
+    Bottoms,
+    Socks,
 }
 
 /// <summary>What anatomy is drawn over, in <see cref="BodyRigAnchor.Draw"/>.</summary>
@@ -146,9 +151,9 @@ public sealed class BodyRigData
 
     public List<BodyRigAnchor> Anchors = new();
 
-    /// <summary>How many pixels it shows over all facings, where the server keeps it without its art.</summary>
+    /// <summary>Unscaled dimensions of a saved body or immutable draft. Clones are measured afresh.</summary>
     [NonSerialized]
-    public int? Area;
+    public CharacterSize.BodyMeasurements? Measurements;
 
     /// <summary>What the body does while something happens to it: a walk at most, and any poses and loops.</summary>
     public List<BodyRigAnimation> Animations = new();
@@ -302,7 +307,7 @@ public sealed class BodyRigAnchor
 {
     public BodyRigAnchorSlot Slot;
 
-    /// <summary>The part a held item's or gear mount's anchor is for, or the part that carries anatomy; -1 otherwise.</summary>
+    /// <summary>The part a held item's or gear mount's anchor is for, or the part that carries anatomy or a garment; -1 otherwise.</summary>
     public int Part = -1;
 
     /// <summary>What anatomy is drawn over. Nothing else uses it, nor does a frame.</summary>
@@ -326,6 +331,9 @@ public sealed class BodyRigAnchor
     /// <summary>The facing whose art anatomy shows, plus one, per facing; 0 for the facing's own. Nothing else uses it.</summary>
     public int[] View = new int[BodyRigRules.Facings];
 
+    /// <summary>How large it is drawn in every facing, in percent of its own size. Only the standing body's counts.</summary>
+    public int Scale = BodyRigRules.FullScale;
+
     /// <summary>Whether it isn't drawn at all. One for something that must be seen still is.</summary>
     public bool Hidden
     {
@@ -339,10 +347,13 @@ public sealed class BodyRigAnchor
     /// <summary>Whether it flips anything or shows it from another side.</summary>
     public bool IsFlippedOrViewed => Array.Exists(Flips, flips => flips) || Array.Exists(View, view => view != 0);
 
+    /// <summary>Whether it draws anything larger or smaller.</summary>
+    public bool IsScaled => Scale != BodyRigRules.FullScale;
+
     /// <summary>Whether it changes nothing.</summary>
     public bool IsEmpty => Array.TrueForAll(X, x => x == 0) && Array.TrueForAll(Y, y => y == 0)
                            && Array.TrueForAll(Turn, turn => turn == 0) && !Array.Exists(Hides, hides => hides)
-                           && !IsFlippedOrViewed;
+                           && !IsFlippedOrViewed && !IsScaled;
 
     /// <summary>Degrees as they are stored: from 0 up to a full turn.</summary>
     public static int CleanTurn(int degrees)
@@ -412,6 +423,7 @@ public sealed class BodyRigAnchor
             Hides = (bool[]) Hides.Clone(),
             Flips = (bool[]) Flips.Clone(),
             View = (int[]) View.Clone(),
+            Scale = Scale,
         };
     }
 }

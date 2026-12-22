@@ -2,6 +2,7 @@
 
 wg-chassis-panel-refuse-dead = Your chassis isn't running.
 wg-chassis-panel-refuse-shutdown = Your chassis is shut down. Get power to it first.
+wg-chassis-panel-refuse-mech = You can't reach your panel while strapped into a mech.
 
 wg-chassis-link-start-user = You plug into { THE($target) }'s maintenance port.
 wg-chassis-link-start-target = { CAPITALIZE(THE($user)) } plugs a multitool into your maintenance port.
@@ -31,6 +32,11 @@ wg-chassis-overclock-refuse-charge = Charge too low to overclock.
 wg-chassis-overclock-refuse-heat = Core too hot to overclock.
 wg-chassis-overclock-refuse-low-power = No power to overclock with.
 wg-chassis-overclock-auto-off = Overclock off. { $reason }
+
+wg-chassis-mute-software-on = Software faults muted.
+wg-chassis-mute-software-off = Software faults shown.
+wg-chassis-mute-battery-on = Low battery sound muted.
+wg-chassis-mute-battery-off = Low battery sound on.
 
 wg-chassis-status-nominal = All systems nominal.
 wg-chassis-status-shutdown = Shut down. Awaiting power.

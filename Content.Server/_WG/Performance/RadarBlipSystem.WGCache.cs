@@ -18,10 +18,37 @@ public sealed partial class RadarBlipSystem
     [Dependency] private IGameTiming _wgTiming = default!;
 
     /// <summary>An enabled blip and where it is this tick.</summary>
-    public readonly record struct WGBlip(EntityUid Uid, RadarBlipComponent Blip, TransformComponent Xform, PhysicsComponent Physics, Vector2 Position);
+    public readonly record struct WGBlip(EntityUid Uid, RadarBlipComponent Blip, TransformComponent Xform, PhysicsComponent Physics, Vector2 Position)
+    {
+        /// <summary>The blip in its square.</summary>
+        internal WGEntry Entry { get; init; } = default!;
+    }
 
-    /// <summary>A blip in a square, with its world position as of tick At.</summary>
-    private record struct WGEntry(EntityUid Uid, RadarBlipComponent Blip, TransformComponent Xform, PhysicsComponent Physics, Vector2 Position, GameTick At);
+    /// <summary>A blip in a square, with its world position as of tick At and what is sent of it as of tick SentAt.</summary>
+    internal sealed class WGEntry(EntityUid uid, RadarBlipComponent blip, TransformComponent xform, PhysicsComponent physics)
+    {
+        public readonly EntityUid Uid = uid;
+        public readonly RadarBlipComponent Blip = blip;
+        public readonly TransformComponent Xform = xform;
+        public readonly PhysicsComponent Physics = physics;
+        public Vector2 Position;
+        public GameTick At;
+
+        public GameTick SentAt;
+        public NetEntity Net;
+        public NetCoordinates Coordinates;
+        public Vector2 Velocity;
+        public Angle Rotation;
+
+        /// <summary>Whether it is bolted to its grid, so nothing sent of it changes as the grid moves.</summary>
+        public bool Bolted;
+
+        /// <summary>Marks what is sent of a bolted blip: no other blip, nor this one after a change, has the same.</summary>
+        public ulong Stamp;
+        public EntityUid? BoltedTo;
+        public BlipConfig Config;
+        public BlipConfig? GridConfig;
+    }
 
     /// <summary>Side of a square, in metres. Most blips are seen from several of these away.</summary>
     private const float WGCellSize = 1024f;
@@ -126,7 +153,7 @@ public sealed partial class RadarBlipSystem
             if (Paused(uid))
                 _wgHeld.Add((uid, blip));
             else
-                WGFile(uid, blip, xform, physics);
+                WGFile(new WGEntry(uid, blip, xform, physics));
         }
     }
 
@@ -184,7 +211,6 @@ public sealed partial class RadarBlipSystem
 
                 entry.Position = position;
                 entry.At = now;
-                blips[i] = entry;
                 maxRange = MathF.Max(maxRange, entry.Blip.MaxDistance);
             }
 
@@ -195,7 +221,7 @@ public sealed partial class RadarBlipSystem
 
         foreach (var entry in _wgMoved)
         {
-            WGFile(entry.Uid, entry.Blip, entry.Xform, entry.Physics);
+            WGFile(entry);
         }
 
         _wgMoved.Clear();
@@ -213,8 +239,9 @@ public sealed partial class RadarBlipSystem
     }
 
     /// <summary>Puts a blip in the square it is in now.</summary>
-    private void WGFile(EntityUid uid, RadarBlipComponent blip, TransformComponent xform, PhysicsComponent physics)
+    private void WGFile(WGEntry entry)
     {
+        var xform = entry.Xform;
         var position = _xform.GetWorldPosition(xform);
         var square = WGSquareOf(position);
         if (!_wgCellIndex.TryGetValue((xform.MapID, square), out var cell))
@@ -231,8 +258,10 @@ public sealed partial class RadarBlipSystem
             _wgCellIndex[(xform.MapID, square)] = cell;
         }
 
-        cell.MaxRange = MathF.Max(cell.MaxRange, blip.MaxDistance);
-        cell.Blips.Add(new WGEntry(uid, blip, xform, physics, position, _wgTiming.CurTick));
+        cell.MaxRange = MathF.Max(cell.MaxRange, entry.Blip.MaxDistance);
+        entry.Position = position;
+        entry.At = _wgTiming.CurTick;
+        cell.Blips.Add(entry);
     }
 
     /// <summary>
@@ -262,7 +291,7 @@ public sealed partial class RadarBlipSystem
         foreach (var (uid, blip) in _wgNew)
         {
             if (!blip.Deleted && TryComp(uid, out PhysicsComponent? physics))
-                WGFile(uid, blip, Transform(uid), physics);
+                WGFile(new WGEntry(uid, blip, Transform(uid), physics));
         }
 
         _wgNew.Clear();
@@ -291,10 +320,9 @@ public sealed partial class RadarBlipSystem
         {
             entry.Position = _xform.GetWorldPosition(entry.Xform);
             entry.At = now;
-            entries[index] = entry;
         }
 
-        live = new WGBlip(entry.Uid, entry.Blip, entry.Xform, entry.Physics, entry.Position);
+        live = new WGBlip(entry.Uid, entry.Blip, entry.Xform, entry.Physics, entry.Position) { Entry = entry };
         return true;
     }
 
@@ -462,6 +490,7 @@ public sealed partial class RadarBlipSystem
         {
             _wgLastRequest.Remove(session);
             _wgNextAnswer.Remove(session);
+            _wgSentGrids.Remove(session);
         }
 
         if (any)

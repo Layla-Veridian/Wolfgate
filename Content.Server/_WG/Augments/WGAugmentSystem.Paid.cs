@@ -74,14 +74,14 @@ public sealed partial class WGAugmentSystem
         }
     }
 
-    private void WarnSevered(WGAugmentOwner owner, HashSet<ProtoId<WGAugmentPrototype>> ids)
+    private void WarnSevered(WGAugmentOwner owner, HashSet<ProtoId<WGAugmentPrototype>> ids, string message = "wg-augments-severed")
     {
         if (!_players.TryGetSessionById(owner.User, out var session)
             || _preferences.GetPreferencesOrNull(owner.User)?.Characters.GetValueOrDefault(owner.Slot) is not HumanoidCharacterProfile profile)
             return;
 
         var names = string.Join(", ", ids.Select(id => _proto.TryIndex(id, out var augment) ? WGAugmentRules.Name(augment, _proto) : id.Id));
-        _chat.DispatchServerMessage(session, Loc.GetString("wg-augments-severed", ("name", profile.Name), ("augments", names)));
+        _chat.DispatchServerMessage(session, Loc.GetString(message, ("name", profile.Name), ("augments", names)));
     }
 
     /// <summary>A marked part outside the body it was counted in is worth what its augments sell back for.</summary>
@@ -198,8 +198,9 @@ public sealed partial class WGAugmentSystem
         if (marks.Count == 0 || marks[0].Mark.Index != index && marks.Count < copies)
             return true;
 
+        // A dead body's hardware is the forfeit the respawn takes; selling it first would make dying cost half.
         var (paid, part, mark) = marks[0];
-        if (BodyOf(part) == mark.Body)
+        if (BodyOf(part) == mark.Body && !_mobState.IsDead(mark.Body))
         {
             paid.Augments.Remove(id);
             return true;
@@ -228,6 +229,9 @@ public sealed partial class WGAugmentSystem
         taken = new Dictionary<WGAugmentOwner, HashSet<WGAugmentPick>>();
         var unlocks = new List<ProtoId<WGAugmentPrototype>>();
         var owned = WGAugmentRules.Copies(WGAugmentRules.Less(profile.AugmentUnlocks, profile.AugmentFound));
+
+        // Marked hardware still in the body that no pick below is for.
+        var idle = owned.Keys.ToDictionary(id => id, id => Marks(owner, id).Count(m => BodyOf(m.Part) == body));
 
         foreach (var copies in picks.OrderBy(pick => pick.Index).GroupBy(pick => pick.Augment))
         {
@@ -278,14 +282,18 @@ public sealed partial class WGAugmentSystem
             }
 
             unlocks.AddRange(copies.Where(backed.Contains).Select(pick => pick.Augment));
+            if (idle.ContainsKey(id))
+                idle[id] = moved;
         }
 
         // Copies neither picked nor spawned with, as of an augment the species can't take, are still there to be sold.
+        // So is one the body still carries though its pick was taken off or no longer fits.
         var picked = WGAugmentRules.Copies(WGAugmentRules.Picked(profile).Select(pick => pick.Augment));
         var spawned = WGAugmentRules.Copies(played.Fitted().Select(pick => pick.Augment));
         foreach (var (id, copies) in owned)
         {
-            var spare = copies - Math.Max(picked.GetValueOrDefault(id), spawned.GetValueOrDefault(id));
+            var spare = Math.Max(0, copies - Math.Max(picked.GetValueOrDefault(id), spawned.GetValueOrDefault(id)));
+            spare += Math.Clamp(copies - spare - backed.Count(pick => pick.Augment == id), 0, idle[id]);
             for (var i = 0; i < spare; i++)
             {
                 unlocks.Add(id);

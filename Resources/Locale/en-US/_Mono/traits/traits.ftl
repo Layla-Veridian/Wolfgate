@@ -45,7 +45,8 @@ trait-hemophilia-desc = Your body's ability to form blood clots is impaired. You
 trait-voracious-name = Voracious
 trait-voracious-desc = Nothing gets between you and your food. Your endless consumption of food and drinks is twice as fast.
 
-trait-bionic-spinarette-name = Bionic Spinarette
+# WOLFGATE(Traits): renamed due to misspelling (Spinarette) - not changing the internal name to avoid the trait being deselected on existing characters
+trait-bionic-spinarette-name = Bionic Spinneret
 trait-bionic-spinarette-desc = This vatgrown organ--trademarked and patented by the Quark Corporation--is marketed as a highly utilitarian enhancement, and sold in clinics all across known space. It consists of a module that is traditionally implanted right below the wrist, which absorbs bodily lipids to convert into all-natural silk. A small opening in the palm allows the user to 'spin' this thread.
 
 trait-feeble-name = Feeble
@@ -94,4 +95,7 @@ trait-helmsmanship-name = Helmsmanship
 trait-helmsmanship-desc = Engines and stabilizers rumble in harmony under your yoke. Ships under your control turn and accelerate 10% faster.
 
 trait-heretic-name = Heretic
-trait-heretic-desc = You've wronged the Phaethon Dynasty, or at the very least the Sultanate thinks you have. You are liable (50% chance) to be marked for death by the Sultanate and hunted down by the PDV as a result.
+# WOLFGATE(LoreBook) START: heresy now means the Choir's song
+# trait-heretic-desc = You've wronged the Phaethon Dynasty, or at the very least the Sultanate thinks you have. You are liable (50% chance) to be marked for death by the Sultanate and hunted down by the PDV as a result.
+trait-heretic-desc = You've wronged the Phaethon Dynasty, or at least the Sultanate thinks you have, perhaps by listening too long to a song you shouldn't have heard. You are liable (50% chance) to be marked for death by the Sultanate and hunted down by the PDV as a result.
+# WOLFGATE END

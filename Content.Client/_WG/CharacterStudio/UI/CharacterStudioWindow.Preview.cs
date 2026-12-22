@@ -5,6 +5,8 @@ using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CustomMarkings;
 using Content.Shared._WG.GearMounts;
 using Content.Shared._WG.Modsuits.Components;
+using Content.Shared._WG.Underwear;
+using Content.Shared.Humanoid.Markings;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
@@ -50,6 +52,9 @@ public sealed partial class CharacterStudioWindow
     private Button _errorButton = default!;
     private Button _tasksButton = default!;
     private Label _status = default!;
+
+    /// <summary>Opens the export folder, shown while the status says a file was saved there.</summary>
+    private Button _openFolder = default!;
 
     /// <summary>The undressed doll the canvas draws, wearing every marking but the one picked.</summary>
     private EntityUid? _body;
@@ -163,12 +168,14 @@ public sealed partial class CharacterStudioWindow
             Pick(StudioPick.Body);
         });
         _status = new Label { ClipText = true, HorizontalExpand = true };
+        _openFolder = TextButton("wg-character-studio-open-folder", () => _res.UserData.OpenOsWindow(ExportFolder));
+        _openFolder.Visible = false;
         var side = Column(
             Row(FieldLabel("wg-character-studio-outfit"), _outfit, _raised, _tasksButton, _statsButton),
             slots,
             _summary,
             _errorButton,
-            _status);
+            Row(_status, _openFolder));
         side.HorizontalExpand = true;
         side.SeparationOverride = 2;
         row.AddChild(side);
@@ -338,7 +345,7 @@ public sealed partial class CharacterStudioWindow
         var inventory = _entMan.System<InventorySystem>();
         foreach (var (slot, item) in _proto.Index(gear).Equipment)
         {
-            Equip(inventory, doll, _entMan.SpawnEntity(item, MapCoordinates.Nullspace), slot);
+            Equip(inventory, doll, _entMan.Spawn(item, MapCoordinates.Nullspace), slot);
         }
     }
 
@@ -379,7 +386,7 @@ public sealed partial class CharacterStudioWindow
                 continue;
 
             Strip(inventory, doll, slot);
-            var raised = _entMan.SpawnEntity(piece, MapCoordinates.Nullspace);
+            var raised = _entMan.Spawn(piece, MapCoordinates.Nullspace);
             // A modsuit's parts are drawn sealed, as they are in use.
             if (_entMan.HasComponent<ModPartComponent>(raised))
                 _entMan.System<SharedAppearanceSystem>().SetData(raised, ModSuitVisuals.Sealed, true);
@@ -437,6 +444,12 @@ public sealed partial class CharacterStudioWindow
 
         humanoid.CustomMarkings = worn;
         humanoid.BodyRig = _doc.Body == null ? null : _localKey;
+        if (_character != null)
+        {
+            humanoid.BodyRigUnderwear = _character.BodyRig == null || _character.BodyRigUnderwear;
+            _character.ApplyUnderwearDefaults(humanoid);
+        }
+
         humanoid.BodyRigPresent = ulong.MaxValue;
         _bodies.Refresh(doll);
         if (uid != _body)
@@ -463,7 +476,7 @@ public sealed partial class CharacterStudioWindow
 
         foreach (var mount in wanted)
         {
-            Equip(inventory, doll, _entMan.SpawnEntity(_proto.Index(mount.Type).Sample, MapCoordinates.Nullspace), mount.Slot);
+            Equip(inventory, doll, _entMan.Spawn(_proto.Index(mount.Type).Sample, MapCoordinates.Nullspace), mount.Slot);
         }
     }
 
@@ -573,7 +586,7 @@ public sealed partial class CharacterStudioWindow
         }
         else
         {
-            var size = _cfg.GetCVar(BodyRigCVars.ShapeStats) ? BodyRigSize.Mass(Shows(body)) : 1f;
+            var size = _cfg.GetCVar(BodyRigCVars.ShapeStats) ? Measures(body).Mass : 1f;
             _summary.Text = Loc.GetString("wg-character-studio-summary",
                 ("size", Percent(size)),
                 ("parts", body.Parts.Count),
@@ -589,6 +602,7 @@ public sealed partial class CharacterStudioWindow
 
             _summary.ToolTip = _summary.Text;
             _taskList = StudioChecklist.Of(body, _bodies.Limits);
+            CheckGarments(body);
             var unknown = _entMan.System<WGGearMountSystem>().UnknownMount(body);
             if (unknown >= 0)
                 _taskList.Add(new StudioTask("wg-body-rig-error-mount", true, unknown));
@@ -619,6 +633,40 @@ public sealed partial class CharacterStudioWindow
         _tasksButton.Text = Loc.GetString("wg-character-studio-tasks-count", ("count", _taskList.Count));
         _tasksButton.ToolTip = Loc.GetString("wg-character-studio-tasks-tooltip");
         FillTasks();
+    }
+
+    /// <summary>Warns about selected designs without a matching clothing area. A bad fit never uncovers anatomy.</summary>
+    private void CheckGarments(BodyRigData body)
+    {
+        if (_character == null || _character.BodyRig != null && !_character.BodyRigUnderwear)
+            return;
+
+        foreach (var design in _character.Appearance.Markings)
+        {
+            if (!_proto.TryIndex<MarkingPrototype>(design.MarkingId, out var prototype))
+                continue;
+
+            var slot = UnderwearSlots.Of(prototype.MarkingCategory);
+            if (slot == UnderwearSlot.None || (_character.HiddenUnderwear & slot) != 0)
+                continue;
+
+            var anchor = slot switch
+            {
+                UnderwearSlot.Top => BodyRigAnchorSlot.Undershirt,
+                UnderwearSlot.Bottom => BodyRigAnchorSlot.Bottoms,
+                _ => BodyRigAnchorSlot.Socks,
+            };
+            if (body.GetAnchor(anchor) != null)
+                continue;
+
+            var map = BodyRigRules.WarpedIndex(slot == UnderwearSlot.Socks ? "shoes" : "jumpsuit");
+            var part = BodyRigRules.GarmentPart(body, anchor);
+            var fitted = slot == UnderwearSlot.Socks
+                ? body.Parts.Exists(p => BodyRigRules.Covers(map, p.Wears[map]))
+                : part >= 0 && part < body.Parts.Count && body.Parts[part].Wears[map] == BodyRigWear.Torso;
+            if (!fitted)
+                _taskList.Add(new StudioTask($"wg-underwear-check-{slot.ToString().ToLowerInvariant()}", false, Mode: StudioMode.Anchors, Anchor: anchor));
+        }
     }
 
     private static int Percent(float share)
@@ -688,6 +736,7 @@ public sealed partial class CharacterStudioWindow
     {
         _status.Text = text;
         _status.ToolTip = text;
+        _openFolder.Visible = false;
         if (error)
             _status.AddStyleClass("Danger");
         else

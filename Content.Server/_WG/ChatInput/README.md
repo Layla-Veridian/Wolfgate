@@ -2,23 +2,46 @@
 
 The chat input box. `WGChatInputEdit` replaces the single-line input: it grows to four lines as you type and then
 scrolls. Enter sends, Shift+Enter (`WGChatNewline`) starts a new line, and Up/Down bring back earlier messages while the
-text fits on one line. Escape keeps the draft unless `wg.chat.escape_clears` is on. New lines are kept in emotes, subtle
-emotes and LOOC; other channels join them with spaces when the message is sent (`ChatUIController.WgFoldNewlines`).
+text fits on one line, while it shows an earlier message as sent, or from the first or last character. Ctrl+Backspace
+deletes the word before the caret (`WGTextWords`). Escape keeps the draft unless "Escape clears what you typed" is on in
+Options (`wg.chat.escape_clears`). New lines are kept in emotes, subtle emotes and LOOC; other channels join them with
+spaces when the message is sent (`ChatUIController.WgFoldNewlines`).
+
+## Keys
+
+- **Enter.** Return is bound to both `TextNewline` and `TextSubmit` at the same priority. The engine tries a key's
+  bindings in an order that depends on the player's saved keybinds and stops at the first one handled, so the input
+  sends on either; a held Enter sends once, and only a focused box sends (a key goes to the control under the mouse
+  when nothing has the keyboard) (`WGChatInputEdit.EditKeyBindDown`). A composer opened by that Enter, for a Subtle,
+  ignores its key repeats until it is let go. Before this, a player whose keybinds put
+  `TextNewline` first couldn't send at all until they deleted their keybinds file.
+- **Ctrl+Backspace.** The engine's `TextEdit` deletes nothing with the caret at the end of the text (it checks
+  `Index < TextLength` where it means `> 0`), so the input and the composer delete the word themselves, by the engine's
+  own word rule (`WGChatInputEdit.WordBackspace`, `WGTextWords`). Drop this once the engine is fixed.
+- **Shift+Enter.** `WGChatNewline` is Shift+Return, a larger combo than Return, and the engine drops the plain Return
+  bindings when a larger combo matches unless it has `allowSubCombs`. It has it, so in any other text box (the ahelp,
+  the feedback windows) Shift+Enter falls through to `TextNewline` and starts a new line as it always did.
+- **Tab.** For staff, Tab (or the channel cycle key) after an "@" completes an online player's username, and Ctrl+Tab
+  goes back through the names; anywhere else it cycles the channel as before (`WGChatInputEdit.EditKeyBindDown`, see
+  `StaffMentions`).
+- **Diagnostics.** An F1 report records the bindings on Enter and T in the order the engine tries them, marking rebound
+  and held ones (`FeedbackUIController.KeyBindingOrder`).
 
 An empty box is one line whatever its width: its lines are counted from the typed text only, and the placeholder is
 cut to fit with an ellipsis (`WGChatInputEdit.FitPlaceholder`). The engine's text box always draws its scroll bar, so
 the input hides it until the text runs past the four lines.
 
 Beside the input:
-- while there is text in the box, the channel selector shows the characters left for the channel the message will go
-  to in place of the channel's name, in the channel's colour, a warning within 200 of the limit and red past it
-  (`ChatInputBox.WgUpdateCounter`, `ChannelSelectorButton.WgSetRemaining`, using `WGChatLimits.MaxFor`);
-- ✎ opens the composer, `WGChatComposeWindow`. It is held down while a composer is open, and pressing it again closes
-  the composer, which keeps its draft (`ChatInputBox.WgToggleComposer`);
-- ? opens `WGChatHelpPopup`: the channel prefixes, radio keys, emphasis syntax and the input's keys;
+- the channel selector shows the channel's icon, a divider and its name, tinted its colour, and along its foot a bar of
+  the characters left for the channel the message will go to (`ChannelSelectorButton.Counter.cs`, fed by
+  `ChatInputBox.WgUpdateCounter` with `WGChatLimits.MaxFor`). Below a fifth of the limit the name gives way to the count,
+  in orange, and red past the limit (`WGChatRemaining`). "Show characters left" in Options makes it always or never;
+- the compose button opens the composer, `WGChatComposeWindow`. It is held down while a composer is open, and pressing it
+  again closes the composer, which keeps its draft (`ChatInputBox.WgToggleComposer`);
+- the help button opens `WGChatHelpPopup`: the channel prefixes, radio keys, emphasis syntax and the input's keys;
 - the filter button has a tooltip.
 
-The ✎, ? and filter buttons are one strip (`ChatInputBox.WgButtons`): no gaps, each its icon and a 5 px margin, drawn
+The compose, help and filter buttons are one strip (`ChatInputBox.WgButtons`): no gaps, each its icon and a 5 px margin, drawn
 as pieces of one bar with only the ends rounded (`WgStripBox`). The row is lined up in `ChatInputBox.WgEvenRow`: the
 three take the size of the largest of them, and the channel selector and a one-line input take their height.
 Everything beside the input sits at the bottom of the row, so the buttons stay where they are while the input grows
@@ -40,21 +63,35 @@ A message that isn't sent stays where it was typed, and that box flashes red and
 
 ## The composer
 
-`WGChatComposeWindow` is a larger editor for long messages, such as subtle emotes of several paragraphs. Enter starts a
-new line and Ctrl+Enter sends. It takes the chat box's draft when it opens and gives it back, with its channel, when
-closed without sending.
+`WGChatComposeWindow` is a larger editor for long messages, such as subtle emotes of several paragraphs. Enter (or
+Shift+Enter, as in the chat box) starts a new line and Ctrl+Enter sends. Closed without sending, it keeps its draft
+and channel apart from the chat box (`ChatUIController.WgComposerDraft`), and the next composer starts from it; nothing
+goes back into the chat box. With no draft of its own it takes the chat box's when it opens. Writing in it shows the
+typing indicator, as the chat box does.
+
+The editor in the window is `WGComposer`, a control that other windows can use: the text box, the emphasis buttons, an
+optional preview, the characters-left counter and Send. The window adds the channel and target lists, the notes under
+the text box and the typing indicator.
 
 - It picks its own channel from a list at the top right, starting on the chat box's. The list has the player's radio
   channels under Radio, in the channel selector's order, and a message sent on one goes out with its key
   (`ChannelSelectorButton.WgRadioPrefix`). A prefix at the start of the message still wins, and is shown beside the
-  list.
+  list. Its entries look as the channel list's rows do, with the same icons, colours and descriptions on hover, and the
+  list's face takes the colour the channel selector would (`WGIconOptionButton`).
 - Picking Subtle, or opening it for a subtle emote, swaps the channel list for the target list (see
-  `Content.Server/_WG/Subtle`): Subtle, Subtler for the tiles around or the same tile, then under a "People in view"
-  heading a Subtler for each person, or a line saying nobody is, and a way back to the channels. The composer asks the
+  `Content.Server/_WG/Subtle`): Subtle, AGS for the tiles around or the same tile, then under a "People in view"
+  heading an AGS for each person, or a line saying nobody is, and a way back to the channels. The composer asks the
   server who is in view when it opens, every three seconds after that, and on Refresh. A subtle draft is kept aside
-  (`ChatUIController.WgSubtleDraft`), never in the chat box, where it could go out on another channel.
-- Bold, Italic and Small buttons put the emphasis delimiters around the selection, take them off again, or start an
-  empty pair at the caret (`WGChatFormatEdit`, a pure helper with unit tests). They read the same spans the converter
+  (`ChatUIController.WgSubtleDraft`), never in the chat box, where it could go out on another channel. A new subtle
+  emote starts on the target last picked (`ChatUIController.WgLastSubtleChoice`); a person no longer in view gives way to
+  an AGS for the tiles around, so it stays hidden from ghosts. While an AGS is picked the title says so and the editor
+  has a frame in the AGS colour. Each AGS entry starts with a crossed-out sign and a ghost in the AGS colour
+  (`WGCrossOutGlyph`), Subtle with its own icon, and each says on hover who sees it. The AGS key opens the composer on
+  an AGS (`WGChatComposeWindow.PickAgs`).
+- One row of icon buttons (`WGFormatButton`) formats the text, each named in its tooltip. Bold, Italic and Small put the
+  emphasis delimiters around the selection, take them off again, or start an empty pair at the caret
+  (`WGChatFormatEdit`, a pure helper with unit tests). Color, Gradient and Effect are the `ChatFormatting` module's, and
+  the first two show the colors they last put on. They read the same spans the converter
   does (`WGChatEmphasis.Spans`), so the result always nests: a selection that cuts through an emphasised stretch takes
   all of it, the same emphasis inside a stretch is taken out of it, and one inside the selection is absorbed. They are
   off on channels that show the delimiters as typed.
@@ -76,10 +113,15 @@ The channel selector opens a list in columns, each channel with its prefix and a
 (`wg-chat-channel-desc-*`). The first column is Local, Whisper, Emotes and Subtle, then LOOC and SOOC, then OOC, Dead,
 Admin and Event. Beside it stands Radio with the player's own radio channels, read from the headset in their ears slot
 and a borg's built-in radio (`ChatUIController.WgRadioChannels`, sorted by name), and Collective Mind when the body has
-one. More than twelve rows of radio start another column. The list opens beside the chat window so it covers none of
-the chat: left of it, or right of it when the left has no room, with its foot level with the button. With no room
-either side it opens below the button, or above it, and it is always moved as far as it takes to stay on the screen
-(`ChannelSelectorButton.WgPopupOrigin`).
+one. More than twelve rows of radio start another column. The list opens left of the button, its foot level with the
+button's, so it covers none of the chat; it is moved just clear of the chat window's frame when the window's left
+edge is the one the button sits on (`WgWindowSlack`). With no room on the left it opens right of that window, or above
+the button, and it is always moved as far as it takes to stay on the screen (`ChannelSelectorButton.WgPopupOrigin`).
+It used to be placed by the chat window's box alone, which can stand away from the button (docked in the cockpit, or
+shrunk while its log is collapsed or popped out), and some players got the list in the middle of the screen.
+
+The button shows the channel's icon and name over a bar of the characters left. The bar is always there, full while
+the box is empty, and is a control laid out under the label (`WGRemainingBar`), so it shows wherever the label does.
 
 `WGChatChannelOrder` (Shared) is the one order for this list and the composer's: it turns the usable channels and
 radio channels into rows with a column and group. The upstream `ChannelSelectorOrder` is still what the cycle-channel
@@ -87,7 +129,22 @@ keys step through.
 
 Picking a radio channel keeps Radio on it (`ChannelSelectorButton.WgSelectedRadio`), so messages go out with its key
 until another channel is chosen. When a typed prefix sends a message somewhere other than the selected channel, the
-button shows "→ channel" with a tooltip saying so.
+button shows "→ channel" with a tooltip saying so. A ghost's Local is dead chat: the Local key selects Dead, and a
+message on Local goes through as the server sends it (`ChatUIController.MapLocalIfGhost`).
+
+## Icons
+
+Every chat channel, radio channel and the input's three buttons have a Font Awesome Free glyph, drawn white and tinted
+where it is shown (`WGChatChannelIcons`): on the selector, beside each row of the channel list, and in the button strip.
+A radio channel names its own with `wgIcon` on its `radioChannel` prototype; one without falls back to a headset.
+
+The icons are the rendered textures of the shared Font Awesome set in `Resources/Textures/_WG/FontAwesome/Solid` (see
+the FontAwesome module's README). To add one, add its name to the list in `Tools/_WG/FontAwesome/font_awesome.py` and
+render it; a `wgIcon` points at `/Textures/_WG/FontAwesome/Solid/<name>.svg.192dpi.png`.
+
+## Credits
+
+- Icons: [Font Awesome Free](https://fontawesome.com) by Fonticons, Inc., CC BY 4.0, from the FontAwesome module.
 
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
@@ -107,6 +164,7 @@ button shows "→ channel" with a tooltip saying so.
 - [`Content.Shared/_WG/ChatInput/WGChatFormatEdit.cs`](../../../Content.Shared/_WG/ChatInput/WGChatFormatEdit.cs)
 - [`Content.Shared/_WG/ChatInput/WGChatInputCVars.cs`](../../../Content.Shared/_WG/ChatInput/WGChatInputCVars.cs)
 - [`Content.Shared/_WG/ChatInput/WGChatRefusedEvent.cs`](../../../Content.Shared/_WG/ChatInput/WGChatRefusedEvent.cs)
+- [`Content.Shared/_WG/ChatInput/WGTextWords.cs`](../../../Content.Shared/_WG/ChatInput/WGTextWords.cs)
 
 ### Client
 
@@ -116,11 +174,17 @@ button shows "→ channel" with a tooltip saying so.
 - [`Content.Client/_WG/ChatInput/ChatInputBox.Extras.cs`](../../../Content.Client/_WG/ChatInput/ChatInputBox.Extras.cs)
 - [`Content.Client/_WG/ChatInput/ChatUIController.ChatInput.cs`](../../../Content.Client/_WG/ChatInput/ChatUIController.ChatInput.cs)
 - [`Content.Client/_WG/ChatInput/ChatUIController.Radio.cs`](../../../Content.Client/_WG/ChatInput/ChatUIController.Radio.cs)
+- [`Content.Client/_WG/ChatInput/WGChatChannelIcons.cs`](../../../Content.Client/_WG/ChatInput/WGChatChannelIcons.cs)
 - [`Content.Client/_WG/ChatInput/WGChatComposeWindow.cs`](../../../Content.Client/_WG/ChatInput/WGChatComposeWindow.cs)
+- [`Content.Client/_WG/ChatInput/WGChatComposeWindow.Style.cs`](../../../Content.Client/_WG/ChatInput/WGChatComposeWindow.Style.cs)
 - [`Content.Client/_WG/ChatInput/WGChatHelpPopup.cs`](../../../Content.Client/_WG/ChatInput/WGChatHelpPopup.cs)
 - [`Content.Client/_WG/ChatInput/WGChatInputEdit.cs`](../../../Content.Client/_WG/ChatInput/WGChatInputEdit.cs)
 - [`Content.Client/_WG/ChatInput/WGChatPreview.cs`](../../../Content.Client/_WG/ChatInput/WGChatPreview.cs)
 - [`Content.Client/_WG/ChatInput/WGChatRefusedSystem.cs`](../../../Content.Client/_WG/ChatInput/WGChatRefusedSystem.cs)
+- [`Content.Client/_WG/ChatInput/WGComposer.cs`](../../../Content.Client/_WG/ChatInput/WGComposer.cs)
+- [`Content.Client/_WG/ChatInput/WGFormatButton.cs`](../../../Content.Client/_WG/ChatInput/WGFormatButton.cs)
+- [`Content.Client/_WG/ChatInput/WGIconOptionButton.cs`](../../../Content.Client/_WG/ChatInput/WGIconOptionButton.cs)
+- [`Content.Client/_WG/ChatInput/WGRemainingBar.cs`](../../../Content.Client/_WG/ChatInput/WGRemainingBar.cs)
 
 ### Integration tests
 
@@ -132,6 +196,8 @@ button shows "→ channel" with a tooltip saying so.
 - [`Content.Tests/_WG/ChatInput/WGChatChannelOrderTest.cs`](../../../Content.Tests/_WG/ChatInput/WGChatChannelOrderTest.cs)
 - [`Content.Tests/_WG/ChatInput/WGChatFlashTest.cs`](../../../Content.Tests/_WG/ChatInput/WGChatFlashTest.cs)
 - [`Content.Tests/_WG/ChatInput/WGChatFormatEditTest.cs`](../../../Content.Tests/_WG/ChatInput/WGChatFormatEditTest.cs)
+- [`Content.Tests/_WG/ChatInput/WGChatRemainingTest.cs`](../../../Content.Tests/_WG/ChatInput/WGChatRemainingTest.cs)
+- [`Content.Tests/_WG/ChatInput/WGTextWordsTest.cs`](../../../Content.Tests/_WG/ChatInput/WGTextWordsTest.cs)
 
 ### Localization
 
@@ -148,7 +214,8 @@ button shows "→ channel" with a tooltip saying so.
 - [`Content.Client/UserInterface/Systems/Chat/Controls/ChannelSelectorButton.cs`](../../../Content.Client/UserInterface/Systems/Chat/Controls/ChannelSelectorButton.cs)
   - partial, for the remembered radio channel
   - a radio channel picked under Radio
-  - the list is as tall as its channels and opens beside the chat window, not over it
+  - the channel's icon and the characters-left bar
+  - the list is as tall as its channels and opens left of the button, clear of the chat
   - Subtle picked from the list opens its composer
   - leaving Radio forgets its picked channel
   - Radio shows its picked channel, and a typed prefix that overrides the selection says so
@@ -166,13 +233,21 @@ button shows "→ channel" with a tooltip saying so.
   - counter, composer and help buttons, and the row's alignment
 - [`Content.Client/UserInterface/Systems/Chat/Widgets/ChatBox.xaml.cs`](../../../Content.Client/UserInterface/Systems/Chat/Widgets/ChatBox.xaml.cs)
   - was LineEditEventArgs
+  - a ghost's Local key opens dead chat
   - was input.Text.Length
   - Escape keeps the draft unless the player asked for it cleared
+  - this comes a frame late, after the compose window has said it is focused
 - [`Content.Server/Chat/Managers/ChatManager.cs`](../../Chat/Managers/ChatManager.cs): the sender's client puts the text back
 - [`Content.Server/Chat/Managers/ChatManager.RateLimit.cs`](../../Chat/Managers/ChatManager.RateLimit.cs): the sender's client is told, so it puts the text back
 - [`Content.Server/Chat/Managers/IChatManager.cs`](../../Chat/Managers/IChatManager.cs): tells the sender's client its message was refused
 - [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs): the sender's client puts the text back
 - [`Content.Shared/Input/ContentKeyFunctions.cs`](../../../Content.Shared/Input/ContentKeyFunctions.cs): Shift+Enter starts a new line in the chat input
+- [`Content.Shared/Radio/RadioChannelPrototype.cs`](../../../Content.Shared/Radio/RadioChannelPrototype.cs): the channel's icon in the chat channel selector
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): Shift+Enter starts a new line in the chat input
+- [`Resources/Prototypes/_FarHorizons/radio_channels.yml`](../../../Resources/Prototypes/_FarHorizons/radio_channels.yml): its icon in the chat box
+- [`Resources/Prototypes/_Goobstation/radio_channels.yml`](../../../Resources/Prototypes/_Goobstation/radio_channels.yml): its icon in the chat box
+- [`Resources/Prototypes/_Mono/radio_channels.yml`](../../../Resources/Prototypes/_Mono/radio_channels.yml): its icon in the chat box
+- [`Resources/Prototypes/_NF/radio_channels.yml`](../../../Resources/Prototypes/_NF/radio_channels.yml): its icon in the chat box
+- [`Resources/Prototypes/radio_channels.yml`](../../../Resources/Prototypes/radio_channels.yml): its icon in the chat box
 
 <!-- WOLFGATE-GENERATED END -->

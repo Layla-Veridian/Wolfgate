@@ -8,6 +8,7 @@ using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server.Ghost.Roles.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._WG.Encounters;
 using Content.Shared._WG.NpcCrew;
@@ -163,7 +164,7 @@ public sealed partial class WGEncounterSystem
             return;
 
         _setup.ClearCrew(build.Grid, build.State.Group, keepCorpses: false);
-        _lifecycle.UnparentPlayersFromGrid(build.Grid, true);
+        _lifecycle.UnparentPlayersFromGrid(build.Grid, true, wgSpread: true);
     }
 
     /// <summary>Removes everything an abandoned build made: its hull and the stand-in it was to replace, orders and all.</summary>
@@ -303,6 +304,10 @@ public sealed partial class WGEncounterSystem
 
         state.Grid = grid;
         state.Virtual = false;
+        if (build.Ship.Foes.Count > 0)
+            EnsureComp<Content.Server._WG.NpcCrew.Components.WGCrewFoesComponent>(grid).Factions = build.Ship.Foes.Select(f => f.Id).ToHashSet();
+        if (build.Ship.PlayerTargetsOnly)
+            EnsureComp<WGCrewTruceComponent>(grid);
         // Not judged, tended or taken out of the fight while it is half built.
         state.Building = true;
         if (build.Proxy is not { } proxy)
@@ -398,7 +403,7 @@ public sealed partial class WGEncounterSystem
 
         foreach (var tile in _planner.CargoTiles(build.Grid, build.Ship.Cargo))
         {
-            var crate = Spawn(_random.Pick(manifest.Crates), tile);
+            var crate = SpawnAttachedTo(_random.Pick(manifest.Crates), tile);
             var loaded = new WGEncounterCargoLoadedEvent(build.Encounter, build.Grid, crate);
             RaiseLocalEvent(ref loaded);
         }
@@ -412,7 +417,7 @@ public sealed partial class WGEncounterSystem
         {
             Group = state.Group,
             Callsign = Capped(state.Name, WGCrewLimits.MaxCallsign),
-            Battlegroup = ship.Side.Length > 0 ? Capped($"enc{encounter.Owner.Id}-{ship.Side}", WGCrewLimits.MaxBattlegroup) : string.Empty,
+            Battlegroup = Battlegroup(encounter, ship.Side),
             Profile = ship.Profile?.Id ?? string.Empty,
             Company = ship.Company?.Id ?? string.Empty,
             Faction = ship.Faction.Id,
@@ -429,6 +434,8 @@ public sealed partial class WGEncounterSystem
         };
         if (ship.Navigation is { } navigation && _prototypes.TryIndex(navigation, out var profile))
             mission.Navigation = profile.Settings.Clone();
+        if (ship.Traits.Count > 0)
+            EnsureComp<WGCrewShipTraitsComponent>(grid).Traits = ship.Traits.ToList();
 
         var posts = _setup.Plan(grid, ship.Deckhands + ship.Guards, ship.Captain);
         if (ship.Roles.Count > 0)
@@ -508,7 +515,7 @@ public sealed partial class WGEncounterSystem
         var berths = _planner.HoldTiles(grid, ship.Passengers.Count);
         for (var i = 0; i < ship.Passengers.Count && berths.Count > 0; i++)
         {
-            var passenger = Spawn(ship.Passengers[i], berths[i % berths.Count]);
+            var passenger = SpawnAttachedTo(ship.Passengers[i], berths[i % berths.Count]);
             var aboard = AddComp<WGEncounterPassengerComponent>(passenger);
             aboard.Encounter = build.Encounter;
             aboard.Key = ship.Key;
@@ -516,10 +523,33 @@ public sealed partial class WGEncounterSystem
 
         // Whatever came aboard with the ship is the crew's: taking it in front of them is theft.
         EntityManager.System<WGCrewConductSystem>().MarkProperty(grid, state.Group);
+        StripGhostRoles(grid);
         state.Crew = build.Crewmen.Count;
         HandOver(build);
         build.Stage = BuildStage.Done;
         return true;
+    }
+
+    /// <summary>
+    /// Takes every ghost role off a hull, the brain in its vessel AI core included: a player in one is a stranger to the
+    /// crew who can work its consoles, and the crew turn on him for whatever the ship's guns hit. The hull is marked
+    /// <see cref="WGNoGhostRolesComponent"/>, so an emptied AI core isn't reopened and a repaired one loses its role again.
+    /// </summary>
+    public void StripGhostRoles(EntityUid grid)
+    {
+        EnsureComp<WGNoGhostRolesComponent>(grid);
+        var walk = new Stack<EntityUid>();
+        walk.Push(grid);
+        while (walk.TryPop(out var parent))
+        {
+            var children = Transform(parent).ChildEnumerator;
+            while (children.MoveNext(out var child))
+            {
+                walk.Push(child);
+                RemComp<GhostTakeoverAvailableComponent>(child);
+                RemComp<GhostRoleComponent>(child);
+            }
+        }
     }
 
     /// <summary>Spawned from simulation, the ship takes the stand-in's orders, with its crew aboard to fly them, and the stand-in goes.</summary>

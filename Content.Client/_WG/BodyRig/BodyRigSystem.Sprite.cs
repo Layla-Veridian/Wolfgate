@@ -8,6 +8,7 @@ using Content.Client.Hands.Systems;
 using Content.Client.Humanoid;
 using Content.Client.Inventory;
 using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.CharacterSize;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Wolfmed.Damage;
 using Content.Shared.Humanoid;
@@ -41,6 +42,9 @@ public sealed partial class BodyRigSystem
     /// <summary>Alpha of a wound overlay at each tier above none.</summary>
     private static readonly float[] WoundAlpha = { 0.45f, 0.75f, 1f };
 
+    /// <summary>Keeps a turned layer's edge from drawing the next frame in its sheet.</summary>
+    private const string InsetShader = "WGBodyRigInset";
+
     /// <summary>The wound type drawn in the wearer's blood colour; burns keep the colours they are drawn in.</summary>
     private const int BruteType = 0;
 
@@ -69,6 +73,9 @@ public sealed partial class BodyRigSystem
 
         /// <summary>Layers placed at an anchor: how they are without it, and the anchor.</summary>
         public readonly Dictionary<string, (Rest Base, BodyRigAnchor Anchor)> Anchored = new();
+
+        /// <summary>Garment layers keyed by the layer name used by the humanoid renderer.</summary>
+        public Dictionary<string, BodyRigAnchorSlot> Underwear = new();
 
         /// <summary>Layers of anatomy, each with the art it was given.</summary>
         public readonly Dictionary<string, Organ> Anatomy = new();
@@ -283,12 +290,20 @@ public sealed partial class BodyRigSystem
             return;
         }
 
+        // A preview can receive its rig after the profile's sprite was already scaled.
+        if (IsClientSide(uid))
+        {
+            var scale = CharacterScale.Clamp(humanoid.Width, humanoid.Height, BodyRigSize.Snapshot(variant.Rig).Frame);
+            _sprite.SetScale(sprite, new Vector2(scale.Width, scale.Height));
+        }
+
         var worn = new Worn
         {
             Variant = variant,
             Facing = Facing(uid, spriteComp),
             Step = old?.Step ?? 0,
             Elapsed = old?.Elapsed ?? 0,
+            Underwear = UnderwearOf(humanoid),
         };
         _worn[uid] = worn;
         // Losing a limb doesn't start the loops over.
@@ -313,6 +328,10 @@ public sealed partial class BodyRigSystem
         _sprite.LayerSetOffset(sprite, behind, offset);
 
         int? bodyIndex = _sprite.LayerMapTryGet(sprite, "jumpsuit", out var jumpsuit, false) ? jumpsuit : null;
+        // Underwear shown on the body goes over it. All that is between its layers and the jumpsuit is hidden.
+        if (UnderwearIndex(sprite) is { } underwear && (bodyIndex == null || underwear < bodyIndex))
+            bodyIndex = underwear;
+
         var body = _sprite.AddRsiLayer(sprite, BodyRigVariant.BodyState, variant.Body, bodyIndex);
         _sprite.LayerMapSet(sprite, BodyKey, body);
         _sprite.LayerSetOffset(sprite, body, offset);
@@ -334,7 +353,8 @@ public sealed partial class BodyRigSystem
         _sprite.LayerSetOffset(sprite, front, offset);
         AddSlices(sprite, worn);
 
-        // Species markings go with the species' body, except hair and beards, which sit at the hair anchor.
+        // Species markings go with the species' body, except hair and beards, which sit at the hair anchor, and
+        // underwear the player has shown.
         var hair = new HashSet<string>();
         foreach (var category in new[] { MarkingCategories.Hair, MarkingCategories.FacialHair })
         {
@@ -356,9 +376,11 @@ public sealed partial class BodyRigSystem
 
         foreach (var layer in humanoid.ClientMarkingLayers)
         {
-            if (!hair.Contains(layer))
+            if (!hair.Contains(layer) && !worn.Underwear.ContainsKey(layer))
                 worn.Hidden.Add(layer);
         }
+
+        FitUnderwear(sprite, worn, humanoid);
 
         if (AnchorOf(variant.Rig, BodyRigAnchorSlot.Hair) is { } hairAnchor)
         {
@@ -538,13 +560,40 @@ public sealed partial class BodyRigSystem
         var carrier = BodyRigPose.Carrier(worn.Variant.Rig, anchor.Slot, anchor.Part);
         var place = PlaceOf(worn, anchor, carrier);
         var turn = -Angle.FromDegrees(place.Turn);
-        var flip = new Vector2(place.Flip ? -1 : 1, 1);
+        var flip = new Vector2(place.Flip ? -1 : 1, 1) * place.Factor;
         _sprite.LayerSetOffset(sprite, index,
             turn.RotateVec(origin.Offset * flip) + ToOffset(place.Move) + MoveOffset(worn, carrier));
-        _sprite.LayerSetRotation(sprite, index, (place.Flip ? -origin.Rotation : origin.Rotation) + turn);
+        var rotation = (place.Flip ? -origin.Rotation : origin.Rotation) + turn;
+        _sprite.LayerSetRotation(sprite, index, rotation);
         _sprite.LayerSetScale(sprite, index, origin.Scale * flip);
         if (sprite.Comp![index] is SpriteComponent.Layer layer)
+        {
             Veil(worn, key, layer, place.Hidden);
+            if (!place.Hidden && Turned(rotation) && layer.ShaderPrototype == null && layer.Shader == null)
+                sprite.Comp.LayerSetShader(index, InsetShader);
+            else if (place.Hidden || !Turned(rotation))
+                Uninset(layer);
+        }
+    }
+
+    /// <summary>Whether a rotation is off the square, where a layer's edge can draw the next frame in its sheet.</summary>
+    private static bool Turned(Angle rotation)
+    {
+        var quarters = rotation.Theta / (Math.PI / 2);
+        return Math.Abs(quarters - Math.Round(quarters)) > 1e-4;
+    }
+
+    /// <summary>
+    /// Takes <see cref="InsetShader"/> off a layer. It is the prototype's shared instance, so nothing is freed; it must
+    /// be off before the layer is veiled, as a veiled layer would make itself a copy of it.
+    /// </summary>
+    private static void Uninset(SpriteComponent.Layer layer)
+    {
+        if (layer.ShaderPrototype?.Id != InsetShader)
+            return;
+
+        layer.Shader = null;
+        layer.ShaderPrototype = null;
     }
 
     private void Veil(Worn worn, string key, SpriteComponent.Layer layer, bool hidden)
@@ -552,6 +601,7 @@ public sealed partial class BodyRigSystem
         if (hidden && layer.CopyToShaderParameters == null)
         {
             // To itself and nothing at all, so the key is there for as long as the layer is.
+            Uninset(layer);
             worn.Veiled[key] = layer.CopyToShaderParameters = new SpriteComponent.CopyToShaderParameters(key);
         }
         else if (!hidden && worn.Veiled.Remove(key, out var veil) && layer.CopyToShaderParameters == veil)
@@ -603,6 +653,50 @@ public sealed partial class BodyRigSystem
     private static Vector2 ToOffset(Vector2i move)
     {
         return new Vector2(move.X, -move.Y) / EyeManager.PixelsPerMeter;
+    }
+
+    /// <summary>
+    /// Where a part of a worn body is drawn now, in the facing and frame shown: the centre of what shows of it, from the
+    /// sprite's origin in metres, and how many pixels that is. A part hidden behind others goes by its own silhouette.
+    /// False for a humanoid without a custom body, or a part not drawn in that facing.
+    /// </summary>
+    public bool TryGetPartPlace(EntityUid uid, int part, out Vector2 centre, out int pixels)
+    {
+        centre = default;
+        pixels = 0;
+        if (!_worn.TryGetValue(uid, out var worn) || part < 0 || part >= worn.Variant.Rig.Parts.Count)
+            return false;
+
+        var variant = worn.Variant;
+        var canvas = variant.Canvas;
+        var art = variant.Rig.Parts[part].Pixels;
+        var sum = Vector2.Zero;
+        for (var pass = 0; pass < 2 && pixels == 0; pass++)
+        {
+            if (pass == 1 && art.Length != BodyRigRules.SheetBytes(canvas))
+                break;
+
+            for (var y = 0; y < canvas; y++)
+            {
+                for (var x = 0; x < canvas; x++)
+                {
+                    var at = BodyRigRules.PixelIndex(canvas, worn.Facing, x, y);
+                    if (pass == 0 ? variant.Owners[at / 4] != part + 1 : art[at + 3] < 128)
+                        continue;
+
+                    sum += new Vector2(x, y);
+                    pixels++;
+                }
+            }
+        }
+
+        if (pixels == 0)
+            return false;
+
+        var mean = sum / pixels + new Vector2(0.5f);
+        centre = new Vector2(mean.X - canvas / 2f, canvas / 2f - mean.Y) / EyeManager.PixelsPerMeter
+                 + BodyOffset(variant.Rig) + MoveOffset(worn, part);
+        return true;
     }
 
     /// <summary>Which facing a sprite shows: south, north, east or west.</summary>

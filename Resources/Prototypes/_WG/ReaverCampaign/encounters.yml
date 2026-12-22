@@ -56,6 +56,7 @@
     skill: Regular
     evades: false
     platform: true
+    traits: [ WGShipDoctrineBastion ]
     warnRange: 1500
     attackRange: 900
     zoneLines: wg-encounter-pirate-zone
@@ -93,6 +94,7 @@
     skill: Veteran
     evades: false
     platform: true
+    traits: [ WGShipDoctrineBastion ]
     warnRange: 2000
     attackRange: 1200
     zoneLines: wg-encounter-pirate-zone
@@ -103,7 +105,8 @@
 
 # A gun battery: a gunboat that holds station round a fortified hub (the first stronghold, a regrouped one and the
 # citadel) and turns its guns on what comes near. The campaign places one per slot of the population bracket and
-# rebuilds a lost one each reinforcement interval; while any stands, the hub's shield heals faster.
+# rebuilds a lost one each reinforcement interval; while any stands, the hub's shield heals faster. Its Bastion
+# doctrine (ShipTactics) shifts it round the hub into the line of fire of the ship hitting the hub hardest.
 - type: wgEncounter
   id: WGReaverBattery
   name: wg-reaver-name-battery
@@ -142,6 +145,7 @@
     skill: Regular
     evades: false
     platform: true
+    traits: [ WGShipDoctrineBastion ]
     warnRange: 1200
     attackRange: 800
     zoneLines: wg-encounter-pirate-zone
@@ -167,7 +171,7 @@
     distress: false
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
-    vessels: [ Kalisto, Metis, Bastion, Sulak, Drakon, Tayfun ]
+    vessels: [ Kalisto, Metis, Bastion, Drakon, Tayfun ]
     deckhands: 2
     engineer: false
     skill: Regular
@@ -223,7 +227,7 @@
     distress: false
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
-    vessels: [ Kalisto, Metis, Bastion, Garm, Natisk, Sulak ]
+    vessels: [ Kalisto, Metis, Bastion, Garm, Natisk ]
     # Retrofitted civilian hulls at the low tiers, gunships from tier 3, the full black-market line from tier 4.
     tiers:
     - minTier: 0
@@ -239,11 +243,11 @@
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [ Kalisto, Metis, Bastion, Garm, Natisk, Sulak ]
+      vessels: [ Kalisto, Metis, Bastion, Garm, Natisk ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [ Kalisto, Metis, Bastion, Garm, Natisk, Sulak ]
+      vessels: [ Kalisto, Metis, Bastion, Garm, Natisk ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     deckhands: 2

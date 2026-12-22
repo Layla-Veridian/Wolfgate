@@ -5,7 +5,7 @@ using Content.Client._WG.UserInterface.Controls;
 using Content.Client.Options.UI;
 using Content.Client.UserInterface.Systems.EscapeMenu;
 using Content.Shared._WG.CCVar;
-using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.Underwear;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Profile;
 using Content.Shared._WG.Genitals.Prototypes;
@@ -117,6 +117,12 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
     /// <summary>Raised by the "Choose undergarments" button.</summary>
     public event Action? OnOpenMarkingsRequested;
 
+    /// <summary>Raised with an organ's glow key (<see cref="GenitalGlow"/>) when its Glow box is ticked or cleared.</summary>
+    public event Action<string, bool>? OnGlowChanged;
+
+    /// <summary>The Glow box beside each drawn organ's visibility.</summary>
+    private readonly Dictionary<GenitalSlot, CheckBox> _glow = new();
+
     public WolfgateGenitalEditor()
     {
         RobustXamlLoader.Load(this);
@@ -127,6 +133,8 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         IoCManager.InjectDependencies(this);
         InitializeNsfwHeadshot();
         UpdateNsfwHeadshot();
+        InitializeNsfwOptions();
+        UpdateNsfwOptions();
 
         _previewMode.Add(GenitalPreviewMode.AsWorn, Loc.GetString("wg-genitals-preview-worn"));
         _previewMode.Add(GenitalPreviewMode.UnderwearOnly, Loc.GetString("wg-genitals-preview-underwear"));
@@ -157,6 +165,10 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         AddVisibilityOptions(_testicleVisibility, TesticleVisibilityRow);
         AddVisibilityOptions(_vaginaVisibility, VaginaVisibilityRow);
         AddVisibilityOptions(_breastVisibility, BreastVisibilityRow);
+        AddGlow(GenitalSlot.Penis, PenisVisibilityRow);
+        AddGlow(GenitalSlot.Testicles, TesticleVisibilityRow);
+        AddGlow(GenitalSlot.Vagina, VaginaVisibilityRow);
+        AddGlow(GenitalSlot.Breasts, BreastVisibilityRow);
 
         _penisColour = new ColourRow(Loc.GetString("wg-genitals-colour"));
         PenisColourRow.AddChild(_penisColour);
@@ -201,7 +213,7 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
     /// <summary>Rebuilds gates, presets, notices and tile colours. Never raises OnProfileChanged.</summary>
     /// <remarks>Runs on every age keystroke and species change, so it must never write to the profile.</remarks>
     public void SetContext(string species, Sex sex, int age, Color skinColor,
-        IReadOnlyCollection<Marking> markings, IReadOnlyCollection<CustomMarking> customMarkings)
+        IReadOnlyCollection<Marking> markings, UnderwearSlot underwear)
     {
         // A confirmation asked for another species or sex no longer describes what would be applied.
         if (species != _species || sex != _sex)
@@ -213,24 +225,8 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         _skin = skinColor;
         _speciesHasUndergarments = SpeciesHasUndergarments(species);
 
-        _wearsUndergarment = false;
-        _pregnancyMarking = false;
-        foreach (var marking in markings)
-        {
-            if (marking.MarkingId.StartsWith(PregnancyMarkingPrefix, StringComparison.Ordinal))
-                _pregnancyMarking = true;
-
-            if (_markingManager.TryGetMarking(marking, out var proto)
-                && proto.MarkingCategory is MarkingCategories.UndergarmentTop or MarkingCategories.UndergarmentBottom)
-                _wearsUndergarment = true;
-        }
-
-        // Check custom markings for undergarment placements.
-        foreach (var custom in customMarkings)
-        {
-            if (custom.Placement is CustomMarkingPlacement.UndergarmentTop or CustomMarkingPlacement.UndergarmentBottom)
-                _wearsUndergarment = true;
-        }
+        _wearsUndergarment = (underwear & (UnderwearSlot.Top | UnderwearSlot.Bottom)) != 0;
+        _pregnancyMarking = markings.Any(marking => marking.MarkingId.StartsWith(PregnancyMarkingPrefix, StringComparison.Ordinal));
 
         Refresh();
     }
@@ -252,6 +248,8 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         // An editor left open would write into the newly loaded character.
         CloseNsfwHeadshotWindow();
         UpdateNsfwHeadshot();
+        CloseBorgNsfwWindow();
+        UpdateNsfwOptions();
     }
 
     /// <summary>Hands typed text straight to the profile editor; it carries no organ rules, so no full refresh.</summary>
@@ -321,6 +319,7 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         _cfg.UnsubValueChanged(WolfgateCVars.AnatomyEnabled, OnAnatomyEnabledChanged);
         ResetPreview();
         CloseNsfwHeadshotWindow();
+        CloseBorgNsfwWindow();
     }
 
     // Columns come from the width on offer, not the current width, so the grids can shrink as well as grow.
@@ -515,6 +514,34 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
             if (!_syncing)
                 EditBreasts(b => b.With(visibility: visibility));
         };
+    }
+
+    private void AddGlow(GenitalSlot slot, Control row)
+    {
+        var box = new CheckBox
+        {
+            Text = Loc.GetString("wg-genitals-glow"),
+            ToolTip = Loc.GetString("wg-genitals-glow-tooltip"),
+            Margin = new Thickness(8, 0, 0, 0),
+            Visible = false,
+        };
+        box.OnToggled += args =>
+        {
+            if (GenitalGlow.KeyOf(slot) is { } key)
+                OnGlowChanged?.Invoke(key, args.Pressed);
+        };
+        _glow[slot] = box;
+        row.AddChild(box);
+    }
+
+    /// <summary>Ticks the Glow boxes of the organs that glow, or hides them all for null (glow is turned off).</summary>
+    public void SetGlow(IReadOnlyCollection<string>? glow)
+    {
+        foreach (var (slot, box) in _glow)
+        {
+            box.Visible = glow != null;
+            box.Pressed = glow != null && GenitalGlow.KeyOf(slot) is { } key && glow.Contains(key);
+        }
     }
 
     private static void AddVisibilityOptions(Segmented<GenitalVisibility> segmented, Control row)
@@ -808,7 +835,7 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         _reveal.Select(_profile.RevealMode);
 
         // Species without undergarment art get a note instead of the button, since there is nothing to choose.
-        SpeciesUndergarmentNote.Visible = anyOrgan && !_speciesHasUndergarments;
+        SpeciesUndergarmentNote.Visible = anyOrgan && !_speciesHasUndergarments && !_wearsUndergarment;
         UndergarmentNotice.Visible = anyOrgan
                                      && _speciesHasUndergarments
                                      && !_wearsUndergarment

@@ -13,6 +13,7 @@
   # WOLFGATE END
   - type: CEControllableFlight
     startFlightDoAfter: 1.5
+  - type: WGNaturalTrapAvoider # WOLFGATE(Augments): light on its feet, so floor traps don't go off; the sole sensors aren't sold to it
   - type: HarpySinger
   - type: Instrument
     allowPercussion: false
@@ -82,6 +83,7 @@
     - map: [ "eyes" ]
     - map: [ "belt" ]
     - map: [ "back" ]
+    - map: [ "suitstorage" ] # WOLFGATE(Species): placed under the wings (RArmExtension); unplaced, it drew over them
     - map: [ "neck" ]
     - map: [ "neck2" ]
     - map: [ "neck3" ]

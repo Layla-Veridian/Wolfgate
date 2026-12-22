@@ -23,6 +23,7 @@ using Content.Shared.Preferences;
 using Content.Shared.Radio.Components;
 using Content.Shared.Roles;
 using Content.Shared.StationRecords;
+using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -34,6 +35,7 @@ public sealed partial class WGCompanySystem
 {
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private IBanManager _bans = default!;
+    [Dependency] private INetConfigurationManager _clientConfig = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private StationJobsSystem _stationJobs = default!;
     [Dependency] private SharedIdCardSystem _idCards = default!;
@@ -83,14 +85,18 @@ public sealed partial class WGCompanySystem
     /// <summary>The rank title a character shows in this job: only in their rank's own job or the overflow job, which says nothing else about them.</summary>
     public string? RankTitleFor(ICommonSession session, HumanoidCharacterProfile profile, string? job)
     {
-        if (_preferences.GetPreferencesOrNull(session.UserId) is not { } prefs || SpawnedSlot(prefs, profile) is not { } slot)
+        if (!ShowsRankTitle(session) || _preferences.GetPreferencesOrNull(session.UserId) is not { } prefs ||
+            SpawnedSlot(prefs, profile) is not { } slot)
             return null;
         return RankTitleFor(session.UserId, slot, job);
     }
 
+    /// <summary>Whether the player shows their company rank as their title, a switch in the Company window.</summary>
+    public bool ShowsRankTitle(ICommonSession session) => _clientConfig.GetClientCVar(session.Channel, WGCompanyCVars.ShowRankTitle);
+
     private string? RankTitleFor(NetUserId user, int slot, string? job)
     {
-        if (!_profileIds.TryGetValue(user, out var ids) || !ids.TryGetValue(slot, out var id) || CompanyOf(id) is not { } company)
+        if (!IsVagrantJob(job) || !_profileIds.TryGetValue(user, out var ids) || !ids.TryGetValue(slot, out var id) || CompanyOf(id) is not { } company)
             return null;
         var member = company.Members[id];
         if (job != BaseJob(company, member) && job != WGCompanyPolicy.OverflowJob)
@@ -105,6 +111,8 @@ public sealed partial class WGCompanySystem
     private void ApplyMemberIdentity(ICommonSession session, EntityUid body, int slot, string? job, (StationRecordKey Key, GeneralStationRecord Record)[] records)
     {
         var title = (_rankJoins.Remove(session.UserId, out var joined) ? joined : null) ?? RankTitleFor(session.UserId, slot, job);
+        if (!ShowsRankTitle(session))
+            title = null;
         if (!_profileIds.TryGetValue(session.UserId, out var ids) || !ids.TryGetValue(slot, out var profile) ||
             CompanyOf(profile) is not { } company)
             return;
@@ -121,7 +129,7 @@ public sealed partial class WGCompanySystem
         marker.Tag = company.Tag;
         marker.Rank = rank;
         Dirty(card, marker);
-        // A station job keeps its own title and icon; the rank's icon goes with the rank's title.
+        // A station job, or a player who hides their rank, keeps its own title and icon; the rank's icon goes with the rank's title.
         if (title == null)
             return;
         if (IconRankOf(company, member) is { } iconRank)
@@ -167,6 +175,8 @@ public sealed partial class WGCompanySystem
         if (_preferences.GetPreferencesOrNull(session.UserId)?.SelectedCharacterIndex != character.Slot)
             return "wg-company-error-character";
         var job = BaseJob(company, member);
+        if (!IsVagrantJob(job))
+            return "wg-company-error-job";
         var bans = _bans.GetJobBans(session.UserId);
         var allowed = new IsJobAllowedEvent(session, new ProtoId<JobPrototype>(job));
         RaiseLocalEvent(ref allowed);
@@ -174,14 +184,13 @@ public sealed partial class WGCompanySystem
             return "wg-company-error-job";
         var query = EntityQueryEnumerator<StationJobsComponent, StationSpawningComponent>();
         EntityUid? station = null;
+        // Several stations take contractors, so the one first in the lobby's picker, Central, gets the member.
         while (query.MoveNext(out var candidate, out _, out _))
         {
             if (_roundSetup.IsStandardStation(candidate) && !HasComp<ExtraShuttleInformationComponent>(candidate) &&
-                _stationJobs.TryGetJobSlot(candidate, job, out var slots) && slots != 0)
-            {
+                _stationJobs.TryGetJobSlot(candidate, job, out var slots) && slots != 0 &&
+                (station is not { } best || _roundSetup.LobbyOrder(candidate) < _roundSetup.LobbyOrder(best)))
                 station = candidate;
-                break;
-            }
         }
         if (station == null)
             return "wg-company-error-no-slot";
@@ -198,11 +207,11 @@ public sealed partial class WGCompanySystem
         _spawnedMinds.TryGetValue(session.UserId, out var spawned) &&
         _minds.TryGetMind(session, out var mind, out _) && mind == spawned;
 
-    /// <summary>The body a session plays as its member character, alive or critical, AFK or not.</summary>
+    /// <summary>The body a session plays as its member character in a Vagrant job, alive or critical, AFK or not.</summary>
     private (EntityUid Body, Company Company)? MemberBody(ICommonSession session)
     {
         if (session.Status != SessionStatus.InGame || !_spawnedSlots.TryGetValue(session.UserId, out var slot) ||
-            !PlaysSpawnedCharacter(session) ||
+            !PlaysSpawnedCharacter(session) || !IsPlayingVagrant(session) ||
             session.AttachedEntity is not { } body || HasComp<GhostComponent>(body) ||
             !TryComp<MobStateComponent>(body, out var state) || state.CurrentState == MobState.Dead ||
             !_profileIds.TryGetValue(session.UserId, out var ids) || !ids.TryGetValue(slot, out var profile) ||
@@ -305,6 +314,13 @@ public sealed partial class WGCompanySystem
 
     /// <summary>The company of a session's current character, or null.</summary>
     public int? CompanyIdOf(ICommonSession session) => CurrentCharacter(session) is { } character ? CompanyOf(character.ProfileId)?.Id : null;
+
+    /// <summary>The company of a session's current character, or null while that character serves a faction this round.</summary>
+    public int? ActiveCompanyIdOf(ICommonSession session) =>
+        CurrentCharacter(session) is { } character ? ActiveCompanyOf(character.ProfileId) : null;
+
+    /// <summary>A character's company, or null while it serves a faction this round.</summary>
+    public int? ActiveCompanyOf(int profileId) => IsFactionProfile(profileId) ? null : CompanyOf(profileId)?.Id;
 
     /// <summary>Whether the session's current character may run crews under this company.</summary>
     public bool CanFieldCrew(ICommonSession session, int companyId) =>

@@ -3,7 +3,9 @@
 Additions to the Frontier shipyard. Ships sold at a station with a `UsedShipMarketComponent` are copied before they
 are scrapped and relisted a few minutes later as used ships, dents included (damage is saved with the grid). A resold
 ship is loaded from YAML and never map-initialised, so `UsedShipReinitSystem` redoes the setup it missed: device
-network addresses, wires, nav map data and charged machines such as gravity generators. The `ShipyardSystem` partials
+network addresses, wires, nav map data, charged machines such as gravity generators, the gas in its pipes (noted on the
+hull by `StorePipeGas` when it is sold, as a pipe network isn't saved), and each gun's hardpoint link,
+after which the ship's gunnery relinks as Shipmaster's fix does (`WGShipAdminSystem.QueueGunneryRelink`). The `ShipyardSystem` partials
 let an NPC trader stand in for a console and register a spawned ship to an owner with a deed. Also holds the medical
 responder ship voucher, the MMC Dredger (`WGDredger`), a salvage ship sold at the MMC shipyard, and the Carabela
 (`WGCarabela`), a salvage frigate with a mobile drydock sold at the civilian shipyard beside the Caracara, and the
@@ -17,7 +19,10 @@ over without it, up to three times. A fourth such deletion fails the copy rather
 fine: the resale copy is lost, so the ship never reaches the used lot, and the seller is still paid. One deleted after it was written stays in the
 copy as it was. If a copy still
 fails, `ShipyardSystem.WGStripUnsavable` takes off the components that won't save and it starts over, so one bad entity
-aboard doesn't lose the ship. The seller is paid either way.
+aboard doesn't lose the ship. It reserves every entity's id before it probes them, as a save does; otherwise a box not yet
+followed by its contents looked unsavable itself and lost its storage. The seller is paid either way.
+The id reservation is Gandalf2k15's, from [pull request 783](https://github.com/VanguardControl/Wolfgate/pull/783)
+(AGPL-3.0).
 
 `VesselShipyardTest` holds the checks that apply to every vessel grid, so ship tests belong there rather than in
 tests for one ship: each vessel must load as a shuttle with every hardpoint-only gun mounted on a hardpoint.
@@ -43,23 +48,28 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Content.Server/_WG/Shipyard/UsedShipMarketComponent.cs`](UsedShipMarketComponent.cs)
 - [`Content.Server/_WG/Shipyard/UsedShipMarketSystem.cs`](UsedShipMarketSystem.cs)
 - [`Content.Server/_WG/Shipyard/UsedShipReinitSystem.cs`](UsedShipReinitSystem.cs)
+- [`Content.Server/_WG/Shipyard/UsedShipReinitSystem.PipeGas.cs`](UsedShipReinitSystem.PipeGas.cs)
 - [`Content.Server/_WG/Shipyard/WGHullRetireSystem.cs`](WGHullRetireSystem.cs)
+- [`Content.Server/_WG/Shipyard/WGSavedPipeGasComponent.cs`](WGSavedPipeGasComponent.cs)
 - [`Content.Server/_WG/Shipyard/WiresSystem.Wolfgate.cs`](WiresSystem.Wolfgate.cs)
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Shipyard/AgentIdShipPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/AgentIdShipPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/IronmanShipPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/IronmanShipPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/ShipPurchaseTitleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/ShipPurchaseTitleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/ShipyardAsyncPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/ShipyardAsyncPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipContainedUnsavableTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipContainedUnsavableTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipDeadKeysTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipDeadKeysTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipReinitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipReinitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipStripTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipStripTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/VesselShipyardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/VesselShipyardTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/WGHullRetireTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/WGHullRetireTest.cs)
 
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Shipyard/arbiter.yml`](../../../Resources/Prototypes/_WG/Shipyard/arbiter.yml)
+- [`Resources/Prototypes/_WG/Shipyard/aurelius.yml`](../../../Resources/Prototypes/_WG/Shipyard/aurelius.yml)
 - [`Resources/Prototypes/_WG/Shipyard/bailiff.yml`](../../../Resources/Prototypes/_WG/Shipyard/bailiff.yml)
 - [`Resources/Prototypes/_WG/Shipyard/baron.yml`](../../../Resources/Prototypes/_WG/Shipyard/baron.yml)
 - [`Resources/Prototypes/_WG/Shipyard/brute.yml`](../../../Resources/Prototypes/_WG/Shipyard/brute.yml)
@@ -77,6 +87,7 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/Prototypes/_WG/Shipyard/magistrat.yml`](../../../Resources/Prototypes/_WG/Shipyard/magistrat.yml)
 - [`Resources/Prototypes/_WG/Shipyard/Mieyo/dredger.yml`](../../../Resources/Prototypes/_WG/Shipyard/Mieyo/dredger.yml)
 - [`Resources/Prototypes/_WG/Shipyard/Mieyo/tetsukuzu.yml`](../../../Resources/Prototypes/_WG/Shipyard/Mieyo/tetsukuzu.yml)
+- [`Resources/Prototypes/_WG/Shipyard/pearl.yml`](../../../Resources/Prototypes/_WG/Shipyard/pearl.yml)
 - [`Resources/Prototypes/_WG/Shipyard/prosecutor.yml`](../../../Resources/Prototypes/_WG/Shipyard/prosecutor.yml)
 - [`Resources/Prototypes/_WG/Shipyard/reach.yml`](../../../Resources/Prototypes/_WG/Shipyard/reach.yml)
 - [`Resources/Prototypes/_WG/Shipyard/Reaver/despot.yml`](../../../Resources/Prototypes/_WG/Shipyard/Reaver/despot.yml)
@@ -91,6 +102,8 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/Prototypes/_WG/Shipyard/solarsail.yml`](../../../Resources/Prototypes/_WG/Shipyard/solarsail.yml)
 - [`Resources/Prototypes/_WG/Shipyard/srashakri.yml`](../../../Resources/Prototypes/_WG/Shipyard/srashakri.yml)
 - [`Resources/Prototypes/_WG/Shipyard/sunrise.yml`](../../../Resources/Prototypes/_WG/Shipyard/sunrise.yml)
+- [`Resources/Prototypes/_WG/Shipyard/tick.yml`](../../../Resources/Prototypes/_WG/Shipyard/tick.yml)
+- [`Resources/Prototypes/_WG/Shipyard/TSF/cauterizer.yml`](../../../Resources/Prototypes/_WG/Shipyard/TSF/cauterizer.yml)
 - [`Resources/Prototypes/_WG/Shipyard/TSF/welder.yml`](../../../Resources/Prototypes/_WG/Shipyard/TSF/welder.yml)
 - [`Resources/Prototypes/_WG/Shipyard/viscount.yml`](../../../Resources/Prototypes/_WG/Shipyard/viscount.yml)
 - [`Resources/Prototypes/_WG/Shipyard/vrakritatat.yml`](../../../Resources/Prototypes/_WG/Shipyard/vrakritatat.yml)
@@ -106,6 +119,7 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 ### Shared maps
 
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/arbiter.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/arbiter.yml)
+- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/aurelius.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/aurelius.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/bailiff.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/bailiff.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/baron.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/baron.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/brute.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/brute.yml)
@@ -121,6 +135,7 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/magistrat.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/magistrat.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/Mieyo/dredger.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/Mieyo/dredger.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/Mieyo/tetsukuzu.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/Mieyo/tetsukuzu.yml)
+- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/pearl.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/pearl.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/prosecutor.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/prosecutor.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/reach.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/reach.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/Reaver/despot.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/Reaver/despot.yml)
@@ -135,6 +150,8 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/solarsail.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/solarsail.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/srashakri.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/srashakri.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/sunrise.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/sunrise.yml)
+- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/tick.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/tick.yml)
+- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/TSF/cauterizer.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/TSF/cauterizer.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/TSF/welder.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/TSF/welder.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/viscount.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/viscount.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/vrakritatat.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/vrakritatat.yml)
@@ -146,6 +163,9 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
   - set below, so a refused redemption starts no cooldown
   - the cooldown starts only with a redemption that goes through
   - refuse the sale when the bank share can't be taken; an Ironman's frozen balance bought ships for free
+  - a buying card with no crew record (an agent ID) gets one, so ship doors can be keyed to it
+  - read before the sale takes the ship apart
+  - a card keyed to the sold ship's records goes back to having none
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.cs)
   - last look at the grid, with its deed, before it goes. See _WG/Shipyard.
   - the hull is parked and taken apart over many ticks; this stalled the server
@@ -161,22 +181,27 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/Prototypes/_FarHorizons/Entities/Structures/Power/Generation/FissionGenerator/turbine.yml`](../../../Resources/Prototypes/_FarHorizons/Entities/Structures/Power/Generation/FissionGenerator/turbine.yml): turbines respawn these every tick, so a saved ship must not keep duplicates that unanchor the turbine on reload
 - [`Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml)
   - New WG T0 Ships
+  - New WG TSF T1 Ships
   - new CASC T0 ships on the Colonial voucher
-  - new CASC T1 ships on the Colonial voucher
+  - add Bailiff to the Colonial voucher
+- [`Resources/Prototypes/_Mono/Entities/Structures/Machines/Computers/shipyard.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/Computers/shipyard.yml): Mudskipper is a UBM ship, removes it from Zvezda
 - [`Resources/Prototypes/_Mono/Outpost/caelestinus.yml`](../../../Resources/Prototypes/_Mono/Outpost/caelestinus.yml): ships sold anywhere on this station end up on the used ship lot
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/phaethon_dynasty.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/phaethon_dynasty.yml): Foxtrot-II voucher
 - [`Resources/Prototypes/_Mono/Roles/Jobs/Medical/medic.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/Medical/medic.yml): free Triage or Stubby
 - [`Resources/Prototypes/_Mono/Roles/Jobs/ViperGroup/commander.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/ViperGroup/commander.yml): VG commanders start with a voucher for their Wolf
 - [`Resources/Prototypes/_Mono/Shipyard/Civilian/guppy.yml`](../../../Resources/Prototypes/_Mono/Shipyard/Civilian/guppy.yml): price includes its single mining laser
+- [`Resources/Prototypes/_Mono/Shipyard/Civilian/zhuangzi.yml`](../../../Resources/Prototypes/_Mono/Shipyard/Civilian/zhuangzi.yml): price includes its radiation suit locker
+- [`Resources/Prototypes/_Mono/Shipyard/CSec/hornet.yml`](../../../Resources/Prototypes/_Mono/Shipyard/CSec/hornet.yml): price includes its shield
+- [`Resources/Prototypes/_Mono/Shipyard/TSF/calypso.yml`](../../../Resources/Prototypes/_Mono/Shipyard/TSF/calypso.yml): price includes its flare launcher
 - [`Resources/Prototypes/_NF/Entities/Objects/Devices/Misc/ship_vouchers.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Devices/Misc/ship_vouchers.yml)
   - Mono vouchers only list their vessels, access alone offers nothing
   - the mail ship, not the janitor's
-  - Judges can redeem Roswell with the standard station guard voucher
+  - keep the guard voucher empty instead of inheriting janitor ships
 - [`Resources/Prototypes/_NF/Entities/Structures/Machines/Computers/computers_shipyard.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Machines/Computers/computers_shipyard.yml): cash in a destroyed console drops instead of being deleted
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/guppy.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/guppy.yml): Saved with its air filled in; the starter ship spawned as vacuum.
 - [`Resources/SharedMaps/_Mono/Shuttles/VG/keelback.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/VG/keelback.yml): VG shipyard shuttle map with crew spawns for its listed jobs.
 - [`Resources/SharedMaps/_Mono/Shuttles/VG/lancehead.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/VG/lancehead.yml): VG shipyard shuttle map with restored job-specific crew spawns.
-- [`Resources/SharedMaps/_Mono/Shuttles/VG/leviathan.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/VG/leviathan.yml): VG shipyard shuttle map for its shipyard listing.
+- [`Resources/SharedMaps/_Mono/Shuttles/VG/leviathan.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/VG/leviathan.yml): VG shipyard shuttle map for its shipyard listing; a painted marking no longer washes off.
 - [`Resources/SharedMaps/_Mono/Shuttles/VG/venom.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/VG/venom.yml): VG shipyard shuttle map with restored job-specific crew spawns.
 
 <!-- WOLFGATE-GENERATED END -->

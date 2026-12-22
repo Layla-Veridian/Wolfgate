@@ -10,6 +10,7 @@ using Content.Shared._WG.GearMounts;
 using Content.Shared._WG.LimbTargeting;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.Compat;
+using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared._White.Standing;
 using Content.Shared.Body.Components;
@@ -45,6 +46,7 @@ public sealed partial class BodyRigSystem
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private WolfmedWoundTraitSystem _traits = default!;
     [Dependency] private WolfmedGoreSystem _gore = default!;
+    [Dependency] private SharedWolfmedConsciousnessSystem _consciousness = default!;
 
     /// <summary>The limbs a species lacking one of its own is given.</summary>
     private static Dictionary<(BodyPartType Type, BodyPartSymmetry Side), EntProtoId> HumanLimbs => BodyRigShapeSystem.HumanLimbs;
@@ -144,7 +146,8 @@ public sealed partial class BodyRigSystem
                 StandUnfitted((uid, body), limbs, fallen);
         }
 
-        GiveUpShape(uid);
+        if (!TerminatingOrDeleted(uid))
+            _sizes.Fit(uid, null);
         RemComp<BodyRigLimbsComponent>(uid);
         RemComp<BodyRigWoundsComponent>(uid);
         RemComp<WGLimbPlacesComponent>(uid);
@@ -240,6 +243,8 @@ public sealed partial class BodyRigSystem
         var movers = BodyRigRules.Count(rig, BodyRigAbility.Moves);
         _body.WgSetRequiredLegs((uid, body), movers);
         _body.UpdateMovementSpeed(uid, body);
+        // The parts were swapped quietly, so consciousness learns now what carries the body, and that it stood on it.
+        _consciousness.Refresh(uid);
 
         // Nothing it stands on can be shot from under it, and it pays for that in speed.
         if (movers == 0 && limbs.Speed is { } own)
@@ -400,7 +405,7 @@ public sealed partial class BodyRigSystem
                 RemoveQuietly(limb);
             }
 
-            var added = Spawn(templates.GetValueOrDefault((type, side), defaults[(type, side)]), Transform(uid).Coordinates);
+            var added = SpawnAttachedTo(templates.GetValueOrDefault((type, side), defaults[(type, side)]), Transform(uid).Coordinates);
             var comp = Comp<BodyPartComponent>(added);
             comp.Symmetry = side;
             // A tail or segment of a body without bones, such as a slime's, has none either.

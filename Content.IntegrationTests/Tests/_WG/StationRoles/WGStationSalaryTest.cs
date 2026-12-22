@@ -102,7 +102,7 @@ public sealed class WGStationSalaryTest
             ticker.SetGamePreset("Sandbox");
             ticker.StartRound(force: true);
             if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
-                em.AddComponent<StationSectorServiceHostComponent>(em.SpawnEntity(null, MapCoordinates.Nullspace));
+                em.AddComponent<StationSectorServiceHostComponent>(em.Spawn(null, MapCoordinates.Nullspace));
         });
         await pair.RunTicksSync(5);
         var map = await pair.CreateTestMap();
@@ -113,7 +113,7 @@ public sealed class WGStationSalaryTest
         {
             wage = prototypes.Index<WGStationSalaryPrototype>(DeputyProto).Wage / 4;
             ticker.PlayerJoinGame(worker, silent: true);
-            body = em.SpawnEntity("MobHuman", map.GridCoords);
+            body = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             var minds = server.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(worker.UserId, "Dee Deputy"), body);
             salaries.AssignRole(body, worker, "Deputy", slot);
@@ -160,8 +160,8 @@ public sealed class WGStationSalaryTest
         await server.WaitPost(() =>
         {
             server.CfgMan.SetCVar(CCVars.AutoVoteEnabled, autoVote);
-            if (preset != null)
-                ticker.SetGamePreset(preset);
+            // A null preset is restored too: Sandbox left on the pair starts later lobby tests with its rule.
+            ticker.SetGamePreset(preset);
             ticker.RestartRound();
         });
         await pair.RunTicksSync(5);

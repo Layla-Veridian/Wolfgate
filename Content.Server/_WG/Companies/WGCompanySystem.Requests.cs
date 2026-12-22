@@ -7,6 +7,7 @@ using Content.Server.Database;
 using Content.Shared._WG.Companies;
 using Content.Shared._WG.RoundSetup;
 using Robust.Shared.Enums;
+using Robust.Shared.Network;
 using Robust.Shared.Player;
 
 namespace Content.Server._WG.Companies;
@@ -82,7 +83,7 @@ public sealed partial class WGCompanySystem
             case WGCompanyAction.Apply when own == null && target != null && !IsIronman(character.Profile):
                 if (target.Applications.Count >= WGCompanyPolicy.MaximumMembers && !target.Applications.ContainsKey(character.ProfileId))
                     break;
-                if (HasPlayer(target, character.User))
+                if (AtCharacterLimit(target, character.User))
                 {
                     error = "wg-company-error-same-player";
                     break;
@@ -160,7 +161,7 @@ public sealed partial class WGCompanySystem
                 if (!_players.TryGetSessionById(user, out var invitee) || CurrentCharacter(invitee) is not { } guest ||
                     CompanyOf(guest.ProfileId) != null || IsIronman(guest.Profile))
                     return "wg-company-error-invite";
-                if (HasPlayer(company, user))
+                if (AtCharacterLimit(company, user))
                     return "wg-company-error-same-player";
                 company.Invitations.Add(guest.ProfileId);
                 _chat.DispatchServerMessage(invitee, Loc.GetString("wg-company-invited", ("company", company.Name),
@@ -207,7 +208,7 @@ public sealed partial class WGCompanySystem
             case WGCompanyAction.UpsertRank when owner && msg.RankId == company.OwnerRank.Id:
                 if (!WGCompanyPolicy.TryNormalizeRankTitle(msg.Name, out var ownerTitle))
                     return "wg-company-error-rank-title";
-                if (msg.BaseJob == null || !WGShipCrewJobs.Jobs.Contains(msg.BaseJob))
+                if (msg.BaseJob == null || !WGShipCrewJobs.Jobs.Contains(msg.BaseJob) || !IsVagrantJob(msg.BaseJob))
                     return "wg-company-error-rank";
                 company.OwnerRank.Title = ownerTitle;
                 company.OwnerRank.BaseJob = msg.BaseJob;
@@ -315,7 +316,7 @@ public sealed partial class WGCompanySystem
                 return null;
             case WGCompanyAction.Pay when owner && member != null:
                 return Pay(company, you, member, msg.Amount, msg.Description, out success);
-            case WGCompanyAction.BuyLicence when owner:
+            case WGCompanyAction.BuyLicence when Has(company, you, WGCompanyPermissions.ManageHangar):
                 return BuyLicence(company, you, msg.Vessel, out success);
             case WGCompanyAction.SellLicence when owner:
                 return SellLicence(company, msg.LicenceId);
@@ -325,7 +326,7 @@ public sealed partial class WGCompanySystem
                 company.LaunchFee = msg.Amount;
                 Track(_db.SetCompanyLaunchFeeAsync(company.Id, company.LaunchFee));
                 return null;
-            case WGCompanyAction.SetLicenceName when Has(company, you, WGCompanyPermissions.Launch):
+            case WGCompanyAction.SetLicenceName when Has(company, you, WGCompanyPermissions.Launch) || Has(company, you, WGCompanyPermissions.ManageHangar):
                 return SetLicenceName(company, msg.LicenceId, msg.Name);
             case WGCompanyAction.Launch when Has(company, you, WGCompanyPermissions.Launch) && _players.TryGetSessionById(character.User, out var launcher):
                 return LaunchLicence(company, launcher, msg.LicenceId, out success);
@@ -424,7 +425,7 @@ public sealed partial class WGCompanySystem
             return "wg-company-error-ironman";
         if (company.Members.Count >= WGCompanyPolicy.MaximumMembers)
             return "wg-company-error-full";
-        if (HasPlayer(company, user))
+        if (AtCharacterLimit(company, user))
             return "wg-company-error-same-player";
         var member = new Member { Profile = profile, User = user, Name = name, Slot = slot, Rank = rankId ?? company.Ranks[^1].Id,
             WithdrawDay = DateTime.UtcNow.Date };
@@ -483,11 +484,15 @@ public sealed partial class WGCompanySystem
         return new WGCompanyProfileEvent(company.Id, false, members, ProfileShips(company));
     }
 
-    /// <summary>Whether one of the player's characters is already a member; a player has one character per company.</summary>
+    /// <summary>Whether one of the player's characters is a member.</summary>
     private static bool HasPlayer(Company company, Robust.Shared.Network.NetUserId user) =>
         company.Members.Values.Any(member => member.User == user);
 
-    /// <summary>Members counted by player, so alternate characters joined before the one-per-player rule count once.</summary>
+    /// <summary>Whether the player already has as many characters in the company as one player may.</summary>
+    private static bool AtCharacterLimit(Company company, Robust.Shared.Network.NetUserId user) =>
+        company.Members.Values.Count(member => member.User == user) >= WGCompanyPolicy.MaximumCharactersPerPlayer;
+
+    /// <summary>Members counted by player, so a player's several characters count once.</summary>
     private static int PlayerCount(Company company) => company.Members.Values.Select(member => member.User).Distinct().Count();
 
     /// <summary>Removes one application from memory and the database; false if there was none.</summary>
@@ -530,7 +535,7 @@ public sealed partial class WGCompanySystem
         if (!WGCompanyPolicy.TryNormalizeRankTitle(msg.Name, out var title))
             return "wg-company-error-rank-title";
         if (msg.Wage is < 0 or > WGCompanyPolicy.MaximumWage || msg.WithdrawCap is < 0 or > WGCompanyPolicy.MaximumWage ||
-            msg.BaseJob == null || !WGShipCrewJobs.Jobs.Contains(msg.BaseJob) || (msg.Permissions & ~WGCompanyPermissions.All) != 0)
+            msg.BaseJob == null || !WGShipCrewJobs.Jobs.Contains(msg.BaseJob) || !IsVagrantJob(msg.BaseJob) || (msg.Permissions & ~WGCompanyPermissions.All) != 0)
             return "wg-company-error-rank";
         // Nobody grants a permission they don't hold themselves.
         if ((msg.Permissions & ~Permissions(company, you)) != 0)
@@ -586,12 +591,24 @@ public sealed partial class WGCompanySystem
             return "wg-company-error-amount";
         if (company.Frozen)
             return "wg-company-error-frozen";
+        if (IsFactionProfile(character.ProfileId))
+            return "wg-company-error-faction";
         if (!_players.TryGetSessionById(character.User, out var session) || _preferences.GetPreferencesOrNull(character.User) is not { } prefs ||
             !_bank.TryBankWithdraw(session, prefs, character.Profile, amount, out _))
             return "wg-company-error-funds";
         Transact(company, WGCompanyLedgerKind.Deposit, amount, you.Profile, you.Name);
         success = "wg-company-deposited";
         return null;
+    }
+
+    /// <summary>What a player has taken out today with all their characters in a company, which their cap covers together.</summary>
+    private static int WithdrawnToday(Company company, NetUserId user)
+    {
+        var today = DateTime.UtcNow.Date;
+        var total = company.Members.Values
+            .Where(member => member.User == user && member.WithdrawDay == today)
+            .Sum(member => (long) member.WithdrawnToday);
+        return (int) Math.Min(total, int.MaxValue);
     }
 
     private string? Withdraw(Company company, Member you, Character character, int amount, out string? success)
@@ -603,6 +620,8 @@ public sealed partial class WGCompanySystem
             return "wg-company-error-frozen";
         if (company.Balance < amount)
             return "wg-company-error-balance";
+        if (IsFactionProfile(character.ProfileId))
+            return "wg-company-error-faction";
         var today = DateTime.UtcNow.Date;
         if (you.WithdrawDay != today)
         {
@@ -610,7 +629,7 @@ public sealed partial class WGCompanySystem
             you.WithdrawnToday = 0;
         }
         var owner = you.Profile == company.Owner;
-        if (!WGCompanyPolicy.WithinWithdrawCap(owner, RankOf(company, you)?.WithdrawCap ?? 0, you.WithdrawnToday, amount))
+        if (!WGCompanyPolicy.WithinWithdrawCap(owner, RankOf(company, you)?.WithdrawCap ?? 0, WithdrawnToday(company, you.User), amount))
             return "wg-company-error-cap";
         if (!_players.TryGetSessionById(character.User, out var session) || _preferences.GetPreferencesOrNull(character.User) is not { } prefs ||
             !_bank.TryBankDeposit(session, prefs, character.Profile, amount, out _))
@@ -638,6 +657,8 @@ public sealed partial class WGCompanySystem
         var text = (note ?? string.Empty).Trim();
         if (text.Length > WGCompanyPolicy.MaximumPaymentNote || text.Any(char.IsControl))
             return "wg-company-error-note";
+        if (IsFactionProfile(owner.Profile) || IsFactionProfile(member.Profile))
+            return "wg-company-error-faction";
         if (!_players.TryGetSessionById(member.User, out var session) || _preferences.GetPreferencesOrNull(member.User) is not { } prefs ||
             prefs.Characters.GetValueOrDefault(member.Slot) is not Content.Shared.Preferences.HumanoidCharacterProfile profile)
             return "wg-company-error-offline";

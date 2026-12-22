@@ -56,6 +56,7 @@ public sealed partial class CharacterStudioWindow
     private OptionButton _mount = default!;
     private Button _placeMount = default!;
     private Button _keepPart = default!;
+    private OptionButton _detachGarment = default!;
 
     /// <summary>The mount types listed, by the option's id; none for the first.</summary>
     private readonly List<string> _mountTypes = new();
@@ -65,7 +66,14 @@ public sealed partial class CharacterStudioWindow
     private CheckBox _anchorHides = default!;
     private CheckBox _anchorFlips = default!;
 
-    /// <summary>What only anatomy has: the part it is on, the side it shows, what it is drawn over and its own place.</summary>
+    /// <summary>How large the item is drawn, by percent as the option's id; with its label, for what can't be scaled.</summary>
+    private OptionButton _anchorScale = default!;
+
+    private Control _anchorScaleRow = default!;
+
+    /// <summary>Body part that carries a manual garment or anatomy anchor.</summary>
+    private Control _anchorCarrier = default!;
+    private Button _fitGarment = default!;
     private Control _anatomy = default!;
 
     private OptionButton _anchorPart = default!;
@@ -275,6 +283,25 @@ public sealed partial class CharacterStudioWindow
             cells.AddChild(cell);
         }
 
+        _detachGarment = new OptionButton { ToolTip = Loc.GetString("wg-underwear-detach-tip") };
+        _detachGarment.AddItem(Loc.GetString("wg-underwear-detach"), 0);
+        foreach (var placement in new[] { CustomMarkingPlacement.UndergarmentTop, CustomMarkingPlacement.UndergarmentBottom, CustomMarkingPlacement.UndergarmentSocks })
+            _detachGarment.AddItem(Loc.GetString(CustomMarkingPlacementNames.Name(placement)), (int) placement);
+        _detachGarment.OnItemSelected += args =>
+        {
+            _detachGarment.SelectId(0);
+            if (args.Id == 0 || PickedPart == null || _doc.Markings.Count >= MaxWorn)
+                return;
+
+            EndStroke();
+            if (_doc.DetachGarment(_pick.Id, (CustomMarkingPlacement) args.Id, _slot) is not { } key)
+                return;
+
+            _hidden.Clear();
+            _pick = StudioPick.Marking(key);
+            _layer = ArtLayer.Drawing;
+            AfterEdit();
+        };
         _keepPart = TextButton("wg-character-studio-part-keep", KeepPart);
         var left = Column(
             Field("wg-character-studio-kind", _kind),
@@ -316,6 +343,7 @@ public sealed partial class CharacterStudioWindow
             _partFade.Row,
             Row(clothing, advanced, same),
             cells,
+            _detachGarment,
             Row(TextButton("wg-character-studio-import", Import), TextButton("wg-character-studio-export", Export), _keepPart));
     }
 
@@ -329,6 +357,9 @@ public sealed partial class CharacterStudioWindow
             on => EditAnchor(anchor => anchor.Hides[Facing] = on));
         _anchorFlips = Check("wg-character-studio-anchor-flips", "wg-character-studio-anchor-flips-tooltip", false,
             on => Repivot(anchor => anchor.Flips[Facing] = on));
+        _anchorScale = new OptionButton();
+        _anchorScale.OnItemSelected += args => ScaleAnchor(args.Id);
+        _anchorScaleRow = Field("wg-character-studio-anchor-scale", _anchorScale);
         _anchorTurn = Number(-MaxTurn, MaxTurn, TurnAnchor);
         _anchorTurn.HorizontalExpand = true;
         _anchorTurn.ToolTip = Loc.GetString("wg-character-studio-anchor-turn-tooltip");
@@ -364,8 +395,9 @@ public sealed partial class CharacterStudioWindow
         _anchorOwn = TextButton("wg-character-studio-anchor-own", () =>
             EditBody(body => body.Anchors.RemoveAll(anchor => anchor.Slot == _pickedAnchor.Slot)));
         _anchorOwn.ToolTip = Loc.GetString("wg-character-studio-anchor-own-tooltip");
+        _anchorCarrier = Field("wg-character-studio-anchor-part", _anchorPart);
+        _fitGarment = TextButton("wg-underwear-manual", ToggleGarmentFit);
         _anatomy = Column(
-            Field("wg-character-studio-anchor-part", _anchorPart),
             Field("wg-character-studio-anchor-view", _anchorView),
             Field("wg-character-studio-anchor-draw", _anchorDraw),
             _anchorOwn);
@@ -373,6 +405,8 @@ public sealed partial class CharacterStudioWindow
         return Column(
             Heading("wg-character-studio-inspector-anchors"),
             Field("wg-character-studio-anchor", _anchorSlot),
+            _fitGarment,
+            _anchorCarrier,
             Field("wg-character-studio-anchor-x", _anchorX),
             Field("wg-character-studio-anchor-y", _anchorY),
             Row(
@@ -381,6 +415,7 @@ public sealed partial class CharacterStudioWindow
                 _anchorTurn,
                 TurnButton("wg-character-studio-anchor-turn-right", RightAngle)),
             _anchorFlips,
+            _anchorScaleRow,
             Row(_anchorHides, _anchorHidden),
             Warning("wg-character-studio-anchor-rules"),
             _anatomy,
@@ -440,6 +475,9 @@ public sealed partial class CharacterStudioWindow
         _speciesPanel.Visible = _pick.Kind == StudioPickKind.Body && body == null;
         _bodyPanel.Visible = _pick.Kind == StudioPickKind.Body && body != null && !placing;
         _partPanel.Visible = PickedPart != null && !placing;
+        _detachGarment.Visible = _partPanel.Visible && PoseFrame == null && _cfg.GetCVar(CustomMarkingCVars.Enabled)
+                                 && _doc.CanDetachGarment(_pick.Id);
+        _detachGarment.Disabled = _doc.Markings.Count >= MaxWorn;
         _markingPanel.Visible = PickedMarking != null && !placing;
 
         FillAnchors();
@@ -628,16 +666,80 @@ public sealed partial class CharacterStudioWindow
         var turn = anchor?.Turn[Facing] ?? 0;
         _anchorTurn.OverrideValue(turn > 180 ? turn - 360 : turn);
         _anchorFlips.Pressed = anchor?.Flips[Facing] ?? false;
+        FillScale(standing);
         FillAnatomy(body, standing, anchor);
         _anchorReset.Visible = PoseFrame != null;
         _anchorReset.Disabled = anchor == null;
         _anchorNote.SetMessage(Loc.GetString(PoseFrame != null ? "wg-character-studio-anchor-note-frame" : "wg-character-studio-anchor-note"));
+        _fitGarment.Visible = BodyRigRules.IsUnderwear(_pickedAnchor.Slot) && PoseFrame == null;
+        if (_fitGarment.Visible)
+        {
+            _fitGarment.Text = Loc.GetString(standing == null ? "wg-underwear-manual" : "wg-underwear-auto");
+            _anchorNote.SetMessage(Loc.GetString(standing == null ? "wg-underwear-auto-note" : "wg-underwear-manual-note"));
+        }
+    }
+
+    /// <summary>Dropping the override also drops frame offsets that belong to that fit.</summary>
+    private void ToggleGarmentFit()
+    {
+        var slot = _pickedAnchor.Slot;
+        if (_doc.Body == null || PoseFrame != null || !BodyRigRules.IsUnderwear(slot))
+            return;
+
+        EditBody(body =>
+        {
+            if (body.Anchors.RemoveAll(a => a.Slot == slot) == 0)
+            {
+                var fit = StudioBody.Anchor(body, slot, -1);
+                if (slot != BodyRigAnchorSlot.Socks && fit.Part >= 0)
+                {
+                    // Start at the region, without inheriting the anatomy's hidden facings.
+                    var region = BodyRigAnatomy.AnchorOf(body, BodyRigRules.GarmentRegion(body, slot));
+                    for (var f = 0; f < BodyRigRules.Facings; f++)
+                    {
+                        fit.X[f] = region.X[f];
+                        fit.Y[f] = region.Y[f];
+                        fit.Turn[f] = region.Turn[f];
+                        fit.Flips[f] = region.Flips[f];
+                    }
+                }
+                return;
+            }
+
+            foreach (var animation in body.Animations)
+            {
+                foreach (var frame in animation.Frames)
+                    frame.Anchors.RemoveAll(a => a.Slot == slot);
+            }
+        });
+    }
+
+    private void FillScale(BodyRigAnchor? standing)
+    {
+        var slot = _pickedAnchor.Slot;
+        _anchorScaleRow.Visible = BodyRigRules.CanScale(slot);
+        if (!_anchorScaleRow.Visible)
+            return;
+
+        _anchorScale.Clear();
+        for (var scale = BodyRigRules.MinScaleOf(slot); scale <= BodyRigRules.MaxScale; scale += BodyRigRules.ScaleStep)
+        {
+            _anchorScale.AddItem(Loc.GetString("wg-character-studio-anchor-scale-value", ("percent", scale)), scale);
+        }
+
+        _anchorScale.SelectId(standing?.Scale ?? BodyRigRules.FullScale);
+        var tooltip = Loc.GetString("wg-character-studio-anchor-scale-tooltip");
+        if (BodyRigRules.CanHoldWeapon(slot))
+            tooltip += "\n" + Loc.GetString("wg-character-studio-anchor-scale-must-show");
+
+        Allow(_anchorScale, tooltip, PoseFrame != null ? Loc.GetString("wg-character-studio-reason-scale-standing") : null);
     }
 
     private void FillAnatomy(BodyRigData body, BodyRigAnchor? standing, BodyRigAnchor? anchor)
     {
         _anatomy.Visible = BodyRigRules.IsAnatomy(_pickedAnchor.Slot);
-        if (!_anatomy.Visible || standing == null)
+        _anchorCarrier.Visible = _anatomy.Visible || BodyRigRules.IsUnderwear(_pickedAnchor.Slot) && standing != null;
+        if (!_anchorCarrier.Visible || standing == null)
             return;
 
         _anchorPart.Clear();
@@ -678,7 +780,7 @@ public sealed partial class CharacterStudioWindow
         {
             var frame = PoseFrame == null ? null : FramesOf(body)![_pose];
             // A held item has nowhere to be moved from in a frame without one.
-            if (frame != null && edited.Slot == BodyRigAnchorSlot.Hand)
+            if (frame != null && (edited.Slot == BodyRigAnchorSlot.Hand || BodyRigRules.IsUnderwear(edited.Slot)))
                 StudioBody.Anchor(body, edited.Slot, edited.Part);
             var changed = frame == null ? StudioBody.Anchor(body, edited.Slot, edited.Part) : frame.EnsureAnchor(edited.Slot, edited.Part);
             edit(body, changed);
@@ -758,6 +860,46 @@ public sealed partial class CharacterStudioWindow
             anchor.Clamp(body.Canvas);
             _turned = (_pickedAnchor, Facing, new Vector2i(anchor.X[Facing], anchor.Y[Facing]), exact);
         });
+    }
+
+    /// <summary>Draws the picked item at a size in every facing, with the middle of its art left where it was.</summary>
+    private void ScaleAnchor(int scale)
+    {
+        if (!_anchorChoices.Contains(_pickedAnchor) || PoseFrame != null || !BodyRigRules.IsScale(_pickedAnchor.Slot, scale))
+            return;
+
+        var (slot, part) = _pickedAnchor;
+        // Picking the size it has would push an empty undo step and add an anchor that changes nothing.
+        if ((_doc.Body?.GetAnchor(slot, part)?.Scale ?? BodyRigRules.FullScale) == scale)
+            return;
+
+        EditAnchor(_pickedAnchor, (body, anchor) =>
+        {
+            for (var f = 0; f < BodyRigRules.Facings; f++)
+            {
+                var place = new BodyRigPlace();
+                place.Add(anchor, f);
+                var middle = _samples.Get(slot, part >= 0 ? body.Parts[part] : null, f).Middle
+                             - new Vector2(BodyRigRules.FrameSize, BodyRigRules.FrameSize) / 2;
+                // Each size's shift is rounded from full size, so going back to a size puts the item back where it was.
+                var by = Shift(place, middle, scale) - Shift(place, middle, anchor.Scale);
+                anchor.X[f] += by.X;
+                anchor.Y[f] += by.Y;
+            }
+
+            anchor.Scale = scale;
+        });
+    }
+
+    /// <summary>How far an item at a size is moved from where it is at full size, so its middle stays put.</summary>
+    private static Vector2i Shift(BodyRigPlace place, Vector2 middle, int scale)
+    {
+        var full = place;
+        full.Scale = 0;
+        var at = place;
+        at.Scale = scale;
+        var by = full.Put(middle) - at.Put(middle);
+        return new Vector2i((int) MathF.Round(by.X), (int) MathF.Round(by.Y));
     }
 
     private void FillMarking(StudioMarking marking)
@@ -957,7 +1099,7 @@ public sealed partial class CharacterStudioWindow
             }
             else if (PickedMarking is { } picked)
             {
-                var png = file.Length <= CustomMarkingPng.MaxFileBytesFor(canvas) ? file.CopyToArray() : null;
+                var png = file.Length <= CustomMarkingPng.MaxFileBytesFor(CustomMarkingRules.LargeFrameSize) ? file.CopyToArray() : null;
                 if (png != null && CustomMarkingPng.Read(png, Math.Min(canvas, CustomMarkingPng.CanvasOf(png))) is { } art)
                 {
                     // A saved marking's art keeps the size it was saved with.
@@ -968,7 +1110,8 @@ public sealed partial class CharacterStudioWindow
                 }
                 else
                 {
-                    SetStatus(Loc.GetString("wg-custom-marking-error-import"), true);
+                    var needsLargeBody = png != null && CustomMarkingPng.NeedsLargeBody(png, canvas);
+                    SetStatus(Loc.GetString(needsLargeBody ? "wg-custom-marking-error-import-large" : "wg-custom-marking-error-import"), true);
                 }
             }
         }

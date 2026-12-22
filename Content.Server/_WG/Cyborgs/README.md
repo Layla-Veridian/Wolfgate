@@ -27,6 +27,7 @@ It also covers player AI cores; see **Station AI** below.
   hand labeler.
 - TSF and PDV engineer and medical cyborgs have four spare module slots instead of two.
 - Every chassis has `Buckle` and `Climbing`, so a cyborg can take a seat and get onto a table.
+- Every chassis has `Targeting`, so a cyborg picks the limb it attacks or treats; it still takes hits whole (`BorgLimbAimTest`).
 - **Ships** (`id.yml`): the tool module has a third hand holding a cyborg ID card, which goes in a shipyard console
   to buy a ship and unlocks that ship's consoles, through the stock ID card paths. The card stands in for the worn
   ID a cyborg can't have: `WGBorgIdCardServerSystem` files the cyborg on the sector records service when a player
@@ -56,6 +57,16 @@ It also covers player AI cores; see **Station AI** below.
 cell-paid refill, `BorgPowerTest` the drinker lookup, `BorgShipPurchaseTest` a cyborg buying a ship with its card,
 `BorgShipAccessTest` a crew door admitting it, and `BorgRadioKeysTest` the lock-gated key slots and channels, and an AI's return.
 
+- **Cyborg description**: a character has a second description, set from the button under its headshot in the
+  character editor, that shows on examine while it plays a cyborg. A job cyborg spawns as its chassis, so the stock
+  spawn path never gives it the character's description; `WGBorgDescriptionSystem` puts the cyborg description on
+  the chassis after spawn (`PlayerSpawnCompleteEvent`). It follows the flavor-text cvar, and is stored in the
+  profile's `cyborg_description` column (`WolfgateCyborgDescription` migration). `BorgDescriptionTest` covers the
+  profile round trip and the spawn.
+- **Adult cyborg description**: written from the Anatomy tab and stored with the anatomy (`BorgNsfwText`).
+  `WGBorgAdultDescriptionSystem` puts it on the chassis at spawn, server only, and offers it as an examine button to
+  players who may read adult descriptions, while the cyborg's own player has adult content on and is present.
+
 ## Station AI
 
 - **Reopening abandoned cores** (`WGAiCoreGhostRoleSystem`): AI brains inherit the posibrain's toggleable ghost role,
@@ -63,6 +74,8 @@ cell-paid refill, `BorgPowerTest` the drinker lookup, `BorgShipPurchaseTest` a c
   round. Every five seconds the system puts the ghost role back, from the brain's prototype, on any brain that sits
   in a core with no mind and isn't out controlling a borg. Brains spawned without a ghost role (job AIs) are left
   alone. Any borg the old AI ghosted out of is released, so it can't hand that player back into the reopened core.
+  A core on an NPC encounter hull (`WGNoGhostRolesComponent` on the grid) is never reopened; one rebuilt there by a
+  ship repair loses its ghost role as it spawns (`WGNoGhostRolesSystem`), and the check takes off any left over.
 - **Names**: a player who takes an AI ghost role is named after the Cyborg name in their selected character's
   loadout (character editor, Jobs tab, Cyborg's loadout button), if they set one; otherwise the core keeps its
   themed random name. The Station AI job and its loadout are hidden from the editor, so the cyborg name stands in.
@@ -97,6 +110,8 @@ borg-bound AI, the overwatch view and the chassis company.
 - [`Content.Server/_WG/Cyborgs/WGAiOverwatchSystem.cs`](WGAiOverwatchSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiRemoteLinkComponent.cs`](WGAiRemoteLinkComponent.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiRemoteLinkSystem.cs`](WGAiRemoteLinkSystem.cs)
+- [`Content.Server/_WG/Cyborgs/WGBorgAdultDescriptionSystem.cs`](WGBorgAdultDescriptionSystem.cs)
+- [`Content.Server/_WG/Cyborgs/WGBorgDescriptionSystem.cs`](WGBorgDescriptionSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgIdCardServerSystem.cs`](WGBorgIdCardServerSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgPdaSystem.cs`](WGBorgPdaSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgPowerSystem.cs`](WGBorgPowerSystem.cs)
@@ -106,6 +121,7 @@ borg-bound AI, the overwatch view and the chassis company.
 
 ### Shared
 
+- [`Content.Shared/_WG/Cyborgs/HumanoidCharacterProfile.CyborgDescription.cs`](../../../Content.Shared/_WG/Cyborgs/HumanoidCharacterProfile.CyborgDescription.cs)
 - [`Content.Shared/_WG/Cyborgs/WGBorgIdCardComponent.cs`](../../../Content.Shared/_WG/Cyborgs/WGBorgIdCardComponent.cs)
 - [`Content.Shared/_WG/Cyborgs/WGBorgIdCardSystem.cs`](../../../Content.Shared/_WG/Cyborgs/WGBorgIdCardSystem.cs)
 - [`Content.Shared/_WG/Cyborgs/WGBorgPdaComponent.cs`](../../../Content.Shared/_WG/Cyborgs/WGBorgPdaComponent.cs)
@@ -116,11 +132,14 @@ borg-bound AI, the overwatch view and the chassis company.
 
 ### Client
 
+- [`Content.Client/_WG/Cyborgs/HumanoidProfileEditor.CyborgDescription.cs`](../../../Content.Client/_WG/Cyborgs/HumanoidProfileEditor.CyborgDescription.cs)
 - [`Content.Client/_WG/Cyborgs/StationAiOverlay.Overwatch.cs`](../../../Content.Client/_WG/Cyborgs/StationAiOverlay.Overwatch.cs)
 - [`Content.Client/_WG/Cyborgs/WGBorgRescueClientSystem.cs`](../../../Content.Client/_WG/Cyborgs/WGBorgRescueClientSystem.cs)
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgDescriptionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgDescriptionTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgLimbAimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgLimbAimTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPdaTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPdaTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPowerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPowerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgRadioKeysTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgRadioKeysTest.cs)
@@ -148,12 +167,16 @@ borg-bound AI, the overwatch view and the chassis company.
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Cyborgs/description.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/description.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/emotes.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/emotes.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/power.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/power.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/viper_group.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/viper_group.ftl)
 
 ## Non-modular edits
 
+- [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml): opens the description shown while the character plays a cyborg
+- [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs): the cyborg description follows the same setting
+- [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs): what examining the character shows while they play a cyborg; empty for none.
 - [`Content.Server/_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs`](../../_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs)
   - a borg the AI already controlled stays reachable off the core's grid
   - lets this AI reconnect once the borg leaves the grid
@@ -166,6 +189,7 @@ borg-bound AI, the overwatch view and the chassis company.
 - [`Content.Server/Chat/Systems/ChatSystem.Emote.cs`](../../Chat/Systems/ChatSystem.Emote.cs)
   - resolve shared typed emotes against entity restrictions
   - grants on shared trigger words bypass availability, not entity restrictions
+- [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
 - [`Content.Server/Silicons/Borgs/BorgSystem.cs`](../../Silicons/Borgs/BorgSystem.cs)
   - the charge changes every tick with the headlight on
   - an empty cell raises this on every failed draw
@@ -176,7 +200,13 @@ borg-bound AI, the overwatch view and the chassis company.
   - free the eye before the mind returns, so a failed transfer can't strand the core on a dead hologram
   - the mode switch now runs before the mind transfer
   - a drone being deleted has no place left to drop the eye
+- [`Content.Shared/_NF/Silicons/Borgs/DroppableBorgModuleSystem.cs`](../../../Content.Shared/_NF/Silicons/Borgs/DroppableBorgModuleSystem.cs)
+  - also run for a module saved before it had these items
+  - was the body of OnMapInit
+  - a module on a ship saved before it had these items loads without them
+- [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs)
 - [`Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs`](../../../Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs): a hologram deleted with its grid or drone sends the new eye to the core instead of throwing
+- [`Content.Shared/Storage/EntitySystems/DumpableSystem.cs`](../../../Content.Shared/Storage/EntitySystems/DumpableSystem.cs): only a carried container needs a hand, so borgs can dump structures and crates
 - [`Resources/Maps/_Mono/POI/camelot.yml`](../../../Resources/Maps/_Mono/POI/camelot.yml): Mapped Viper Group cyborg spawns beside the other Viper spawns.
 - [`Resources/Maps/_Mono/Test/dev_map.yml`](../../../Resources/Maps/_Mono/Test/dev_map.yml): Added a VG cyborg spawn point to the MonoDev test map.
 - [`Resources/Prototypes/_DV/Voice/speech_emotes.yml`](../../../Resources/Prototypes/_DV/Voice/speech_emotes.yml)
@@ -204,6 +234,7 @@ borg-bound AI, the overwatch view and the chassis company.
 - [`Resources/Prototypes/_NF/Maps/debug.yml`](../../../Resources/Prototypes/_NF/Maps/debug.yml): make VG cyborg selectable on MonoDev
 - [`Resources/Prototypes/borg_types.yml`](../../../Resources/Prototypes/borg_types.yml): the treatment module carries the defibrillator
 - [`Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml`](../../../Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml)
+  - cyborgs aim at limbs to attack and to treat; hits on them are still taken whole
   - the built-in PDA's window and ringtone picker
   - encryption key slots behind the chassis lock and panel, adding to the built-in channels
   - the built-in PDA's installed apps
@@ -222,8 +253,11 @@ borg-bound AI, the overwatch view and the chassis company.
   - the scanners a ship job needs, without a printed advanced tool module
   - stacks that refill from the cell, and the defibrillator without a module of its own
   - the refilling WGSutureBorg above replaces it
+  - droppable below, as it runs out
+  - the two that don't refill from the cell can be put down and swapped for a full one
   - to tell the beakers apart
   - four beakers, two were not enough to mix anything
+  - to read the patient without swapping modules
 - [`Resources/Prototypes/Voice/speech_emote_sounds.yml`](../../../Resources/Prototypes/Voice/speech_emote_sounds.yml)
   - Harpy noise emotes for cyborgs
   - Harpy noise emotes for syndicate, faction, and xenoborgs

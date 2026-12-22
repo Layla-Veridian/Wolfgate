@@ -32,7 +32,7 @@
     #- MarishTranslator # No shadowkin here
     - NewKinPidginTranslator # Vox
     - AzazibaTranslator # Fuck your lore. It ain't ours.
-    - HydraspeakTranslator
+    # WOLFGATE: dropped a removed language
     - ScratchTranslator
     - SqueakishTranslator
     - NovaCygniClassicalTranslator
@@ -89,12 +89,11 @@
     - NewKinPidginTranslatorImplanter # Vox
     - AzazibaTranslator
     - AzazibaTranslatorImplanter
-    - HydraspeakTranslatorImplanter
+    - WGMachineTranslatorImplanter # WOLFGATE(Species): Encoded Audio for organics
     - ScratchTranslatorImplanter
     - SqueakishTranslatorImplanter
     - NovaCygniClassicalTranslatorImplanter
     - FelyaicTranslatorImplanter
-    - HydraspeakTranslator
     - ScratchTranslator
     - SqueakishTranslator
     - NovaCygniClassicalTranslator

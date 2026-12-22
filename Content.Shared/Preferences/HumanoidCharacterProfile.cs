@@ -308,16 +308,23 @@ namespace Content.Shared.Preferences
             MismatchedParts = other.MismatchedParts; // WOLFGATE(Species)
             CustomMarkings = new(other.CustomMarkings); // WOLFGATE(CustomMarkings)
             BodyRig = other.BodyRig; // WOLFGATE(BodyRig)
+            BodyRigUnderwear = other.BodyRigUnderwear; // WOLFGATE(BodyRig)
+            HiddenUnderwear = other.HiddenUnderwear; // WOLFGATE(Underwear): copy the initial visibility
             MarkingGlow = new(other.MarkingGlow); // WOLFGATE(MarkingGlow)
+            CyborgDescription = other.CyborgDescription; // WOLFGATE(Cyborgs)
             LegStance = other.LegStance; // WOLFGATE(LegStyle)
             Biotype = other.Biotype; // WOLFGATE(Biotype)
             Augments = new(other.Augments); // WOLFGATE(Augments)
             AugmentImplants = new(other.AugmentImplants); // WOLFGATE(Augments)
             AugmentUnlocks = new(other.AugmentUnlocks); // WOLFGATE(Augments)
             AugmentFound = new(other.AugmentFound); // WOLFGATE(Augments)
+            AugmentSales = new(other.AugmentSales); // WOLFGATE(Augments)
+            CopyBio(other); // WOLFGATE(BioAugments): retain the balance and pending bioaugment choices
             ChatFont = other.ChatFont; // WOLFGATE(ChatFont)
+            VoiceColor = other.VoiceColor; // WOLFGATE(ChatFormatting)
             TypingIndicator = other.TypingIndicator; // WOLFGATE(TypingBubble)
             BloodColor = other.BloodColor; // WOLFGATE(BloodColour)
+            BloodChemistry = other.BloodChemistry; // WOLFGATE(BloodChemistry)
             MessageSound = other.MessageSound; // WOLFGATE(EmoteVoices)
             SpeechVoice = other.SpeechVoice; // WOLFGATE(Voice)
             CombatMusic = new(other.CombatMusic); // WOLFGATE(CombatMusic)
@@ -355,16 +362,23 @@ namespace Content.Shared.Preferences
             MismatchedParts = other.MismatchedParts; // WOLFGATE(Species)
             CustomMarkings = new(other.CustomMarkings); // WOLFGATE(CustomMarkings)
             BodyRig = other.BodyRig; // WOLFGATE(BodyRig)
+            BodyRigUnderwear = other.BodyRigUnderwear; // WOLFGATE(BodyRig)
+            HiddenUnderwear = other.HiddenUnderwear; // WOLFGATE(Underwear): copy the initial visibility
             MarkingGlow = new(other.MarkingGlow); // WOLFGATE(MarkingGlow)
+            CyborgDescription = other.CyborgDescription; // WOLFGATE(Cyborgs)
             LegStance = other.LegStance; // WOLFGATE(LegStyle)
             Biotype = other.Biotype; // WOLFGATE(Biotype)
             Augments = new(other.Augments); // WOLFGATE(Augments)
             AugmentImplants = new(other.AugmentImplants); // WOLFGATE(Augments)
             AugmentUnlocks = new(other.AugmentUnlocks); // WOLFGATE(Augments)
             AugmentFound = new(other.AugmentFound); // WOLFGATE(Augments)
+            AugmentSales = new(other.AugmentSales); // WOLFGATE(Augments)
+            CopyBio(other); // WOLFGATE(BioAugments): retain the balance and pending bioaugment choices
             ChatFont = other.ChatFont; // WOLFGATE(ChatFont)
+            VoiceColor = other.VoiceColor; // WOLFGATE(ChatFormatting)
             TypingIndicator = other.TypingIndicator; // WOLFGATE(TypingBubble)
             BloodColor = other.BloodColor; // WOLFGATE(BloodColour)
+            BloodChemistry = other.BloodChemistry; // WOLFGATE(BloodChemistry)
             MessageSound = other.MessageSound; // WOLFGATE(EmoteVoices)
             SpeechVoice = other.SpeechVoice; // WOLFGATE(Voice)
             CombatMusic = new(other.CombatMusic); // WOLFGATE(CombatMusic)
@@ -711,13 +725,18 @@ namespace Content.Shared.Preferences
             if (MismatchedParts != other.MismatchedParts) return false; // WOLFGATE(Species)
             if (!CustomMarkingsEqual(other)) return false; // WOLFGATE(CustomMarkings)
             if (BodyRig != other.BodyRig) return false; // WOLFGATE(BodyRig)
+            if (BodyRigUnderwear != other.BodyRigUnderwear) return false; // WOLFGATE(BodyRig)
+            if (HiddenUnderwear != other.HiddenUnderwear) return false; // WOLFGATE(Underwear): compare initial visibility
             if (!MarkingGlowEqual(other)) return false; // WOLFGATE(MarkingGlow)
+            if (CyborgDescription != other.CyborgDescription) return false; // WOLFGATE(Cyborgs)
             if (LegStance != other.LegStance) return false; // WOLFGATE(LegStyle)
             if (Biotype != other.Biotype) return false; // WOLFGATE(Biotype)
             if (!AugmentsEqual(other)) return false; // WOLFGATE(Augments)
             if (ChatFont != other.ChatFont) return false; // WOLFGATE(ChatFont)
+            if (VoiceColor != other.VoiceColor) return false; // WOLFGATE(ChatFormatting)
             if (TypingIndicator != other.TypingIndicator) return false; // WOLFGATE(TypingBubble)
             if (BloodColor != other.BloodColor) return false; // WOLFGATE(BloodColour)
+            if (BloodChemistry != other.BloodChemistry) return false; // WOLFGATE(BloodChemistry)
             if (ScreamVoice != other.ScreamVoice || LaughVoice != other.LaughVoice) return false; // WOLFGATE(EmoteVoices)
             if (MessageSound != other.MessageSound) return false; // WOLFGATE(EmoteVoices)
             if (!Equals(SpeechVoice, other.SpeechVoice)) return false; // WOLFGATE(Voice)
@@ -812,8 +831,8 @@ namespace Content.Shared.Preferences
 
             if (configManager.GetCVar(CCVars.RestrictedNames) && Species != "IPC" && Species != "Synth") // WOLFGATE: Synths name themselves like IPCs
             {
-                // WOLFGATE: digits are allowed in names, as the validation regex above already allows them
-                name = Regex.Replace(name, @"[^\u0030-\u0039,\u0041-\u005A,\u0061-\u007A,\u00C0-\u00D6,\u00D8-\u00F6,\u00F8-\u00FF,\u0100-\u017F, -]", string.Empty);
+                // WOLFGATE: digits and apostrophes are allowed in names, as the validation regex above already allows them
+                name = Regex.Replace(name, @"[^\u0030-\u0039\u0041-\u005A\u0061-\u007A\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF\u0100-\u017F ,'\-]", string.Empty);
                 /*
                  * 0041-005A  Basic Latin: Uppercase Latin Alphabet
                  * 0061-007A  Basic Latin: Lowercase Latin Alphabet
@@ -862,7 +881,8 @@ namespace Content.Shared.Preferences
             // End Frontier
 
             // WOLFGATE(Species): the option widens the hair check
-            var appearance = HumanoidCharacterAppearance.EnsureValid(wgAppearance, Species, Sex, MismatchedParts); // WOLFGATE(Genitals): validates the appearance after legacy genital markings were migrated
+            // WOLFGATE(CharacterSize): custom rigs use their own frame
+            var appearance = HumanoidCharacterAppearance.EnsureValid(wgAppearance, Species, Sex, MismatchedParts, BodyRig != null); // WOLFGATE(Genitals): validates the appearance after legacy genital markings were migrated
 
             var prefsUnavailableMode = PreferenceUnavailable switch
             {
@@ -932,6 +952,7 @@ namespace Content.Shared.Preferences
             EnsureCustomMarkingsValid(configManager); // WOLFGATE(CustomMarkings)
             EnsureBodyRigValid(); // WOLFGATE(BodyRig)
             EnsureMarkingGlowValid(); // WOLFGATE(MarkingGlow)
+            EnsureCyborgDescriptionValid(); // WOLFGATE(Cyborgs)
             EnsureValidEmoteVoices(prototypeManager); // WOLFGATE(EmoteVoices)
             MessageSound = MessageSoundRules.Sanitize(MessageSound, prototypeManager); // WOLFGATE(EmoteVoices): an unknown message sound becomes the species' own
             SpeechVoice = (SpeechVoice ?? new SpeechVoice()).Clamped(); // WOLFGATE(Voice): out-of-range sliders come back inside their range; crafted network data can deliver null
@@ -939,6 +960,7 @@ namespace Content.Shared.Preferences
             Biotype = WGBiotypeRules.Resolve(Biotype, speciesPrototype); // WOLFGATE(Biotype): Default and unknown values become the species' own
             EnsureAugmentsValid(prototypeManager, collection.Resolve<IComponentFactory>()); // WOLFGATE(Augments): augments the species can't take are dropped
             ChatFont = WGChatFontRules.Validate(ChatFont, prototypeManager); // WOLFGATE(ChatFont): an unknown font becomes the default
+            VoiceColor = Content.Shared._WG.ChatFormatting.WGVoiceColor.Validate(VoiceColor); // WOLFGATE(ChatFormatting): colours that can't be read become none
             TypingIndicator = WGTypingBubbleRules.Validate(TypingIndicator, prototypeManager); // WOLFGATE(TypingBubble): an unknown or hidden bubble becomes the species' own
             BloodColor = WGBloodColourRules.Validate(BloodColor); // WOLFGATE(BloodColour)
             CombatMusic = WGCombatMusicRules.Validate(CombatMusic, prototypeManager); // WOLFGATE(CombatMusic): unknown and repeated tracks are dropped
@@ -965,6 +987,7 @@ namespace Content.Shared.Preferences
 
             _traitPreferences.Clear();
             _traitPreferences.UnionWith(GetValidTraits(traits, prototypeManager));
+            EnsureBloodChemistryValid(prototypeManager); // WOLFGATE(BloodChemistry): after the biotype and traits, which can rule a pick out
 
             // Checks prototypes exist for all loadouts and dump / set to default if not.
             var toRemove = new ValueList<string>();
@@ -1103,13 +1126,18 @@ namespace Content.Shared.Preferences
             hashCode.Add(MismatchedParts); // WOLFGATE(Species)
             hashCode.Add(CustomMarkings.Count); // WOLFGATE(CustomMarkings)
             hashCode.Add(BodyRig); // WOLFGATE(BodyRig)
+            hashCode.Add(BodyRigUnderwear); // WOLFGATE(BodyRig)
+            hashCode.Add(HiddenUnderwear); // WOLFGATE(Underwear): include initial visibility
             hashCode.Add(MarkingGlow.Count); // WOLFGATE(MarkingGlow)
+            hashCode.Add(CyborgDescription); // WOLFGATE(Cyborgs)
             hashCode.Add((int) LegStance); // WOLFGATE(LegStyle)
             hashCode.Add((int) Biotype); // WOLFGATE(Biotype)
             hashCode.Add(Augments.Count); // WOLFGATE(Augments)
             hashCode.Add(ChatFont); // WOLFGATE(ChatFont)
+            hashCode.Add(VoiceColor); // WOLFGATE(ChatFormatting)
             hashCode.Add(TypingIndicator); // WOLFGATE(TypingBubble)
             hashCode.Add(BloodColor); // WOLFGATE(BloodColour)
+            hashCode.Add(BloodChemistry); // WOLFGATE(BloodChemistry)
             hashCode.Add(ScreamVoice); // WOLFGATE(EmoteVoices)
             hashCode.Add(LaughVoice); // WOLFGATE(EmoteVoices)
             hashCode.Add(MessageSound); // WOLFGATE(EmoteVoices)

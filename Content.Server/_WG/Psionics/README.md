@@ -558,13 +558,17 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 
 - [`Resources/Fonts/_WG/Psionics/silence_code.ttf`](../../../Resources/Fonts/_WG/Psionics/silence_code.ttf)
 
+### Fonts
+
+- [`Resources/Fonts/_WG/Psionics/silence_code.ttf`](../../../Resources/Fonts/_WG/Psionics/silence_code.ttf)
+
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Psionics/Guidebook/Psionics.xml`](../../../Resources/ServerInfo/_WG/Psionics/Guidebook/Psionics.xml)
-- [`Resources/ServerInfo/_WG/Psionics/Lore/AbyssalFleet.xml`](../../../Resources/ServerInfo/_WG/Psionics/Lore/AbyssalFleet.xml)
-- [`Resources/ServerInfo/_WG/Psionics/Lore/Arxum.xml`](../../../Resources/ServerInfo/_WG/Psionics/Lore/Arxum.xml)
-- [`Resources/ServerInfo/_WG/Psionics/Lore/BlackHalo.xml`](../../../Resources/ServerInfo/_WG/Psionics/Lore/BlackHalo.xml)
-- [`Resources/ServerInfo/_WG/Psionics/Lore/Psions.xml`](../../../Resources/ServerInfo/_WG/Psionics/Lore/Psions.xml)
+- [`Resources/ServerInfo/_WG/Psionics/Guidebook/Psionics.md`](../../../Resources/ServerInfo/_WG/Psionics/Guidebook/Psionics.md)
+- [`Resources/ServerInfo/_WG/Psionics/Lore/AbyssalFleet.md`](../../../Resources/ServerInfo/_WG/Psionics/Lore/AbyssalFleet.md)
+- [`Resources/ServerInfo/_WG/Psionics/Lore/Arxum.md`](../../../Resources/ServerInfo/_WG/Psionics/Lore/Arxum.md)
+- [`Resources/ServerInfo/_WG/Psionics/Lore/BlackHalo.md`](../../../Resources/ServerInfo/_WG/Psionics/Lore/BlackHalo.md)
+- [`Resources/ServerInfo/_WG/Psionics/Lore/Psions.md`](../../../Resources/ServerInfo/_WG/Psionics/Lore/Psions.md)
 
 ### Tools
 
@@ -624,7 +628,6 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Content.Shared.Database/LogType.cs`](../../../Content.Shared.Database/LogType.cs): powers used, psions made and unmade, and everything Null does
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): hold or tap to open the psionic wheel
 - [`Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml`](../../../Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml): the quiescent lobe, found rarely in medical salvage
-- [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): Holds, the wheel, the disciplines and how to fight a psion
 - [`Resources/Prototypes/XenoArch/effects.yml`](../../../Resources/Prototypes/XenoArch/effects.yml): the relic that can leave whoever woke it a latent psion
 
 <!-- WOLFGATE-GENERATED END -->

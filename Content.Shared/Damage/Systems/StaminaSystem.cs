@@ -80,7 +80,7 @@ public sealed partial class StaminaSystem : EntitySystem
         }
     }
 
-    private void OnShutdown(EntityUid uid, StaminaComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, StaminaComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (MetaData(uid).EntityLifeStage < EntityLifeStage.Terminating)
         {
@@ -127,6 +127,14 @@ public sealed partial class StaminaSystem : EntitySystem
             return;
 
         var damage = args.PushProbability * component.CritThreshold;
+        // WOLFGATE(MeleeCombat) START: a shove into a raised guard only winds its target, so it can't floor a guarding fighter
+        if (_wgMeleeCombat.TryGuardShove(uid, args.Source, damage))
+        {
+            args.PopupPrefix = "disarm-action-shove-";
+            args.Handled = true;
+            return;
+        }
+        // WOLFGATE END
         TakeStaminaDamage(uid, damage, component, source: args.Source);
 
         args.PopupPrefix = "disarm-action-shove-";
@@ -272,7 +280,9 @@ public sealed partial class StaminaSystem : EntitySystem
 
     // goob edit - stunmeta
     public void TakeStaminaDamage(EntityUid uid, float value, StaminaComponent? component = null,
-        EntityUid? source = null, EntityUid? with = null, bool visual = true, SoundSpecifier? sound = null, bool immediate = true)
+        // WOLFGATE(CharacterSize): cap exertion after stamina modifiers
+        EntityUid? source = null, EntityUid? with = null, bool visual = true, SoundSpecifier? sound = null, bool immediate = true,
+        float? damageLimit = null)
     {
         if (!Resolve(uid, ref component, false)
         || value == 0) // no damage???
@@ -284,6 +294,15 @@ public sealed partial class StaminaSystem : EntitySystem
             return;
 
         value = ev.Value; // WOLFGATE(MeridianTraits): handlers may scale the damage, as a dormant hemophage's tumor does
+
+        // WOLFGATE(CharacterSize) START: exertion must leave a reserve even when a trait amplifies the cost
+        if (damageLimit is { } limit)
+        {
+            value = Math.Min(value, limit - component.StaminaDamage);
+            if (value <= 0f)
+                return;
+        }
+        // WOLFGATE END
 
         // Have we already reached the point of max stamina damage?
         if (component.Critical && immediate)

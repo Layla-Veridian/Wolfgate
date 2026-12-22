@@ -11,6 +11,7 @@ using Content.Shared.Storage;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Shared._WG.SafetyDepositBox;
 
@@ -18,7 +19,7 @@ namespace Content.Shared._WG.SafetyDepositBox;
 /// Keeps refused items out of a safety deposit box, restricted items and reagents unless its allow list lets them in,
 /// and what its limits count to no more than they allow across the whole box.
 /// </summary>
-public sealed class SafetyDepositAllowListSystem : EntitySystem
+public sealed partial class SafetyDepositAllowListSystem : EntitySystem
 {
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
@@ -26,6 +27,7 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
     [Dependency] private SharedItemSystem _item = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IComponentFactory _factory = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {
@@ -35,7 +37,8 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
 
     private void OnInsertAttempt(Entity<SafetyDepositAllowListComponent> ent, ref ContainerIsInsertingAttemptEvent args)
     {
-        if (args.Cancelled || args.Container.ID != StorageComponent.ContainerId)
+        // What the server put in stays in: while its state is applied, the box's contents may only be half there.
+        if (args.Cancelled || args.Container.ID != StorageComponent.ContainerId || _timing.ApplyingState)
             return;
 
         // A stack merging into one already stored skips this, so limits on stacks hold for certain only on deposit.
@@ -151,8 +154,8 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
     }
 
     /// <summary>
-    /// Whether the item's solutions hold only reagents of the allowed groups, of the limited groups, or others no more
-    /// than it spawns with. What the limited groups hold past that goes in <paramref name="excess"/>.
+    /// Whether the item's solutions hold only allowed reagents, reagents of the allowed or limited groups, or others no
+    /// more than it spawns with. What the limited groups hold past that goes in <paramref name="excess"/>.
     /// </summary>
     private bool ReagentsAllowed(Entity<SafetyDepositAllowListComponent> box, EntityUid item,
         Dictionary<string, FixedPoint2>? excess)
@@ -166,6 +169,9 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
             foreach (var quantity in solution.Comp.Solution.Contents)
             {
                 var id = quantity.Reagent.Prototype;
+                if (box.Comp.Reagents.Contains(id))
+                    continue;
+
                 _prototype.TryIndex<ReagentPrototype>(id, out var reagent);
                 if (reagent != null && box.Comp.ReagentGroups.Contains(reagent.Group))
                     continue;

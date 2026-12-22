@@ -1160,13 +1160,6 @@ Entries:
   url: https://github.com/VanguardControl/Wolfgate/pull/165
 - author: Gandalf2k15
   changes:
-    - type: Remove
-      message: Hydrakin have been disabled at the request of the creator.
-  id: 100085
-  time: '2026-10-05T21:43:36.0000000+00:00'
-  url: https://github.com/VanguardControl/Wolfgate/pull/157
-- author: Gandalf2k15
-  changes:
     - type: Add
       message: All of NovaSector's markings have been ported over.
   id: 100086
@@ -10279,3 +10272,3563 @@ Entries:
   id: 100656
   time: '2026-12-04T09:45:53.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/962
+- author: gaywolfgirl6
+  changes:
+    - type: Add
+      message: >-
+        Added: Added a new ship by DIRE: The Kobold! 63k Thalers, and Shadekin
+        friendly! <3
+  id: 100657
+  time: '2026-12-05T09:21:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/860
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        The Tapetum eyes' thermal is now a pulse you trigger, like the PDV
+        helmet's, and has its own button, so it works alongside night vision.
+    - type: Tweak
+      message: >-
+        A raised Zaslon hand shield now stops you firing SMGs and rifles, like
+        any other shield. 
+  id: 100658
+  time: '2026-12-05T10:59:08.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/970
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        A Judge Line responder turned away by a station now heads for the next
+        one instead of waiting off the first.
+    - type: Fix
+      message: >-
+        Coda site figures that spawn inside a hull wall are moved onto the floor
+        instead of drifting off into space.
+  id: 100659
+  time: '2026-12-05T15:02:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/972
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: Battered body parts let more damage through to the organs behind them.
+    - type: Tweak
+      message: >-
+        Hands and feet can now be disabled by damage, and a broken, unsplinted
+        arm sometimes drops what it holds.
+    - type: Tweak
+      message: The Sandevistan now drains 15% of your blood each time you activate it.
+    - type: Tweak
+      message: >-
+        EMPs now hurt cybernetic organs and cause pain for each augment you
+        carry.
+    - type: Fix
+      message: EMP stuns on synthetics no longer stack into long lockups.
+    - type: Tweak
+      message: >-
+        While downed you can no longer walk out of a grab. Resist starts a
+        struggle instead.
+    - type: Fix
+      message: >-
+        Repeating a surgery step no longer stacks toxin damage, and synthetic
+        surgeons no longer need a mask.
+    - type: Fix
+      message: Shadekin can wash off chemical burns and cool down with water.
+    - type: Fix
+      message: Beakers fit in combat medkits again.
+    - type: Fix
+      message: >-
+        Synths no longer get flesh stumps, gib early, or use their chassis panel
+        from inside a mech.
+    - type: Fix
+      message: >-
+        Dead players can no longer toggle internals, and augments can no longer
+        be sold back from a dead body.
+    - type: Add
+      message: >-
+        Lightly damaged organs heal slowly on their own, faster while sleeping,
+        and cryoxadone mends damaged organs.
+    - type: Add
+      message: Saline and amoxla given by IV now restore blood to dead patients.
+    - type: Tweak
+      message: >-
+        Each failed defibrillator shock makes the next more likely to work, and
+        a failed shock now says so clearly.
+    - type: Fix
+      message: Defibrillators refuse a destroyed heart instead of failing forever.
+    - type: Tweak
+      message: IPC speech only garbles when badly damaged or nearly out of charge.
+    - type: Add
+      message: >-
+        The biofabricator can print Avali organs, and NanoMed Plus vendors stock
+        hydraulic fluid packs.
+  id: 100660
+  time: '2026-12-05T15:18:36.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/968
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: The modsuit resin launcher's glob is visible in flight.
+    - type: Fix
+      message: >-
+        The mirror tool’s undo label now uses the selection mirror’s localized
+        wording, where previously it was set twice, causing a client error.
+  id: 100661
+  time: '2026-12-05T15:54:52.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/973
+- author: SpotsDots16
+  changes:
+    - type: Fix
+      message: >-
+        Generated Coda POIs and the TSFMC Flagship Halcyon are no longer
+        eligible smuggling drop destinations.
+  id: 100662
+  time: '2026-12-05T20:23:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/978
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Melee combat rework. In combat mode you can guard (Space), parry,
+        deflect, wind up telegraphed heavy attacks (right click), feint, dodge
+        (Alt+C while moving) and switch attack modes (U). Every move costs
+        stamina, and a winded fighter slows down.
+    - type: Add
+      message: >-
+        Personal energy shield emitters, worn on the neck. They stop bullets,
+        beams and thrown objects but let blades, batons and fists through.
+        Civilian emitters print on any autolathe, tactical ones on faction
+        techfabs, and the new patrol emitter on TSF and Judge techfabs.
+    - type: Add
+      message: >-
+        Energy shields now wrap their wearer in a hex field that ripples where
+        it's hit.
+    - type: Tweak
+      message: >-
+        A running energy shield slows its wearer by 15% (the bulwark by 35%),
+        and each emitter only forms over armour up to its class.
+    - type: Tweak
+      message: >-
+        The ASF Aegis suit's built-in shield is stronger and recovers faster,
+        and the TSFMC M92-X tacsuit's built-in shield now matches it.
+    - type: Remove
+      message: >-
+        The CV-53, MEDUSA and ENFORCER MKII no longer carry built-in shields.
+        Instead, the CV-53 gets a blast liner and an auto-tourniquet, the MEDUSA
+        a brute ablative coat and the ENFORCER MKII trauma gel.
+    - type: Tweak
+      message: >-
+        The TSFMC M82b corpsman suit and the USSP M-10 scoutsuit now clamp
+        arterial bleeds with an auto-tourniquet, so every major faction has a
+        suit that manages bleeding.
+    - type: Remove
+      message: The overclocked energy shield emitter.
+  id: 100663
+  time: '2026-12-05T21:39:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/961
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Enter sends chat messages again for players whose saved keybinds stopped
+        it, without deleting the keybinds file. [1769]
+    - type: Fix
+      message: >-
+        Ctrl+Backspace deletes a word in the chat box and composer. [1718]
+        [1753]
+    - type: Fix
+      message: Up arrow brings back earlier messages after a multi-line one. [1758]
+    - type: Fix
+      message: >-
+        Ship consoles and intercoms relay bold and italic as formatting, not
+        tags. [1724]
+    - type: Fix
+      message: Typing on Local as a ghost goes to dead chat again. [1713]
+    - type: Fix
+      message: >-
+        An action typed before a whisper (leans in*psst) now shows in the
+        whisper.
+    - type: Tweak
+      message: >-
+        The channel button shows the channel's icon and name with a bar for
+        characters left, and the count only when you're near the limit. Change
+        it in Options.
+    - type: Add
+      message: Every chat and radio channel has an icon in the channel list.
+    - type: Tweak
+      message: >-
+        Subtler is now called AGS (Anti-Ghost Subtle), with its own colour and a
+        highlighted composer. /subtler still works.
+    - type: Tweak
+      message: The Subtle composer remembers the last target you picked.
+    - type: Add
+      message: Ghosts can hide Subtle emotes in Options.
+    - type: Add
+      message: An unbound key to write an AGS emote.
+    - type: Fix
+      message: Shift+Enter starts a new line in the ahelp and feedback windows again.
+    - type: Fix
+      message: >-
+        The channel list opens next to the channel button instead of the middle
+        of the screen.
+    - type: Add
+      message: Writing in the composer shows your typing indicator.
+    - type: Tweak
+      message: >-
+        Closing the composer keeps your draft in the composer instead of putting
+        it back in the chat box.
+    - type: Add
+      message: '"Escape clears what you typed" is in Options.'
+  id: 100664
+  time: '2026-12-05T22:28:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/956
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Refuelled welders go into safety deposit boxes; MOD bluespace modules
+        don't.
+    - type: Tweak
+      message: >-
+        Safety deposit boxes refuse commander, ERT leader, elite and death squad
+        hardsuits. Sorry sweaty, play the game correctly.
+    - type: Fix
+      message: >-
+        Deep-fried items no longer gain another "spectral" each time they leave
+        a deposit box. No more deep-fried deep-fried deep-fried spectral
+        spectral spectral items.
+    - type: Fix
+      message: Agent IDs open their menu when used in hand.
+    - type: Fix
+      message: Department drobes let you recolour recolourable items.
+    - type: Tweak
+      message: Surgical tools fit in first aid and combat kits. Whoops! Sorry.
+    - type: Fix
+      message: >-
+        Silos link the cutter machine; robotic arms can feed parts to presses
+        and assemblers. Factorio sweats rejoice.
+    - type: Fix
+      message: >-
+        Barricades stay visible after a full repair, and weld sparks no longer
+        get stuck.
+    - type: Fix
+      message: >-
+        Several knives cutting one item no longer duplicate its drops. Infinite
+        timeknives.
+    - type: Fix
+      message: >-
+        Borgs can dump out ore magnets, ore boxes and crates. Less
+        discrimination.
+    - type: Fix
+      message: >-
+        You can't eat through a radiation hood, now you smear your burger on
+        your visor.
+    - type: Fix
+      message: >-
+        Lit flares count toward shadekin light exposure. Light counts as light,
+        waow.
+    - type: Tweak
+      message: >-
+        The Iroh costs 30,000 in the mercenary loadout. 100k for a gun is
+        insane, Monolith.
+    - type: Fix
+      message: Antiseptics clean wounds and water cools cyberware on every species.
+    - type: Fix
+      message: Holopads and phones keep the speaker's language. No more auto-translate.
+    - type: Fix
+      message: >-
+        A custom species name is hidden while your face is covered. Unrealistic,
+        but, whatever.
+    - type: Fix
+      message: 'Thermal augments show mercenaries and other NPCs. '
+    - type: Fix
+      message: Aiming Secrete Resin as a designer hivelord no longer crashes the game.
+    - type: Fix
+      message: Mobs an artifact spawns in your bag appear next to you.
+    - type: Tweak
+      message: 'Answering the Choir while downed heals you; '
+    - type: Tweak
+      message: The Fukkatsu reviver carries 70u of lifeblood now.
+    - type: Tweak
+      message: >-
+        Slime cores take fewer hits when shooting a slime person center of mass.
+        Fewer brain-dead slimes.
+    - type: Tweak
+      message: The Sanitater's healing hands can be switched off.
+    - type: Add
+      message: >-
+        Oh no! Xenos can see other xenos and creatures through walls with night
+        vision on! That's horrible! :)
+    - type: Fix
+      message: The PDA shows the real DEFCON. Not the fake DEFCON. You know the one.
+    - type: Fix
+      message: >-
+        Fire-group keys rebound to 1-4 work while piloting. Sweats rejoice, your
+        missile hotkey is here.
+    - type: Fix
+      message: Snow moth wings can be recoloured. Moff rejoice.
+    - type: Fix
+      message: The Xenomorph tail wags smoothly. Cute.
+    - type: Fix
+      message: >-
+        Cows are no longer permanently hungry, which was a MonoBalance which
+        prevented them from filling their udders or breeding.
+    - type: Fix
+      message: >-
+        You no longer need a second stomach to eat raw grain, meaning chickens
+        can now be fed raw grain. It was either this or I give chickens a
+        ruminating stomach, which, ew?
+  id: 100665
+  time: '2026-12-05T22:39:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/977
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Planetside contract objectives spawn inside the site's buildings, and
+        waves spawn near them.
+    - type: Fix
+      message: Planetary contracts no longer vanish on accept when no site is free.
+    - type: Fix
+      message: The Colonial Development Office's outpost contracts can be reached.
+    - type: Fix
+      message: Picking a taken expedition site no longer rerolls every offer.
+    - type: Fix
+      message: >-
+        With no free hand, a contract parcel is set at your feet, instead of
+        evaporating.
+    - type: Tweak
+      message: >-
+        Practice, rubber and beanbag ammunition doesn't count toward ammunition
+        contracts.
+    - type: Tweak
+      message: >-
+        Supply deliveries to Hokkaido and Camelot go into their silos. If this
+        breaks economy I'm reverting this choice.
+    - type: Fix
+      message: >-
+        Underground crates sold inside a mech, trolley or crate send their
+        telecrystals. Smuggler bliss.
+    - type: Tweak
+      message: >-
+        Station delivery zones must be placed near a vendor, and only the
+        placer's crew can remove them.
+    - type: Tweak
+      message: >-
+        Trade supply grows with the number of players, and one buyer can only
+        take a few of the same luxury crate at a time. Sorry, 500 luxury trade
+        good crates of Wolfgate is now dead content.
+    - type: Fix
+      message: >-
+        NPC crews treat round-start faction ships as player ships, and no longer
+        threaten space debris.
+    - type: Fix
+      message: >-
+        Downed NPC pilots let go of the helm, instead of last standing to their
+        final breath.
+    - type: Fix
+      message: >-
+        Nebula reinforcements arrive during big fights, launching a few
+        kilometres out. The ADS is learning from your abuse, keep it up.
+    - type: Fix
+      message: >-
+        The AI core on Reaver and other NPC ships is no longer a ghost role.
+        Oversight.
+    - type: Fix
+      message: Punks no longer stack holo graffiti on one spot.
+    - type: Fix
+      message: >-
+        Central's echo in the Coda has no market, traders, priority deliveries
+        or ghost roles.
+    - type: Fix
+      message: >-
+        The Coda Hospice's punks are gone, and its staff and the Echo's figures
+        no longer die to air and cold.
+    - type: Fix
+      message: >-
+        Cyborgs show the Choir's mark. Borgs can sing the song of our lord and
+        savior %$#^ now.
+    - type: Fix
+      message: >-
+        Saving items no longer knocks ghosts off their orbits. Horribly annoying
+        bug, annihilated.
+  id: 100666
+  time: '2026-12-05T22:45:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/976
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Items left in a doorway or resting against a wall on your ship are no
+        longer deleted by cleanup.
+    - type: Fix
+      message: Detached cyberware is no longer deleted by cleanup.
+    - type: Fix
+      message: Relay anchors and Drift stabilisers now run off a normal APC.
+    - type: Fix
+      message: >-
+        A ship a little short of planet lift always sinks back down, and the
+        helm says when lift is short because of power.
+    - type: Fix
+      message: >-
+        Luggage tugs and trolleys bought from a trader are set down on the floor
+        beside you instead of on the trader's desk.
+    - type: Fix
+      message: >-
+        Luggage tugs no longer vanish after brushing against reinforced windows;
+        a wrecked tug leaves scrap.
+    - type: Tweak
+      message: The luggage tug no longer smashes furniture and machines.
+    - type: Add
+      message: A Judge's port lock clamps the docked ship in place.
+    - type: Fix
+      message: >-
+        A Judge Line ship called to a hull that won't stop stays alongside
+        instead of ramming it.
+    - type: Tweak
+      message: The drydock refuses bluespace event grids and pieces split off them.
+    - type: Fix
+      message: The chop shop's warrant warning is readable.
+    - type: Fix
+      message: >-
+        Thrown folding chairs, body bags and folding tables fall in a planet's
+        sky.
+    - type: Fix
+      message: The Commuter's docks are labelled port and starboard.
+  id: 100667
+  time: '2026-12-05T22:48:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/975
+- author: Erol509
+  changes:
+    - type: Add
+      message: Fixed spray painter decal rotation
+  id: 100668
+  time: '2026-12-06T01:10:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/979
+- author: MacaroniCritter
+  changes:
+    - type: Tweak
+      message: USSP vouchers now reference community ships.
+    - type: Tweak
+      message: Updated the Akula to replace the Sulak.
+  id: 100669
+  time: '2026-12-06T07:25:00.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/897
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Xenonid claws now mostly cut, and tail attacks pierce, instead of
+        spreading damage across all brute types.
+    - type: Tweak
+      message: Higher-caste xenonid claws and chimera claws partly get through armour.
+    - type: Add
+      message: >-
+        Xenonid and chimera claws leave claw lacerations that bleed and keep
+        hurting until treated.
+    - type: Tweak
+      message: >-
+        Xenonids can headbite and spread Finesse marks to downed targets, not
+        only critical ones.
+    - type: Tweak
+      message: >-
+        A downed target grabbed by a xenonid or chimera can no longer struggle
+        free.
+    - type: Tweak
+      message: Chimera fleshbeasts are about 20% tougher.
+    - type: Fix
+      message: >-
+        Melee NPCs no longer tire out after a few swings and start hitting while
+        facing away.
+  id: 100670
+  time: '2026-12-06T11:24:28.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/981
+- author: DriftingSkies
+  changes:
+    - type: Tweak
+      message: >-
+        The lore book has a new history. The TSF is now the United Nations
+        Trans-Solar Federation, the Union lost its Freeports in the Requisition,
+        and the war with the Dynasty is over.
+    - type: Add
+      message: >-
+        Added lore pages for the Sultan, the Prince, the Caelestinus Accord, the
+        reinforcements and civilians.
+    - type: Add
+      message: The Sultan's altar on Helios sings her hymns to anyone nearby.
+    - type: Add
+      message: >-
+        Marines have a Warcry. It rallies nearby marines to shrug off pain and
+        exhaustion for a short while, on a long cooldown.
+    - type: Add
+      message: ID cards carry a dated line you can read by examining them closely.
+    - type: Add
+      message: The Dynasty has peacetime distress calls.
+    - type: Tweak
+      message: >-
+        In-game text now says "United Nations Trans-Solar Federation" where it
+        used to say "Trans-Solarian Federation".
+  id: 100671
+  time: '2026-12-06T11:28:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/867
+- author: Stalkeros2
+  changes:
+    - type: Add
+      message: >-
+        Adds a full set of mercenary EVA gear to Uncle Boris's surplus clothing
+        vendor
+  id: 100672
+  time: '2026-12-06T11:47:50.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/817
+- author: mnemosynium
+  changes:
+    - type: Add
+      message: >-
+        Examining a severed limb now shows how fresh it is and whether it is too
+        far gone to reattach.
+  id: 100673
+  time: '2026-12-06T11:49:36.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/943
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        NPCs turn to face whoever they are hitting instead of landing blows
+        while facing away.
+    - type: Fix
+      message: >-
+        Abductor guards leave the ransom cell, so its door shuts and bolts
+        behind the prisoner.
+    - type: Fix
+      message: A patient put back in bed by a medic no longer climbs straight back out.
+    - type: Fix
+      message: >-
+        Losing a leg without taking damage now knocks the body down straight
+        away.
+  id: 100674
+  time: '2026-12-06T13:47:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/986
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: >-
+        A ship bought with an agent ID or another spare ID now opens for that
+        ID.
+  id: 100675
+  time: '2026-12-06T14:06:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/969
+- author: antanananat
+  changes:
+    - type: Add
+      message: >-
+        Type 92-Junyi Field Surgery Duffel Bag, the quintessential kit for a
+        budding corpsman (actually just a re-done advanced surgical duffel bag)
+    - type: Tweak
+      message: >-
+        surgery duffel bags have had nitrile gloves, basic breathing masks, a
+        bone setter added
+  id: 100676
+  time: '2026-12-06T14:08:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/980
+- author: MacaroniCritter
+  changes:
+    - type: Tweak
+      message: The Snake Eater has been renamed to VG Snake Eater
+  id: 100677
+  time: '2026-12-06T16:13:36.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/985
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Characters can have a cyborg description, shown when they are examined
+        while playing a cyborg.
+    - type: Add
+      message: Each organ on the Anatomy tab can be set to glow.
+    - type: Add
+      message: >-
+        The Character Studio can draw hats, held items, bags and other worn
+        items larger or smaller, from 50% to 200%.
+    - type: Tweak
+      message: >-
+        Custom bodies can have up to 64 frames for the walk, talk and poses, and
+        redraw up to 128 parts.
+    - type: Tweak
+      message: >-
+        Custom bodies can be up to 1 MiB, and a body that is too large says how
+        large it is.
+    - type: Tweak
+      message: >-
+        Exporting from the Character Studio shows where the file was saved and
+        has a button to open the folder.
+  id: 100678
+  time: '2026-12-06T21:21:16.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/989
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Headshots no longer destroy the brain easily. bullet calibre should be
+        more significant now.
+    - type: Tweak
+      message: Bullets do less damage to torso organs per hit.
+  id: 100679
+  time: '2026-12-06T21:51:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/990
+- author: Stalkeros2
+  changes:
+    - type: Add
+      message: >-
+        Added lock-on targeting functionality. Click hulls to see a targeting
+        indicator, missiles will fly towards it.
+  id: 100680
+  time: '2026-12-06T22:04:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/831
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        NPC ships holding still no longer keep their hull awake for the physics
+        engine.
+  id: 100681
+  time: '2026-12-07T00:49:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/984
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Items stuck in walls no longer slow the server down for the rest of the
+        shift.
+  id: 100682
+  time: '2026-12-07T01:12:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/991
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Automatic cleanup no longer deletes a cheap ship with hidden IFF while
+        its owner is still in the round.
+    - type: Fix
+      message: >-
+        Used ships no longer lose the storage of their bags and boxes when part
+        of the ship fails to copy.
+  id: 100683
+  time: '2026-12-07T01:24:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/992
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Vents feeding a room that has been leaking into space for 3 minutes now
+        shut off until the hole is sealed.
+    - type: Fix
+      message: >-
+        Reduced server lag from atmospherics, digestion and trash jammed on
+        conveyor belts.
+  id: 100684
+  time: '2026-12-07T11:04:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/994
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed players ending up inside walls when hit by a ship, reeled in by a
+        grappling hook or thrown in a crash.
+    - type: Fix
+      message: >-
+        Unstick Me works far more often, and puts you back on the side you came
+        from.
+    - type: Tweak
+      message: >-
+        Players stuck deep inside a wall or machine are now freed automatically
+        after a few seconds.
+  id: 100685
+  time: '2026-12-07T12:59:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/996
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Reduced server lag from NPCs, NPC pathfinding and fires.
+    - type: Fix
+      message: NPCs no longer walk around walls that have been destroyed.
+  id: 100686
+  time: '2026-12-07T13:24:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/995
+- author: antanananat
+  changes:
+    - type: Remove
+      message: SKR Mudskipper is no longer frustratingly on the Zvezda Shipyard list
+  id: 100687
+  time: '2026-12-07T14:03:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/960
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Fixed Unstick Me sometimes finding no way out of a wall.
+  id: 100688
+  time: '2026-12-07T16:11:55.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/999
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Left-clicking the helm radar opens its menu again (autopilot here, dock
+        at any available dock). Lock targets from the helm with middle-click.
+  id: 100689
+  time: '2026-12-07T17:54:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1000
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Turned fleshbeasts no longer leave a harvestable corpse when the body
+        drops out of them, closing an infinite organ farm.
+    - type: Fix
+      message: >-
+        Concussive gauntlets and other mining tools no longer use stamina when
+        hitting walls and rocks.
+    - type: Fix
+      message: >-
+        Items on custom bodies no longer show a stray line in sitting and other
+        turned poses.
+  id: 100690
+  time: '2026-12-07T20:20:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1003
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Fixed errors and lag when a character with a custom body came into view
+        while holding something.
+  id: 100691
+  time: '2026-12-07T22:19:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1004
+- author: NEWSUI
+  changes:
+    - type: Fix
+      message: the new sec ship only being purchaseable via voucher
+  id: 100692
+  time: '2026-12-07T22:53:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1001
+- author: Layla-Veridian
+  changes:
+    - type: Tweak
+      message: >-
+        The Moyo card in the character creator is shorter, and Deep-Blue is
+        capitalised everywhere.
+    - type: Tweak
+      message: Abyss clothing is in the loadouts of every species.
+    - type: Add
+      message: Moyo can eat plasma sheets.
+    - type: Tweak
+      message: >-
+        Only the tips of Moyo antennae and tails glow in the dark, and they are
+        cyan by default. The Glow switch in the character creator still lights
+        the whole thing.
+    - type: Add
+      message: Male Moyo have their own head and torso.
+    - type: Add
+      message: Clothing that traps a Moyo's heat warns them when they examine it.
+    - type: Add
+      message: >-
+        Sprites for the abyssal survival kit, the plasma ration and a Deep-Blue
+        pack held in hand.
+    - type: Add
+      message: >-
+        Six new Abyss outfits in the ClothesMate, among them a sailor uniform, a
+        cartel overcoat and a hooded cloak.
+  id: 100693
+  time: '2026-12-07T23:31:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/988
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed players rubber-banding through open firelocks and airlocks, and
+        shots stopping at open airlocks.
+    - type: Fix
+      message: Reduced server physics cost on engine v297 at high population.
+  id: 100694
+  time: '2026-12-08T00:08:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/983
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        The Zeta Node transit gateway takes you to Central every time instead of
+        dropping you next to it and then refusing to work.
+  id: 100695
+  time: '2026-12-08T01:33:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1006
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Debris from a ramming is now cleaned up a few seconds later instead of
+        being missed.
+    - type: Fix
+      message: >-
+        The Entity Cleanup system should be more reliable, more respectful, and
+        uses better methods to complete it's tasks.
+  id: 100696
+  time: '2026-12-08T11:07:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1007
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Players with a smartlink hand holding a gun no longer make other
+        players' games reload when they come into view.
+  id: 100697
+  time: '2026-12-08T11:56:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1012
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        An abandoned ship that someone owns is left for half an hour after its
+        owners leave the round before it can be cleaned up.
+  id: 100698
+  time: '2026-12-08T12:09:05.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1010
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Ships with nobody aboard, at the helm or docked to them no longer sound
+        collision alarms.
+  id: 100699
+  time: '2026-12-08T12:29:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1009
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Tier 4 planetside downloads no longer spawn a boss with every wave, and
+        construction sites no longer spawn one.
+    - type: Fix
+      message: >-
+        Creatures and objects left on a planet contract site are cleared when
+        the site is next claimed, instead of piling up.
+    - type: Fix
+      message: >-
+        Planetside clear contracts show their target count on the board before
+        you take them.
+    - type: Fix
+      message: >-
+        The next link of a planetside contract chain is no longer lost when its
+        world has no other free site.
+  id: 100700
+  time: '2026-12-08T14:50:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1015
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Planet expedition objectives no longer end up buried under rock or
+        missing when the site was claimed while nobody was near it.
+    - type: Fix
+      message: >-
+        Claiming a planet expedition site clears hostiles left on it by earlier
+        jobs.
+  id: 100701
+  time: '2026-12-08T15:23:17.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1016
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Contracts taken from the PDA away from Caelestinus Central now leave
+        their cargo at the plaza board instead of a random dock arm.
+    - type: Fix
+      message: >-
+        Accepting a contract now tells you which station its cargo is waiting
+        at, and courier pickups at a board show a waypoint.
+  id: 100702
+  time: '2026-12-08T15:27:06.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1017
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Field contract boards in every cargo hub and at Crocus reception list
+        planetside work on their own world, and recovered items can be handed in
+        at the hub or at an outpost's turn-in pad.
+    - type: Add
+      message: >-
+        Cavern contracts send crews into a world's caverns to clear nests or
+        recover a relic core or black box.
+    - type: Add
+      message: >-
+        Road sweep contracts have crews drive a world's roads and check in along
+        the way. Expect ambushes, and the odd roadside cache.
+    - type: Add
+      message: >-
+        Planetary warrants on the Warrants PDA app put bounties on camp leaders,
+        Reaver road patrols, each world's apex creature and Carcinoma's chimera
+        horror. They pay the players who fought the target and their crew.
+    - type: Add
+      message: >-
+        Reaver, ADS and squatter camps now have a leader who fights harder than
+        the rest.
+    - type: Tweak
+      message: >-
+        Expeditions offer more sites on the world your ship is on, sometimes pit
+        you against the local wildlife, and a cleared site brings follow-up work
+        or a lead on a warrant.
+    - type: Tweak
+      message: >-
+        Creature dens breed while you're nearby, and the Colonial Development
+        Office offers more varied work.
+    - type: Tweak
+      message: >-
+        The outpost chain's power and fabrication links have more time, and the
+        commission is handed in at the outpost.
+    - type: Tweak
+      message: >-
+        Your contract site now shows on planet signals, and contract waypoints
+        work across maps.
+    - type: Fix
+      message: >-
+        The roadside mechanic no longer suffocates when the shop's generator
+        runs.
+    - type: Fix
+      message: Gunships no longer keep attacking ships that have left their zone.
+    - type: Fix
+      message: Slimes no longer latch onto other slimes.
+    - type: Fix
+      message: Medical bounty patients no longer turn into fleshbeasts.
+  id: 100703
+  time: '2026-12-08T18:49:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1021
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Construct contracts for remote planet sites can drop their kits by pod
+        next to the site.
+    - type: Add
+      message: >-
+        Surface recoveries come with an extraction beacon that lifts the finds
+        off-world for 85% of the pay.
+    - type: Add
+      message: >-
+        Repairing a world's comms mast pays the crew and reveals every open
+        warrant on that world on its radars.
+    - type: Add
+      message: Ecology supply contracts ask for wild produce from one world.
+    - type: Add
+      message: 'New contract chains: frontier recon and deep survey.'
+    - type: Tweak
+      message: Planetside contracts pay more on harder worlds, up to ×1.4 on Aerumna.
+    - type: Tweak
+      message: >-
+        Cavern relic core and cavern black box contracts have lower base pay,
+        offset by hazard pay.
+  id: 100704
+  time: '2026-12-09T01:18:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1024
+- author: Layla-Veridian
+  changes:
+    - type: Fix
+      message: >-
+        The chameleon projector's disguise is drawn again. Disguised players
+        were invisible and could not be right-clicked.
+  id: 100705
+  time: '2026-12-09T10:17:08.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1033
+- author: Layla-Veridian
+  changes:
+    - type: Fix
+      message: Harpies no longer slowly suffocate in air with a trace of smoke.
+  id: 100706
+  time: '2026-12-09T10:18:47.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1034
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        The first time a character joins a military or political faction (TSF,
+        PDV, Viper Group, USSP, ASF, MMC, Underground), it is locked to that
+        faction. It can still play Vagrant, Caelestinus and Medical. Admins can
+        reset the lock. USSP and MMC share the lock
+    - type: Tweak
+      message: >-
+        Player company perks (company radio, ID tag, rank kit, payroll and cuts)
+        now apply only when you spawn in a Vagrant job. Faction jobs pause them
+        without removing you from the company.
+  id: 100707
+  time: '2026-12-09T12:32:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1025
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Stab heavy attacks no longer wind up faster than other modes, and drain
+        guards a little less.
+    - type: Tweak
+      message: >-
+        Oni lost their melee damage bonus. They have more stamina that recovers
+        slower in a fight, slightly less brute resistance and much better gun
+        aim.
+    - type: Tweak
+      message: You can guard and parry while lying down or getting up.
+    - type: Fix
+      message: Getting hit no longer stops you from getting up.
+    - type: Tweak
+      message: >-
+        Guarding with a shield raises it, and you can still move. A raised
+        shield stops shots from the front for stamina; a lowered one protects
+        nothing, except the heavy ballistic shield.
+    - type: Tweak
+      message: >-
+        Energy and mirror shields only reflect shots while raised, from the
+        front.
+    - type: Tweak
+      message: A shove into the front of your guard only tires you.
+    - type: Tweak
+      message: Blows the Zaslon hand shield stops also tire you, as a guard does.
+    - type: Tweak
+      message: >-
+        A personal energy field now takes shots before reflective gear and the
+        Zaslon hand shield.
+  id: 100708
+  time: '2026-12-09T16:21:57.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1035
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        You now get a warning before a spawn that would lock your character to a
+        faction.
+  id: 100709
+  time: '2026-12-09T19:01:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1044
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Asteroid fields and wrecks are no longer swept away by grid cleanup
+        while players are around their area; they go when nobody is near.
+    - type: Fix
+      message: >-
+        Fixed several causes of server lag at high population, including ship
+        guns, NPC ship removal and asteroid fields respawning over and over.
+  id: 100710
+  time: '2026-12-09T22:54:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1038
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        ADS emergencies no longer keep launching Wyrm sweeps at a ship that is
+        already disabled.
+    - type: Fix
+      message: >-
+        NPC crew stranded on another ship no longer take its helm or gunnery
+        console.
+    - type: Fix
+      message: >-
+        Anvilhold rebuilds machines that were broken down to a frame or had
+        their board or parts removed.
+    - type: Fix
+      message: Anvilhold's atmos mixer and distro pump start switched on.
+    - type: Fix
+      message: Upgraded barricades no longer sit crooked on rotated ships.
+    - type: Tweak
+      message: Xenos are now a team antagonist, and can't found a crew.
+    - type: Tweak
+      message: Reflective resin walls reflect lasers as well as bullets.
+    - type: Tweak
+      message: Zvezda is listed last in the station picker and described as a derelict.
+  id: 100711
+  time: '2026-12-10T00:11:01.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1042
+- author: Layla-Veridian
+  changes:
+    - type: Fix
+      message: >-
+        Hitting machines, lockers and crates with a melee weapon no longer
+        throws an error on your client.
+  id: 100712
+  time: '2026-12-10T00:12:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1046
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Tapetum eyes' night vision now works on Shadekin in the light, and
+        switching it off gives the Shadekin its own night vision back.
+    - type: Fix
+      message: >-
+        Cleanup no longer deletes a severed limb that has a bought prosthetic or
+        implant on it.
+    - type: Fix
+      message: >-
+        Augment autosurgeons refuse bodies their implant can't go in, so the
+        Pain Editor no longer installs into an IPC.
+    - type: Fix
+      message: Importing a character no longer sells its augments.
+    - type: Fix
+      message: Radiation-resistant suits now protect IPCs.
+    - type: Fix
+      message: A cortical borer can relinquish control of an unconscious host.
+    - type: Fix
+      message: An IPC's warcry uses the voice of its pronouns.
+    - type: Fix
+      message: An AI driving a shell can use the crew radio.
+    - type: Fix
+      message: Harpy wings now draw over tanks and backpacks.
+    - type: Fix
+      message: Hugging a hot IPC no longer overheats you.
+    - type: Fix
+      message: Reptilians' digitigrade legs now show through suits.
+    - type: Add
+      message: >-
+        Added an Extract Augment surgery that takes a torso or head augment out
+        in its spent autosurgeon.
+    - type: Fix
+      message: >-
+        Moth wings no longer show twice in the marking picker, and the head's
+        marking points say which category they count.
+  id: 100713
+  time: '2026-12-10T02:02:25.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1037
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        The Log Investigator no longer fails to load a page or report when a log
+        names a prototype.
+  id: 100714
+  time: '2026-12-10T02:09:27.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1050
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Scrap derelicts can be broken up at a drydock again.
+    - type: Fix
+      message: A drydock's reason for refusing a hull is readable.
+    - type: Fix
+      message: Guns on a used ship join the ship's gunnery.
+    - type: Fix
+      message: >-
+        Firing at a locked target from a gunnery console no longer releases the
+        lock.
+    - type: Fix
+      message: Lock-on no longer locks onto sounds in space.
+    - type: Fix
+      message: >-
+        Lock-on no longer locks onto loose items like cable, sheets and severed
+        limbs.
+    - type: Fix
+      message: The autopilot arrival cue plays when several ships fly on autopilot.
+    - type: Fix
+      message: Judges can redeem the Roswell with a Caelestinus T1 voucher.
+    - type: Fix
+      message: >-
+        The landing guide shows a building's upper floors under the hull as
+        blocked, and descending onto them is refused instead of crashing.
+    - type: Tweak
+      message: The VG Leviathan's own gunfire builds heat more slowly.
+    - type: Tweak
+      message: >-
+        Unanchorable ship guns are scrapped for materials when a hull is broken
+        up, not packed into flatpacks.
+    - type: Tweak
+      message: A guest whose ID can't be keyed to a ship's doors is told why.
+    - type: Tweak
+      message: The liftoff power warning names thrusters with no APC power as a cause.
+  id: 100715
+  time: '2026-12-10T03:19:57.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1039
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Switching combat music on and off while a track is still fading out no
+        longer throws a client error and leaves the old track stuck.
+    - type: Fix
+      message: >-
+        A message that starts with ^small^ text is no longer mistaken for a
+        language prefix.
+    - type: Fix
+      message: >-
+        Fewer server errors from game objects that remember something already
+        deleted, which added to lag spikes.
+    - type: Fix
+      message: >-
+        Silencing background music near a jukebox or instrument now covers
+        boomboxes too.
+  id: 100716
+  time: '2026-12-10T03:20:35.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1041
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Withdraw-only ATMs no longer take scratch tickets.
+    - type: Fix
+      message: The big cardboard box falls between levels on planets.
+    - type: Fix
+      message: Shadekin regeneration also closes wounds, not just damage.
+    - type: Tweak
+      message: >-
+        The TSF MARSOC and PDV Tarkhan roles need 34 hours in their own faction
+        instead of 4 hours in the other.
+    - type: Tweak
+      message: >-
+        The Aegis modsuit's description now admits its shield won't stop a
+        knife.
+    - type: Fix
+      message: >-
+        Zvezda's cargo request console delivers to its telepad without a
+        multitool.
+    - type: Fix
+      message: >-
+        Internet sounds no longer get stuck refusing every request as "too many
+        sounds".
+  id: 100717
+  time: '2026-12-10T03:22:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1049
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Other players no longer appear lying on their side while walking around
+        after they leave your view and come back.
+  id: 100718
+  time: '2026-12-10T04:08:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1052
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A PDA or other one-user machine no longer stays "in use" by someone who
+        isn't using it.
+    - type: Fix
+      message: >-
+        ColoTalk and other PDA apps no longer come up blank when you reopen your
+        PDA with the app still open.
+  id: 100719
+  time: '2026-12-10T04:37:25.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1055
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        Moyo can pick digitigrade legs in the character creator, with their
+        markings redrawn to fit.
+    - type: Add
+      message: >-
+        The abyssal hardsuit: lighter armour, no insulation, and it waters a
+        Moyo from water vapour tanks.
+    - type: Add
+      message: Moyo can eat raw plasma ore.
+    - type: Add
+      message: >-
+        The laminar cartel blade, a recolourable glowing sword in the contractor
+        and mercenary loadouts.
+  id: 100720
+  time: '2026-12-10T11:45:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1047
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Safety deposit boxes put every item back where it was stored, so suits
+        and bags no longer get dropped on withdrawal.
+    - type: Fix
+      message: >-
+        Safety deposit boxes refuse unopened drone blackbox recorders and rogue
+        unit bundles.
+    - type: Fix
+      message: >-
+        MOD modules taken out of a lockbox or deposit box in a later round are
+        no longer stuck recharging.
+    - type: Fix
+      message: The MOD joint torsion ratchet charges the suit as you walk.
+    - type: Fix
+      message: Translation gloves let you sign over the radio.
+    - type: Fix
+      message: Engineering hardsuits' built-in tank works as internals.
+    - type: Fix
+      message: Tape recorders replay speech in the language it was spoken in.
+    - type: Fix
+      message: >-
+        Food and other small items no longer vanish when carried across docked
+        airlocks.
+    - type: Fix
+      message: Black Flash no longer launches the locker you're hiding in.
+    - type: Fix
+      message: Radiation suits on bought-back ships keep their hood.
+    - type: Fix
+      message: >-
+        Items in a modsuit's storage no longer show up on the floor for other
+        players.
+    - type: Tweak
+      message: >-
+        Cyborgs' melee swings drain their power cell, as a fighter's drain
+        stamina.
+    - type: Tweak
+      message: Turret flatpacks sell for as much as the turret they build.
+    - type: Fix
+      message: Air alarms show amber for warnings and red for danger.
+    - type: Fix
+      message: Machine frames list how many parts are still missing.
+    - type: Fix
+      message: The blue lobster plushie's interaction particle is no longer giant.
+    - type: Tweak
+      message: >-
+        The 90x630mm shell cases say which shell they hold, and the RGB staff
+        says how many lights it has.
+  id: 100721
+  time: '2026-12-10T17:24:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1040
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Every blood now has its own chemistry: a chemical that rebuilds it and a
+        natural way to regenerate it, such as eating well, sleeping or keeping
+        to the dark. The guidebook's Blood Chemistry page lists them all.
+    - type: Add
+      message: >-
+        You can pick your character's blood chemistry on the Body card of the
+        character creator, including seven new bloods.
+    - type: Add
+      message: >-
+        Health analyzers name the patient's blood and, while it is low, what
+        restores it.
+    - type: Tweak
+      message: >-
+        Iron only rebuilds red blood now. Other species' blood takes its own
+        chemical; packs and saline work as they did.
+    - type: Tweak
+      message: >-
+        Blood packs are now universal globin packs, in magenta. They work as
+        before, and one can be emptied into a beaker as universal globin, which
+        chemists can also make.
+    - type: Add
+      message: >-
+        Donor blood matters. Blood of the patient's own kind, by drip or
+        syringe, restores them better than a pack. The wrong blood clumps into
+        agglutinated blood, which poisons them and destroys their blood until it
+        is flushed out.
+    - type: Tweak
+      message: Amoxla treats Vox and Resomi as it does Avali.
+  id: 100722
+  time: '2026-12-10T18:48:00.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1002
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Hemophages can drink any blood. Each blood has its own taste, and a
+        living donor's blood gives a boon and a cost for a while. The
+        guidebook's Hemophage page lists them all.
+    - type: Add
+      message: >-
+        Hemophages can Ask to Feed. The donor gets a prompt and is not held if
+        they agree.
+    - type: Add
+      message: >-
+        A hemophage's hunger now follows how hard they work, with four stages on
+        the gauge. Resting costs very little.
+    - type: Add
+      message: >-
+        Health analyzers show a hemophage's tumor and blood reserve, and a
+        bitten donor carries a mark for ten minutes.
+    - type: Tweak
+      message: >-
+        Master of the House no longer refills blood for free; it only keeps a
+        starving hemophage alive. Closets no longer pause the drain.
+    - type: Tweak
+      message: >-
+        Bottled and dripped blood is thinner for hemophages than a living
+        donor's blood. A universal globin pack fills them fully but turns their
+        stomach.
+    - type: Fix
+      message: >-
+        Hemophages no longer suffer blood-loss sickness while their gauge reads
+        half full.
+  id: 100723
+  time: '2026-12-10T18:50:05.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1005
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Billiards! Up to eight players and five games at any billiards table,
+        plus a new three-tile billiards table you can build from planks and
+        green carpet. Ported from OmuStation.
+    - type: Add
+      message: >-
+        Billiards tables hold eight cues; right-click one to take or return a
+        cue.
+    - type: Add
+      message: >-
+        A large billiards table flatpack. Billiards flatpacks are sold at the
+        flatpack vendors, the Booze-O-Mat and the Wolfgate vendor.
+    - type: Tweak
+      message: >-
+        Pool tables are now called billiards tables and show their balls in the
+        world.
+    - type: Add
+      message: Ramming a ship sends the balls on its billiards tables rolling.
+    - type: Add
+      message: >-
+        Solids & Stripes now calls fouls for hitting nothing or the wrong ball
+        first.
+    - type: Remove
+      message: >-
+        The old two-player pool game, replaced by billiards. Pool cues become
+        billiards cues.
+  id: 100724
+  time: '2026-12-10T19:37:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/891
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Light melee attacks that hit no longer cost stamina. Misses and attacks
+        that are blocked or parried still do.
+  id: 100725
+  time: '2026-12-10T20:31:13.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1071
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Xenonid hives now grow in Aerumna's caverns, marked by resin spires on
+        the surface. They get bigger over time, and a destroyed hive grows back
+        elsewhere.
+    - type: Add
+      message: >-
+        Marshals post hive purges that pay more for bigger hives, and big
+        bounties on hives full of players. The Anomalous Lab pays for a live
+        xeno egg in a stasis case.
+    - type: Add
+      message: >-
+        Dead xenos can be butchered for chitin or dissected with a scalpel for a
+        heart worth research points.
+    - type: Add
+      message: Xenos can walk on ships without gravity but take damage in vacuum.
+    - type: Tweak
+      message: >-
+        Hive cores drop more royal jelly and chitin, and royal jelly sells for
+        more.
+    - type: Tweak
+      message: >-
+        Xeno screech cooldown is now 70 seconds with a 7 second paralyze, and
+        xeno shoves miss less often.
+    - type: Remove
+      message: The surface xeno hive camp is gone; hives live underground now.
+  id: 100726
+  time: '2026-12-10T21:12:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1070
+- author: DriftingSkies
+  changes:
+    - type: Add
+      message: >-
+        Farming: crops grow in real time with daylight, climate and water, roll
+        silver, gold or iridium quality, and take fertilizer, sprinklers, grow
+        lamps, scarecrows and planet-suited water collectors.
+    - type: Add
+      message: Farm animals have moods; happy animals produce more and better.
+    - type: Add
+      message: >-
+        Artisan machines: kegs, casks, preserves jars, cheese presses, mills,
+        looms, composters, bee hives, seed makers and more, all buildable from
+        the construction menu.
+    - type: Add
+      message: >-
+        Outpost order boards where NPC buyers pay for farm goods, more for
+        better quality.
+    - type: Tweak
+      message: >-
+        Cooking is hands-on: prep on a prep board, then fry, bake or stew on a
+        hearth, where food can burn. Station kitchens are converted, and every
+        old kitchen recipe still works.
+    - type: Add
+      message: Chopping and stirring minigames.
+    - type: Add
+      message: >-
+        Home-cooked meals give a buff that depends on the dish, its quality and
+        its freshness. Soups and stews gently mend your organs.
+    - type: Add
+      message: >-
+        Season dishes with salt, pepper, chili, garlic, soy sauce, vinegar,
+        barbecue sauce or honey.
+    - type: Add
+      message: >-
+        Spoon-feed someone who is lying down to tend them, and feel content or
+        cozy from good food, a warm hearth and shared meals.
+    - type: Add
+      message: Fishing with rods and bait at planet lakes and fish ponds.
+    - type: Add
+      message: Forage spots grow on planets.
+    - type: Add
+      message: Game animals to hunt on the planets; cleaner kills give better cuts.
+    - type: Add
+      message: >-
+        A mess kit with a folding camp stove is available in every job's
+        loadout.
+  id: 100727
+  time: '2026-12-10T23:35:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/740
+- author: Balls2zawall
+  changes:
+    - type: Remove
+      message: Removed the Roswell from the Caelestinus Security shipyards
+  id: 100728
+  time: '2026-12-11T01:07:26.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1077
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Wild xenonid hives show on the planet map as an unknown signal until
+        someone reaches them.
+    - type: Add
+      message: >-
+        Ghosts can play Aerumna's wild xenonids, from a hive's brood or out in
+        the wild.
+    - type: Tweak
+      message: >-
+        Aerumna's hive ground and cavern nest are home to the new xenonid
+        castes.
+  id: 100729
+  time: '2026-12-11T11:43:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1081
+- author: Rayforx
+  changes:
+    - type: Tweak
+      message: Medical bounties pay twice as much
+  id: 100730
+  time: '2026-12-11T16:07:41.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1075
+- author: Layla-Veridian
+  changes:
+    - type: Fix
+      message: >-
+        Hardsuits and full-body outfits no longer smear into one long foot on
+        digitigrade legs, for every species.
+    - type: Fix
+      message: The abyssal hardsuit no longer freezes its wearer in space.
+    - type: Tweak
+      message: The abyssal hardsuit has the same armor as the basic hardsuit.
+    - type: Tweak
+      message: >-
+        The abyssal hardsuit uses water only from a tank on your internals. With
+        a water vapor tank connected, it also keeps a Moyo cool, even on
+        Fervidus.
+    - type: Tweak
+      message: >-
+        Moyo can no longer pick heart augments, which stopped their membrane
+        from sealing in space. One you own sells back when you next save that
+        character.
+  id: 100731
+  time: '2026-12-11T16:32:43.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1083
+- author: qwertythreeight
+  changes:
+    - type: Add
+      message: >-
+        Added a new T1 medical ship for the TSF. Shielded rapid reponse ship
+        designed to catch bodies in space and fly to safety.
+  id: 100732
+  time: '2026-12-12T10:14:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/953
+- author: DriftingSkies
+  changes:
+    - type: Fix
+      message: >-
+        A ship carrying a Monolith Scion can no longer ram the Lattice's anchors
+        with impunity. The anchors' lances crack its Ward until it shatters,
+        even at the Crescendo.
+    - type: Add
+      message: >-
+        Lattice anchors now open fire on any ship carrying a piece of a Monolith
+        that comes within 1.5 km, crewed or not.
+    - type: Add
+      message: >-
+        Lattice anchors have new defences: painted strikes, the Hymnbreaker, a
+        glyph swarm that overloads shields, reality waves, a field that slows
+        ships they fight, live beams between anchors, neighbouring anchors that
+        join the fight, rammers thrown back through rifts, and cores that hold
+        and mend.
+    - type: Tweak
+      message: >-
+        Lattice anchors now fire back at a ship that keeps shooting their
+        shield, not only once the shield has fallen.
+    - type: Tweak
+      message: The anchors' warden lances barely heat their station.
+    - type: Add
+      message: >-
+        The Lattice now has its own violet, otherworldly effects and sounds when
+        it fights.
+  id: 100733
+  time: '2026-12-12T20:27:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1090
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: The EVA vendor sells the abyssal hardsuit.
+    - type: Add
+      message: The Moyo outfits can be picked at character creation.
+    - type: Add
+      message: >-
+        The ClothesMate sells the Abyss clothing, and the PMC liberation station
+        sells the laminar cartel blade.
+    - type: Add
+      message: >-
+        Added six rhinophore and seven tail variants, open to most species with
+        those marking slots.
+  id: 100734
+  time: '2026-12-13T01:09:36.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1086
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        Added the cold suit, a body glove that keeps a Moyo cool from a water
+        vapor tank, in open air or under any hardsuit.
+    - type: Add
+      message: >-
+        Added the cooling field emitter, a pendant that keeps hot air off its
+        wearer. It runs on a power cell and doesn't work in a sealed suit.
+    - type: Add
+      message: >-
+        Moyo clothing can now be recoloured in the loadout window and at the
+        ClothesMate. The abyssal hardsuit from the loadout can be recoloured
+        too.
+  id: 100735
+  time: '2026-12-13T01:12:03.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1085
+- author: Balls2zawall
+  changes:
+    - type: Fix
+      message: Fixed the docking ports on the TSF Cauterizer.
+    - type: Fix
+      message: Fixed the gas mixer on the TSF Cauterizer.
+  id: 100736
+  time: '2026-12-13T06:20:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1103
+- author: antanananat
+  changes:
+    - type: Add
+      message: >-
+        added two (2) fire extinguishers and a defibrillator to the MMC
+        Senku-sha 
+    - type: Fix
+      message: >-
+        the shield on the Senku-sha should now actually work with its brand new
+        LAPC
+  id: 100737
+  time: '2026-12-13T10:57:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/998
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: Rebalanced Xenonid health, armor, movement speed and regeneration.
+    - type: Tweak
+      message: Reduced movement penalties from Xenonid weeds.
+    - type: Tweak
+      message: >-
+        Xenonids must now avoid taking damage for five seconds before passive
+        healing resumes.
+    - type: Fix
+      message: Xenonid armor now responds to armor penetration.
+    - type: Fix
+      message: Armored outer clothing now properly reduces weed slowdown.
+    - type: Tweak
+      message: Increased Xenonid hive bounty payouts.
+    - type: Tweak
+      message: >-
+        Increased the selling prices of Xenonid chitin, royal jelly and sealed
+        eggs.
+    - type: Add
+      message: Dissected Xenonid hearts can now be sold for a tier-dependent premium.
+  id: 100738
+  time: '2026-12-13T10:58:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1094
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed severe server lag that started when a wreck or ship was removed
+        with a ghost aboard, and lasted until the end of the round.
+    - type: Fix
+      message: Fixed the server freezing for a moment when an asteroid dungeon left.
+    - type: Fix
+      message: Station AIs with windows open no longer slow the server down.
+  id: 100739
+  time: '2026-12-13T11:28:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1095
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Asteroid bases claimed with a banner hold air, and no longer vanish when
+        everyone leaves the area.
+    - type: Fix
+      message: >-
+        Oxygen and nitrogen preset gas filters filter their gas instead of
+        passing everything through.
+    - type: Fix
+      message: >-
+        Linking a lathe to a material silo no longer destroys materials the silo
+        won't take.
+    - type: Fix
+      message: >-
+        Joining by company rank puts you on Central when it has room, not on
+        Zvezda.
+    - type: Fix
+      message: Ships no longer carry cavern pits off when they lift off.
+    - type: Fix
+      message: Zvezda's fuel vendor has power.
+    - type: Fix
+      message: >-
+        The Contracts app shows your own contracts again after an admin has
+        possessed your PDA.
+    - type: Fix
+      message: Items piled on consoles or wedged in hulls stop jittering.
+    - type: Fix
+      message: The round-end summary no longer counts money moved to savings as a loss.
+    - type: Fix
+      message: >-
+        NPC crews fight back when someone they downed earlier comes back to
+        sabotage their ship.
+    - type: Fix
+      message: Launching flares near a patrol no longer counts as attacking it.
+    - type: Fix
+      message: Warning shots no longer go through the ship they are meant to miss.
+    - type: Tweak
+      message: >-
+        Ships of a finished encounter stay for 20 minutes after anyone last
+        boarded or fought any of them, instead of 20 minutes after it ended.
+    - type: Fix
+      message: Crops grow and rest with the daylight you can see.
+  id: 100740
+  time: '2026-12-13T11:29:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1096
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Dexalin, dexalin plus, saline and iron poison anyone with Avali blood,
+        even with a cybernetic heart.
+    - type: Fix
+      message: >-
+        Being cold no longer leaves Reptilians drunk for good, and they are told
+        when they are too cold.
+    - type: Fix
+      message: >-
+        Rejuvenated characters come back at their species' normal body
+        temperature.
+    - type: Fix
+      message: Xenos can no longer switch thrusters on or off.
+    - type: Fix
+      message: Patients no longer bleed inside emergency medical pods.
+    - type: Fix
+      message: Xenos that evolved or joined as larvae understand their queen.
+    - type: Fix
+      message: >-
+        Surgical supplies crates hold a bonesetter instead of a second circular
+        saw.
+    - type: Fix
+      message: Acid pillars no longer attack wild xenos.
+    - type: Fix
+      message: >-
+        Rad Fiend, Fragility and Hardened Lymphocytes work on characters with
+        Dermal Armor.
+    - type: Fix
+      message: A synth's tongue can be put back in.
+    - type: Fix
+      message: >-
+        The health analyzer's blood treatment text no longer pushes the damage
+        list out of the window.
+    - type: Fix
+      message: The smartlink's ammo counter no longer counts spent revolver rounds.
+    - type: Fix
+      message: Mantis blades work again after their arm is reattached.
+    - type: Tweak
+      message: >-
+        EMPs damage a body's cyberware and machine parts at most once every 5
+        seconds, so a burst counts as one hit.
+    - type: Tweak
+      message: >-
+        Hardsuit helmets and sealed modsuit helmets keep two facehuggers off
+        before the next one tears them away.
+    - type: Tweak
+      message: >-
+        One-handed pistols, revolvers and SMGs, ballistic and energy, can be
+        fired beside a raised shield.
+    - type: Add
+      message: >-
+        A synth without its audio pack is deaf, and one without its tongue
+        garbles its speech, until the part is put back.
+  id: 100741
+  time: '2026-12-13T11:38:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1097
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A Photographer's album drops at your feet when you spawn with a full bag
+        and hands.
+    - type: Fix
+      message: >-
+        A new round no longer starts with a respawn timer left over from the
+        last one, and the respawn button says how long is left when it refuses.
+    - type: Fix
+      message: Mopping a catwalk washes the floor under it.
+    - type: Fix
+      message: Refined diamonds fit in construction boxes and bags.
+    - type: Fix
+      message: '"Your PDA vibrates" is only shown to whoever carries the PDA.'
+    - type: Fix
+      message: Sliced bread no longer slides across the room.
+    - type: Fix
+      message: >-
+        Crew from TSFMC Industry and ASF Lantern Post have crew records, so ship
+        doors can be keyed to their IDs.
+    - type: Fix
+      message: >-
+        Dropping an item past the edge of a bag's grid no longer leaves it stuck
+        to the cursor.
+    - type: Fix
+      message: Alt-click ejects a machine's beaker while its maintenance panel is open.
+    - type: Fix
+      message: Other players can no longer change a harpy's singing style.
+    - type: Fix
+      message: >-
+        Picking a job icon in the company rank editor no longer crashes the
+        game.
+    - type: Fix
+      message: A part exchanger keeps the parts it takes out of a machine frame.
+    - type: Tweak
+      message: Importing a marking drawn on a 64x64 body says that it needs one.
+  id: 100742
+  time: '2026-12-13T11:40:39.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1098
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: The CPR sound no longer keeps playing after you stop giving CPR.
+  id: 100743
+  time: '2026-12-13T12:40:00.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1106
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Xenonids can now reset their specialization without devolving to a lower
+        caste.
+    - type: Add
+      message: >-
+        Added hive chat watch links, Queen ovipositor notifications and a
+        Defender crest indicator.
+    - type: Add
+      message: >-
+        Carriers can now directly transfer eggs and parasites between their
+        storage and egg morphers.
+    - type: Add
+      message: Xenonids can now catch fish with their tails.
+    - type: Add
+      message: >-
+        Tanks, APCs and other grid vehicles can now traverse cavern stairs using
+        a new driver action.
+    - type: Tweak
+      message: >-
+        Consolidated the Queen's psychic communication abilities into a single
+        contextual action.
+    - type: Tweak
+      message: >-
+        Improved examination feedback for Xenonid structures, tunnels and resin
+        fruit.
+    - type: Tweak
+      message: >-
+        Xenonids now automatically stand up when attempting to move while
+        resting.
+    - type: Tweak
+      message: >-
+        Xenonid construction, weed growth and trap placement are now restricted
+        within four tiles of cavern openings on both levels.
+    - type: Tweak
+      message: >-
+        Xenonids must now use Devour to carry living non-Xenonids up or down
+        cavern stairs, even if the victim is unconscious or in critical
+        condition.
+    - type: Fix
+      message: Mechs can now traverse cavern stairs with their pilots aboard.
+    - type: Fix
+      message: >-
+        Egg morphers no longer lose excess parasites when a Carrier reaches
+        capacity.
+  id: 100744
+  time: '2026-12-13T15:18:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1107
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added the Despoiler, a new Tier 3 Xenonid caste specializing in acid
+        barrages, mobility and area denial.
+    - type: Add
+      message: >-
+        Added the Dissolver, a new Spitter strain that trades armor for
+        rapid-fire acid attacks.
+    - type: Add
+      message: Added paratoxin accumulation and Draining Bite to Sentinels.
+    - type: Add
+      message: >-
+        Players can now manually wipe acid off themselves through the context
+        menu.
+    - type: Add
+      message: Mature wild hives on Aerumna can now spawn Dissolvers and Despoilers.
+    - type: Add
+      message: >-
+        Charged Spitter spit and acid attacks from Dissolvers and Despoilers can
+        now corrode mechs and vehicle frames.
+    - type: Add
+      message: >-
+        Pilots and drivers get a corrosion warning. Crewmates outside the
+        vehicle can wipe off the acid in two seconds.
+    - type: Tweak
+      message: >-
+        Prolonged acid exposure now deals progressively more damage to living
+        targets.
+    - type: Tweak
+      message: >-
+        Acid on mechs and vehicles lasts eight seconds. Repeated hits do not
+        stack or extend the coating.
+    - type: Tweak
+      message: >-
+        Reworked Sentinel combat abilities around toxin accumulation and
+        debilitating prey.
+    - type: Remove
+      message: Removed Scattered Spit from the Sentinel's ability set.
+    - type: Fix
+      message: >-
+        Applying corrosive acid directly to a mech now wears down its integrity
+        and can no longer dissolve the entire mech.
+  id: 100745
+  time: '2026-12-13T15:18:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1108
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added the Blood Queen, a combat-oriented Xenonid boss available for
+        administrative events.
+    - type: Add
+      message: >-
+        Wild Xenonids can now use caste-specific abilities against their
+        enemies.
+    - type: Add
+      message: Queens can now banish and readmit individual hive members.
+    - type: Add
+      message: >-
+        Xenonid dissections now provide caste-specific blood samples for
+        research or sale.
+    - type: Add
+      message: Mature wild hive cores now drop valuable plasma samples.
+    - type: Add
+      message: >-
+        Added a unique Blood Queen heart worth 200,000 research points or
+        150,000 credits.
+    - type: Tweak
+      message: >-
+        Overlapping weed nodes belonging to the same hive can now preserve weed
+        coverage when another node is destroyed.
+    - type: Tweak
+      message: >-
+        Expanded the research and monetary rewards available from Xenonid
+        expeditions.
+  id: 100746
+  time: '2026-12-13T15:19:26.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1109
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Wild xenonid hives replace one body every eight minutes. Each loss
+        restarts the wait. Ghosts can still take the hive's guards, but roaming
+        wildlife stays AI-controlled.
+    - type: Tweak
+      message: >-
+        Built cores and pylons need a living queen to offer lesser drones and
+        take longer to replace losses.
+    - type: Fix
+      message: Wild drones now respect the five-minute wait after a queen dies.
+  id: 100747
+  time: '2026-12-14T13:49:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1115
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Severe physical injuries can now leave you incapacitated until you
+        receive treatment.
+    - type: Add
+      message: >-
+        Reworked health bars with distinct indicators for injuries, knockouts,
+        incapacitation, dying and death.
+    - type: Add
+      message: >-
+        Crew monitoring now displays patient conditions, functional health and
+        recovery trends.
+    - type: Add
+      message: Characters show visible and audible signs of regaining consciousness.
+    - type: Add
+      message: Synthetics and IPCs can suffer structural failure requiring repairs.
+    - type: Add
+      message: >-
+        Added an illustrated health bar and crew monitoring guide to the Medical
+        guidebook.
+    - type: Tweak
+      message: Significant new injuries can extend knockouts and interrupt recovery.
+    - type: Tweak
+      message: >-
+        Recently awakened characters temporarily move and perform actions more
+        slowly.
+    - type: Tweak
+      message: >-
+        Repeated synthetic overloads increase reboot duration and can cause
+        persistent shutdowns.
+    - type: Tweak
+      message: >-
+        Painkillers are less effective against severe injuries and have reduced
+        stacking effectiveness.
+    - type: Tweak
+      message: Stim pens now last 15 seconds and cause a 15-second crash.
+    - type: Tweak
+      message: >-
+        Reduced the availability of opiates and stimulants and increased their
+        prices.
+    - type: Tweak
+      message: >-
+        Reduced the delay before collapsing during cardiac arrest from 45 to 20
+        seconds.
+    - type: Tweak
+      message: >-
+        Updated the Wounds, Wound Treatment and Synths and You guidebook
+        entries.
+    - type: Fix
+      message: >-
+        Worsening injuries could sometimes cause unconscious patients to wake
+        up.
+    - type: Fix
+      message: >-
+        Isolating damaged synthetic limbs no longer conceals their structural
+        damage.
+    - type: Fix
+      message: >-
+        Health bars no longer display zero functional reserve on otherwise
+        upright patients.
+  id: 100748
+  time: '2026-12-14T13:49:42.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1114
+- author: Layla-Veridian
+  changes:
+    - type: Fix
+      message: >-
+        Loadout items too large for your bag, such as a sword with a modsuit on
+        your back, spawn in your hand instead of on the floor.
+    - type: Fix
+      message: >-
+        The laminar cartel blade keeps the color picked in the loadout when it
+        doesn't fit in your bag.
+  id: 100749
+  time: '2026-12-14T18:15:37.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1119
+- author: DriftingSkies
+  changes:
+    - type: Add
+      message: There is still water in the Coda, for those who can find it.
+    - type: Add
+      message: Some doors want paying. What is behind them is worth the fare.
+    - type: Add
+      message: Old paper is turning up in odd places. Somebody meant it to be found.
+    - type: Add
+      message: Somewhere it has not stopped raining, and nobody has stopped shooting.
+    - type: Add
+      message: A hull you drag home from far enough away is yours.
+    - type: Fix
+      message: Fixed a client crash in the combat console, and assorted smaller fixes.
+  id: 100750
+  time: '2026-12-14T20:49:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1067
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A modsuit's ion jetpack now cuts out when a ship carries you down into a
+        planet's atmosphere, as other jetpacks do.
+  id: 100751
+  time: '2026-12-15T01:49:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1117
+- author: ImogenOC
+  changes:
+    - type: Remove
+      message: >-
+        Chat no longer turns abbreviations like "omg" and "wtf" into full words.
+        This doesn't mean use them freely, I am just acknowledging that they're
+        dumb and cause issues.
+  id: 100752
+  time: '2026-12-15T02:02:34.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1125
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added Bioaugments, a persistent biological alternative to cyberware
+        featuring 14 mutations with three evolutionary stages each.
+    - type: Add
+      message: >-
+        Added black goo extraction from xenonid specimens, persistent banking
+        and royal jelly conversion.
+    - type: Add
+      message: >-
+        Added nine active biological abilities covering combat, mobility,
+        reconnaissance and medical support.
+    - type: Add
+      message: >-
+        Added stem cell serum, craftable serum medipens, metabolic upkeep and
+        progressive mutation rejection.
+    - type: Add
+      message: Added serum injector and mutagen suppressant crates to Medical cargo.
+    - type: Add
+      message: Added a serum reserve HUD with consumption and depletion estimates.
+    - type: Add
+      message: >-
+        Added mutation detection to health analyzers, autodocs and character
+        examination.
+  id: 100753
+  time: '2026-12-15T13:13:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1111
+- author: NEWSUI
+  changes:
+    - type: Tweak
+      message: fully Remapped the UBM Lurker
+  id: 100754
+  time: '2026-12-15T15:14:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1128
+- author: Layla-Veridian
+  changes:
+    - type: Tweak
+      message: Reverted the Lurker remap pending maptainer review.
+  id: 100755
+  time: '2026-12-15T15:26:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1131
+- author: FurmanSak
+  changes:
+    - type: Tweak
+      message: The finger lighter comes out lit and glows like a zippo.
+    - type: Tweak
+      message: Industrial presses are a third quieter.
+    - type: Tweak
+      message: The parts silo holds 500 components.
+    - type: Tweak
+      message: Wallets hold ID cards, vehicle keys and encryption keys.
+    - type: Add
+      message: Resomi can preen their feathers.
+    - type: Tweak
+      message: The TSFMC colonel can take extra encryption keys, medical included.
+    - type: Add
+      message: >-
+        An LAPC substation flatpack is sold at Central's premium flatpack
+        vendor.
+    - type: Tweak
+      message: NanoMed Plus vendors stock nitrous oxide tanks.
+    - type: Add
+      message: A camera film crate can be ordered from cargo consoles.
+    - type: Add
+      message: >-
+        A component bag for trade components, sold and printed wherever the
+        construction bag is.
+    - type: Tweak
+      message: The medical multitool can graft skin in surgery.
+  id: 100756
+  time: '2026-12-15T16:03:00.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1058
+- author: FurmanSak
+  changes:
+    - type: Add
+      message: Shortband calls from a ship show the ship's name, unless its IFF is off.
+    - type: Fix
+      message: >-
+        The crew monitor no longer lists NPCs, and keeps showing disconnected
+        and dead players.
+    - type: Add
+      message: >-
+        Examining someone who has gone SSD tells you roughly how long they've
+        been gone.
+  id: 100757
+  time: '2026-12-15T16:03:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1060
+- author: FurmanSak
+  changes:
+    - type: Add
+      message: >-
+        Added a tennis ball, sold by the Cuddly Critter vendor and in the
+        Vagrant trinkets. Hold it in your mouth, or give it to a corgi.
+    - type: Add
+      message: Chew the tennis ball while it's in your mouth. Mind your tongue.
+  id: 100758
+  time: '2026-12-15T16:04:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1069
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Cavern stairs now take 1.5 seconds to ascend and 1 second to descend,
+        with a 3-second cooldown before turning back.
+    - type: Add
+      message: >-
+        Players can now hear and see when someone is crossing cavern stairs from
+        either level.
+    - type: Tweak
+      message: >-
+        Offensive ship weapons are disabled below planetary orbit. Mining beams
+        and defensive flares remain operational.
+    - type: Fix
+      message: >-
+        Xenonid pounces and dashes now travel their intended distance on planets
+        and in caverns.
+    - type: Tweak
+      message: >-
+        Healer salves heal up to 50 HP and cost less for smaller wounds. Resin
+        fruits now heal 25 HP for Lesser, 90 for Greater and 40 for Unstable.
+  id: 100759
+  time: '2026-12-15T17:53:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1133
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        When YouTube blocks the server, YouTube links pause for a while with a
+        clear message instead of failing over and over. Other sites keep
+        working.
+  id: 100760
+  time: '2026-12-16T07:24:47.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1130
+- author: Layla-Veridian
+  changes:
+    - type: Fix
+      message: >-
+        Freeport Camelot and Hokkaido now earn research points on their own, at
+        the same rate as the other factions' stations.
+    - type: Fix
+      message: >-
+        The factions' bolted data farms now give their real rate, 35 points a
+        second, when examined.
+  id: 100761
+  time: '2026-12-16T07:42:17.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1140
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        Synthetics can drink and smoke. The Booze-O-Mat and the cigarette
+        machine sell booze and nicotine data sticks, and rarer ones turn up as
+        loot.
+    - type: Add
+      message: A blank data stick can read in an open drink or a cigarette.
+    - type: Add
+      message: >-
+        Data sticks can give a quarter, half or full load. Alt-click to change
+        it.
+    - type: Add
+      message: >-
+        Synthetic Contractors can pick a refillable pocket stick from their
+        trinkets.
+    - type: Add
+      message: >-
+        MUTE SOFTWARE on the chassis panel hides running programs from a
+        synthetic's readout.
+    - type: Tweak
+      message: Synthetics can take the Smoker trait.
+  id: 100762
+  time: '2026-12-16T10:18:16.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1141
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: Added V.NET Contracts, a PDA application for hiring the Viper Group.
+    - type: Add
+      message: >-
+        Added private contracts for culls, vessel destruction, extractions and
+        custom assignments.
+    - type: Add
+      message: >-
+        Added contract negotiations, private messaging, secured payments and
+        shared crew payouts.
+    - type: Add
+      message: >-
+        Added contract disputes, debt collection and officer-managed debt
+        forgiveness.
+    - type: Add
+      message: Added V.NET dispatch to the Viper Group contract board at Camelot.
+  id: 100763
+  time: '2026-12-16T10:19:16.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1122
+- author: Kepteyn
+  changes:
+    - type: Add
+      message: Added the Hercules heavy freighter as a cargo ship.
+  id: 100764
+  time: '2026-12-16T10:29:41.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/974
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Menu labels in the lobby, Options window and Character Creator now use
+        consistent Title Case.
+  id: 100765
+  time: '2026-12-16T10:34:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1143
+- author: Zero-Keeper
+  changes:
+    - type: Add
+      message: VNS-Botania
+  id: 100766
+  time: '2026-12-16T12:34:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/937
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Withdraw black goo at a personal ATM. Up to 120u arrives in a large
+        beaker and larger amounts arrive in a metal barrel.
+    - type: Add
+      message: Find Black Goo in the Medical guide or open it from ATM help.
+  id: 100767
+  time: '2026-12-16T12:50:34.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1147
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The PDA and MODsuit window icons are redrawn from one shared icon set,
+        and the MODsuit icons are sharper.
+  id: 100768
+  time: '2026-12-16T13:15:40.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1148
+- author: Sushiburger
+  changes:
+    - type: Add
+      message: 'New TSF T2 suit: TSFAC M91u Flight Suit'
+    - type: Tweak
+      message: >-
+        TSF/PDV could spawn with t2 suits. This was an oversight. Factioners now
+        spawn with their t1 suits.
+    - type: Tweak
+      message: TSF Corpsman now can spawn with their suit.
+  id: 100769
+  time: '2026-12-16T13:44:28.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1091
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Fixed cargo request consoles approving orders when the bank refused
+        payment.
+  id: 100770
+  time: '2026-12-16T16:40:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1155
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Rewrote NPC conversations, trader dialogue, crew chatter and ship
+        communications across Wolfgate.
+    - type: Fix
+      message: >-
+        Corrected several misleading instructions and inconsistent currency
+        references.
+  id: 100771
+  time: '2026-12-16T19:08:47.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1156
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        A ship that rams another hull can shield at most half of its own impact
+        energy.
+    - type: Tweak
+      message: Concentrating shields no longer increases collision protection.
+    - type: Tweak
+      message: Parasol deflectors can absorb at most 25% of a hull impact.
+    - type: Fix
+      message: Cycling a Scion Ward no longer clears damage or bypasses an overload.
+  id: 100772
+  time: '2026-12-16T19:10:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1159
+- author: Rayforx
+  changes:
+    - type: Tweak
+      message: Tether prices
+  id: 100773
+  time: '2026-12-16T21:07:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1165
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: Rain now extinguishes exposed fires and burning mobs on planets.
+    - type: Fix
+      message: Fixed fires persisting indefinitely under certain conditions.
+    - type: Fix
+      message: Standing in fire now continuously builds fire stacks.
+    - type: Tweak
+      message: Increased damage from lower fire stacks.
+  id: 100774
+  time: '2026-12-16T21:11:01.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1164
+- author: Stalkeros2
+  changes:
+    - type: Add
+      message: >-
+        ND, whoever that might be, has began its rollout of X/F-11 Strike Wyvern
+        fighter-interceptor platforms across the Federation space force.
+  id: 100775
+  time: '2026-12-16T22:17:03.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1082
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Character size now affects movement, stamina, physical mass, resource
+        consumption, carrying capacity and other physical characteristics.
+    - type: Add
+      message: >-
+        Very tall characters now experience indoor clearance restrictions and
+        can stoop to avoid bumping their heads.
+    - type: Add
+      message: >-
+        Added consensual piggyback and shoulder rides between characters of
+        sufficiently different sizes.
+    - type: Add
+      message: Added assisted carrying for particularly heavy patients.
+    - type: Add
+      message: >-
+        Added reinforced furniture, oversized beds and lockers, weighing
+        platforms and a large crew accommodation kit through Supply.
+    - type: Add
+      message: >-
+        Added relative height descriptions, expanded Body Stats, physical
+        measurements on health analyzers and a Character Size guidebook entry.
+    - type: Tweak
+      message: >-
+        Increased character scaling limits to allow standard sprites to reach
+        200% size, with a maximum final frame of 64×64 pixels.
+    - type: Tweak
+      message: Character width is now limited relative to height.
+    - type: Tweak
+      message: Footsteps, landing sounds and footprints now reflect character size.
+  id: 100776
+  time: '2026-12-17T17:30:53.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1118
+- author: antanananat
+  changes:
+    - type: Add
+      message: TSF Corpsman Locker (Filled) with a few things.
+    - type: Fix
+      message: >-
+        Z-Pinch on the Cauterizer has the proper starting power level, and the
+        radiation locker is moved a little down
+    - type: Fix
+      message: empty lockers on the Cauterizer no longer empty
+  id: 100777
+  time: '2026-12-17T18:05:13.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1173
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: >-
+        Contract parcels that ask for thruster or gyroscope flatpacks now take
+        ones made at a flatpacker, including faction variants. Small thrusters
+        and gyroscopes don't count.
+  id: 100778
+  time: '2026-12-17T21:25:39.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1145
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Aerumna's natural hive cores harden for the first hour. Wild brood
+        recovers faster and the first player Queen can start with up to two
+        burrowed larvae.
+    - type: Tweak
+      message: >-
+        Hearts and blood from xenonids killed on Aerumna during this opening
+        yield less black goo.
+    - type: Tweak
+      message: >-
+        Xenonid armor now protects against laser Heat. Ordinary resin takes less
+        damage from lasers.
+  id: 100779
+  time: '2026-12-18T01:55:53.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1183
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        If your file transfer connection dropped once, the game no longer keeps
+        you on the slower fallback for the rest of the server's uptime; it tries
+        the fast channel again after 30 minutes or from another network.
+    - type: Fix
+      message: >-
+        Ships and objects keep their speed when the map they are on is paused
+        and unpaused.
+    - type: Tweak
+      message: >-
+        If your game stops applying updates from the server, you are now
+        disconnected with a message to reconnect instead of staying frozen.
+  id: 100780
+  time: '2026-12-18T09:36:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1154
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Staff can ping players and each other in any chat channel with
+        @username. Press Tab after @ to complete a name. A pinged player's line
+        is highlighted, with a short sound. In-character channels never show the
+        username.
+  id: 100781
+  time: '2026-12-18T09:58:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1153
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Staff can type a ticket number such as #12 in admin chat, and it shows
+        as a link that opens that ticket.
+  id: 100782
+  time: '2026-12-18T09:59:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1151
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: >-
+        Guns stripped by a drydock no longer sell for full price once unpacked.
+        They sell for what their salvaged flatpack is worth.
+  id: 100783
+  time: '2026-12-18T10:25:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1177
+- author: Sushiburger
+  changes:
+    - type: Add
+      message: 2 "new" Judge Hardsuits for Judges to craft
+    - type: Add
+      message: >-
+        Atrocity, greatshield, dignity, and energy shotgun available for Judges
+        to craft
+    - type: Tweak
+      message: Rebalancing of Judge Hardsuits
+  id: 100784
+  time: '2026-12-18T13:33:37.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1184
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Radios work inside vehicles.
+    - type: Fix
+      message: >-
+        The demag works on doors opened with an access breaker: it unbolts and
+        closes them.
+    - type: Fix
+      message: >-
+        Crew monitors and other wireless devices work again after being stored
+        in a deposit box.
+    - type: Fix
+      message: Brass floor tiles can be laid on ordinary plating.
+    - type: Fix
+      message: Deploying a MODsuit piece no longer repeats its sound and message.
+    - type: Fix
+      message: IFF strobes show in every neck slot.
+    - type: Fix
+      message: Long faction radio names no longer push the chat box wider.
+    - type: Fix
+      message: The craft menu's grid view lines up again.
+    - type: Add
+      message: >-
+        Engineering scanner goggles and optical T-ray scanners have a working
+        T-ray mode.
+    - type: Tweak
+      message: >-
+        Luggage tugs make a sound when they hit something, and you can examine
+        their condition.
+    - type: Tweak
+      message: >-
+        Hyper-convection lathes say why they stopped: no air around them, or air
+        that is too hot.
+    - type: Tweak
+      message: >-
+        Deposit boxes refuse war declarators, the T-53 trauma suit and boots,
+        and the Overseer's hardsuit.
+  id: 100785
+  time: '2026-12-18T16:36:39.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1187
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The lobby menu sits in a solid panel, and the title no longer shows the
+        server's hub tags.
+    - type: Tweak
+      message: >-
+        The lobby title is a pixel-art Wolfgate wordmark in the logo's colours,
+        and its letters answer clicks in one of ten ways, a different one each
+        visit.
+    - type: Tweak
+      message: Lobby menu entries glow softly under the pointer.
+    - type: Tweak
+      message: >-
+        The game window's title shows the shift number, shift length, player
+        count and DEFCON level.
+    - type: Add
+      message: >-
+        The lobby lists the current test merges, with links to their pull
+        requests, in place of the round info box.
+    - type: Add
+      message: >-
+        Click a test merge in the lobby for its testing notes, or open its full
+        description.
+    - type: Tweak
+      message: >-
+        The rule under the lobby title glows, its colours drift back and forth,
+        and it lights up now and then, when you point at the title and when you
+        join.
+    - type: Fix
+      message: Far-off ship sounds no longer play in short bursts in the lobby.
+  id: 100786
+  time: '2026-12-18T16:51:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1142
+- author: DriftingSkies
+  changes:
+    - type: Add
+      message: >-
+        The contract board and PDA app now show offers on a sector chart, with
+        filters by career, band, tier and contractor.
+    - type: Add
+      message: >-
+        Contracts can have bonuses, twists, rival buyers, clues and several
+        stages.
+    - type: Add
+      message: >-
+        Standing ranks give better pay, waived deposits, discounts and
+        retainers. Earn favours and spend them on the new Favours tab.
+    - type: Add
+      message: >-
+        New early jobs and errands you can do on foot, faction storylines, and
+        an MMC contract board on Hokkaido.
+    - type: Tweak
+      message: >-
+        Standing uses a larger scale and adds a Partner rank. Your current rank
+        is kept.
+    - type: Tweak
+      message: Federation military credits are now called UN military credits.
+    - type: Fix
+      message: Joining a crewed ship no longer resets your contract standing.
+  id: 100787
+  time: '2026-12-18T17:54:44.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1121
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        NPC ship crews fight with the new mob AI. They take cover, hear gunfire,
+        remember where they last saw you, and get out of fire and vacuum.
+    - type: Add
+      message: NPC crews pick up ammo, guns, grenades and medicine during a fight.
+    - type: Tweak
+      message: >-
+        NPC crew chores, bartending, cooking and medics were rebuilt and should
+        get stuck less.
+  id: 100788
+  time: '2026-12-18T18:13:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1084
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        A tick box on the underwear pages of the Markings tab shows your
+        underwear on a custom body.
+    - type: Fix
+      message: >-
+        Ships can dock at the Anvilhold Drydock and the Blackanvil Chop-Shop
+        from the helm.
+    - type: Fix
+      message: >-
+        Taking a SmartArmory or SmartFridge apart drops its contents instead of
+        deleting them.
+    - type: Fix
+      message: >-
+        The Markings tab no longer pushes the preview out of the window for
+        characters with a custom body.
+  id: 100789
+  time: '2026-12-18T18:19:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1200
+- author: Sushiburger
+  changes:
+    - type: Fix
+      message: >-
+        Fixed energy weapon projectiles improperly displaying between firing
+        modes.
+  id: 100790
+  time: '2026-12-18T18:31:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1199
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        Added the maid hardsuit, a basic hardsuit with an apron and a helmet
+        lamp. Pick it in the loadout or buy it from an EVA vendor.
+  id: 100791
+  time: '2026-12-18T20:19:55.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1161
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Drydocks can record your ship's current fit for a price, so repairs
+        rebuild the parts you added. Each added part is covered for one rebuild.
+    - type: Tweak
+      message: >-
+        Walls that survive a ship collision shield what is behind them from most
+        of the damage.
+    - type: Tweak
+      message: >-
+        Leaning on the far side of a wall that survives an explosion no longer
+        gets you the full blast.
+    - type: Fix
+      message: >-
+        An explosion that breaks an airlock or blast door carries on past it,
+        even with a fan on the same tile.
+  id: 100792
+  time: '2026-12-18T22:08:40.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1191
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Gradients, rainbow, shake, wave and scramble text work on paper, with
+        the same tags as in chat.
+  id: 100793
+  time: '2026-12-18T22:12:06.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1194
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed a client error, and items briefly showing in the wrong place, when
+        a packed bag was inside a safety deposit box.
+  id: 100794
+  time: '2026-12-19T00:32:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1208
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        The modsuit's ion jetpack module no longer works as a free jetpack in
+        your hand.
+    - type: Fix
+      message: The nuclear reactor guide page displays properly again.
+    - type: Fix
+      message: EVA gas tank dispensers no longer run out.
+    - type: Fix
+      message: Uniform printers can be linked to a material silo.
+    - type: Fix
+      message: Avali feathers keep their color in a deposit box.
+    - type: Fix
+      message: >-
+        Gin and Sonic and Brainbomb no longer fill your blood with drugs that
+        take up to an hour to clear.
+    - type: Fix
+      message: The view stops swaying once you are back on your feet after poisoning.
+    - type: Fix
+      message: >-
+        Copied data sticks, cut drugs, specialist kit armor and Lost Worlds
+        records show their proper names.
+    - type: Fix
+      message: Explosions no longer leave a light behind that never goes out.
+    - type: Fix
+      message: >-
+        NPC ship crew no longer spawn with their ID and pocket items on the
+        floor.
+  id: 100795
+  time: '2026-12-19T00:35:01.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1203
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed typos and mismatched terms in Xenonid, medical, drydock and
+        species text.
+    - type: Tweak
+      message: Admin-help canned replies are shorter.
+  id: 100796
+  time: '2026-12-19T01:44:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1217
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Fixed typos, stray markup and two broken links across the guidebook.
+    - type: Fix
+      message: The Diona guide page no longer says Diona can't wear shoes.
+  id: 100797
+  time: '2026-12-19T02:10:34.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1218
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        The turret controller window updates while it is open and can be opened
+        again after closing it.
+    - type: Fix
+      message: The chat highlight button has its tooltip.
+    - type: Fix
+      message: >-
+        Crew who take a post aboard the Lupercal arrive with its uniform and
+        gear.
+    - type: Fix
+      message: >-
+        A stack of scratch tickets, glass bottles or bait worms sells for the
+        price of every item in it.
+  id: 100798
+  time: '2026-12-19T12:33:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1205
+- author: NEWSUI
+  changes:
+    - type: Add
+      message: Add a new house ship, the Pearl
+  id: 100799
+  time: '2026-12-19T15:35:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/948
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: The nuclear fission reactor manual opens in the guidebook again.
+  id: 100800
+  time: '2026-12-19T16:45:12.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1233
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Xenonid queens and hivelords can grow acid spires to attack ship engines
+        outside the protected central landing zone.
+    - type: Add
+      message: >-
+        Playing a xenonid earns your selected character 5u of black goo every 10
+        active minutes, up to 150u per round.
+  id: 100801
+  time: '2026-12-19T17:40:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1215
+- author: Happyowl93
+  changes:
+    - type: Remove
+      message: Retired Godfather, Fugitive and Underground faction crew starts.
+    - type: Add
+      message: >-
+        Discover the Filthy Grail through Reeva at Central or the Last Orders
+        delivery.
+    - type: Add
+      message: >-
+        Sign up for 22 criminal contracts with Ellis Rook, solo or with your
+        crew, to earn credits, telecrystals and standing.
+    - type: Add
+      message: >-
+        Customs can issue warrants. Judges and the Overseer get first call on
+        protection and recovery jobs through Bench dispatch.
+    - type: Add
+      message: >-
+        Trusted Vagrants can skim a stolen PDA or scan a fully cuffed victim
+        with a Blackwire skimmer. Victims can request an ATM reversal while
+        other crews hunt the stolen token.
+    - type: Tweak
+      message: >-
+        Rook’s standing unlocks four former Underground ships. Their airlocks
+        use regular ship access.
+    - type: Fix
+      message: Login clears old Underground faction locks.
+  id: 100802
+  time: '2026-12-19T17:55:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1160
+- author: DriftingSkies
+  changes:
+    - type: Tweak
+      message: >-
+        Slashers, leapers, twitchers and hunters no longer knock you down. They
+        stagger you, then run a limb through you and hold on while they bite and
+        stab. You stay standing and keep your weapon.
+    - type: Add
+      message: >-
+        Tap your movement keys to tear free of a Remade that has you pinned.
+        Cutting off its arm, hurting it, or a shove from a friend also works.
+    - type: Add
+      message: Hoppers cling to you and slow you down. Thrash about to throw them off.
+    - type: Add
+      message: >-
+        Three Remade around someone pinned, or two around someone in crit, start
+        pulling limbs off.
+    - type: Add
+      message: >-
+        The Remade hunt in packs. One alone hides, follows you and calls the
+        rest. They surround you and rush together, and go for your back when you
+        turn it.
+    - type: Add
+      message: >-
+        Go down near the Remade and one drags you off to the others to be eaten.
+        Hurting it makes it let go.
+    - type: Tweak
+      message: >-
+        Remade attacks have new slashing, stabbing, biting and bone-breaking
+        sounds.
+    - type: Fix
+      message: Fixed Debug clients crashing when stereo ambient music started.
+  id: 100803
+  time: '2026-12-19T17:55:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1209
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Removed a short freeze every 10 seconds caused by the contract board,
+        and one caused by robotic arms over large piles.
+    - type: Tweak
+      message: Ships breaking apart in battle slow the server down a little less.
+  id: 100804
+  time: '2026-12-19T22:02:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1204
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        NPC ships and helm autopilots no longer misjudge where some hulls are
+        when they steer round them.
+    - type: Fix
+      message: >-
+        Remade travelling through the vents no longer wake up and attack from
+        inside their Monolith.
+  id: 100805
+  time: '2026-12-19T22:03:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1219
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The rules foreword and a lobby tip name Wolfgate where they named
+        Monolith.
+    - type: Remove
+      message: The Monolith tab is gone from the changelog window.
+  id: 100806
+  time: '2026-12-20T00:17:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1237
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        The guidebook has a new window with search across every page, Back and
+        Forward, a path above each page, and an outline for long pages.
+    - type: Add
+      message: >-
+        Guidebook pages are regrouped into ten sections, and every rule has its
+        own row.
+    - type: Add
+      message: >-
+        Guidebook rows have icons, and pages end with related pages and the
+        pages that link to them.
+    - type: Add
+      message: A glossary, with definitions shown when you hover a term on any page.
+    - type: Add
+      message: 'Guidebook settings: text size, start page, hidden sections and more.'
+    - type: Add
+      message: Shift+F1 opens the guide for the item under your cursor or in your hand.
+  id: 100807
+  time: '2026-12-20T01:03:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1220
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: The buttons in a window's title bar now fit inside the bar.
+  id: 100808
+  time: '2026-12-20T01:03:27.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1235
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Boiler acid globs damage turrets, crates and walls. Boiler gas and
+        Sapper shotgun blasts spare wild xenonids.
+    - type: Fix
+      message: >-
+        Sapper traps and mines target correctly on rotated ships and in open
+        space. Aiming them no longer swings your claws.
+  id: 100809
+  time: '2026-12-20T01:46:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1240
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Mentors: experienced players who answer questions about how the game
+        works.
+    - type: Add
+      message: >-
+        Mentor Help (Shift+F1): ask a Mentor from the menu bar, the lobby or the
+        Admin Help's new "How Do I…?" topic.
+    - type: Add
+      message: Getting Help and the Mentor Code of Conduct in the guidebook.
+    - type: Add
+      message: Show Mentor Icons in the options shows a crown over on-duty Mentors.
+  id: 100810
+  time: '2026-12-20T03:38:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/764
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Mentors can watch what you see, or join you as a small critter, to help
+        with a question, but only if you allow it.
+    - type: Tweak
+      message: >-
+        The Mentor Help window has a new layout: questions on the left, the
+        conversation as chat bubbles, and the actions in a column on the right.
+    - type: Tweak
+      message: >-
+        Replying to a question that was marked answered in the last 10 minutes
+        reopens it.
+    - type: Fix
+      message: >-
+        Your own conversation shows in the Mentor Help window again, and the
+        reply button says Reply.
+  id: 100811
+  time: '2026-12-20T03:39:31.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/800
+- author: Rayforx
+  changes:
+    - type: Add
+      message: VG app history
+    - type: Tweak
+      message: the amount that can be in a contract from 5mill to 20mill
+  id: 100812
+  time: '2026-12-20T15:56:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1216
+- author: Layla-Veridian
+  changes:
+    - type: Fix
+      message: >-
+        Speech in Lux, Sign, Nal'rasan and Siik'tajr shows its speech bubble
+        over the speaker again.
+  id: 100813
+  time: '2026-12-20T15:57:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1239
+- author: Sushiburger
+  changes:
+    - type: Add
+      message: Greatshield suitstorage sprites.
+    - type: Tweak
+      message: Greatshield numbers tweaked.
+    - type: Tweak
+      message: Greatshield and Atrocity should now both be storable on back.
+  id: 100814
+  time: '2026-12-20T17:11:16.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1227
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: Neris.
+    - type: Add
+      message: Build pools for any reagent. Watch loose gear splash, sink or float.
+    - type: Add
+      message: bilge pumps can be used to drain flooded ships and underwater bases.
+    - type: Add
+      message: >-
+        Use refillable chemical projectors to pressure-wash surfaces or deliver
+        focused chemical jets.
+    - type: Tweak
+      message: >-
+        Blood and chemicals cling to clothing, gear and surfaces. Wash off acid
+        quickly to limit burns.
+    - type: Tweak
+      message: >-
+        Existing pool floors start empty. Hold movement toward the rim to climb
+        out, or use a ladder.
+  id: 100815
+  time: '2026-12-20T18:18:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1207
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Smuggling crates are more expensive to purchase but award significantly
+        more cash and telecrystals.
+    - type: Tweak
+      message: >-
+        Customs discovers smuggling drops sooner and issues warrants after fewer
+        sales.
+    - type: Tweak
+      message: Increased telecrystal rewards across all Underground contracts.
+    - type: Tweak
+      message: >-
+        Blackwire skimmers now cost 5 TC and extract 20% of available funds
+        above 100,000 credits.
+    - type: Tweak
+      message: >-
+        Blackwire losses are now capped at 1,500,000 credits per account per
+        shift.
+  id: 100816
+  time: '2026-12-20T20:34:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1241
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Choose whether each undershirt, pair of bottoms and pair of socks shows
+        at spawn.
+    - type: Add
+      message: Fit underwear to custom body parts or draw your own in Character Studio.
+    - type: Fix
+      message: >-
+        Creating a custom body no longer copies underwear into permanent body
+        artwork.
+  id: 100817
+  time: '2026-12-20T23:23:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1244
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Check heat and Customs warrants in Contracts and see what Customs
+        radioed to security.
+    - type: Add
+      message: >-
+        Hollow jobs and Blackwire tokens can offer private alternate handoffs
+        away from the Filthy Grail.
+    - type: Tweak
+      message: Competing contracts warn both sides about player opposition.
+    - type: Tweak
+      message: >-
+        Blackwire takes 20% of combined checking and savings above 100,000
+        credits, capped at 2 million. Checking above 100,000 pays first.
+    - type: Fix
+      message: >-
+        Wild drones stop pursuing unattended player ships after a short grace
+        period.
+    - type: Fix
+      message: >-
+        Rook's Short shipment accepts unopened storage crates from NPC haulers.
+        Pull the crate up to the fence chute and click it to turn it in.
+  id: 100818
+  time: '2026-12-20T23:27:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1245
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Reduced medical multitool surgery speed from 2× to 0.5×, including the
+        Syndicate version.
+  id: 100819
+  time: '2026-12-20T23:37:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1246
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: NPCs stop treating a deleted target as visible between sight checks.
+  id: 100820
+  time: '2026-12-21T00:01:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1247
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added Progenitor Hearts to Carcinoma. Harvest valuable Progenitor Ichor
+        while surviving increasingly dangerous waves of defenders.
+    - type: Add
+      message: >-
+        Added new Carcinoma fauna, including three roaming apex predators with
+        valuable specimens.
+    - type: Add
+      message: Added new expedition contracts and biological specimen rewards.
+    - type: Add
+      message: >-
+        Added seven Chimera bioaugments, including a retractable Arm Blade,
+        Tendon Snatch and Predatory Metamorphosis.
+    - type: Add
+      message: >-
+        Added progressive physical changes as characters accumulate Chimera
+        mutations.
+    - type: Add
+      message: >-
+        Personal deposit ATMs now support Progenitor Ichor deposits and
+        withdrawals.
+    - type: Tweak
+      message: >-
+        Updated the appearance and damage states of Carcinoma's hull infestation
+        tendrils.
+    - type: Tweak
+      message: Earmuffs now protect against Disorienting Shriek.
+  id: 100821
+  time: '2026-12-21T02:23:53.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1243
+- author: DriftingSkies
+  changes:
+    - type: Tweak
+      message: >-
+        Contract complications are much rarer on low-paying jobs. The odds now
+        rise with the pay.
+    - type: Tweak
+      message: >-
+        Ambushes at the drop-off on cheap deliveries now bring one light raider
+        instead of two.
+    - type: Tweak
+      message: >-
+        After a complication, your whole crew gets a rest from them for the next
+        three contracts, whoever signs them.
+  id: 100822
+  time: '2026-12-21T12:36:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1242
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: Fixed ocean wakes and submerged sprites glowing in the dark.
+  id: 100823
+  time: '2026-12-21T13:57:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1253
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: Medical multitools can dissect dead xenos.
+    - type: Fix
+      message: Borgs and other sellers can drag loose trade crates onto turn-in chutes.
+  id: 100824
+  time: '2026-12-21T13:57:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1252
+- author: DriftingSkies
+  changes:
+    - type: Add
+      message: >-
+        Reaver, ADS and contract ships now fly with faction tactics: wolfpack
+        encirclements, battle lines, kiting and more.
+    - type: Add
+      message: >-
+        Some NPC captains are cautious, some aggressive, and a few reckless
+        enough to ram when badly hurt.
+    - type: Add
+      message: >-
+        Larger NPC ships turn their armour toward you and protect their engines
+        and bridge.
+    - type: Add
+      message: >-
+        Stronghold gun batteries now shield their station, and reinforcements go
+        after the ship doing the most damage.
+  id: 100825
+  time: '2026-12-21T15:16:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1250
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Hyposprays now restore blood immediately when injecting universal
+        globin, even after death.
+    - type: Fix
+      message: Patients under strong pain relief no longer scream during surgery.
+  id: 100826
+  time: '2026-12-21T15:33:30.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1254
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added the 90 mm howitzer, a medium ballistic ship gun designed for
+        precise armor-piercing strikes with minimal collateral damage.
+  id: 100827
+  time: '2026-12-21T18:20:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1255
+- author: Happyowl93
+  changes:
+    - type: Remove
+      message: Xenonid queens can no longer use Gut to gib other players.
+    - type: Tweak
+      message: Xenonids can no longer pilot ships.
+    - type: Tweak
+      message: Crashlanded crews no longer start on Aerumna.
+  id: 100828
+  time: '2026-12-21T18:24:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1256
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: Melee creatures can reach the sides of large occupied vehicles.
+    - type: Tweak
+      message: >-
+        Xenonid acid eats through mech armour, vehicle frames and wheels.
+        Reinforced treads resist corrosion.
+    - type: Tweak
+      message: >-
+        Wild hives can spawn Boilers at level five. Boiler gas and Despoiler
+        barrages punish stationary armour. Sapper mines and Caustic Embrace can
+        stop a vehicle or slow a mech.
+    - type: Tweak
+      message: >-
+        Remade can slow, stall, corrode and board vehicles. Lock the doors and
+        keep moving.
+    - type: Tweak
+      message: Carcinoma predators and Heart defenders hit mechs and vehicles harder.
+  id: 100829
+  time: '2026-12-21T20:35:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1258
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Cardiac revivers no longer repeatedly revive hosts after a Xenonid chest
+        burst. The chest must be mended before a shock can work.
+  id: 100830
+  time: '2026-12-21T20:58:39.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1259
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Regenerative mycelium heals six times faster and pauses while you are in
+        critical condition.
+    - type: Tweak
+      message: >-
+        Blood boil deals twice as much heat damage and recharges in 25 seconds
+        instead of 35.
+  id: 100831
+  time: '2026-12-21T23:15:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1260
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        NPCs cost the server less, and large ships no longer cause a short
+        freeze while NPCs learn their layout.
+  id: 100832
+  time: '2026-12-22T09:05:42.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1262
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Characters can have allergies, picked in the trait editor.
+    - type: Add
+      message: >-
+        Emergency medical pods can be recalled to Central's medbay, and whoever
+        sends one in is paid.
+    - type: Add
+      message: Ghosts can open a full health scan of anybody.
+    - type: Add
+      message: >-
+        The crew monitor sorts by distance or condition and can mark a patient
+        on the ship's radars.
+    - type: Add
+      message: 'New traits: Neural Jack, Faint of Heart and Theobromine Tolerance.'
+    - type: Tweak
+      message: >-
+        Cryoxadone slowly closes bleeding wounds and cut arteries in a chilled
+        patient.
+  id: 100833
+  time: '2026-12-22T09:06:30.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1295
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Half of the ore and sheets sold at a faction station go into a stock
+        that pays for ship vouchers printed there. Examine the station's
+        material silo to see it.
+    - type: Tweak
+      message: >-
+        You can't break a ship you got with a voucher. A faction's civilians and
+        high command can't break its ships either.
+  id: 100834
+  time: '2026-12-22T09:06:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1298
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: The Character Studio can move the mirror line and merge layers.
+    - type: Add
+      message: Arrows step through your applied markings.
+    - type: Add
+      message: The contract board and app have a search box.
+    - type: Add
+      message: A company rank permission lets members buy hangar ships.
+    - type: Add
+      message: The ship breaking panel shows the owner and last visit.
+    - type: Add
+      message: The billiards wheel can set the shot power.
+    - type: Add
+      message: Fishing rods can be worn on your back.
+    - type: Tweak
+      message: Crafting favorites are saved between sessions.
+    - type: Tweak
+      message: Contracts say where their cargo is waiting.
+    - type: Tweak
+      message: The prep board window says how to use it.
+    - type: Fix
+      message: Navigation distances and bearings are measured from your ship.
+    - type: Fix
+      message: Judges can use Central's criminal records consoles.
+  id: 100835
+  time: '2026-12-22T09:22:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1287
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Pressure, temperature, pain and world loading no longer all land on the
+        same moment, so there are fewer small hitches.
+  id: 100836
+  time: '2026-12-22T12:02:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1269
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Contracts held for you are always listed first and marked on the chart.
+    - type: Fix
+      message: >-
+        The bounty on war goods defectors pays their killer and leaves the
+        board.
+    - type: Fix
+      message: >-
+        The TSF story's orders are now a "draft orders parcel", separate from
+        your own sealed envelope.
+    - type: Fix
+      message: >-
+        A job opens again when its holder's body goes into cryosleep, even after
+        the player has left it.
+    - type: Fix
+      message: Reavers and other NPC crews no longer revive the enemies they shot.
+    - type: Fix
+      message: Random battles no longer appear behind rifts.
+    - type: Fix
+      message: The EG-1 Taro found in the ancient temple comes with its power cell.
+    - type: Tweak
+      message: >-
+        Vouchers say that they don't add to standing discounts, and Rook's
+        chameleon prizes say what they are.
+  id: 100837
+  time: '2026-12-22T13:13:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1270
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: All large faction bases have safety deposit terminals.
+    - type: Add
+      message: Hokkaido has a station shield.
+    - type: Add
+      message: Halcyon's southern civilian dock can buy and sell goods.
+    - type: Add
+      message: Zeta Node has a contract board.
+    - type: Tweak
+      message: Halcyon's automatic turrets have a more honest name.
+    - type: Add
+      message: A TSF gunboat patrols the Stellar Blessing.
+    - type: Add
+      message: >-
+        Central has a new cryosleep pod, cone dispenser, service techfab and
+        lobster memorial.
+    - type: Add
+      message: >-
+        The Calypso has flares, the Hornet has a shield and the Zhuangzi has a
+        radiation suit.
+    - type: Add
+      message: Fifty more ships carry a fire extinguisher.
+    - type: Tweak
+      message: >-
+        Lantern Post has more starting materials, a reagent grinder and a tidier
+        bathroom.
+    - type: Tweak
+      message: The Lamplighter's lab has a reagent grinder.
+    - type: Tweak
+      message: The Dread's description matches the ship.
+    - type: Tweak
+      message: The Hornet and Zhuangzi cost slightly more.
+    - type: Fix
+      message: >-
+        The research servers at Sevastopol and the Anomalous Lab can't be broken
+        or removed.
+  id: 100838
+  time: '2026-12-22T13:14:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1294
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        a damaged ship in several pieces now has one payout between them,
+        divided by size. Tiles lost in a fight don't lower the hull's pay. A
+        voucher ship's hull keeps its whole payout. A finished drydock repair
+        makes the hull whole again.
+    - type: Fix
+      message: >-
+        what the Chop-Shop has paid for a ship comes off its sale price at a
+        shipyard. Two berths breaking one ship share its payout.
+    - type: Tweak
+      message: >-
+        Half of the plastitanium and composite sold at a faction station goes
+        into its ship stock.
+    - type: Tweak
+      message: The Chop-Shop pays far less for ships bought with a voucher.
+    - type: Tweak
+      message: The Chop-Shop pays for a used ship by what you paid for it.
+    - type: Fix
+      message: >-
+        The Chop-Shop's payout for damaged ships is now correct, and shipyards
+        take it into account.
+  id: 100839
+  time: '2026-12-22T13:36:40.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1306
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        You can give your loadout items their own name and description in the
+        loadout window.
+    - type: Add
+      message: Examining a person lists the custom items they wear or hold in view.
+    - type: Add
+      message: Custom item names are logged at spawn, and an Admin verb clears them.
+  id: 100840
+  time: '2026-12-22T13:50:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1300
+- author: ImogenOC
+  changes:
+    - type: Remove
+      message: >-
+        Armour-piercing rounds, flechettes and plasteel crossbow bolts for
+        handheld guns are gone. Saved ones become ordinary ammunition.
+    - type: Remove
+      message: The Plasteel Core Ammunition technology is gone.
+    - type: Tweak
+      message: Guns and loot that used armour-piercing rounds now use ordinary ones.
+    - type: Tweak
+      message: >-
+        Ordinary 9x19mm, .45, 5.56x45mm and 6.8x52mm rounds no longer bounce off
+        the Juggernaut suit. They do very little damage to its wearer.
+  id: 100841
+  time: '2026-12-22T14:49:17.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1290
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Shuttle consoles have an Engines page that shows every engine and
+        switches them one at a time, by group or all at once.
+    - type: Tweak
+      message: >-
+        Thrusters and gyroscopes can no longer be switched by hand or by linked
+        buttons and switches, only from the Engines page of a shuttle console.
+    - type: Fix
+      message: >-
+        An engine without power no longer stops a ship with enough lift from
+        taking off or entering the atmosphere.
+  id: 100842
+  time: '2026-12-22T15:14:08.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1277

@@ -1,5 +1,7 @@
 using Content.Shared._WG.EmoteSpeech;
+using Content.Shared.Chat;
 using Content.Shared.Database;
+using Content.Shared.Radio.Components;
 using Robust.Shared.Player;
 
 namespace Content.Server.Chat.Systems;
@@ -17,10 +19,14 @@ public sealed partial class ChatSystem
     private void WgBeginSpeechAction(EntityUid source, ref string message, bool hideLog)
     {
         _wgSpeechAction = null;
-        if (!WGSpeechAction.TrySplit(message, out var action, out var speech))
+
+        // A radio speaker says again words whose action was already taken off; an asterisk left in them is text.
+        if (HasComp<RadioSpeakerComponent>(source) || !WGSpeechAction.TrySplit(message, out var action, out var speech))
             return;
 
         // The action is seen rather than heard, so it is never garbled or accented; the words are.
+        var typed = message.Trim();
+        WgStyleFrom(source, typed, (typed.StartsWith(WGSpeechAction.Marker) ? typed.IndexOf(WGSpeechAction.Marker, 1) : typed.IndexOf(WGSpeechAction.Marker)) + 1);
         message = WGSpeechAction.Capitalize(speech);
         _wgSpeechAction = (source, $"[italic]{WgSafeSpeech(action, italic: true)}[/italic]");
 
@@ -38,6 +44,23 @@ public sealed partial class ChatSystem
     public string? WgSpeechActionVerb(EntityUid source)
     {
         return _wgSpeechAction is { } held && held.Source == source ? held.Verb : null;
+    }
+
+    /// <summary>
+    /// A whisper's wrap has "whispers" written into it rather than a verb, so a whisper with an action swaps it for a
+    /// wrap that takes the action in its place. Any other wrap is left as it is.
+    /// </summary>
+    private LocId WgWhisperActionWrap(LocId wrapId, InGameICChatType chatType, EntityUid source)
+    {
+        if (chatType != InGameICChatType.Whisper || WgSpeechActionVerb(source) == null)
+            return wrapId;
+
+        return wrapId.Id switch
+        {
+            "chat-manager-entity-whisper-wrap-message" => "wg-emote-speech-whisper-action-wrap",
+            "chat-manager-entity-whisper-unknown-wrap-message" => "wg-emote-speech-whisper-unknown-action-wrap",
+            _ => wrapId,
+        };
     }
 
     /// <summary>

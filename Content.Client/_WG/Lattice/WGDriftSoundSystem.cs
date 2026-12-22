@@ -17,7 +17,7 @@ namespace Content.Client._WG.Lattice;
 /// them play again a moment later from the wrong side. A silence cuts every sound out, then plays everything they missed
 /// at once.
 /// </summary>
-public sealed class WGDriftSoundSystem : EntitySystem
+public sealed partial class WGDriftSoundSystem : EntitySystem
 {
     [Dependency] private WGMasterGainSystem _gain = default!;
     [Dependency] private IGameTiming _timing = default!;

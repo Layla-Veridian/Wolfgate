@@ -7,8 +7,12 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - **Chassis panel** (`WGActionChassisPanel`, `WGChassisPanelSystem`): the body's own window onto its parts and
   components. A part can be *isolated* (servos and sensors cut: the limb does nothing and its wounds put no pain on
   the body) and restored, or *detached* in one piece. A custom body's tail or segment cuts the limbs on it along. A component can be *disconnected* once the bay is open.
-  *Reboot* takes the chassis down for a few seconds and clears its sensor load and lockups. *Overclock* runs the
-  servos faster for charge and heat. A mechanic opens someone else's panel with a multitool.
+  *Reboot* takes four seconds and clears sensor load and lockups. Structural failure or protective shutdown
+  blocks the reset both at startup and at completion. Isolated limbs still contribute to structural damage.
+  A third overload at 65% damage or higher requires repair below 45%. *Overclock* runs the servos faster
+  for charge and heat. *Mute software* leaves running neuroware out of the owner's readout, except an overdose and the
+  crash after a program. *Mute battery*, on a synth's panel, turns off the sound of the low battery warning, which only
+  the synth itself sees and hears. A mechanic opens someone else's panel with a multitool.
 - **Chassis bay** (`WGChassisBaySystem`): the torso plating opened by the owner from the panel or by anyone with the
   verb. While open, components are pulled and seated by hand - no surgery - and the chassis is slower and its
   components exposed. The owner sees it on their HUD.
@@ -79,11 +83,13 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisVacuumTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisVacuumTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGCoolantStarvationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGCoolantStarvationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGLooseCouplingPopupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGLooseCouplingPopupTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorArmorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorArmorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticChimeraTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticChimeraTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticLimbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticLimbTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthManualTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthManualTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthNeedsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthNeedsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthOwnerInfoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthOwnerInfoTest.cs)
 
 ### Prototypes
 
@@ -109,14 +115,18 @@ the character's profile. Nothing keys on a species or a mob prototype.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Synthetics/SynthsAndYou.xml`](../../../Resources/ServerInfo/_WG/Synthetics/SynthsAndYou.xml)
+- [`Resources/ServerInfo/_WG/Synthetics/SynthsAndYou.md`](../../../Resources/ServerInfo/_WG/Synthetics/SynthsAndYou.md)
 
 ## Non-modular edits
 
+- [`Content.Server/_HL/Silicons/Synths/Battery/SynthBatteryPowerSystem.cs`](../../_HL/Silicons/Synths/Battery/SynthBatteryPowerSystem.cs)
+  - only the synth sees the warning
+  - only the synth hears it, unless muted on the chassis panel
 - [`Content.Server/Speech/EntitySystems/DamagedSiliconAccentSystem.cs`](../../Speech/EntitySystems/DamagedSiliconAccentSystem.cs): the chance ramps up from DamageAtStartCorruption, not from the first point of damage.
 - [`Content.Shared/_Onyx/Wounds/BodyPartFunctionalitySystem.cs`](../../../Content.Shared/_Onyx/Wounds/BodyPartFunctionalitySystem.cs): a chassis part isolated from the panel has no servos.
 - [`Content.Shared/_Onyx/Wounds/PainSystem.cs`](../../../Content.Shared/_Onyx/Wounds/PainSystem.cs): a chassis part isolated from the panel has its damage sensors off.
 - [`Content.Shared/Speech/Components/DamagedSiliconAccentComponent.cs`](../../../Content.Shared/Speech/Components/DamagedSiliconAccentComponent.cs): a dead zone, so a scratched chassis still speaks clearly.
+- [`Resources/Locale/en-US/_Mono/reagents/technological.ftl`](../../../Resources/Locale/en-US/_Mono/reagents/technological.ftl): named apart from the nanites that repair a Synth
 - [`Resources/Prototypes/_EinsteinEngines/Body/Organs/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Body/Organs/ipc.yml): the pump processes contaminants such as Letoferol; the chassis filter flushes all else
 - [`Resources/Prototypes/_EinsteinEngines/Body/Parts/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Body/Parts/ipc.yml)
   - the radiation collector's slot
@@ -132,15 +142,19 @@ the character's profile. Nothing keys on a species or a mob prototype.
   - room for contaminants; WGChassisFilter flushes everything the pump can't process
   - synths and IPCs understand each other
   - only contaminants stay in the chemical stream
-  - clear speech under 40 damage and a lower ceiling; any scratch garbled it.
-- [`Resources/Prototypes/_HL/Body/Organs/synth.yml`](../../../Resources/Prototypes/_HL/Body/Organs/synth.yml): synths and IPCs understand each other
+  - clear speech until the chassis is badly wrecked, and only a nearly flat cell garbles it.
+- [`Resources/Prototypes/_HL/Body/Organs/synth.yml`](../../../Resources/Prototypes/_HL/Body/Organs/synth.yml)
+  - synths and IPCs understand each other
+  - without its slot the tongue came out and never went back in
 - [`Resources/Prototypes/_HL/Body/Parts/synth.yml`](../../../Resources/Prototypes/_HL/Body/Parts/synth.yml)
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcArm must stay FIRST
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcHand must stay FIRST
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcLeg must stay FIRST
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcFoot must stay FIRST
 - [`Resources/Prototypes/_HL/Body/Prototypes/synth.yml`](../../../Resources/Prototypes/_HL/Body/Prototypes/synth.yml): soaks up radiation instead of the body
-- [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml): synths and IPCs understand each other
+- [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml)
+  - synths and IPCs understand each other
+  - low fluid stutters under the Downed line, as on the IPC, not under 90%
 - [`Resources/Prototypes/_Mono/Reagents/letoferol.yml`](../../../Resources/Prototypes/_Mono/Reagents/letoferol.yml): a synthetic chassis takes it too, shorting out while flesh grows over the frame
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): a synthetic body's box, in place of the breather ones
 - [`Resources/Prototypes/_NF/Loadouts/nfsd_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/nfsd_loadout_groups.yml): a synthetic body's box, in place of the breather ones

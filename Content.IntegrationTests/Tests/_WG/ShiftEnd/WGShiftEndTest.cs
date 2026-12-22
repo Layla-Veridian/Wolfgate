@@ -71,6 +71,10 @@ public sealed class WGShiftEndTest
         await server.WaitAssertion(() =>
         {
             Assert.That(roundEnd.IsRoundEndRequested(), Is.False, "A round-end countdown was already running.");
+            // Duty is sampled a minute at a time, and a sample can land in the ticks above; the call settles what is
+            // unpaid when it is made.
+            var unpaid = entMan.GetComponent<WGStationRoleComponent>(payer).UnpaidSeconds;
+            Assert.That(unpaid, Is.GreaterThanOrEqualTo(UnpaidSeconds));
             Assert.That(shiftEnd.Start(TimeSpan.FromMinutes(10), null), Is.Null);
             Assert.That(shiftEnd.Start(TimeSpan.FromMinutes(10), null), Is.Not.Null, "A second call should be refused.");
 
@@ -82,7 +86,7 @@ public sealed class WGShiftEndTest
                 Assert.That(entMan.HasComponent<WGShiftEndActionsComponent>(payer), "The body got no action to reopen the panel.");
                 Assert.That(entMan.GetComponent<WGStationRoleComponent>(payer).UnpaidSeconds, Is.Zero, "Duty time was left unpaid.");
                 Assert.That(entMan.GetComponent<BankAccountComponent>(payer).Balance,
-                    Is.EqualTo(before + wage * UnpaidSeconds / WGCompanyPolicy.PayrollHourSeconds),
+                    Is.EqualTo(before + (int) ((long) wage * unpaid / WGCompanyPolicy.PayrollHourSeconds)),
                     "The partial payday wasn't paid.");
             }
         });
@@ -163,7 +167,7 @@ public sealed class WGShiftEndTest
         await server.WaitAssertion(() =>
         {
             var taxes = 0;
-            if (server.ProtoMan.Index<EntityPrototype>("ComputerBankATM").TryGetComponent<BankATMComponent>(out var atm, entMan.ComponentFactory))
+            if (server.ProtoMan.Index<EntityPrototype>("ComputerBankATM").TryComp<BankATMComponent>(out var atm, entMan.ComponentFactory))
             {
                 foreach (var (_, coeff) in atm.TaxAccounts)
                     taxes += coeff > 0 ? (int) Math.Floor(500 * coeff) : 0;
@@ -185,8 +189,8 @@ public sealed class WGShiftEndTest
         await server.WaitPost(() =>
         {
             var tickets = server.System<WGScratchTicketSystem>();
-            winner = entMan.SpawnEntity("WGScratchTicket", entMan.GetComponent<TransformComponent>(payer).Coordinates);
-            fresh = entMan.SpawnEntity("WGScratchTicket", entMan.GetComponent<TransformComponent>(payer).Coordinates);
+            winner = entMan.SpawnAttachedTo("WGScratchTicket", entMan.GetComponent<TransformComponent>(payer).Coordinates);
+            fresh = entMan.SpawnAttachedTo("WGScratchTicket", entMan.GetComponent<TransformComponent>(payer).Coordinates);
             var ticket = entMan.GetComponent<WGScratchTicketComponent>(winner);
             ticket.Prize = 1000;
             tickets.Reveal((winner, ticket), payer);

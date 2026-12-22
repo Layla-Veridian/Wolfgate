@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._WG.Numob;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
@@ -7,8 +8,6 @@ using Content.Shared._WG.Noise;
 using Content.Shared.Atmos;
 using Content.Shared.GameTicking;
 using Content.Shared.Power.Generator;
-using Content.Shared.Weapons.Ranged.Components;
-using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
@@ -30,7 +29,6 @@ public sealed partial class WGNoiseSystem : EntitySystem
     [Dependency] private PowerReceiverSystem _power = default!;
 
     public const float GunRange = 30f;
-    public const float QuietGunRange = 8f;
     public const float BlastRange = 25f;
     public const float BlastRangePerStep = 2f;
     public const float BlastRangeMax = 80f;
@@ -67,7 +65,7 @@ public sealed partial class WGNoiseSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<GunComponent, GunShotEvent>(OnGunShot);
+        SubscribeLocalEvent<MobGunHeardEvent>(OnGunHeard);
         SubscribeLocalEvent<ExplosionShockwaveEvent>(OnBlast);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         SubscribeLocalEvent<WGNoiseSourceComponent, ComponentStartup>(OnSourceStartup);
@@ -93,15 +91,14 @@ public sealed partial class WGNoiseSystem : EntitySystem
         _wholeGrid.Remove(ent);
     }
 
-    private void OnGunShot(Entity<GunComponent> ent, ref GunShotEvent args)
+    private void OnGunHeard(ref MobGunHeardEvent args)
     {
-        var quiet = ent.Comp.SoundGunshot == null;
-        MapCoordinates? toward = args.ToCoordinates.IsValid(EntityManager) ? _transform.ToMapCoordinates(args.ToCoordinates) : null;
-        Make(_transform.GetMapCoordinates(ent),
-            quiet ? QuietGunRange : GunRange,
+        MapCoordinates? toward = args.To.IsValid(EntityManager) ? _transform.ToMapCoordinates(args.To) : null;
+        Make(_transform.GetMapCoordinates(args.Gun),
+            args.Quiet ? MobSensesSystem.QuietGunRange : GunRange,
             WGNoiseKind.Gunfire,
-            _cfg.GetCVar(WGNoiseCVars.Gunshot) * (quiet ? 0.25f : 1f),
-            ent,
+            _cfg.GetCVar(WGNoiseCVars.Gunshot) * (args.Quiet ? 0.25f : 1f),
+            args.Gun,
             args.User,
             toward);
     }

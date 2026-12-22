@@ -1,7 +1,11 @@
 using System.Linq;
 using Content.Server._WG.Lattice;
+using Content.Server.Ghost.Roles.Components;
 using Content.Server.Shuttles.Components;
+using Content.Shared._Crescent.Dispenser;
 using Content.Shared._WG.Lattice;
+using Content.Shared._WG.Traders;
+using Content.Shared.Ghost.Roles.Components;
 using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -16,6 +20,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._WG.CodaSites;
@@ -23,6 +28,8 @@ namespace Content.Server._WG.CodaSites;
 /// <summary>The Echo Station: Central loaded again in the Coda, decayed once placed, where whatever is taken away crumbles.</summary>
 public sealed partial class WGCodaSiteSystem
 {
+    private static readonly ProtoId<DamageTypePrototype> EchoDamage = "Blunt";
+
     [Dependency] private SharedPoweredLightSystem _poweredLight = default!;
     [Dependency] private SharedDoorSystem _doors = default!;
     [Dependency] private DamageableSystem _damageable = default!;
@@ -102,7 +109,7 @@ public sealed partial class WGCodaSiteSystem
         var posts = new List<(EntityCoordinates At, string Machine)>();
         var everything = GridEntities(uid);
 
-        var blunt = _proto.Index<DamageTypePrototype>("Blunt");
+        var blunt = _proto.Index(EchoDamage);
         EntityCoordinates? beacon = null;
         foreach (var ent in everything)
         {
@@ -124,12 +131,28 @@ public sealed partial class WGCodaSiteSystem
                 QueueDel(ent);
                 continue;
             }
+
             // Every machine with a window goes: no shopping, selling or broadcasting from the Echo.
             if (HasComp<UserInterfaceComponent>(ent) && !HasComp<DoorComponent>(ent) && !HasComp<ItemComponent>(ent)
                 && !IsSomeone(ent))
             {
                 if (xform.Anchored)
                     posts.Add((xform.Coordinates, proto));
+                QueueDel(ent);
+                continue;
+            }
+
+            // After the machines, so a machine that also offers a ghost role (an AI core) still leaves a post where
+            // it stood. Nor does anyone take a ghost role there, whose gear would crumble once they left.
+            if ((HasComp<GhostRoleComponent>(ent) || HasComp<GhostRoleMobSpawnerComponent>(ent)) && !HasComp<ActorComponent>(ent))
+            {
+                QueueDel(ent);
+                continue;
+            }
+
+            // Its trade chutes and traders go too, so it is no market and posts no deliveries.
+            if (HasComp<DispenserComponent>(ent) || (HasComp<TraderComponent>(ent) && !HasComp<ActorComponent>(ent)))
+            {
                 QueueDel(ent);
                 continue;
             }
@@ -163,15 +186,15 @@ public sealed partial class WGCodaSiteSystem
         _random.Shuffle(open);
         var take = 0;
         for (var i = 0; i < echo.FleshKnots && take < open.Count; i++, take++)
-            Spawn("WGCodaFleshNode", _map.GridTileToLocal(uid, gridComp, open[take]));
+            SpawnAttachedTo("WGCodaFleshNode", _map.GridTileToLocal(uid, gridComp, open[take]));
         var debris = (int) (open.Count * echo.Debris);
         for (var i = 0; i < debris && take < open.Count; i++, take++)
-            Spawn(_random.Pick(DebrisProtos), _map.GridTileToLocal(uid, gridComp, open[take]));
+            SpawnAttachedTo(_random.Pick(DebrisProtos), _map.GridTileToLocal(uid, gridComp, open[take]));
 
         _random.Shuffle(posts);
         var taken = PlaceFigures(uid, gridComp, echo, posts);
         foreach (var post in posts.Where((_, i) => !taken.Contains(i)).Take(echo.Boards))
-            Spawn("WGEchoNewsBoard", post.At);
+            SpawnAttachedTo("WGEchoNewsBoard", post.At);
 
         // The dead anchor stands in Central's anchor room, on the open tile nearest its beacon.
         var anchorAt = posts.Count > 0 ? posts[0].At : _map.GridTileToLocal(uid, gridComp, open.FirstOrDefault());
@@ -183,7 +206,7 @@ public sealed partial class WGCodaSiteSystem
             anchorAt = _map.GridTileToLocal(uid, gridComp, tile);
         }
 
-        Spawn("WGEchoAnchor", anchorAt);
+        SpawnAttachedTo("WGEchoAnchor", anchorAt);
 
         // Everything loose aboard is Echo matter, the figures' clothes too: it crumbles once taken away.
         var items = EntityQueryEnumerator<ItemComponent, TransformComponent>();
@@ -212,7 +235,7 @@ public sealed partial class WGCodaSiteSystem
         var personas = new List<(string Id, WGEchoFigureComponent Figure)>();
         foreach (var proto in _proto.EnumeratePrototypes<Robust.Shared.Prototypes.EntityPrototype>())
         {
-            if (!proto.Abstract && proto.TryGetComponent<WGEchoFigureComponent>(out var figure, EntityManager.ComponentFactory)
+            if (!proto.Abstract && proto.TryComp<WGEchoFigureComponent>(out var figure, EntityManager.ComponentFactory)
                 && figure.Persona)
                 personas.Add((proto.ID, figure));
         }
@@ -242,7 +265,7 @@ public sealed partial class WGCodaSiteSystem
 
                 var least = fits.Min(p => used.GetValueOrDefault(p.Id));
                 var pick = _random.Pick(fits.Where(p => used.GetValueOrDefault(p.Id) == least).ToList());
-                var spawned = Spawn(pick.Id, _map.GridTileToLocal(grid, gridComp, stand));
+                var spawned = SpawnAttachedTo(pick.Id, _map.GridTileToLocal(grid, gridComp, stand));
                 // It works at a machine that is no longer there.
                 if (TryComp<WGCodaRoutineComponent>(spawned, out var routine))
                     routine.Faces = at;
@@ -306,7 +329,7 @@ public sealed partial class WGCodaSiteSystem
             }
 
             _popup.PopupCoordinates(Loc.GetString("wg-codasite-echo-crumbles", ("item", uid)), coords);
-            Spawn("Ash", coords);
+            SpawnAttachedTo("Ash", coords);
             QueueDel(uid);
         }
     }

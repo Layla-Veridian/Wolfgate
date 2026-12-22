@@ -1,8 +1,10 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Stylesheets;
 using Content.Client._WG.UserInterface.Controls;
 using Content.Shared._WG.Species;
+using Content.Shared._WG.Underwear;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
@@ -43,6 +45,20 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
     /// <summary>Raised with a marking's ID when its glow switch is flipped.</summary>
     public Action<string, bool>? OnGlowChanged;
 
+    /// <summary>Raised when the player has their underwear shown on their custom body or not.</summary>
+    public Action<bool>? OnBodyUnderwearChanged;
+
+    /// <summary>Whether the underwear picked shows on the character's custom body. Null, without one, hides the tick box.</summary>
+    public bool? BodyUnderwear
+    {
+        get => _showBodyUnderwear;
+        set
+        {
+            _showBodyUnderwear = value;
+            UpdateBodyUnderwear();
+        }
+    }
+
     /// <summary>Body parts in the order they are offered, head to tail; anything else follows in enum order.</summary>
     private static readonly HumanoidVisualLayers[] PartOrder =
     {
@@ -50,13 +66,53 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
         HumanoidVisualLayers.Eyes, HumanoidVisualLayers.Chest,
         HumanoidVisualLayers.LArm, HumanoidVisualLayers.RArm, HumanoidVisualLayers.LHand, HumanoidVisualLayers.RHand,
         HumanoidVisualLayers.LLeg, HumanoidVisualLayers.RLeg, HumanoidVisualLayers.LFoot, HumanoidVisualLayers.RFoot,
-        HumanoidVisualLayers.UndergarmentSocks,
+        HumanoidVisualLayers.UndergarmentTop, HumanoidVisualLayers.UndergarmentBottom, HumanoidVisualLayers.UndergarmentSocks,
         HumanoidVisualLayers.Tail, HumanoidVisualLayers.Wings,
     };
+
+    private readonly GridContainer _garments = new() { Columns = 3, HSeparationOverride = 4 };
+    private readonly CheckBox _startShown = new() { Text = Loc.GetString("wg-underwear-start-shown") };
+    private readonly Button _drawGarment = new() { Text = Loc.GetString("wg-underwear-draw") };
+    private readonly BoxContainer _garmentSettings = new() { SeparationOverride = 8 };
+
+    /// <summary>Changes one slot's initial visibility for standard and custom designs.</summary>
+    public Action<UnderwearSlot, bool>? OnUnderwearShown;
+
+    /// <summary>Opens the selected garment in Character Studio.</summary>
+    public Action<UnderwearSlot>? OnDrawGarment;
+
+    private UnderwearSlot _hiddenUnderwear;
+    private UnderwearSlot CurrentSlot => UnderwearSlots.Of(MarkingCategoriesConversion.FromHumanoidVisualLayers(_part));
+
+    /// <summary>Refreshes the slot controls after a profile change.</summary>
+    public void SetUnderwear(UnderwearSlot hidden, bool canDraw)
+    {
+        _hiddenUnderwear = hidden;
+        _drawGarment.Visible = canDraw;
+        UpdateBodyUnderwear();
+    }
+
+    /// <summary>Opens the first available garment from the anatomy editor.</summary>
+    public void OpenUnderwear()
+    {
+        foreach (var part in _partButtons.Keys)
+        {
+            if (UnderwearSlots.Of(MarkingCategoriesConversion.FromHumanoidVisualLayers(part)) == UnderwearSlot.None)
+                continue;
+
+            _part = part;
+            _search.Text = string.Empty;
+            Populate(string.Empty);
+            PopulateUsed();
+            return;
+        }
+    }
 
     private readonly GridContainer _parts;
     private readonly Label _points;
     private readonly LineEdit _search;
+    private readonly CheckBox _bodyUnderwear;
+    private bool? _showBodyUnderwear;
     private readonly GridContainer _grid;
     private readonly Label _appliedHeading;
     private readonly BoxContainer _applied;
@@ -149,6 +205,25 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
         _points = new Label { StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel }, HorizontalAlignment = HAlignment.Right };
         _search = new LineEdit { PlaceHolder = Loc.GetString("markings-search"), HorizontalExpand = true };
         _search.OnTextChanged += args => Populate(args.Text);
+        _startShown.OnToggled += args =>
+        {
+            if (CurrentSlot != UnderwearSlot.None)
+                OnUnderwearShown?.Invoke(CurrentSlot, args.Pressed);
+        };
+        _drawGarment.OnPressed += _ => OnDrawGarment?.Invoke(CurrentSlot);
+        _garmentSettings.AddChild(_startShown);
+        _garmentSettings.AddChild(_drawGarment);
+        _bodyUnderwear = new CheckBox
+        {
+            Text = Loc.GetString("wg-body-rig-creator-underwear"),
+            ToolTip = Loc.GetString("wg-body-rig-creator-underwear-tooltip"),
+            Visible = false,
+        };
+        _bodyUnderwear.OnToggled += args =>
+        {
+            _showBodyUnderwear = args.Pressed;
+            OnBodyUnderwearChanged?.Invoke(args.Pressed);
+        };
         _grid = new GridContainer { Columns = 8, HSeparationOverride = 4, VSeparationOverride = 4 };
         _appliedHeading = new Label { Text = Loc.GetString("wg-creator-markings-applied"), StyleClasses = { StyleWolfgate.StyleClassCreatorHeading } };
         _clearAll = new Button { Text = Loc.GetString("wg-markings-clear-all"), StyleClasses = { StyleWolfgate.StyleClassLinkButton } };
@@ -174,6 +249,10 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
                 },
                 _clearConfirm,
                 _parts,
+                new Label { Text = Loc.GetString("wg-underwear-title"), StyleClasses = { StyleWolfgate.StyleClassCreatorHeading } },
+                _garments,
+                _garmentSettings,
+                _bodyUnderwear,
                 _search,
                 // Capped height: past it the grid scrolls inside its box
                 new WolfgateNestedScrollContainer { ReturnMeasure = true, MaxHeight = 420, HorizontalExpand = true, Children = { _grid } },
@@ -237,7 +316,8 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
     {
         foreach (var category in _allCategories)
         {
-            if (_ignoreCategories.Contains(category) || !_current.Markings.TryGetValue(category, out var list))
+            if (_ignoreCategories.Contains(category) || UnderwearSlots.Of(category) != UnderwearSlot.None
+                || !_current.Markings.TryGetValue(category, out var list))
                 continue;
 
             foreach (var marking in list.Where(m => !m.Forced).Select(m => m.MarkingId).ToList())
@@ -247,7 +327,7 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
         // Required categories would otherwise leave the character missing a part it cannot go without.
         foreach (var (category, points) in _current.Points)
         {
-            if (!points.Required || _ignoreCategories.Contains(category))
+            if (!points.Required || _ignoreCategories.Contains(category) || UnderwearSlots.Of(category) != UnderwearSlot.None)
                 continue;
 
             foreach (var id in points.DefaultMarkings)
@@ -358,10 +438,35 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
     /// </summary>
     private IEnumerable<MarkingPrototype> ValidMarkings()
     {
-        return _allCategories.Where(c => !_ignoreCategories.Contains(c))
+        var valid = _allCategories.Where(c => !_ignoreCategories.Contains(c))
             .SelectMany(c => GetMarkings(c).Values)
             .Where(m => !_hiddenMarkings.Contains(m.ID))
             .Where(m => MismatchedPartsRules.Drawable(m, _species, _prototypeManager));
+        return IgnoreSpecies || MismatchedParts ? WithoutCopies(valid) : valid;
+    }
+
+    /// <summary>
+    /// One marking per look when every species' markings are offered: another species' copy of the same art, such as
+    /// the Shadekin's moth wings, is dropped in favour of the one the species takes, else the first by id. Copies on
+    /// different body parts are kept apart, as each takes its own part's points.
+    /// </summary>
+    private IEnumerable<MarkingPrototype> WithoutCopies(IEnumerable<MarkingPrototype> markings)
+    {
+        return markings.GroupBy(m => (m.BodyPart, ArtKey(m)))
+            .Select(copies => copies.OrderBy(m => Native(m) ? 0 : 1).ThenBy(m => m.ID, StringComparer.Ordinal).First());
+    }
+
+    /// <summary>The art a marking draws, as one key; a marking that draws nothing is its own.</summary>
+    private static string ArtKey(MarkingPrototype marking)
+    {
+        return marking.Sprites.Count == 0
+            ? marking.ID
+            : string.Join('|', marking.Sprites.Select(s => s is SpriteSpecifier.Rsi rsi ? $"{rsi.RsiPath}/{rsi.RsiState}" : s.ToString()));
+    }
+
+    private bool Native(MarkingPrototype marking)
+    {
+        return marking.SpeciesRestrictions == null || marking.SpeciesRestrictions.Contains(_species);
     }
 
     private IEnumerable<MarkingPrototype> PartMarkings(HumanoidVisualLayers part)
@@ -389,12 +494,15 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
     /// <summary>One toggle per body part that has markings; only rebuilt when that list changes.</summary>
     private void SetupPartButtons()
     {
-        var valid = ValidMarkings().Select(Tab).Distinct().OrderBy(PartRank).ToList();
+        var valid = ValidMarkings().Select(Tab)
+            .Concat(new[] { HumanoidVisualLayers.UndergarmentTop, HumanoidVisualLayers.UndergarmentBottom, HumanoidVisualLayers.UndergarmentSocks })
+            .Distinct().OrderBy(PartRank).ToList();
         if (!valid.Contains(_part))
             _part = valid.Count > 0 ? valid[0] : HumanoidVisualLayers.Chest;
         if (!valid.SequenceEqual(_partButtons.Keys))
         {
             _parts.RemoveAllChildren();
+            _garments.RemoveAllChildren();
             _partButtons.Clear();
             foreach (var part in valid)
             {
@@ -414,12 +522,25 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
                     PopulateUsed();
                 };
                 _partButtons[part] = button;
-                _parts.AddChild(button);
+                var garment = UnderwearSlots.Of(MarkingCategoriesConversion.FromHumanoidVisualLayers(part));
+                (garment == UnderwearSlot.None ? _parts : _garments).AddChild(button);
             }
         }
 
         foreach (var (part, button) in _partButtons)
             button.Pressed = part == _part;
+
+        UpdateBodyUnderwear();
+    }
+
+    /// <summary>Shows the custom body's tick box on the underwear tabs.</summary>
+    private void UpdateBodyUnderwear()
+    {
+        _bodyUnderwear.Visible = _showBodyUnderwear != null && CurrentSlot != UnderwearSlot.None;
+        _bodyUnderwear.Pressed = _showBodyUnderwear == true;
+        _garmentSettings.Visible = CurrentSlot != UnderwearSlot.None;
+        _startShown.Pressed = (_hiddenUnderwear & CurrentSlot) == 0;
+        _clearAll.Visible = CurrentSlot == UnderwearSlot.None && !_clearConfirm.Visible;
     }
 
     /// <summary>Rebuilds the tile grid for the selected body part; applied markings are lit and tinted.</summary>
@@ -429,13 +550,7 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
         SetupPartButtons();
         _grid.RemoveAllChildren();
 
-        var sorted = PartMarkings(_part).Where(m =>
-                m.ID.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
-                LocName(m).Contains(filter, StringComparison.OrdinalIgnoreCase))
-            .OrderBy(m => m.MarkingCategory != MarkingCategories.Chassis)
-            .ThenBy(LocName);
-
-        foreach (var proto in sorted)
+        foreach (var proto in GridMarkings(_part, filter))
         {
             var applied = _current.TryGetMarking(proto.MarkingCategory, proto.ID, out var marking);
             var tile = new WolfgateMarkingTile(proto.ID, LocName(proto), proto.Sprites, _direction)
@@ -452,24 +567,37 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
         UpdatePoints();
     }
 
+    /// <summary>The markings of a body part that match the search, in the order the grid shows them.</summary>
+    private IEnumerable<MarkingPrototype> GridMarkings(HumanoidVisualLayers part, string filter)
+    {
+        return PartMarkings(part).Where(m =>
+                m.ID.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                LocName(m).Contains(filter, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(m => m.MarkingCategory != MarkingCategories.Chassis)
+            .ThenBy(LocName);
+    }
+
     /// <summary>
     /// Points left in every category the selected body part draws its markings from. The chassis is left out: it
     /// always holds one part per body part.
     /// </summary>
     private void UpdatePoints()
     {
-        var counts = PartMarkings(_part)
+        var categories = PartMarkings(_part)
             .Select(m => m.MarkingCategory)
             .Distinct()
             .Where(c => c != MarkingCategories.Chassis)
+            .ToList();
+        var counts = categories
             .Select(c => (category: c, left: _current.PointsLeft(c)))
             .Where(p => p.left != -1)
             .ToList();
 
         _points.Visible = counts.Count > 0;
-        if (counts.Count == 1)
+        // A part that also draws from an unlimited category names the limited one, so its count isn't read as the part's.
+        if (counts.Count == 1 && categories.Count == 1)
             _points.Text = Loc.GetString("marking-points-remaining", ("points", counts[0].left));
-        else if (counts.Count > 1)
+        else if (counts.Count > 0)
             _points.Text = string.Join("   ", counts.Select(p => Loc.GetString("wg-marking-points-category",
                 ("category", Loc.GetString($"markings-category-{p.category}")), ("points", p.left))));
     }
@@ -501,6 +629,37 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
             }
         }
 
+        Put(proto, replaceAt);
+    }
+
+    /// <summary>
+    /// Swaps a worn marking for the one before or after it in the grid, going round at the ends. Worn ones and those of
+    /// other categories are skipped, since a swap has to cost the same points.
+    /// </summary>
+    /// <param name="step">1 for the next one, -1 for the one before.</param>
+    public void Cycle(MarkingPrototype proto, int step)
+    {
+        var index = _current.FindIndexOf(proto.MarkingCategory, proto.ID);
+        if (index < 0 || _current.Markings[proto.MarkingCategory][index].Forced)
+            return;
+
+        var choices = GridMarkings(Tab(proto), _search.Text)
+            .Where(m => m.MarkingCategory == proto.MarkingCategory
+                        && (m.ID == proto.ID || !_current.TryGetMarking(m.MarkingCategory, m.ID, out _)))
+            .ToList();
+        var at = choices.FindIndex(m => m.ID == proto.ID);
+        // A marking the search leaves out goes to the first or the last of those it finds.
+        var next = at < 0 && step < 0 ? choices.Count - 1 : at + step;
+        if (choices.Count == 0 || choices.Count == 1 && at == 0)
+            return;
+
+        Put(choices[(next + choices.Count) % choices.Count], index);
+    }
+
+    /// <summary>Puts a marking on, in place of the one at an index of its category or, at -1, over the rest.</summary>
+    private void Put(MarkingPrototype proto, int replaceAt)
+    {
+        var category = proto.MarkingCategory;
         Marking? replaced = replaceAt >= 0 ? _current.Markings[category][replaceAt] : null;
         var marking = proto.AsMarking();
 
@@ -688,6 +847,12 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
         };
+        var previous = new Button { ToolTip = Loc.GetString("wg-marking-previous"), StyleClasses = { StyleWolfgate.StyleClassLinkButton }, Disabled = marking.Forced };
+        var next = new Button { ToolTip = Loc.GetString("wg-marking-next"), StyleClasses = { StyleWolfgate.StyleClassLinkButton }, Disabled = marking.Forced };
+        WGFontAwesome.SetIcon(previous.Label, "caret-left");
+        WGFontAwesome.SetIcon(next.Label, "caret-right");
+        previous.OnPressed += _ => Cycle(proto, -1);
+        next.OnPressed += _ => Cycle(proto, 1);
         var up = new Button { Text = Loc.GetString("wg-marking-up"), StyleClasses = { StyleWolfgate.StyleClassLinkButton }, Disabled = topmost };
         var down = new Button { Text = Loc.GetString("wg-marking-down"), StyleClasses = { StyleWolfgate.StyleClassLinkButton }, Disabled = bottommost };
         var remove = new Button { Text = Loc.GetString("wg-marking-remove"), StyleClasses = { StyleWolfgate.StyleClassLinkButton } };
@@ -718,6 +883,8 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
             row.AddChild(glow);
         }
 
+        row.AddChild(previous);
+        row.AddChild(next);
         row.AddChild(up);
         row.AddChild(down);
         row.AddChild(remove);

@@ -1,10 +1,12 @@
 using System.Linq;
 using Content.Client._WG.RoundSetup;
 using Content.Shared._WG.Companies;
+using Content.Shared._WG.FactionLock;
 using Content.Shared._WG.RoundSetup;
 using Content.Shared.Roles;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._WG.Companies;
@@ -12,6 +14,8 @@ namespace Content.Client._WG.Companies;
 public sealed partial class WGCompanyWindow
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
+
+    [Dependency] private IConfigurationManager _config = default!;
 
     private Robust.Shared.Network.NetUserId? _inviteTarget;
 
@@ -40,6 +44,13 @@ public sealed partial class WGCompanyWindow
             var minutes = Math.Max(1, (WGCompanyPolicy.PayrollHourSeconds - own.UnpaidSeconds + 59) / 60);
             identity.AddChild(new Label { Text = Text("your-wage", ("amount", Credits(paid.Wage)), ("minutes", minutes)) });
         }
+        var showRank = new CheckBox { Text = Text("show-rank-title"), ToolTip = Text("show-rank-title-help"), Pressed = _config.GetCVar(WGCompanyCVars.ShowRankTitle) };
+        showRank.OnToggled += args =>
+        {
+            _config.SetCVar(WGCompanyCVars.ShowRankTitle, args.Pressed);
+            _config.SaveToFile();
+        };
+        identity.AddChild(showRank);
         if (own.Description.Length > 0)
             identity.AddChild(Paragraph(own.Description));
         if (state.CanJoinRound)
@@ -208,7 +219,7 @@ public sealed partial class WGCompanyWindow
         var editable = IsOwner(own);
         var title = new LineEdit { Text = rank.Title, PlaceHolder = Text("rank-title"), HorizontalExpand = true, Editable = editable };
         var job = new OptionButton { MinWidth = 180, Disabled = !editable };
-        var jobs = WGShipCrewJobs.Jobs.Where(id => _prototypes.HasIndex<JobPrototype>(id)).ToArray();
+        var jobs = RankJobs();
         for (var i = 0; i < jobs.Length; i++)
             job.AddItem(_prototypes.Index<JobPrototype>(jobs[i]).LocalizedName, i);
         job.SelectId(Math.Max(0, Array.IndexOf(jobs, rank.BaseJob)));
@@ -256,6 +267,11 @@ public sealed partial class WGCompanyWindow
         return row;
     }
 
+    /// <summary>The base jobs a rank may take: ship crew jobs with no faction, as the server requires.</summary>
+    private string[] RankJobs() => WGShipCrewJobs.Jobs
+        .Where(id => _prototypes.TryIndex<JobPrototype>(id, out var job) && WGFactionLockPolicy.IsVagrant(job.AssignedCompany.Id))
+        .ToArray();
+
     /// <summary>One rank's fields; read-only unless the member may edit it.</summary>
     private Control RankEditor(WGCompanyDetail own, WGCompanyRank? rank, bool editable)
     {
@@ -266,7 +282,7 @@ public sealed partial class WGCompanyWindow
         wage.Editable = editable;
         cap.Editable = editable;
         var job = new OptionButton { MinWidth = 180, Disabled = !editable };
-        var jobs = WGShipCrewJobs.Jobs.Where(id => _prototypes.HasIndex<JobPrototype>(id)).ToArray();
+        var jobs = RankJobs();
         for (var i = 0; i < jobs.Length; i++)
             job.AddItem(_prototypes.Index<JobPrototype>(jobs[i]).LocalizedName, i);
         job.SelectId(Math.Max(0, Array.IndexOf(jobs, rank?.BaseJob ?? "Contractor")));

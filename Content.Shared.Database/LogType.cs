@@ -536,8 +536,18 @@ public enum LogType
     WGPainting = 12495,
     // WOLFGATE END
 
+    // WOLFGATE(Mentors) START: mentor roster, duty and ban actions
+    /// <summary>Mentor roster, tier, duty and ban changes.</summary>
+    WGMentor = 12496,
+    // WOLFGATE END
+
+    // WOLFGATE(MentorHelp) START: Mentor Help ticket messages and state
+    /// <summary>Mentor Help ticket messages and state changes.</summary>
+    WGMentorHelp = 12497,
+    // WOLFGATE END
+
     // WOLFGATE(Psionics) START: powers used, psions made and unmade, and everything Null does
     /// <summary>Psionic powers used on others, Undercurrent lines with their words, psions made or changed, Null's responses.</summary>
-    WGPsionics = 12496,
+    WGPsionics = 12498,
     // WOLFGATE END
 }
