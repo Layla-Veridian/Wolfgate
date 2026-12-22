@@ -1,38 +1,38 @@
 # Null: the powers
 wg-psionics-power-snuff = Snuff
-wg-psionics-power-snuff-desc = One powered thing you can see goes dead: a light, a camera, a door, a turret, a console, a radio, an energy weapon. No sound, no sparks. It wakes on its own.
+wg-psionics-power-snuff-desc = Pick a powered device in sight. Out it goes. It'll come back on its own.
 ent-WGActionPsionicSnuff = Snuff
-    .desc = One powered thing you can see goes dead: a light, a camera, a door, a turret, a console, a radio, an energy weapon. No sound, no sparks. It wakes on its own.
+    .desc = Pick a powered device in sight. Out it goes. It'll come back on its own.
 
 wg-psionics-power-jam = Jam
-wg-psionics-power-jam-desc = Every gun near a spot you can see refuses to fire for a moment. Ballistics jam. Energy weapons flicker dead.
+wg-psionics-power-jam-desc = Pick a spot. Nearby guns jam or briefly lose power.
 ent-WGActionPsionicJam = Jam
-    .desc = Every gun near a spot you can see refuses to fire for a moment. Ballistics jam. Energy weapons flicker dead.
+    .desc = Pick a spot. Nearby guns jam or briefly lose power.
 
 wg-psionics-power-blackout = Blackout
-wg-psionics-power-blackout-desc = Everything powered around you dies, silently: lights, doors, consoles, turrets, cameras, energy weapons. Implants seize. Synthetics stagger.
+wg-psionics-power-blackout-desc = Cut the power around you. Implants seize up and synthetics stagger.
 ent-WGActionPsionicBlackout = Blackout
-    .desc = Everything powered around you dies, silently: lights, doors, consoles, turrets, cameras, energy weapons. Implants seize. Synthetics stagger.
+    .desc = Cut the power around you. Implants seize up and synthetics stagger.
 
 wg-psionics-power-dead-ship = Dead Ship
-wg-psionics-power-dead-ship-desc = Lay a hand on a machine aboard a ship, and the whole ship goes dark: thrusters, gyroscopes, guns, shields, lights, doors. Not on stations. Not while its engines burn.
+wg-psionics-power-dead-ship-desc = Touch a machine aboard a ship to shut the whole thing down. Engines must be idle. Stations are a bit ambitious.
 ent-WGActionPsionicDeadShip = Dead Ship
-    .desc = Lay a hand on a machine aboard a ship, and the whole ship goes dark: thrusters, gyroscopes, guns, shields, lights, doors. Not on stations. Not while its engines burn.
+    .desc = Touch a machine aboard a ship to shut the whole thing down. Engines must be idle. Stations are a bit ambitious.
 
 wg-psionics-power-dead-calm = Dead Calm
-wg-psionics-power-dead-calm-desc = Everything powered for twelve tiles around you dies. Engines, shields and gyroscopes are left alone.
+wg-psionics-power-dead-calm-desc = Cut power within twelve tiles. Engines, shields and gyros keep running.
 ent-WGActionPsionicDeadCalm = Dead Calm
-    .desc = Everything powered for twelve tiles around you dies. Engines, shields and gyroscopes are left alone.
+    .desc = Cut power within twelve tiles. Engines, shields and gyros keep running.
 
 # Null: refusals
-wg-psionics-machines-nothing-powered = There is no power in it to put out.
-wg-psionics-machines-no-guns = No gun there to reach.
-wg-psionics-machines-nothing-near = Nothing near you hums.
-wg-psionics-dead-ship-not-aboard = You have to stand on the ship you mean to kill.
-wg-psionics-dead-ship-not-a-ship = This is no ship. It is too big and too anchored to go dark.
-wg-psionics-dead-ship-burning = Its engines are lit. A lit engine is too loud.
-wg-psionics-dead-ship-loud = Something aboard screams. The fleet can't reach through it.
+wg-psionics-machines-nothing-powered = Nothing to switch off.
+wg-psionics-machines-no-guns = No guns in reach.
+wg-psionics-machines-nothing-near = Nothing humming nearby.
+wg-psionics-dead-ship-not-aboard = Get aboard first.
+wg-psionics-dead-ship-not-a-ship = That's a station. Bit ambitious, isn't it?
+wg-psionics-dead-ship-burning = Wait for the engines to go quiet.
+wg-psionics-dead-ship-loud = Something aboard is drowning you out.
 
 # Null: a gun that won't fire
-wg-psionics-jam-stuck = It clicks. Jammed.
+wg-psionics-jam-stuck = Click. Jammed.
 wg-psionics-jam-dead = It flickers dead.

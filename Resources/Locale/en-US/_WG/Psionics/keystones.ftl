@@ -1,8 +1,8 @@
 # Keystones
 wg-psionics-power-lance = Lance
-wg-psionics-power-lance-desc = Focus the field through your antennae into one line of cold light, towards the spot you choose. It burns whatever stands in it for as long as you stand still and unhurt, and the first wall, window or closed door stops it. It takes a full hex, and everyone near hears it land.
+wg-psionics-power-lance-desc = A line of cold light from your antennae. Burns until you move, get hurt or let go. Walls, windows and shut doors stop it. One full hex.
 ent-WGActionPsionicLance = Lance
-    .desc = Focus the field through your antennae into one line of cold light, towards the spot you choose. It burns whatever stands in it for as long as you stand still and unhurt, and the first wall, window or closed door stops it. It takes a full hex, and everyone near hears it land.
+    .desc = A line of cold light from your antennae. Burns until you move, get hurt or let go. Walls, windows and shut doors stop it. One full hex.
 
 wg-psionics-lance-released = You let the line go.
-wg-psionics-lance-no-line = There is no line to draw there.
+wg-psionics-lance-no-line = No clear line from here.

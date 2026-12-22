@@ -1,34 +1,33 @@
-  # Psions
+  # Espers
 
-  *From a pamphlet handed out at Caelestinus Central. Most of it is true.*
+  *From a leaflet at Caelestinus Central. Someone's circled the bit about nosebleeds.*
 
-  Since [the Collapse](WGLoreCollapse), a few people in the sector can do things that should not be possible. They can take the voice out of a man's throat. They can stop a bullet in the air and leave it hanging there. They can kill every machine in a room by wanting it quiet.
+  Ever been halfway through a conversation and had the entire room go quiet?
 
-  They are called psions. Most of them did not ask to be.
+  I mean the vents too.
 
-  ## How it works, as far as anyone knows
+  Since [the Collapse](WGLoreCollapse) we've had a fair few people turn up who can do that. Some can stop a round in mid air. Others can put half the lights out trying to get the other half back on.
 
-  There is a field in this sector that was not here before the star fell in. It is thin and cold. It is strongest at Central, where [the Lattice](WGLoreLattice) holds the world hardest, and weaker with every band outward. When an anchor falls, it thins everywhere at once.
+  Psions, if you're reading the older papers. Espers, if you're asking at the desk.
 
-  A psion can gather a little of that field and keep it. They call what they keep a Hold. They can only gather in quiet, and only while they are still. Gunfire, engines, alarms and crowds shake it loose again. A psion in a firefight is a psion running out.
+  ## What's Focus?
 
-  So they wait. They stand somewhere quiet with their eyes half shut. Then they walk into the noise carrying what they gathered, and they spend it.
+  There's a field here. Strongest near Central, where [the Lattice](WGLoreLattice) holds. A little thinner the further out you go. Lose an anchor and everyone feels it.
 
-  ## How to know one
+  An Esper can sit quietly and gather a little of it. That's Focus. Engines, alarms and gunfire will shake it loose again.
 
-  - They like quiet rooms, and they notice when one stops being quiet.
-  - Just before a psion does something, the sound drops out of the air around them. Everyone near hears it: a small hole in the noise. If you hear that, something is about to happen.
-  - A psion who takes more than they are holding bleeds for it, usually from the nose.
-  - They carry no powered implants. The field will not pass through a body with machines running in it.
+  If you've ever wondered why your Esper keeps stealing the only quiet bunk on the ship.. there you are.
 
-  ## What stops one
+  ## How can I tell?
 
-  Noise. Any ship's engineer can tell you where to buy some. A psion who cannot hear themselves think cannot hold anything at all.
+  - Listen for that little gap in the noise when they use a power.
+  - Spending more Focus than they have tends to bring on a nosebleed.
+  - Powered implants get in the way.
 
-  ## Where they learn
+  A nosebleed on its own is a very poor test. Please stop sending us those.
 
-  Those who can afford it, or who frighten the right people, are sent to [Academy Arxum](WGLoreArxum). The rest learn alone, and some of them learn too fast.
+  ## Where do they learn?
 
-  ## What they are afraid of
+  Some go to [Academy Arxum](WGLoreArxum). Plenty learn on their own.
 
-  Ask one what happens to psions who are too loud for too long. Most will change the subject. One or two will tell you about [the eyes](WGLoreAbyssalFleet).
+  Ask one of them what happens if they keep making a nuisance of themselves. If they start telling you about [the eyes](WGLoreAbyssalFleet), let them finish.

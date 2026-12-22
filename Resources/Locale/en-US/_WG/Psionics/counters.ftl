@@ -1,26 +1,26 @@
 # The noise grenade. Its player-facing name is not final: change it here only.
 ent-WGPsionicNoiseGrenade = depth charge
-    .desc = A charge that screams for twenty seconds when it goes off. It hurts nobody. Psions hate it.
+    .desc = Twenty seconds of screaming. Harmless. Mostly just very, very loud.
 
 # Damping restraints
 ent-WGPsionicDampingCuffs = damping cuffs
-    .desc = Handcuffs that hum. A psion wearing them cannot hold a thought still.
-wg-psionics-refuse-restrained = The cuffs hum through your bones. You cannot hold a thought still.
+    .desc = A low hum. More than enough to keep an Esper from drawing or casting.
+wg-psionics-refuse-restrained = You can feel the hum in your teeth. No drawing or casting.
 
 # The white-noise generator
 ent-WGPsionicWhiteNoiseGenerator = white-noise generator
-    .desc = Fills the whole hull with a hiss nobody quite hears. No psion aboard can draw while it runs. It drinks power.
+    .desc = A faint hiss across the entire hull. Stops Espers drawing. Rather hungry for power.
 
 # Forced out of the Undertow
-wg-psionics-forced-up = The scream drags you up into the world.
+wg-psionics-forced-up = The scream drags you back up.
 
 # The dulling drug
 wg-reagent-name-hebetine = hebetine
-wg-reagent-desc-hebetine = A grey sedative that dulls the mind's quiet. A psion on it can draw nothing new.
-wg-psionics-dulled = Something grey settles over your thoughts. The quiet will not come.
-wg-psionics-dulled-end = The grey lifts. The quiet can reach you again.
+wg-reagent-desc-hebetine = A grey sedative. Stops an Esper drawing fresh Focus.
+wg-psionics-dulled = Your thoughts go fuzzy. You can't draw.
+wg-psionics-dulled-end = Your head clears. You can draw again.
 wg-reagent-effect-guidebook-psionic-dull =
     { $chance ->
         [1] Stops
         *[other] stop
-    } a psion gathering Focus for { NATURALFIXED($time, 0) } seconds
+    } an Esper from drawing Focus for { NATURALFIXED($time, 0) } seconds

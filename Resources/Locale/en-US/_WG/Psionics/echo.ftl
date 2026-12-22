@@ -1,36 +1,36 @@
 # Echo: the powers
 wg-psionics-power-read = Read
-wg-psionics-power-read-desc = With Sense active, every mind within ten tiles shows through the walls: calm, afraid, hurt or dying. Spend one Focus to mark one person and see their light wherever they go for a minute.
+wg-psionics-power-read-desc = With Sense on, feel minds through walls within ten tiles. Spend one Focus to follow one of them for a minute.
 ent-WGActionPsionicRead = Read
-    .desc = With Sense active, every mind within ten tiles shows through the walls: calm, afraid, hurt or dying. Spend one Focus to mark one person and see their light wherever they go for a minute.
+    .desc = With Sense on, feel minds through walls within ten tiles. Spend one Focus to follow one of them for a minute.
 
 wg-psionics-power-unobserved = Unobserved
-wg-psionics-power-unobserved-desc = While nobody has you in sight, step to a place within eight tiles that nobody has in sight either, and that you could walk to without passing a door. No shimmer, no sound.
+wg-psionics-power-unobserved-desc = Slip up to eight tiles along a walkable path with no doors. Nobody can be watching either end.
 ent-WGActionPsionicUnobserved = Unobserved
-    .desc = While nobody has you in sight, step to a place within eight tiles that nobody has in sight either, and that you could walk to without passing a door. No shimmer, no sound.
+    .desc = Slip up to eight tiles along a walkable path with no doors. Nobody can be watching either end.
 
 wg-psionics-power-dread = Dread
-wg-psionics-power-dread-desc = The fleet looks at one person through you for twenty seconds. The Undertow bleeds into their world, they hear their own heart and little else, their aim shakes and they drop what they hold.
+wg-psionics-power-dread-desc = Twenty seconds alone with their heartbeat. They drop what they're holding and their aim shakes. Requires Psionic horror.
 ent-WGActionPsionicDread = Dread
-    .desc = The fleet looks at one person through you for twenty seconds. The Undertow bleeds into their world, they hear their own heart and little else, their aim shakes and they drop what they hold.
+    .desc = Twenty seconds alone with their heartbeat. They drop what they're holding and their aim shakes. Requires Psionic horror.
 
 wg-psionics-power-summon = Summon
-wg-psionics-power-summon-desc = Call an Angler up out of the Undertow for three minutes. It is bound to you, passes through people, and only psions see it until it strikes. Its touch is cold and silencing.
+wg-psionics-power-summon-desc = Call an Angler for three minutes. Only Espers see it until it strikes. A cold touch, then silence.
 ent-WGActionPsionicSummon = Summon
-    .desc = Call an Angler up out of the Undertow for three minutes. It is bound to you, passes through people, and only psions see it until it strikes. Its touch is cold and silencing.
+    .desc = Call an Angler for three minutes. Only Espers see it until it strikes. A cold touch, then silence.
 
 # Unobserved
-wg-psionics-unobserved-watched = Something is watching. You stay where you are.
-wg-psionics-unobserved-no-way = There is no way there that you could walk.
+wg-psionics-unobserved-watched = Someone's looking.
+wg-psionics-unobserved-no-way = You couldn't walk there.
 
 # Dread
-wg-psionics-dread-begin = Something under the floor has noticed you.
+wg-psionics-dread-begin = Something under the floor just noticed you.
 
 # Summon and the Angler
-wg-psionics-summon-already = Your Angler is already out.
-wg-psionics-summon-no-room = There is no room there for it to rise.
+wg-psionics-summon-already = Your Angler's already here.
+wg-psionics-summon-no-room = No room for it here.
 ent-MobWGPsionicAngler = angler
-    .desc = A shell of black carbon and hex seams, with one eye. The air round it is cold.
+    .desc = One eye, a black shell and a sudden chill.
 wg-psionics-angler-role = Angler
-wg-psionics-angler-role-desc = A thing from the Undertow, called up by a psion for three minutes.
-wg-psionics-angler-role-rules = You are an [color=#6fb6ff][bold]Angler[/bold][/color], bound to the psion who called you. Serve them. You cannot stray far from them, and you are gone when your time is up.
+wg-psionics-angler-role-desc = Called up for three minutes. Stay close to your Esper.
+wg-psionics-angler-role-rules = You're an [color=#6fb6ff][bold]Angler[/bold][/color]. Serve the Esper who called you. Stay close. You've only a few minutes together.

@@ -1,19 +1,19 @@
 # The Celestial Keystones
 wg-psionics-power-tempest = Tempest
-wg-psionics-power-tempest-desc = Call rain that has not decided which way to fall over a square of five tiles. It warns for a second, then strikes three times. It spares nobody under it, you included, and it puts out fires. Walls and windows shelter whoever is behind them. Costs six Focus.
+wg-psionics-power-tempest-desc = A second of rain, then three lightning strikes over five by five tiles. Puts out fires. Take cover behind a wall or window. It can hit you too. Six Focus.
 ent-WGActionPsionicTempest = Tempest
-    .desc = Call rain that has not decided which way to fall over a square of five tiles. It warns for a second, then strikes three times. It spares nobody under it, you included, and it puts out fires. Walls and windows shelter whoever is behind them. Costs six Focus.
+    .desc = A second of rain, then three lightning strikes over five by five tiles. Puts out fires. Take cover behind a wall or window. It can hit you too. Six Focus.
 ent-WGPsionicTempestStorm = tempest
-    .desc = Some of the drops are falling up.
+    .desc = The rain's going the wrong way..
 
 wg-psionics-power-king-tide = King Tide
-wg-psionics-power-king-tide-desc = Let go of everything at once, towards the spot you choose. One wave widens to five tiles over seven, and shoves everyone and everything loose in its way, once. Being thrown into something solid hurts. Magboots, a seat or a wall will hold against it. Costs six Focus.
+wg-psionics-power-king-tide-desc = Push people and loose objects in a wave seven tiles long, widening to five across. Seats and magboots hold. Walls hurt. Six Focus.
 ent-WGActionPsionicKingTide = King Tide
-    .desc = Let go of everything at once, towards the spot you choose. One wave widens to five tiles over seven, and shoves everyone and everything loose in its way, once. Being thrown into something solid hurts. Magboots, a seat or a wall will hold against it. Costs six Focus.
+    .desc = Push people and loose objects in a wave seven tiles long, widening to five across. Seats and magboots hold. Walls hurt. Six Focus.
 ent-WGPsionicKingTideWave = king tide
     .desc = The room leans, all at once.
 
-wg-psionics-keystone-rank = Your hex can't carry this until rank { $rank }.
-wg-psionics-king-tide-no-way = Choose a way for it to go.
-wg-psionics-king-tide-held = The deck holds you, and the wave goes past.
-wg-psionics-king-tide-hit = The room leans, and you go with it!
+wg-psionics-keystone-rank = You'll need rank { $rank } for that.
+wg-psionics-king-tide-no-way = Pick a direction.
+wg-psionics-king-tide-held = You hold your ground. Just.
+wg-psionics-king-tide-hit = The room tilts. So do you!

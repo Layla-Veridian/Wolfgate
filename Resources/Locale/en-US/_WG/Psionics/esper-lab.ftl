@@ -1,97 +1,94 @@
 # The Esper lab: furniture, instruments, room kit and their messages.
 
 ent-WGEsperThermalBench = reservoir bench
-    .desc = An insulated calorimeter drum on a plinth, holding a reference mass at a known heat. The gauge on its front reads it.
+    .desc = An insulated drum with a temperature gauge. Plenty of heat to spare.
 
 ent-WGEsperHeatSink = heat cell
-    .desc = A small insulated flask holding a reference mass. Its window shows how warm it is.
+    .desc = An insulated flask with a temperature strip. Mind how hot it gets.
 
 ent-WGEsperRelayPad = relay pad
-    .desc = A ceramic puck that can be paired with one other. Use it in hand to send its twin a single pulse. Paired pads always show opposite spins.
+    .desc = Pair two, then use one in hand to send a pulse. Watch which way the other one spins.
 
 ent-WGFieldCalibrationCoil = calibration coil
-    .desc = An upright ring of brass windings on a post. Powered, it makes a small, steady magnetic field of known strength.
+    .desc = A brass coil. Gives off a steady magnetic field while powered.
 
 ent-WGEsperSuperpositionCradle = superposition cradle
-    .desc = A smoked glass bell on a ceramic plinth, made in pairs. Seal one small thing in either and, as long as the room stays quiet, it is in both until someone looks.
+    .desc = Two glass bells. Put something in one and keep the room quiet. No peeking~
 
 ent-WGEsperLabTerminal = trace terminal
-    .desc = A refurbished console with a new waveform display. It shows the lab's own instruments.
+    .desc = Plots what the instruments pick up. And occasionally what you didn't.
 
 ent-WGEsperCalibrationPuck = calibration puck
-    .desc = A loose test mass for Grip trials. Three light bars show where its rim sits.
+    .desc = A weighted disc for practising Grip.
 
 ent-WGEsperLabStrip = strip light
-    .desc = A soft light strip set into the foot of the wall above it. Place one tile south of a wall.
+    .desc = A soft strip of light along the foot of the wall.
 
 ent-WGMeditationChamber = isolation chamber
-    .desc = A padded shell on spring mounts that closes around one person. Its lining keeps out the field's pull; docked to power, it keeps out the noise as well. Nothing gets out of it either.
+    .desc = Room for one. Shuts out the pull of the field. Give it power and it'll shut out the noise too.
 
 ent-WGEsperMindScanner = neural scanning chair
-    .desc = A worn clinic seat fitted with a ceramic halo. Sit, settle, and let it listen for a full session.
+    .desc = A rather well worn chair. Sit still a minute and let it listen.
 
 ent-WGEsperScanRecord = neural baseline record
-    .desc = A sealed disk from a scanning chair. Feed it to a research server.
+    .desc = A sealed scan from the chair. Feed it to a research server.
 
 ent-WGEsperKineticBalance = kinetic balance
-    .desc = A gyroscope hung between two ceramic points. It does nothing for hands. Grip it with something else and see what it does.
+    .desc = Go on then, give the gyroscope a spin. No hands~
 
 ent-WGEsperSurveyFork = noise survey fork
-    .desc = A tuning fork with a meter in the grip. Strike it to read how loud the room is, and whether something is jamming the field in it. It reads the room, not the person holding it.
+    .desc = Strike it to check the room for noise and interference.
 
 ent-WGEsperMantle = handler mantle
-    .desc = A split coat for the Handlers who look after Espers in the lab. The channel in the clasp takes whatever colour you give it.
+    .desc = A split coat with a splash of colour at the clasp. Your choice.
 
 ent-WGEsperTempleBand = temple band
-    .desc = A ceramic band with two soft contacts at the temples. It leaves the crown open. The contacts take whatever colour you give them.
+    .desc = Ceramic contacts at each temple. Take your pick of colours.
 
 ent-WGEsperLabWall = padded bulkhead
-    .desc = A solid bulkhead faced with ceramic padding.
+    .desc = Ceramic padding over a solid wall.
 
 ent-WGEsperLabWallObservation = smoked panel wall
-    .desc = A padded bulkhead with a dark, opaque observation panel.
+    .desc = A dark panel. Good luck seeing through it.
 
 ent-WGEsperLabWindow = observation window
-    .desc = Smoked glass set flush into the padded wall face.
+    .desc = Smoked glass set into the padding.
 
 tiles-wg-esper-lab-ceramic = ceramic lab floor
 tiles-wg-esper-lab-service = lab service grate
 tiles-wg-esper-lab-sensitive = sensor lab floor
 tiles-wg-esper-lab-threshold = lab threshold stripe
 
-wg-esper-fork-reading = The fork rings out and settles. The room reads { $band }.
-wg-esper-fork-reading-interference = The fork rings, then the note is dragged flat. Something is jamming the field here, set to { $level }. The room itself reads { $band }.
-wg-esper-fork-last = Its meter last read { $band }.
-wg-esper-fork-last-interference = Its needle is pinned by interference, set to { $level }. The room itself last read { $band }.
-wg-esper-fork-unstruck = Strike it in your hand to read the room.
+wg-esper-fork-reading = A clear note. The room reads { $band }.
+wg-esper-fork-reading-interference = The note falls flat. Interference · { $level }. Room noise · { $band }.
+wg-esper-fork-last = Last reading · { $band }.
+wg-esper-fork-last-interference = Interference · { $level }. Last noise reading · { $band }.
+wg-esper-fork-unstruck = Strike it in hand to check the room.
 wg-esper-fork-silent = silent
 wg-esper-fork-quiet = quiet
 wg-esper-fork-murmur = murmuring
 wg-esper-fork-loud = loud
 
-wg-esper-chamber-refuse = The chamber's lining swallows it before it forms.
-wg-esper-chamber-powered = Its dock light is lit. Closed, it shuts out the noise as well as the field.
-wg-esper-chamber-unpowered = Its dock light is dark. Closed, it still keeps the field's pull off whoever is inside, but not the noise.
+wg-esper-chamber-refuse = The lining swallows it.
+wg-esper-chamber-powered = Dock light on. Close it to shut out the noise and the pull.
+wg-esper-chamber-unpowered = Dock light off. Close it to shut out the pull. You'll still hear the room.
 
-wg-esper-scanner-ready = Its halo is warm. A full session takes about a minute of stillness.
-wg-esper-scanner-unpowered = Its halo is dark.
-wg-esper-scanner-seated = The halo settles round your head and starts to listen.
-wg-esper-scanner-interrupted = The halo loses you. The session starts again.
-wg-esper-scanner-recent = Your last record is too recent to take again. Try in about { $minutes } { $minutes ->
+wg-esper-scanner-ready = The halo's warm. Sit still for about a minute.
+wg-esper-scanner-unpowered = The halo's dark.
+wg-esper-scanner-seated = The halo settles over your head. Hold still a moment..
+wg-esper-scanner-interrupted = Lost you. Starting over.
+wg-esper-scanner-recent = You've just had a scan. Try again in about { $minutes } { $minutes ->
         [one] minute
        *[other] minutes
     }.
-wg-esper-scanner-done = The chair clicks and prints a record.
+wg-esper-scanner-done = A click. Out comes your scan.
 
-wg-esper-cradle-unpaired = It has no twin. Anchor another cradle nearby and both will find each other.
+wg-esper-cradle-unpaired = Anchor a second cradle nearby. They'll find each other.
 wg-esper-cradle-paired = Paired with a cradle { $tiles } { $tiles ->
         [one] tile
        *[other] tiles
     } away.
-wg-esper-cradle-superposed = Its bell is full of a slow, undecided light.
-wg-esper-cradle-tally = Found here { $here } { $here ->
-        [one] time
-       *[other] times
-    }, in its twin { $there }.
-wg-esper-cradle-observed = You look, and it is here.
-wg-esper-cradle-decohered = The light in the bell collapses.
+wg-esper-cradle-superposed = The light under the glass can't quite make up its mind.
+wg-esper-cradle-tally = Found here · { $here }    In its twin · { $there }
+wg-esper-cradle-observed = Ah. Here it is.
+wg-esper-cradle-decohered = The light under the glass goes out.

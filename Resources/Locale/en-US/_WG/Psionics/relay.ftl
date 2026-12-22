@@ -1,36 +1,42 @@
 ent-WGEsperHandlerRelay = Relay mantle
-    .desc = An apricot lining folds away under the cowl. Use the hood action while wearing it.
+    .desc = Apricot on the inside. Rather less friendly with the hood up.
 ent-WGEsperHandlerHood = smoked Relay hood
-    .desc = A single strip of smoked glass obscures the face.
+    .desc = You can see them just fine from in here.
 ent-WGEsperAstralPin = Astral pin
-    .desc = One small point of gold sewn into the seam.
+    .desc = A single gold pin tucked into the seam. Easy to miss.
 ent-WGEsperHandlerCuffs = Handler damping cuffs
-    .desc = Full suppression while secured. Use the standard uncuff action to release.
+    .desc = No drawing. No powers. Take them off as you would any other cuffs.
 ent-WGEsperFieldMeter = echo meter
-    .desc = Use in hand to sample a recent discharge or a live fault. Right-click to start Echo Hunt.
+    .desc = Picks up recent casts and faults. Use it in hand for a distance, or right-click for Echo Hunt.
 ent-WGEsperTestMat = portable test mat
-    .desc = Use in hand to lay out two pads on three by two clear tiles.
+    .desc = Use in hand on a clear patch of floor, three tiles across and two deep.
 ent-WGEsperTestFloor = paired response mat
-    .desc = Click to sample the empty right pad. Stand on it and click to join. Click again or use a power on the pad. Step off to withdraw.
+    .desc = Tap with the right pad empty. Stand on it and tap to join, then tap again or use a power. Step off to stop.
 ent-WGEsperHuntCoil = test winding
-    .desc = A dummy load for Echo Hunt. Locate the magnetic winding with Sense and use Resonance on it.
-wg-relay-space = Clear three tiles across and two deep. Stand at the bottom centre.
+    .desc = One of these is out of tune during Echo Hunt. Try Sense, then Resonance.
+wg-relay-space = You'll need three tiles across and two deep. Stand at the bottom centre.
 wg-relay-pack = Roll up test mat
-wg-relay-busy = Wait for the right pad to clear.
-wg-relay-armed = Baseline stored. Stand on the right pad and tap the mat to join.
-wg-relay-join = Recording. Tap again for a control, or use a power. Step away to cancel.
-wg-relay-withdraw = Study interrupted. The sample was cleared.
-wg-relay-control = Control response in { $time } s. No power used.
-wg-relay-positive = Response in { $time } s. { $cost } Focus spent. Noise band { $before } → { $after }.
+wg-relay-busy = Right pad needs to be empty first.
+wg-relay-armed = Got it. Stand on the right pad and tap to join.
+wg-relay-join = Recording. Tap again or use a power. Step off to stop.
+wg-relay-withdraw = Recording stopped. Reading cleared.
+wg-relay-control = { $time } s · No power used.
+wg-relay-positive = { $time } s · { $cost } Focus · Noise { $before } → { $after }
 wg-relay-hunt = Start Echo Hunt
-wg-relay-running = One winding is out of tune. Find the magnetic contact and use Resonance.
-wg-relay-none = No powered test windings nearby.
-wg-relay-clean = Quiet. No recent discharge or fault within range.
-wg-relay-meter = Unstable winding within { $range } tiles. Compare with magnetic contacts.
-wg-relay-trace = Recent discharge within { $range } tiles. No live lock.
-wg-relay-solved = The two tones settle into unison. Winding isolated in { $seconds } s.
-wg-relay-wrong = Stable winding. Check the magnetic band and try another.
-wg-relay-expire = The test pulse faded. Start a new hunt with the meter.
-wg-relay-idle = Empty baseline required.
-wg-relay-recording = Recording. Only the volunteer can answer.
-wg-relay-waiting = Waiting for a volunteer on the right pad.
+wg-relay-running = One's out of tune. Check Magnetic, then try Resonance.
+wg-relay-none = No powered windings nearby.
+wg-relay-clean = Quiet. Nothing recent.
+wg-relay-meter = Fault within { $range } { $range ->
+        [one] tile
+       *[other] tiles
+    }. Check Magnetic.
+wg-relay-trace = A recent cast within { $range } { $range ->
+        [one] tile
+       *[other] tiles
+    }. Already fading.
+wg-relay-solved = There we go~ Both notes match. { $seconds } s.
+wg-relay-wrong = That one's fine. Try another.
+wg-relay-expire = Time's up. Start another hunt on the meter.
+wg-relay-idle = Tap once with the right pad empty.
+wg-relay-recording = Recording. Let them answer.
+wg-relay-waiting = Waiting for someone on the right pad.

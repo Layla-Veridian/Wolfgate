@@ -1,33 +1,33 @@
 ## Stasis: stillness of motion.
 
 wg-psionics-power-catch = Catch
-wg-psionics-power-catch-desc = For two seconds, the next shot at you stops a hand's breadth away, hangs, and drops. A beam dies on one hex. Blades are not shots.
+wg-psionics-power-catch-desc = Catch the next shot or beam within two seconds. Mind the knives.
 ent-WGActionPsionicCatch = Catch
-    .desc = For two seconds, the next shot at you stops a hand's breadth away, hangs, and drops. A beam dies on one hex. Blades are not shots.
+    .desc = Catch the next shot or beam within two seconds. Mind the knives.
 
 wg-psionics-power-barrier = Barrier
-wg-psionics-power-barrier-desc = A shell of hexes round you for twenty seconds. It soaks shots, beams and thrown things until it cracks and shatters. Blades walk through it; blasts tear it down.
+wg-psionics-power-barrier-desc = A shell against shots, beams and thrown objects. Lasts up to twenty seconds. Blades slip through. Blasts break it.
 ent-WGActionPsionicBarrier = Barrier
-    .desc = A shell of hexes round you for twenty seconds. It soaks shots, beams and thrown things until it cracks and shatters. Blades walk through it; blasts tear it down.
+    .desc = A shell against shots, beams and thrown objects. Lasts up to twenty seconds. Blades slip through. Blasts break it.
 
 wg-psionics-power-hold = Hold
-wg-psionics-power-hold-desc = Freeze one person or thing you can see for four seconds. They cannot move, act or fall, and nothing hurts them. On the dying it lasts a minute, and their blood and their decline wait with them.
+wg-psionics-power-hold-desc = Freeze and protect a target for four seconds. A full minute for someone dying. Even the bleeding waits.
 ent-WGActionPsionicHold = Hold
-    .desc = Freeze one person or thing you can see for four seconds. They cannot move, act or fall, and nothing hurts them. On the dying it lasts a minute, and their blood and their decline wait with them.
+    .desc = Freeze and protect a target for four seconds. A full minute for someone dying. Even the bleeding waits.
 
 wg-psionics-power-stop = Stop
-wg-psionics-power-stop-desc = A dome four tiles across, for ten seconds. Every round that enters hangs in the air. Beams die on it. Thrown things freeze. When it ends, everything falls.
+wg-psionics-power-stop-desc = A four-tile dome for ten seconds. Shots and thrown objects hang in the air, beams fizzle. Then it all falls.
 ent-WGActionPsionicStop = Stop
-    .desc = A dome four tiles across, for ten seconds. Every round that enters hangs in the air. Beams die on it. Thrown things freeze. When it ends, everything falls.
+    .desc = A four-tile dome for ten seconds. Shots and thrown objects hang in the air, beams fizzle. Then it all falls.
 
 wg-psionics-power-return = Return
-wg-psionics-power-return-desc = End your dome now. Every round it held goes back the way it came, and it is yours.
+wg-psionics-power-return-desc = Drop the dome and send every round back the way it came. Yours now~
 ent-WGActionPsionicReturn = Return
-    .desc = End your dome now. Every round it held goes back the way it came, and it is yours.
+    .desc = Drop the dome and send every round back the way it came. Yours now~
 
-wg-psionics-stasis-no-dome = Nothing of yours is holding still.
+wg-psionics-stasis-no-dome = No dome to release.
 wg-psionics-stasis-held = Everything stops. You cannot move.
-wg-psionics-stasis-held-dying = Everything stops. The cold waits with you.
+wg-psionics-stasis-held-dying = Even the cold stops.
 wg-psionics-stasis-barrier-breaks = Your barrier shatters.
 ent-WGPsionicStopField = stillness
     .desc = The air here has stopped.

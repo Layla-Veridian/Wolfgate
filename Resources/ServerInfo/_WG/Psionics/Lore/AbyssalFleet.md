@@ -1,36 +1,43 @@
   # The Fleet Below
 
-  *Fragments. Most of this page was taken down from people who should not have known any of it.*
+  *Bits and pieces from people who really shouldn't have been able to tell us any of this.*
 
-  Past [the Black Halo](WGLoreBlackHalo) there is a fleet. It has no flag and no home, and it has never fired on anyone, because it has been asleep since before there was anyone.
+  On the far side of [the Black Halo](WGLoreBlackHalo) there's a fleet.
 
-  It is not a fleet the way ours are. Nothing in it burns fuel or shows a light. Its hulls keep still the way a stone at the bottom of the sea keeps still. What it is made of is not known. What it does is known: it keeps quiet, and it keeps everything around it quiet, and it has done that for so long that quiet is what it is.
+  No colours, no running lights, no sign of a burn. As far as anyone can tell they've never fired a shot. They've been asleep a very, very long time.
+
+  All bar one.
 
   ## Null
 
-  One mind in the fleet is awake. [Psions](WGLorePsions) who have gone too far all give it the same name: [color=#6fb6ff]Null[/color].
+  Ask three [Espers](WGLorePsions) who've pushed too far and they'll describe the same pair of eyes. Ask them to draw them.. well, we've three blank pages. One name, though.
 
-  Null is not cruel. Nobody who has met her says cruel. They say cold. They say exact. They say it was like being counted.
+  [color=#6fb6ff]Null.[/color]
 
-  She listens. Most of the time that seems to be all she does. She listens to the sector the way you would listen to a house you were trying to sleep in, and what she listens for is noise: guns, engines, reactors, and above all the people who have learned to take hold of the field her fleet lies in, and pull.
+  One of them asked me if I'd ever tried to sleep with somebody pottering about in the kitchen. You hear the cupboard open. The little clink of a spoon. Then you lie there waiting for them to drop the bloody thing.
 
-  - A psion who is careful never hears from her.
-  - A psion who is loud gets a headache, then a nosebleed, then a whisper that is not in any language.
-  - A psion who keeps on sees her eyes. People describe them the same way, and none of them can draw them.
-  - A psion who pays in blood again and again is told to stop.
+  Now imagine what she makes of a shipyard.
 
-  *From a medical log. The patient was found standing in a corridor, unhurt, and for six seconds could not move or speak.*
+  “Angry? Oh, no. It felt like being counted.”
 
-  "She said it was too loud. Then she said two more words and I couldn't hear anything. Not her, not the ship, not my own heart. I thought I had died. I think that is what she wanted me to think."
+  ## From a medical log
+
+  *Patient found standing in the corridor. Unable to speak or move for six seconds. No visible injury.*
+
+  “She said it was too loud. I was going to apologise, actually. Then she said two more words and I couldn't hear my heart.
+
+  I thought I'd died.
+
+  Do you think she knew I'd think that?”
 
   ## Her writing
 
-  She does not use words when she can avoid it. What she sends is shapes: six-sided, with sides missing, set in rows like comb. The sides that are missing are the message. People who look at it for long say they start to read it. They also say they start to hear how loud everything is.
+  Rows of little hexagons. Some of the sides are missing. Look at the gaps for long enough and you might find you can read a word or two.
 
-  ## What she wants
+  After a while even the scratch of a pen on paper gets terribly loud.
 
-  Silence, perhaps. Sleep, perhaps. It may be that we are a noise in her house and nothing more, and that she will bear it for as long as it stays small.
+  ## What does she want?
 
-  It is not small. It has not been small since the star fell in.
+  A little peace and quiet, I'd imagine. We've been rather loud since the star fell in.
 
-  *When the whole ship goes quiet at once, and everyone aboard looks up at the same moment, that was her. She was only looking.*
+  *If the whole ship falls quiet and everyone looks up at once.. she's only looking.*

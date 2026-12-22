@@ -1,31 +1,35 @@
   # The Black Halo
 
-  *Nobody in the sector calls it that. This page is here because something else does.*
+  *Try asking for it by that name at Navigation. Let me know how you get on.*
 
-  The charts still say Kyphrus, or the hole, or nothing at all. It is what was left when [the star fell in](WGLoreCollapse): a black hole, a bright disk around it, and its bent light in every viewport from Central to the edge.
+  The charts say Kyphrus. Most of us just call it the hole.
 
-  A black hole is supposed to be an end. Things go in. This one is also a door, and it does not open on anywhere in this universe.
+  When [the star fell in](WGLoreCollapse) it left us a black hole, a rather bright disc and a lovely view from just about anywhere in the sector.
 
-  ## What is on the other side
+  Only.. what does it look like from the other side?
 
-  A dark with no stars in it. No light, no heat, no sound. Not even the hiss a dead radio makes. Instruments turned that way report nothing, and then report that there is nothing left to report with.
+  ## The other side
 
-  Something is moored there. A great many somethings, in rows, very large, not moving. They were there long before the star was a hole. They are not dead. They are asleep, the way a held breath is silent.
+  No stars. No heat. No sound. Even a dead radio ought to give you a little hiss.
 
-  To whatever sleeps there, the bright ring around the hole is the one light in its whole sky: a halo, around a black door. That is its name for it. The name is older than ours.
+  Every so often, before the instruments go, there's a shape. Then another just like it. Rows and rows of them, sitting quite still. Whatever they are, they were there long before Kyphrus fell in. Asleep, apparently.
 
-  ## Who knew
+  Imagine waking up to find the only light in your sky is a bright ring round a black door.
 
-  Somebody did. Long before the Corporate War, somebody built [a fleet with no crews](WGLoreAds) and set it to guard this sector, and never said from what. Its ships ask everyone the same question. Its directives are all about keeping things as they are: nothing armed, nothing taken, nothing disturbed.
+  You'd call it a halo too, I suppose.
 
-  It reads like a fleet meant to keep the peace. It also reads like a fleet meant to keep the noise down.
+  ## A small coincidence
 
-  Nobody in the sector has put those two things side by side. If you just did, keep it to yourself.
+  Long before the Corporate War someone left [a fleet with no crews](WGLoreAds) to watch over this sector.
 
-  ## What comes through
+  Nothing armed. Nothing taken. Nothing disturbed.
 
-  Very little. The door is narrow and the sleepers are large. But a field comes through, thin and cold, strongest where [the Lattice](WGLoreLattice) holds the world hardest, and some people can feel it. Some of them [can use it](WGLorePsions).
+  That last one bothers me.
 
-  And one small thing came through whole, to see what had woken them. It is still here. It keeps well clear of the machines that guard the sector, which suggests it knows exactly what they were built for.
+  ## What gets through?
 
-  *It is very quiet near it. If a room goes quiet for no reason, leave the room.*
+  A field, for one. Strongest where [the Lattice](WGLoreLattice) holds. A few people [can feel it](WGLorePsions).
+
+  And something else, just the once. Small enough to slip through. Quite particular about keeping out of the patrols' way.
+
+  *Small compared to what?*

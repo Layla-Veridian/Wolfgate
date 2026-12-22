@@ -1,15 +1,15 @@
 # Ways in
-wg-psionics-ways-woken = [color=#6FB6FF]Something in you has gone very quiet, and stays quiet. You could hold it, if you stood still.[/color]
+wg-psionics-ways-woken = [color=#6FB6FF]Oh.. Has it always been this quiet? Try standing still.[/color]
 
 # Still Mind
 wg-trait-still-mind-name = Still Mind
-wg-trait-still-mind-desc = You have always been good at waiting. Rooms seem a little quieter with you in them.
+wg-trait-still-mind-desc = You've always been rather good at waiting. Even the room seems to settle with you in it.
 
 # The quiescent lobe
 ent-WGOrganPsionicLobe = quiescent lobe
-    .desc = A small, dark lobe of tissue nobody has a name for. A faint hexagon of blue shows under its skin, and it is cold to the touch.
+    .desc = A dark lobe of tissue. Cold to the touch. Is that a hexagon?
 wg-psionics-lobe-spent-name = spent lobe
-wg-psionics-lobe-spent-desc = A small, dark lobe of tissue nobody has a name for. Whatever it held, it has given away.
+wg-psionics-lobe-spent-desc = Still cold. Whatever was in there is gone.
 
 ent-WGSurgeryCarveLobeCavity = Carve Lobe Cavity
 ent-WGSurgeryInsertPsionicLobe = Insert Quiescent Lobe

@@ -3,7 +3,7 @@
 - type: entity
   id: MobWGPsionicAngler
   name: angler
-  description: A shell of black carbon and hex seams, with one eye. The air round it is cold.
+  description: One eye, a black shell and a sudden chill.
   save: false
   components:
   - type: WGPsionicAngler

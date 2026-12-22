@@ -1,26 +1,26 @@
 # The Undertow: Look, Sink and the Deep.
 
 wg-psionics-power-look = Sense
-wg-psionics-power-look-desc = See nearby signals on the Field plot. Switch bands to separate power, heat, magnetism, damage and vibration. Costs no Focus. A stun or suppression can interrupt it.
+wg-psionics-power-look-desc = See what's nearby on the Field plot. Pick a band for a closer look. Free, though a stun or interference can cut it short.
 ent-WGActionPsionicLook = Sense
     .desc = Show or hide the local field.
 
 wg-psionics-power-sink = Sink
-wg-psionics-power-sink-desc = Step half out of the world. Nobody sees you but psions. Shots and people pass through you; walls do not. You can touch nothing and say nothing. Standing still down there draws fastest of all; walking drains Focus. Noise drags you up. Use it again to rise, which takes half a second.
+wg-psionics-power-sink-desc = Slip out of sight of all but Espers. Shots and people pass through. Walls stay put. No talking or touching. Stand still to draw, move to spend. Noise pulls you up. Use again to rise.
 ent-WGActionPsionicSink = Sink
-    .desc = Step half out of the world, or rise.
+    .desc = Slip under, or come back up.
 
 wg-psionics-undertow-sink = The world goes thin around you.
 wg-psionics-undertow-rising = You rise.
-wg-psionics-undertow-refuse-sunk = You are under. Rise first.
-wg-psionics-undertow-refuse-noise = Too loud. The water won't take you.
-wg-psionics-undertow-thrown-up = The noise throws you up out of the water.
-wg-psionics-undertow-spent = You have nothing left to hold you under.
+wg-psionics-undertow-refuse-sunk = Come up first.
+wg-psionics-undertow-refuse-noise = Too loud to Sink.
+wg-psionics-undertow-thrown-up = The noise drags you back up.
+wg-psionics-undertow-spent = No Focus left to keep you under.
 
 wg-psionics-deep-name = the Deep
 wg-psionics-deep-banner = The Deep
 wg-psionics-deep-banner-desc = Below the Undertow. Nothing carries here.
-wg-psionics-deep-arrive = You are somewhere very deep. There is no sound at all.
+wg-psionics-deep-arrive = You can't even hear yourself breathe.
 wg-psionics-deep-return = The world comes back all at once.
 tiles-wg-psionics-deep-floor = deep floor
 ent-WGPsionicDeepEdge = the edge of the deep

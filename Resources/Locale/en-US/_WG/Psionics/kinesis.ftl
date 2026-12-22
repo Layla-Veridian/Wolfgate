@@ -1,49 +1,49 @@
 ## Kinesis: the weight of the deep.
 
 wg-psionics-power-grip = Grip
-wg-psionics-power-grip-desc = Take hold of something loose, or of someone lying down, and keep it at your cursor. Let go while a thing moves and it flies, and the heavier it is the harder it hits. It costs one Focus every few seconds you hold it. Deeper, you lift heavier things.
+wg-psionics-power-grip-desc = Guide a loose item or someone lying down with your cursor. Swing and release to throw objects. One Focus every few seconds.
 ent-WGActionPsionicGrip = Grip
-    .desc = Take hold of something loose, or of someone lying down, and keep it at your cursor. Let go while a thing moves and it flies, and the heavier it is the harder it hits. It costs one Focus every few seconds you hold it. Deeper, you lift heavier things.
+    .desc = Guide a loose item or someone lying down with your cursor. Swing and release to throw objects. One Focus every few seconds.
 
 wg-psionics-power-pull = Pull
-wg-psionics-power-pull-desc = Yank one person you can see to your feet, and down. Whoever is buckled, bolted or magbooted holds.
+wg-psionics-power-pull-desc = Pull someone off their feet and over to yours. Buckles, bolts and magboots hold.
 ent-WGActionPsionicPull = Pull
-    .desc = Yank one person you can see to your feet, and down. Whoever is buckled, bolted or magbooted holds.
+    .desc = Pull someone off their feet and over to yours. Buckles, bolts and magboots hold.
 
 wg-psionics-power-wrest = Wrest
-wg-psionics-power-wrest-desc = Tear a weapon away. On a person, theirs comes to your hand. On a spot, it takes all your Focus, and the armed nearest it lose one weapon for each point beyond two.
+wg-psionics-power-wrest-desc = Take a weapon straight from their hand. Aim at the floor to spend all your Focus disarming those nearby, one for each point past two.
 ent-WGActionPsionicWrest = Wrest
-    .desc = Tear a weapon away. On a person, theirs comes to your hand. On a spot, it takes all your Focus, and the armed nearest it lose one weapon for each point beyond two.
+    .desc = Take a weapon straight from their hand. Aim at the floor to spend all your Focus disarming those nearby, one for each point past two.
 
 wg-psionics-power-lift = Lift
-wg-psionics-power-lift-desc = Raise one person off the floor for four seconds. They hang there, helpless. If you are hit, they fall.
+wg-psionics-power-lift-desc = Lift someone off their feet for four seconds. Take a hit and down they go.
 ent-WGActionPsionicLift = Lift
-    .desc = Raise one person off the floor for four seconds. They hang there, helpless. If you are hit, they fall.
+    .desc = Lift someone off their feet for four seconds. Take a hit and down they go.
 
 wg-psionics-power-slam = Slam
-wg-psionics-power-slam-desc = Bring whoever you are lifting down into the floor, hard.
+wg-psionics-power-slam-desc = Introduce whoever you're lifting to the floor. Firmly.
 ent-WGActionPsionicSlam = Slam
-    .desc = Bring whoever you are lifting down into the floor, hard.
+    .desc = Introduce whoever you're lifting to the floor. Firmly.
 
 wg-psionics-power-throw = Throw
-wg-psionics-power-throw-desc = Throw whoever you are lifting at a place you choose.
+wg-psionics-power-throw-desc = Pick a landing spot for whoever you're lifting.
 ent-WGActionPsionicThrow = Throw
-    .desc = Throw whoever you are lifting at a place you choose.
+    .desc = Pick a landing spot for whoever you're lifting.
 
 wg-psionics-power-crush = Crush
-wg-psionics-power-crush-desc = The weight of the abyss on one person you can see. Pinned flat, and it grows heavier every second you stand still and watch, for up to eight. A blow to you breaks it.
+wg-psionics-power-crush-desc = Pin someone down for up to eight seconds. It gets heavier by the second. Move or take a hit and it lets up.
 ent-WGActionPsionicCrush = Crush
-    .desc = The weight of the abyss on one person you can see. Pinned flat, and it grows heavier every second you stand still and watch, for up to eight. A blow to you breaks it.
+    .desc = Pin someone down for up to eight seconds. It gets heavier by the second. Move or take a hit and it lets up.
 
-wg-psionics-kinesis-grip-nothing = There is nothing loose there to hold.
+wg-psionics-kinesis-grip-nothing = Nothing loose there.
 wg-psionics-kinesis-grip-anchored = { CAPITALIZE(THE($target)) } is fixed in place.
-wg-psionics-kinesis-grip-person = { CAPITALIZE(THE($target)) } is on { POSS-ADJ($target) } feet. The deep only takes those who are lying down.
-wg-psionics-kinesis-grip-heavy = { CAPITALIZE(THE($target)) } is too heavy for you. Not yet.
-wg-psionics-kinesis-resists = { CAPITALIZE(THE($target)) } is held fast to the deck.
-wg-psionics-kinesis-unarmed = { CAPITALIZE(THE($target)) } holds no weapon.
-wg-psionics-kinesis-unarmed-spot = Nobody there holds a weapon.
-wg-psionics-kinesis-no-lift = You are holding nobody up.
+wg-psionics-kinesis-grip-person = { CAPITALIZE(THE($target)) } is still on { POSS-ADJ($target) } feet. Try Grip when they're down.
+wg-psionics-kinesis-grip-heavy = { CAPITALIZE(THE($target)) } is a bit heavy for you just yet.
+wg-psionics-kinesis-resists = { CAPITALIZE(THE($target)) } isn't budging.
+wg-psionics-kinesis-unarmed = { CAPITALIZE(THE($target)) } isn't holding a weapon.
+wg-psionics-kinesis-unarmed-spot = No weapons to take.
+wg-psionics-kinesis-no-lift = Lift someone first.
 wg-psionics-kinesis-pulled = Something drags you off your feet.
-wg-psionics-kinesis-wrested = Your weapon is torn out of your hand.
-wg-psionics-kinesis-lifted = The floor falls away. You cannot move.
-wg-psionics-kinesis-crushed = A weight settles on you. It is getting heavier.
+wg-psionics-kinesis-wrested = Your weapon slips from your hand!
+wg-psionics-kinesis-lifted = Your feet leave the floor. You can't move.
+wg-psionics-kinesis-crushed = Something's weighing you down. Heavier.. and heavier..

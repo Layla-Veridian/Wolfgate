@@ -1,170 +1,153 @@
   # Psionics
 
-  Something sleeps in the dark past the anchors, and a few people can hear how quiet it is. A psion borrows that quiet and spends it. For where it comes from, see [Psions](lore:WGLorePsions).
+  Find somewhere quiet. Click the little hexagon and stay still till an edge lights up.
 
-  The short version: **draw in silence, spend in the storm**. Everything a psion does is paid for with stillness, and anything loud takes it away again.
+  There you go~ One **Focus**. Now, what would you like to do with it?
+
+  ## Getting your bearings
+
+  - Open **Esper** on your hotbar. Turn on **Sense** for a look around. Try **Magnetic** near a coil.
+  - **My view** matches your screen. **North up** keeps north at the top. Two tiles between rings.
+  - Hold [keybind="WGOpenPsionicWheel"] and point to a power, or tap to leave the wheel open. Point at clear floor for the lot.
+  - Under **Powers**, click a name to use it. Untick **Wheel** to hide it there. Pick a shortcut, then **Assign**. Set its key in Controls.
+  - Pick your colour in **Settings**. Yes, other people can see it too.
 
   ## Focus
 
-  Your gauge is a hexagon. Each lit edge is one point of **Focus**, and every power costs Focus.
+  One lit edge, one Focus. Click the hexagon or use **Be Still** to draw. Click again to stop. Moving, acting or getting hurt breaks your concentration.
 
-  - **Be Still** (click the gauge, or use the action) to draw. Edges light one by one, about four seconds each at best. Moving, acting or being hurt ends it.
-  - The quieter the place, the faster you draw. Gunfire, alarms, engines, crowds and explosions slow it, then stop it.
-  - Noise also takes Focus you already have. Stand next to a firefight and it slips away.
-  - A latent psion carries one Focus. Depth brings more: two, three, four, then the full six.
+  Engines, crowds, alarms.. the louder it gets, the longer you'll be waiting. Enough noise and you'll start losing what you had. The field is strongest near Central and thins as you head out. A fallen anchor thins it everywhere.
 
-  The field that feeds you is strongest near Caelestinus Central and thins band by band on the way out. Every anchor that falls thins it everywhere. With no anchors left there is almost nothing to draw. If the sleeper's scout is near, you will feel it: the field strengthens as it closes, by as much as half beside its hull.
+  **Overdraw** lets you borrow up to two Focus for your next power. Red edges are what you owe. Pay those off before you get any more. Borrowing costs blood and can cause brain damage or a blackout. Mannitol helps with the brain damage.
 
-  ## Spending
+  Spend Focus and there's a little gap in the sound around you. Anyone nearby can pick up on it. Spend too much too quickly and you might catch someone else's attention.
 
-  Hold [keybind="WGOpenPsionicWheel"] and point to a power, or tap to browse. Aim at open floor for the full wheel. You can turn off filtering in Esper settings.
-  Open **Esper** on your hotbar. Powers lets you hide entries from the wheel or assign four shortcuts. Bind their keys in Controls. Point at a loose tool and press the shortcut for Grip to pick it up.
-  Use **Sense** to share one view between the field display and your surroundings. **Resonance** reads the condition of a wall or machine for one Focus. A closed meditation chamber softens the Drift you feel, but the ship keeps accumulating it. Carry air for the trip.
-  **Thermal Exchange** moves up to 20 kJ into one blue sink held in your hand. Select an anchored ASF thermal test bench and examine both cells before and after.
-  **Pair** links one relay pad in your hand to another on the floor for 90 seconds. Give the second pad to a colleague. Use either one in hand, then examine the other for received pulses. Test the link across twelve tiles.
+  A headache. A nosebleed. Did someone just ask you to keep it down?
 
-  - Every power has a **tell**. Sound drops out around it, in your colour, and everyone near enough to hear the gap knows what you are.
-  - **Overdraw** lets your next power borrow up to two Focus you do not have. Each borrowed Focus costs blood and is paid back before you can draw again. Now and then a borrowed cast hurts the brain as well; mannitol mends it. Borrow too often and you black out.
-  - Powers that hold someone (a lift, a crush, a grip) last only while you keep your focus. Being hit breaks it.
+  Best listen. You can lose your sight, hearing and movement for a few seconds. Keep going and the **Stilling** can shut you out of the field for minutes.
 
-  ## Chrome
+  ## A little practice
 
-  The quiet does not like machines. Augments make it harder to hear: enough of them and you cannot be a psion at all, and powers thrown at a heavily augmented body last half as long. Borgs and synthetics cannot be gripped by powers that need a living mind.
+  - **Resonance** (1). Check a wall for damage or a machine for power. Try it on a sealed cradle if you're curious.
+  - **Thermal Exchange** (1). Hold a heat cell and pick a warmer, anchored reservoir bench. Up to 20 kJ moves into the cell. Check both temperatures.
+  - **Pair** (1). One free relay pad in hand, another on the floor. Give one to a friend. Use yours in hand and have them examine theirs. Twelve tiles, 90 seconds.
 
-  ## Null
+  Got a Handler handy? Ask them to start **Echo Hunt** on their meter. They have the distance. You've got Sense. Find the faulty winding together and use Resonance on it.
 
-  The thing that sleeps is called Null, and she does not like being woken. All the Focus you spend is heard. Spend slowly and she forgets you. Spend fast, or pay in blood, and she answers:
+  ## Becoming an Esper
 
-  - a headache, then a nosebleed;
-  - a whisper;
-  - a pair of eyes, and a line you will remember;
-  - **Too loud.. BE SILENT.** You are blind, deaf and rigid for several seconds;
-  - the Stilling: the field closes to you for minutes.
+  You start **latent**. One Focus, the basics, no discipline yet. There's a leaflet on [Espers](lore:WGLorePsions) if you're curious.
 
-  Sometimes everyone feels her turn over. That is not about you. Probably.
+  - **Still Mind** is a trait at character creation. Easy enough to overlook.
+  - A surgeon can fit a **quiescent lobe** from medical salvage. One use.
+  - Some relics leave a little something behind when they wake. Stand close.
+  - Occasionally someone asks if you'd like to listen. You can say no.
+  - A storyteller can also grant it.
 
-  ## Becoming a psion
+  Synthetics and people with powered implants can't awaken.
 
-  Nobody picks it from a list. Every way in starts you as a **latent**: one Focus, no discipline, and a long way to go.
+  ## Growth
 
-  - **A still mind.** A quirk you can take at character creation, easy to overlook. You have always been good at waiting, and you arrive a latent.
-  - **The quiescent lobe.** A small, cold lobe of tissue nobody has a name for, found rarely in medical salvage. A surgeon can carve a place for it in a living head and set it there. It wakes one person, once, and is spent.
-  - **A relic.** A few artifacts carry a stillness. When one goes off, everyone round it hears the silence land, and now and then somebody standing close is left changed.
-  - **An offer.** Null notices people who keep company, keep their own bodies and keep quiet. Sometimes she asks. You may say no.
-  - **A storyteller** can simply make you one.
+  Be Still, spend your own Focus and enjoy a little company. Talk to people. Emote. Each counts up to a limit per shift. Borrowed Focus earns nothing.
 
-  None of them takes in a synthetic, or in a body that carries powered implants.
+  When you're ready, Be Still and look for a thread of light at the edge of your screen. Follow it to a shrine. Pack for a long trip.
 
-  ## Going deeper
+  - **Humming relic**. Tap a cell to flip it and its neighbours. Quiet the lot.
+  - **Pale watcher**. Answer its questions. Get one wrong and you'll have to come back later.
 
-  A latent has the core page: Be Still, Overdraw, Sense, Sink and the Undercurrent. Everything else is earned.
+  Passing a trial gives you a rank. **Your discipline choices are permanent** unless a storyteller changes them.
 
-  You grow by doing three things, and each counts for only so much in one shift: being still, spending Focus you actually had, and keeping company (talk to people; emote near them). None of it can be rushed, and borrowed Focus teaches you nothing.
+  - **Rank 1**. Pick your first discipline. Depth 1, two Focus.
+  - **Rank 2**. First discipline to depth 2, three Focus.
+  - **Rank 3**. Pick a second discipline at depth 1.
+  - **Rank 4**. First discipline to depth 3, four Focus.
+  - **Rank 5**. Second discipline to depth 2. That's as far as this one goes.
+  - **Rank 6**. First discipline to depth 4, its final power and all six Focus.
 
-  When you have grown enough you will feel it: *somewhere far off, something is very quiet*. From then on, while you are still, a thread of light at the edge of your sight points at the nearest shrine. They drift a long way out from the centre. Go and find one.
-
-  - A **humming relic** wants every cell quiet. Touching a cell turns it and each cell beside it over.
-  - A **pale watcher** asks questions. Answer one wrongly and it will not speak to you again for a while.
-
-  Pass, and you are a rank deeper on the spot. The first rank asks you to choose a discipline and the third asks for a second. Choose with care: only a storyteller can undo it.
-
-  - **Rank 1**: your discipline at depth 1. Two Focus.
-  - **Rank 2**: depth 2. Three Focus.
-  - **Rank 3**: a second discipline at depth 1.
-  - **Rank 4**: depth 3. Four Focus.
-  - **Rank 5**: your second discipline at depth 2.
-  - **Rank 6**: depth 4, its capstone and all six Focus.
-
-  ## What is kept
-
-  What you are stays with the character from shift to shift: your rank, your disciplines, how far you have grown toward the next rank, your colour and any Keystones. Focus is not kept. Everyone starts a shift empty.
+  Rank, disciplines, progress, colour and Keystones stay with the character between shifts. You start each shift with an empty hex.
 
   ## Disciplines
 
-  There are six, and a psion only ever has two. The first depth comes with the discipline and the rest come by rank. The fourth depth is the capstone: it belongs to your first discipline alone, costs all six Focus, and everyone for a long way round hears it.
+  Numbers in brackets are Focus costs, before interference.
 
-  ### Hush: silence
+  ### Hush
 
-  - **Hush** (1 Focus). One person loses their voice for twelve seconds. Speech, whisper and headset all fail. They can still sign, emote and write.
-  - **Stillwater** (2). A bubble of silence three tiles across, for fifteen seconds. Nothing inside makes a sound and no voice or radio leaves it. You draw fast inside. Shots and blasts crack it.
-  - **Severance** (3). One person, or everyone near a spot, is cut off for forty-five seconds: radio, messages and any comms console they touch reach nobody.
-  - **Dead Air** (6, capstone). Twenty seconds of the fleet's silence on everything round you. No sound, no voice, no radio. Psions inside draw at full speed and everyone else is slowed by how wrong it feels.
+  - **Hush** (1). Twelve seconds without a voice, whispers or headset. They can still sign, emote and write.
+  - **Stillwater** (2). Fifteen seconds of quiet. Draw faster inside. No sound or radio gets out. Gunfire and blasts can break it.
+  - **Severance** (3). Cut a person or group off from radio, messages and comms consoles for 45 seconds.
+  - **Dead Air** (6). Twenty seconds without sound or radio. Espers draw at full speed. Everyone else slows down.
 
-  ### Null: the death of machines
+  ### Null
 
-  - **Snuff** (1). One powered thing goes dead for a while: a light, a camera, a door, a turret, a console, a radio, an energy weapon. No sound and no sparks.
-  - **Jam** (2). Every gun near a spot refuses to fire for a moment.
-  - **Blackout** (3). Everything powered round you dies. Implants seize and synthetics stagger.
-  - **Dead Ship** (6, capstone). Lay a hand on a machine aboard a ship and the whole ship goes dark for twenty seconds: thrusters, gyroscopes, guns, shields, lights and doors. You have to be aboard. It will not take a station, or a ship whose engines are burning.
+  - **Snuff** (1). Turn off one powered device in sight. It'll wake up on its own.
+  - **Jam** (2). Pick a spot. Nearby guns jam or lose power briefly.
+  - **Blackout** (3). Cut power around you. Implants seize and synthetics stagger.
+  - **Dead Ship** (6). Touch a machine aboard a ship. Twenty seconds in the dark, engines and shields included. Engines must be idle. Stations are safe.
 
-  ### Stasis: stillness of motion
+  ### Stasis
 
-  - **Catch** (1). For two seconds, the next shot at you stops a hand's breadth away, hangs and drops.
-  - **Barrier** (2). A shell of hexes round you for twenty seconds. It soaks shots, beams and thrown things until it shatters. Blades walk through it and blasts tear it down.
-  - **Hold** (3). Freeze one person or thing for four seconds. They cannot move, act or fall, and nothing hurts them. On the dying it lasts a minute and their decline waits with them, which makes it the best thing a medic's friend can know.
-  - **Stop** (6, capstone). A dome four tiles across for ten seconds. Every round that enters hangs in the air. End it early with **Return** and every round goes back the way it came.
+  - **Catch** (1). Stop the next shot or beam within two seconds. Mind the knives.
+  - **Barrier** (2). Up to twenty seconds of cover from shots, beams and thrown objects. Blades pass through. Blasts break it.
+  - **Hold** (3). Freeze and protect someone or something for four seconds. A full minute for someone dying. Even the bleeding waits.
+  - **Stop** (6). A four-tile dome catches rounds and thrown objects for ten seconds. Beams fizzle. Wait and it all drops, or use **Return** for free to send the rounds back.
 
-  ### Kinesis: the weight of the deep
+  ### Kinesis
 
-  - **Grip** (1, and another Focus every few seconds). Take hold of something loose and keep it at your cursor. Swing it and let go, and it flies; the heavier it is, the harder it hits whoever is in the way. You can carry someone who is lying down out of trouble too, and they are set down gently. Never a standing person.
-  - **Manifest** (1). A knife of your own colour in an empty hand. Cast it again for the other hand. Reshape it from its verbs: tools at once, a buckler at the second depth, two sabres at the third. It lasts until it leaves your hand.
-  - **Pull** (2). Yank one person to your feet, and down. Whoever is buckled, bolted or magbooted holds.
-  - **Wrest** (3). Tear a weapon out of someone's hand and into yours. Aimed at a spot instead, it takes all the Focus you have and disarms the nearest armed people, one for each Focus past the second. That is all you will be doing for a while.
-  - **Lift** (3). Raise one person off the floor for four seconds, helpless. While they hang you may **Slam** them down or **Throw** them.
-  - **Crush** (6, capstone). One person is pinned flat, and it grows heavier every second you stand still and watch, for up to eight.
+  - **Grip** (1, then 1 every few seconds). Guide a loose item with your cursor. Swing and release to throw it. Heavier objects hit harder. You can also move someone lying down, at any depth. They get a gentler landing.
+  - **Manifest** (1). A knife in your colour. Cast again for the other hand. Right-click to change shape. Tools straight away, a buckler at depth 2 and two sabres at depth 3. Guard with the buckler facing the threat. No upkeep. Let go and it's gone.
+  - **Pull** (2). Bring someone to your feet. Buckles, bolts and magboots hold.
+  - **Wrest** (3). Take a weapon from someone's hand. Aim at the floor to spend all your Focus disarming those nearby, one per point past two.
+  - **Lift** (3). Four seconds off the floor. **Slam** or **Throw** for one more Focus. Take a hit and down they go.
+  - **Crush** (6). Pin someone for up to eight seconds. Heavier by the second. Moving or taking a hit breaks it.
 
-  ### Fold: tunnelling
+  ### Fold
 
-  - **Blink** (1). You are at a spot you can see, up to six tiles away, at once. Through people and gaps, never through walls, windows or doors.
-  - **Entangle** (free). Mark one person or loose thing you can see within six tiles. Nobody is told, and the mark holds for ten minutes. While it lasts, **Swap** (2) trades your places from up to twelve tiles away and uses the mark up.
-  - **Exile** (3). After a breath's wind-up, standing still, one person within three tiles is sent to the Deep for ten seconds and comes back where they stood, on the floor and shaking. They can see it coming and step away. It only works on people who have psionic horror turned on.
-  - **Gate** (6, capstone). First press a **Seam** into a floor by hand, which takes three seconds. Then, from anywhere, open a pair of rifts between where you stand and your Seam for twenty seconds. Anyone can walk through, both ways. It will not open to a ship whose engines are burning, or to a hull kept loud. Any psion who finds a Seam can close it.
+  - **Blink** (1). Skip up to six tiles in sight. Walls, glass and doors stop you.
+  - **Entangle** (free). Mark a person or loose object within six tiles for ten minutes. **Swap** (2) trades places within twelve tiles and uses the mark.
+  - **Exile** (3). Stand still to send someone within three tiles to the Deep for ten seconds. They can step away before it takes hold. Requires **Psionic horror**.
+  - **Gate** (6). Stand still for three seconds to set a **Seam** for free. Gate opens a two-way path to it for twenty seconds. Anyone can use it. Running engines and white noise can block it. Any Esper can close a Seam.
 
-  ### Echo: the observer
+  ### Echo
 
-  - **Read**. While you Sense, every living mind within ten tiles shows as a small light, through walls, coloured by how it is: calm, afraid, hurt or dying. For 1 Focus, mark one person for a minute and see their light wherever they go.
-  - **Unobserved** (1). Step to a spot within eight tiles that you could have walked to without opening a door, if nobody is watching you and nobody is watching it. It has no tell at all.
-  - **Dread** (3). For twenty seconds the Undertow bleeds into one person's sight and they hear little but their own heart. They drop what they hold and their aim shakes. Nothing moves them or speaks for them. It only works on people who have psionic horror turned on.
-  - **Summon** (6, capstone). Calls an Angler for three minutes: a shell of black carbon with one eye, seen only by psions until it strikes. Its touch is cold and takes the voice for a few seconds. A ghost may be offered it; otherwise it follows you and goes for whoever hurts you. It cannot go far from you, and it ends when you do.
+  - **Read** (1). With Sense on, feel nearby minds through walls within ten tiles. Spend one Focus to follow a particular one for a minute.
+  - **Unobserved** (1). Slip up to eight tiles along a clear route with no doors. Nobody can be watching either end.
+  - **Dread** (3). Twenty seconds of fear. Their aim shakes and they drop what they're holding. Requires **Psionic horror**.
+  - **Summon** (6). An Angler keeps you company for three minutes. Only Espers see it until it strikes. Its touch chills and silences. A ghost may take the role. Otherwise it follows you and goes after anyone who hurts you.
 
-  Two capstones reach across a whole ship. Null decides whether those are allowed. While she has them shut, you carry a smaller power in the same place on the wheel instead: **Dead Calm** for Dead Ship, which kills everything powered for twelve tiles round you but never engines, shields or gyroscopes, and **Recall** for Gate, whose rifts open only to a Seam on the hull you are standing on.
+  If ship-wide powers are off, **Dead Calm** takes the place of Dead Ship. It cuts power within twelve tiles, sparing engines, shields and gyros. **Recall** replaces Gate and reaches a Seam on your own hull.
 
   ## Keystones
 
-  A Keystone is a power no discipline teaches and no rank unlocks. It is given in the course of a story, by a storyteller or by Null, and Null can close any of them to everyone whenever she likes. A Keystone you have been given sits on the wheel's outer ring and stays with your character.
+  These are given in play. Rank alone won't do it. Overdraw works on them too. Look on the outer ring of the wheel. A Keystone can go quiet for a while and still be yours.
 
-  - **The Lance** (6 Focus). For Moyo only. A line of cold light from your antennae to the spot you choose, up to twelve tiles off. It burns whatever stands in it for as long as you stand still, six seconds at most, and the first wall, window or closed door stops it. Being hurt ends it, and so does using it again. Everyone for a long way round hears it land.
+  - **Lance** (6). Moyo only. A line of cold light from your antennae, up to twelve tiles for six seconds. Walls, windows and shut doors stop it. Move, take a hit or use it again to let go.
+  - **Tempest** (6, rank 6). A second of rain, then three lightning strikes over five by five tiles. Puts out fires. Walls and windows offer cover. It can hit you too. **Flashing lightning.**
+  - **King Tide** (6, rank 6). A shove seven tiles long, widening to five across. Loose things and people go with it. Magboots and seats hold. Walls make for a rather abrupt stop.
 
   ## The Undertow
 
-  Under the world there is a second one, very close, where the field runs. Every psion can reach it.
+  **Sense** is free. Keep an eye out for other Espers, even those who've slipped under.
 
-  - **Sense** is free. The world goes dark and blue and the sound falls away. You see other psions in their colours, the sunk among them, and where the noise has been.
-  - **Sink** costs one Focus. You step half out of the world. Nobody sees you but psions. Shots and people pass through you, and walls do not. You can touch nothing and say nothing. Standing still down there draws fastest of all, and walking costs Focus. Rising takes half a second.
-  - Noise drags you up. A shot close by throws you out of the water, and a blast throws you out stunned.
+  **Sink** (1). Only Espers see you. Shots and people pass through. Walls stay solid. You can't speak or touch things. Stand still to draw quickly. Walking drains Focus. Use it again to rise in half a second.
 
-  Deeper still is **the Deep**, where there is no sound at all. Nobody goes there on purpose.
+  Noise pulls you up. A blast can leave you stunned. There's further down, apparently..
 
   ## The Undercurrent
 
-  The wheel's second page is for roleplay. Every psion has it, latents included, and nothing on it does anything mechanical.
+  The second page of the wheel is for roleplay. In Consent, both of you need **Let Espers reach me**. **Ask me first for each Esper** lets you decide the first time each one reaches out that round.
 
-  It reaches only people who have said yes: **Psions may reach me**, straight after adult content in the consent settings. Unless they turn it off, they are asked the first time each psion reaches for them. **Reach** for someone, and then:
+  Use **Reach** on someone in sight. Pick them again, or yourself, to let go.
 
-  - **Tint** the edge of their sight, send a **Feeling**, or tie a **Thread** so they know which way you are.
-  - **Thought**, **Urge** and **Touch**, if both of you have adult content on and they have allowed thoughts, urges and touch. A thought arrives as if it were their own, in a phrase you pick or in your own words. An urge is a button they may press or ignore.
+  - **Tint** the edge of their sight, send a **Feeling** or give them a **Thread** to follow your direction.
+  - **Thought**, **Urge** and **Touch** also need **Allow thoughts, urges and touch** and **Adult content** on both sides. You can send your own words. They choose what to do with them.
 
-  Nothing takes control of anyone. They can see who is reaching, they can shake you off whenever they like, which shuts you out for the rest of the shift, and a fight ends it for both of you.
+  You can see who's reaching for you. **Shake it off** ends their effects and blocks them for the rest of the round. They only see that you're out of reach. Combat breaks contact.
 
-  ## Fighting a psion
+  ## If you're on the receiving end
 
-  A psion is frightening and fragile. Everything they have was drawn in silence, so take the silence away.
+  Make some noise. Break their concentration. Keep an ear out for that little gap in the sound.
 
-  - **Be loud.** Gunfire and explosions near a psion take their Focus. A psion in a firefight is spending what they brought and getting nothing back.
-  - **Hit them.** Anything they are holding still, lifting or crushing drops the moment they are hurt.
-  - **Watch for the tell.** When the sound drops out, someone nearby has just spent Focus.
-  - **Depth charges.** A charge that screams for twenty seconds and hurts nobody. No psion near it can draw, and anyone sunk is dragged up.
-  - **Damping cuffs.** A psion wearing them can use no power and draw nothing.
-  - **A white-noise generator** keeps its whole hull too loud to draw on, to sink on, to take with Dead Ship or to open a Gate onto. It drinks power.
-  - **Hebetine**, a grey sedative. A psion on it draws nothing new, and keeps what they carry.
-  - **Chrome.** Hostile powers last half as long on a heavily augmented body, and synthetics give most of them nothing to hold.
+  - **Depth charges** scream for twenty seconds. No damage. No drawing. Anyone sunk comes back up.
+  - **Damping cuffs** stop drawing and casting. **Hebetine** stops drawing but leaves what they've gathered.
+  - A **white-noise generator** stops drawing, Sink, Dead Ship and incoming Gates across the hull. Keep an eye on the power bill.
+  - Hostile effects wear off twice as fast on heavily augmented bodies. Powers that need a living mind won't work on synthetics.

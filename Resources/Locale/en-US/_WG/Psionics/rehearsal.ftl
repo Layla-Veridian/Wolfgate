@@ -1,34 +1,34 @@
 wg-relay-card-handler = ASF • Handler’s field card
 wg-relay-card-esper = ASF • Volunteer’s field card
 wg-relay-brief-handler =
-    { "" }[bold]ASF   /   OBSERVER COPY[/bold]
+    { "" }[bold]ASF   /   HANDLER[/bold]
 
-    Start with a question. “What does quiet sound like to you?”
+    Ask them what quiet sounds like. Preferably before you tell them.
 
-    { "" }[bold]01   /   Establish a baseline[/bold]
-    Use the mat in hand on clear floor. Leave three tiles across and two deep, with your feet at the bottom centre. Tap the mat with an empty hand while the right pad is clear.
+    { "" }[bold]01   /   Your turn first[/bold]
+    Use the mat in hand. Three tiles across, two deep, you at the bottom centre. Empty hand, right pad clear. Give the mat a tap.
 
-    Invite your partner to stand on the right pad and tap. They can tap again for an ordinary reading, use an ability or step away. Try it yourself first.
+    Stand on the right pad and tap to join. Tap again for an ordinary reading. Step off, take a fresh empty reading and swap places. They can try a power or step away.
 
-    { "" }[bold]02   /   Give them a distance[/bold]
-    Right-click the meter and start Echo Hunt. Use it in hand. You have ninety seconds. Speak the distance aloud and let your partner tell you which winding feels different.
+    { "" }[bold]02   /   Echo Hunt[/bold]
+    Right-click the meter to start. Use it in hand and give them a distance. Just the distance~ You've got 90 seconds between you.
 
-    { "" }[bold]03   /   Compare accounts[/bold]
-    Open the trace terminal. Amber marks show casts that spent Focus. The green line is room noise. Ask what they felt before showing them the result.
+    { "" }[bold]03   /   Compare notes[/bold]
+    Ask what they felt, then show them the trace. Green is room noise. Amber is where they spent Focus.
 
-    { "" }[italic]The last volunteer heard rain. I was there. The paper stayed dry.[/italic]
+    { "" }[italic]The last one said it sounded like rain. I didn't tell them I'd heard it too.[/italic]
 wg-relay-brief-esper =
-    { "" }[bold]ASF   /   VOLUNTEER COPY[/bold]
+    { "" }[bold]ASF   /   VOLUNTEER[/bold]
 
-    A quiet reading counts. You can take the observer’s seat afterwards.
+    Yes, you can ask the Handler to go first.
 
-    { "" }[bold]01   /   Choose a response[/bold]
-    Wait for the empty reading. Stand on the right pad and tap the mat with an empty hand. Tap again for an ordinary response. To try a power, stay there instead. Step away to end the recording.
+    { "" }[bold]01   /   The mat[/bold]
+    Wait for the empty reading. Stand on the right pad and tap the mat with an empty hand. Tap again or try a power. Had enough? Step off.
 
-    { "" }[bold]02   /   Find the winding[/bold]
-    Ask the Handler for a distance. Open your Esper panel and turn on Sense. Choose Magnetic. Follow the bearing to a winding. Use Resonance on the machine itself to settle it. This costs one Focus.
+    { "" }[bold]02   /   Echo Hunt[/bold]
+    Ask how far. Open Esper, turn on Sense and pick Magnetic. Which winding feels off? Try Resonance on it. You'll need one Focus.
 
-    { "" }[bold]03   /   Recover[/bold]
-    Each lit side of the hexagon is a point of Focus. Use Be Still somewhere quiet. If the room is too busy, try the chamber in the west bay.
+    { "" }[bold]03   /   Catch your breath[/bold]
+    Each lit edge is one Focus. Find somewhere quiet and Be Still. Bit loud in here? Try the chamber in the west bay.
 
-    { "" }[italic]Before they show you the trace, tell them whether anything changed. What went quiet first?[/italic]
+    { "" }[italic]Before you look at the trace.. what went quiet first?[/italic]
