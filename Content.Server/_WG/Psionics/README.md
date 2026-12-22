@@ -116,26 +116,28 @@ and runs Stillness, Blind plate and Controlled cast. The selected subject has a 
 Echo Hunt starts and finishes appear on the same console log. A portable mat remains independent.
 Leave Perhaps alone in the quiet for fifteen seconds, then try petting one of her two appearances.
 
-Tempest and King Tide need rank six, a grant, Null permission and six points of personal Focus. Their
-`noBorrow` flag is checked both at payment and when previewing the cost on the wheel. The earlier
-Lance and ordinary borrowing are unchanged. The private breach overlay uses Reduced Motion.
+Tempest and King Tide need rank six, a grant, Null permission and six points of Focus, which Overdraw may
+borrow like any other power's. The private breach overlay uses Reduced Motion.
 
 ### Esper wetsuits and ranks
 
-Five zip-front wetsuits: the zip verb in `Content.Shared/_WG/Psionics/Clothing`, the worn states in
+Five zip-front wetsuits, each with gloves and boots to match (`gloves_boots.yml`, drawn by
+`Tools/_WG/Psionics/Clothing/esper_gloves_boots.py`): the zip verb in `Content.Shared/_WG/Psionics/Clothing`, the worn states in
 `Content.Client/_WG/Psionics/Clothing`, the suits in `Resources/Prototypes/_WG/Psionics/Clothing/wetsuits.yml`. The ASF ranks its Espers Spark, Luminary, Radiant and Astral.
 The Sounding suit is the Spark's lab issue, the Current the Luminary's, and the Esper Mantle (`...EsperMantle`, unlike
-the lab's handler mantle coat) the Radiant's; Astral is given by admins and has no suit yet. All three are in the ASF
-drobe. Riptide and Nacre are research suits printed at `WGAsfLathe` after `WGAsfEsperWetsuits` (tier 1, 7,500). Nobody
+the lab's handler mantle coat) the Radiant's; Astral is given by admins and has no suit yet. All three sets are in the
+ASF drobe. Riptide and Nacre are research sets printed at `WGAsfLathe` after `WGAsfEsperWetsuits` (tier 1, 7,500). Nobody
 but the wearer can zip or unzip a suit that is being worn. Ranks are ASF standing in the text only: no code checks them yet.
 
 ### Manifest (Kinesis tool forms)
 
 A pilot in `Manifest/` and `Resources/Prototypes/_WG/Psionics/Manifest`: `WGPsionicManifest`, a Kinesis power
-under Grip (depth 1, 1 Hold, 45 s focus). Cast with an empty active hand, it forms a working edge in the Esper's
-colour. The held item's verbs reshape it without a second cast: knife, pulse probe, driver, spanner, cutters and pry
-bar at depth 1, a buckler at 2, the tide sabre and double sabre at 3. Dropping it, losing focus or the timer ends it;
-nothing is left behind. The pulse probe counts as a multitool, so an Esper can attune the Lantern anchor themselves.
+under Grip (depth 1, 1 Hold). Each cast fills one empty hand, the active one first, with a working edge in the Esper's
+colour, so two casts arm both. The held item's verbs reshape it without another cast: knife, pulse probe, driver,
+spanner, cutters and pry bar at depth 1, a buckler at 2, the tide sabre and double sabre at 3. It has no timer and takes
+no Focus: it lasts until it leaves the hand, its Esper goes down or a Silence reaches them, and nothing is left behind.
+The blades charge heavy attacks and have attack modes, and the buckler blocks while guarding, all by the MeleeCombat
+module's own rules. The pulse probe counts as a multitool, so an Esper can attune the Lantern anchor themselves.
 
 ### The Lantern anchor
 
@@ -188,9 +190,9 @@ Most of the original module's art is drawn by the generators in `Tools/_WG/Psion
 `gen_silence_code.py`), and its shaders are written for it. The Esper lab is the exception: its equipment, room kit and
 instruments were drawn by OpenAI Codex (Astra) for Kiki, and the reservoir, heat cell, relay pads, coil, cradles and
 scan record by Claude with `Tools/_WG/Psionics/Lab` (credits in each `meta.json` and in `LAB.md`). The Esper
-wetsuits, the Manifest forms and their code, and the Lantern anchor and seal sprites were made with OpenAI Codex
+wetsuits, the Manifest forms and their first code, and the Lantern anchor and seal sprites were made with OpenAI Codex
 (Astra) to Kiki's direction (Lantern Anchor design by Kiki), CC-BY-SA-3.0 proposed in each `meta.json`; the Lantern
-anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbeat, which is the Remade module's
+anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds are upstream's, apart from Dread's heartbeat, which is the Remade module's
 (`Resources/Audio/_WG/Remade/dread`, credited there).
 
 <!-- WOLFGATE-GENERATED START -->
@@ -228,6 +230,7 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Content.Server/_WG/Psionics/Keystones/WGPsionicCelestialSystem.cs`](Keystones/WGPsionicCelestialSystem.cs)
 - [`Content.Server/_WG/Psionics/Keystones/WGPsionicKeystoneEffects.cs`](Keystones/WGPsionicKeystoneEffects.cs)
 - [`Content.Server/_WG/Psionics/Keystones/WGPsionicLanceSystem.cs`](Keystones/WGPsionicLanceSystem.cs)
+- [`Content.Server/_WG/Psionics/Kinesis/WGPsionicFlungComponent.cs`](Kinesis/WGPsionicFlungComponent.cs)
 - [`Content.Server/_WG/Psionics/Kinesis/WGPsionicGripController.cs`](Kinesis/WGPsionicGripController.cs)
 - [`Content.Server/_WG/Psionics/Kinesis/WGPsionicKinesisEffects.cs`](Kinesis/WGPsionicKinesisEffects.cs)
 - [`Content.Server/_WG/Psionics/Kinesis/WGPsionicKinesisSystem.cs`](Kinesis/WGPsionicKinesisSystem.cs)
@@ -306,6 +309,7 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Content.Shared/_WG/Psionics/Keystones/WGPsionicLanceBeamComponent.cs`](../../../Content.Shared/_WG/Psionics/Keystones/WGPsionicLanceBeamComponent.cs)
 - [`Content.Shared/_WG/Psionics/Kinesis/WGPsionicKinesisComponents.cs`](../../../Content.Shared/_WG/Psionics/Kinesis/WGPsionicKinesisComponents.cs)
 - [`Content.Shared/_WG/Psionics/Kinesis/WGPsionicLiftedSystem.cs`](../../../Content.Shared/_WG/Psionics/Kinesis/WGPsionicLiftedSystem.cs)
+- [`Content.Shared/_WG/Psionics/Lab/WGEsperInterference.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperInterference.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGEsperLabCatComponent.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabCatComponent.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGEsperLabControlUi.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabControlUi.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGEsperLabControlVisualsComponents.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabControlVisualsComponents.cs)
@@ -448,6 +452,7 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Psionics/alerts.yml`](../../../Resources/Prototypes/_WG/Psionics/alerts.yml)
+- [`Resources/Prototypes/_WG/Psionics/Clothing/gloves_boots.yml`](../../../Resources/Prototypes/_WG/Psionics/Clothing/gloves_boots.yml)
 - [`Resources/Prototypes/_WG/Psionics/Clothing/wetsuits.yml`](../../../Resources/Prototypes/_WG/Psionics/Clothing/wetsuits.yml)
 - [`Resources/Prototypes/_WG/Psionics/consent.yml`](../../../Resources/Prototypes/_WG/Psionics/consent.yml)
 - [`Resources/Prototypes/_WG/Psionics/Counters/counters.yml`](../../../Resources/Prototypes/_WG/Psionics/Counters/counters.yml)
@@ -534,10 +539,20 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 - [`Resources/Textures/_WG/Psionics/Breach/glass-5.png`](../../../Resources/Textures/_WG/Psionics/Breach/glass-5.png)
 - [`Resources/Textures/_WG/Psionics/Breach/glass-6.png`](../../../Resources/Textures/_WG/Psionics/Breach/glass-6.png)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_current.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_current.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_current_boots.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_current_boots.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_current_gloves.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_current_gloves.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_mantle.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_mantle.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_mantle_boots.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_mantle_boots.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_mantle_gloves.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_mantle_gloves.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_nacre.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_nacre.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_nacre_boots.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_nacre_boots.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_nacre_gloves.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_nacre_gloves.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_riptide.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_riptide.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_riptide_boots.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_riptide_boots.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_riptide_gloves.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_riptide_gloves.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_sounding.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_sounding.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_sounding_boots.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_sounding_boots.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_sounding_gloves.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_sounding_gloves.rsi/)
 - [`Resources/Textures/_WG/Psionics/Echo/angler.rsi/`](../../../Resources/Textures/_WG/Psionics/Echo/angler.rsi/)
 - [`Resources/Textures/_WG/Psionics/Echo/dread.swsl`](../../../Resources/Textures/_WG/Psionics/Echo/dread.swsl)
 - [`Resources/Textures/_WG/Psionics/Equipment/field_mantle.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/field_mantle.rsi/)
@@ -626,6 +641,7 @@ anchor's code is Claude's. Its sounds are upstream's, apart from Dread's heartbe
 
 - [`Tools/_WG/Psionics/Breach/breach_glass.py`](../../../Tools/_WG/Psionics/Breach/breach_glass.py)
 - [`Tools/_WG/Psionics/Celestial/draw_celestial.py`](../../../Tools/_WG/Psionics/Celestial/draw_celestial.py)
+- [`Tools/_WG/Psionics/Clothing/esper_gloves_boots.py`](../../../Tools/_WG/Psionics/Clothing/esper_gloves_boots.py)
 - [`Tools/_WG/Psionics/gen_angler.py`](../../../Tools/_WG/Psionics/gen_angler.py)
 - [`Tools/_WG/Psionics/gen_deep.py`](../../../Tools/_WG/Psionics/gen_deep.py)
 - [`Tools/_WG/Psionics/gen_icons.py`](../../../Tools/_WG/Psionics/gen_icons.py)

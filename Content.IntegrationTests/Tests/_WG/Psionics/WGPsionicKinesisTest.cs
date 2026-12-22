@@ -9,9 +9,12 @@ using Content.Shared._WG.Psionics.Kinesis;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Damage;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Standing;
 using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
 
 namespace Content.IntegrationTests.Tests._WG.Psionics;
 
@@ -57,6 +60,100 @@ public sealed class WGPsionicKinesisTest
             entMan.DeleteEntity(bar);
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task GripCarriesSomeoneLyingDownUntilTheyStand()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var kinesis = server.System<WGPsionicKinesisSystem>();
+        var standing = server.System<StandingStateSystem>();
+        EntityUid mob = default, friend = default;
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(600f, 500f), map.MapId));
+            friend = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(603f, 500f), map.MapId));
+            var ent = psionics.MakePsion(mob, 1, Kinesis);
+            psionics.SetHolds(ent, 2);
+            Assert.That(psionics.TryCast(ent, "WGPsionicGrip", friend, null), Is.False, "Grip took a standing person.");
+            Assert.That(standing.Down(friend), "They wouldn't lie down.");
+            Assert.That(psionics.TryCast(ent, "WGPsionicGrip", friend, null), "Grip refused someone lying down.");
+            Assert.That(kinesis.Gripping(mob), Is.EqualTo(friend));
+        });
+
+        await pair.RunTicksSync((int) server.Timing.TickRate);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(kinesis.Gripping(mob), Is.EqualTo(friend), "Grip let go of someone still lying down.");
+            Assert.That(standing.Stand(friend, force: true));
+        });
+
+        await pair.RunTicksSync((int) server.Timing.TickRate);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(kinesis.Gripping(mob), Is.Null, "Grip kept hold of someone back on their feet.");
+            entMan.DeleteEntity(mob);
+            entMan.DeleteEntity(friend);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AFlungThingHurtsWhoeverItHitsByItsWeight()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var kinesis = server.System<WGPsionicKinesisSystem>();
+        var hurt = new List<float>();
+        var masses = new List<float>();
+        var row = 0;
+
+        foreach (var thing in new[] { "Crowbar", "CrateGenericSteel" })
+        {
+            row++;
+            EntityUid mob = default, foe = default, item = default;
+            var before = 0f;
+            await server.WaitAssertion(() =>
+            {
+                server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+                mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(700f, 500f + row * 20f), map.MapId));
+                item = entMan.SpawnEntity(thing, new MapCoordinates(new Vector2(701.5f, 500f + row * 20f), map.MapId));
+                foe = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(705f, 500f + row * 20f), map.MapId));
+                var ent = psionics.MakePsion(mob, 6, Kinesis);
+                psionics.SetHolds(ent, 6);
+                Assert.That(psionics.TryCast(ent, "WGPsionicGrip", item, null), $"Grip couldn't hold {thing}.");
+                before = entMan.GetComponent<DamageableComponent>(foe).TotalDamage.Float();
+                var body = entMan.GetComponent<PhysicsComponent>(item);
+                masses.Add(body.Mass);
+                // Swung toward them, then let go.
+                server.System<SharedPhysicsSystem>().SetLinearVelocity(item, new Vector2(kinesis.CarrySpeed(item, body.Mass, 14f), 0f), body: body);
+                kinesis.ReleaseGrip(mob, true);
+            });
+
+            await pair.RunTicksSync((int) (server.Timing.TickRate * 1.5f));
+            await server.WaitAssertion(() =>
+            {
+                hurt.Add(entMan.GetComponent<DamageableComponent>(foe).TotalDamage.Float() - before);
+                Assert.That(hurt[^1], Is.GreaterThan(0f), $"{thing} flew past or did nothing.");
+                entMan.DeleteEntity(mob);
+                entMan.DeleteEntity(foe);
+                entMan.DeleteEntity(item);
+            });
+        }
+
+        Assert.That(masses[1], Is.GreaterThan(masses[0]));
+        Assert.That(hurt[1], Is.GreaterThan(hurt[0]), "A crate hurt no more than a crowbar.");
         await pair.CleanReturnAsync();
     }
 

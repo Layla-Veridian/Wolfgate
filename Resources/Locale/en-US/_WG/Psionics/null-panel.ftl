@@ -2,6 +2,7 @@ cmd-wg_nullpanel-desc = Opens Null's panel: every psion, her voice, her switches
 cmd-wg_nullpanel-help = Usage: {$command}
 
 wg-null-panel-title = Null
+wg-null-panel-button = Null (Espers)
 wg-null-panel-tab-psions = Psions
 wg-null-panel-tab-voice = Her voice
 wg-null-panel-tab-numbers = Switches and numbers
@@ -140,7 +141,8 @@ wg-null-var-wg-psionics-slip-floor = Loudness at which Holds start to slip
 wg-null-var-wg-psionics-slip-dampened = Seconds for a dampener to take one Hold
 wg-null-var-wg-psionics-overdraw-max = Holds that can be borrowed
 wg-null-var-wg-psionics-overdraw-blackout = Seconds blacked out after the last borrowed Hold
-wg-null-var-wg-psionics-overdraw-brain = Brain damage for each borrowed Hold
+wg-null-var-wg-psionics-overdraw-brain-chance = Chance that a borrowed cast hurts the brain, 0 to 1
+wg-null-var-wg-psionics-overdraw-brain = Brain damage for each borrowed Hold, when it does
 wg-null-var-wg-psionics-overdraw-stamina = Stamina lost for each borrowed Hold
 wg-null-var-wg-psionics-field-band-falloff = Field lost for each Lattice band out from Central
 wg-null-var-wg-psionics-field-anchor-floor = Share of the field left when every anchor is down

@@ -15,9 +15,6 @@ public sealed partial class WGPsionicManifest : WGPsionicEffect
     [DataField]
     public List<EntProtoId> DepthThree = new();
 
-    [DataField]
-    public float Seconds = 45f;
-
     public override bool Cast(WGPsionicCastArgs args)
     {
         return args.EntMan.System<WGManifestSystem>().Begin(args, this);

@@ -11,10 +11,6 @@ public sealed class WGPsionicGripController : VirtualController
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private WGPsionicKinesisSystem _kinesis = default!;
 
-    /// <summary>Kilograms times speed: a ten-kilo crate moves at a tenth of this.</summary>
-    private const float MassSpeedFactor = 60f;
-    private const float MinSpeed = 1.5f;
-
     private readonly List<EntityUid> _lost = new();
 
     public override void UpdateBeforeSolve(bool prediction, float frameTime)
@@ -28,7 +24,8 @@ public sealed class WGPsionicGripController : VirtualController
                 || TerminatingOrDeleted(held)
                 || Transform(held).Anchored
                 || !TryComp<PhysicsComponent>(held, out var body)
-                || _container.IsEntityInContainer(held))
+                || _container.IsEntityInContainer(held)
+                || !_kinesis.CanKeep(held))
             {
                 _lost.Add(user);
                 continue;
@@ -48,7 +45,7 @@ public sealed class WGPsionicGripController : VirtualController
             if (fromUser.Length() > gripper.Range)
                 goal = userPos.Position + fromUser.Normalized() * gripper.Range;
 
-            var maxSpeed = Math.Clamp(MassSpeedFactor / MathF.Max(body.Mass, 0.1f), MinSpeed, gripper.MaxSpeed);
+            var maxSpeed = _kinesis.CarrySpeed(held, body.Mass, gripper.MaxSpeed);
             var desired = (goal - heldPos.Position) * gripper.Gain;
             if (desired.Length() > maxSpeed)
                 desired = desired.Normalized() * maxSpeed;

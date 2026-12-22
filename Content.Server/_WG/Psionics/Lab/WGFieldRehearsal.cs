@@ -274,6 +274,12 @@ public sealed partial class WGFieldRehearsal : EntitySystem
         Put("WGClothingUniformJumpsuitEsperSounding", -4, -5, false);
         Put("WGClothingUniformJumpsuitEsperCurrent", -3, -5, false);
         Put("WGClothingUniformJumpsuitEsperMantle", -2, -5, false);
+        Put("WGClothingHandsEsperSounding", -4, -4, false);
+        Put("WGClothingHandsEsperCurrent", -3, -4, false);
+        Put("WGClothingHandsEsperMantle", -2, -4, false);
+        Put("WGClothingShoesEsperSounding", -4, -3, false);
+        Put("WGClothingShoesEsperCurrent", -3, -3, false);
+        Put("WGClothingShoesEsperMantle", -2, -3, false);
         foreach (var x in new[] { -8, -5, -2 })
             Put("WGEsperLabStrip", x, 6);
         foreach (var x in new[] { -8, -3 })

@@ -23,6 +23,7 @@ public sealed class WGEsperLabSystem : EntitySystem
 {
     [Dependency] private WGNoiseSystem _noise = default!;
     [Dependency] private WGFieldPerceptionSystem _fields = default!;
+    [Dependency] private WGEsperInterferenceSystem _interference = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -59,9 +60,23 @@ public sealed class WGEsperLabSystem : EntitySystem
 
         ent.Comp.Next = now + ent.Comp.Delay;
         ent.Comp.Reading = Band(_noise.LoudnessAt(_transform.GetMapCoordinates(args.User)));
-        _appearance.SetData(ent, WGEsperLabVisuals.Level, ent.Comp.Reading);
-        _popup.PopupEntity(Loc.GetString("wg-esper-fork-reading", ("band", Loc.GetString(Bands[ent.Comp.Reading]))),
-            args.User, args.User);
+        ent.Comp.Interference = _interference.At(args.User, out _);
+        // Interference pins the needle, whatever the room sounds like.
+        var jammed = ent.Comp.Interference != WGEsperInterferenceLevel.Off;
+        _appearance.SetData(ent, WGEsperLabVisuals.Level, jammed ? Bands.Length - 1 : ent.Comp.Reading);
+        _popup.PopupEntity(ForkText(ent.Comp, "wg-esper-fork-reading"), args.User, args.User,
+            jammed ? PopupType.MediumCaution : PopupType.Small);
+    }
+
+    /// <summary>What the fork last read: how loud the room was, and any interference that jams the field there.</summary>
+    private string ForkText(WGSurveyForkComponent fork, string key)
+    {
+        var band = Loc.GetString(Bands[fork.Reading]);
+        if (fork.Interference == WGEsperInterferenceLevel.Off)
+            return Loc.GetString(key, ("band", band));
+
+        return Loc.GetString($"{key}-interference", ("band", band),
+            ("level", Loc.GetString($"wg-esper-interference-name-{WGEsperInterference.Key(fork.Interference)}")));
     }
 
     /// <summary>The room's band, 0-3, on the same thresholds an Esper feels, with the field taken as whole.</summary>
@@ -83,7 +98,7 @@ public sealed class WGEsperLabSystem : EntitySystem
         if (ent.Comp.Reading < 0)
             args.PushMarkup(Loc.GetString("wg-esper-fork-unstruck"));
         else
-            args.PushMarkup(Loc.GetString("wg-esper-fork-last", ("band", Loc.GetString(Bands[ent.Comp.Reading]))));
+            args.PushMarkup(ForkText(ent.Comp, "wg-esper-fork-last"));
     }
 
     private void OnChamberOpened(Entity<WGMeditationChamberComponent> ent, ref StorageAfterOpenEvent args)

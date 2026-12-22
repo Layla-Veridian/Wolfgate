@@ -12,6 +12,7 @@ using Content.Server.Storage.Components;
 using Content.Server.Temperature.Components;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Lab;
 using Content.Shared._WG.Psionics.Perception;
 using Content.Shared._WG.Psionics.Undertow;
 using Content.Shared.Atmos;
@@ -195,7 +196,7 @@ public sealed class WGFieldPerceptionSystem : EntitySystem
         }
 
         if (sample.Sheltered)
-            return Finish(sample, look, map);
+            return Finish(uid, sample, look, map);
 
         sample.Airborne = Percent(_noise.LoudnessFor(uid));
         sample.Radio = look.RadioMap == map && look.RadioUntil > _timing.CurTime;
@@ -244,15 +245,16 @@ public sealed class WGFieldPerceptionSystem : EntitySystem
                 break;
         }
 
-        return Finish(sample, look, map);
+        return Finish(uid, sample, look, map);
     }
 
-    private WGFieldSample Finish(WGFieldSample sample, WGPsionicLookingComponent look, EntityUid map)
+    private WGFieldSample Finish(EntityUid uid, WGFieldSample sample, WGPsionicLookingComponent look, EntityUid map)
     {
         var bands = WGFieldBand.None;
         foreach (var contact in sample.Contacts)
             bands |= contact.Bands;
-        sample.Background = WGPerception.Background(sample.Airborne, sample.Radiation, sample.Radio, bands);
+        var jammed = WGEsperInterference.Floor(CompOrNull<WGPsionComponent>(uid)?.Interference ?? WGEsperInterferenceLevel.Off);
+        sample.Background = Math.Max(jammed, WGPerception.Background(sample.Airborne, sample.Radiation, sample.Radio, bands));
         sample.Interference = WGPerception.Personal(sample.Background, sample.Pain);
         look.Background = sample.Background;
         look.SampleMap = map;

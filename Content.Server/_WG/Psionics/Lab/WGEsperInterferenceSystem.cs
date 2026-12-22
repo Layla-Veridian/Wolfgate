@@ -100,7 +100,7 @@ public sealed partial class WGEsperInterferenceSystem : EntitySystem
         return ent.Comp.Level != WGEsperInterferenceLevel.Off && Transform(ent).Anchored && _power.IsPowered(ent);
     }
 
-    /// <summary>The strongest interference that reaches someone, and the generator it comes from.</summary>
+    /// <summary>The strongest interference that reaches someone or something, and the generator it comes from.</summary>
     public WGEsperInterferenceLevel At(EntityUid uid, out EntityUid? source)
     {
         var level = WGEsperInterferenceLevel.Off;
@@ -123,35 +123,20 @@ public sealed partial class WGEsperInterferenceSystem : EntitySystem
         return level;
     }
 
-    /// <summary>Whether a power may still be used under a setting.</summary>
-    public static bool Allows(WGEsperInterferenceLevel level, WGPsionicPowerPrototype power)
-    {
-        if (power.ID == BeStill.Id)
-            return true;
-
-        return level switch
-        {
-            WGEsperInterferenceLevel.Silence => false,
-            WGEsperInterferenceLevel.Suppress => power.Page != WGPsionicPage.Keystone && power.Depth <= 1,
-            _ => true,
-        };
-    }
-
     private void OnCastAttempt(ref WGPsionicCastAttemptEvent args)
     {
         if (args.Cancelled)
             return;
 
         var level = At(args.Psion, out _);
-        if (!Allows(level, args.Power))
+        if (!WGEsperInterference.Allows(level, args.Power))
         {
             args.Cancel(level == WGEsperInterferenceLevel.Silence ? "wg-esper-interference-silence" : "wg-esper-interference-suppress");
             return;
         }
 
-        if (level == WGEsperInterferenceLevel.Dampen)
-            args.ExtraCost++;
-        else if (level == WGEsperInterferenceLevel.Suppress)
+        args.ExtraCost += WGEsperInterference.ExtraCost(level, args.Power);
+        if (!WGEsperInterference.CanBorrow(level))
             args.NoBorrow = true;
     }
 
@@ -186,6 +171,12 @@ public sealed partial class WGEsperInterferenceSystem : EntitySystem
     /// <summary>Tells an Esper when the interference round them changes, whines at them, and breaks what they hold open.</summary>
     private void Felt(EntityUid uid, WGEsperInterferenceLevel level, EntityUid? source, TimeSpan now)
     {
+        if (TryComp<WGPsionComponent>(uid, out var psion) && psion.Interference != level)
+        {
+            psion.Interference = level;
+            Dirty(uid, psion);
+        }
+
         var felt = CompOrNull<WGEsperInterferedComponent>(uid);
         if (level == WGEsperInterferenceLevel.Off)
         {
@@ -201,10 +192,10 @@ public sealed partial class WGEsperInterferenceSystem : EntitySystem
         if (felt.Level != level)
         {
             felt.Level = level;
-            _popup.PopupEntity(Loc.GetString($"wg-esper-interference-felt-{level.ToString().ToLowerInvariant()}"), uid, uid, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString($"wg-esper-interference-felt-{WGEsperInterference.Key(level)}"), uid, uid, PopupType.MediumCaution);
         }
 
-        if (TryComp<WGPsionicFocusComponent>(uid, out var focus) && _proto.TryIndex(focus.Power, out var power) && !Allows(level, power))
+        if (TryComp<WGPsionicFocusComponent>(uid, out var focus) && _proto.TryIndex(focus.Power, out var power) && !WGEsperInterference.Allows(level, power))
             _focus.End(uid);
 
         if (source is not { } generator || now < felt.NextWhine || !HasComp<ActorComponent>(uid))

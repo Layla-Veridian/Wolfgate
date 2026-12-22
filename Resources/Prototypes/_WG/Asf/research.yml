@@ -223,6 +223,10 @@
   - WGAsfFlatpackHullScrubber
   - WGClothingUniformJumpsuitEsperRiptide
   - WGClothingUniformJumpsuitEsperNacre
+  - WGClothingHandsEsperRiptide
+  - WGClothingShoesEsperRiptide
+  - WGClothingHandsEsperNacre
+  - WGClothingShoesEsperNacre
   - WGAsfFlatpackLanternAnchor
 
 - type: entity

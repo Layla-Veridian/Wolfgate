@@ -3,6 +3,7 @@ using Content.Client._WG.CombatConsole;
 using Deck = Content.Client._WG.CombatConsole.WGInstrumentTheme;
 using Content.Client._WG.Psionics.Undertow;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Lab;
 using Content.Shared._WG.Psionics.Perception;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -26,7 +27,9 @@ public sealed partial class WGEsperWindow : DefaultWindow
     private readonly WGPsionicLookSystem _look;
     private readonly WGPsionicWheelSettings _colour;
     private readonly WGPsionicWheelView _view = new();
-    private readonly Label _state = new() { HorizontalExpand = true };
+    private readonly Label _state = new() { HorizontalExpand = true, ClipText = true };
+    private readonly RichTextLabel _warningText = new();
+    private readonly PanelContainer _warning = new() { Visible = false, HorizontalExpand = true };
     private readonly Button _sense = new() { ToggleMode = true, MinWidth = 143 };
     private readonly Button _sweep = new() { MinWidth = 80 };
     private readonly Label _contact = new() { HorizontalExpand = true, ClipText = true };
@@ -58,8 +61,15 @@ public sealed partial class WGEsperWindow : DefaultWindow
     private readonly List<Button> _tabs = new();
     private readonly List<Button> _orientations = new();
     private readonly List<string> _known = new();
+    private WGEsperInterferenceLevel _jam;
+    private WGEsperInterferenceLevel _listed;
     private int _slot;
     private float _refresh;
+
+    /// <summary>The Powers rows are columns, so a long name never pushes the switches off the edge.</summary>
+    private const float NameWidth = 200f;
+    private const float CostWidth = 48f;
+    private const float KeyWidth = 96f;
 
     public WGEsperWindow(WGPsionicWheelSystem system)
     {
@@ -79,6 +89,9 @@ public sealed partial class WGEsperWindow : DefaultWindow
         _sweep.Text = Loc.GetString("wg-plot-pulse");
         _sweep.OnPressed += _ => _look.Pulse();
         stack.AddChild(Deck.Row(_state, _sense, _sweep));
+        _warning.PanelOverride = Deck.Face(Deck.Red.WithAlpha(0.18f), Deck.Red, 6);
+        _warning.AddChild(_warningText);
+        stack.AddChild(_warning);
         var tabs = Row();
         var group = new ButtonGroup();
         foreach (var (label, page) in new[]
@@ -184,7 +197,9 @@ public sealed partial class WGEsperWindow : DefaultWindow
             shortcuts.AddChild(button);
             _slots[i] = button;
         }
-        shortcuts.AddChild(Click("wg-field-clear", () => _system.Assign(_slot, string.Empty)));
+        var clear = Click("wg-field-clear", () => _system.Assign(_slot, string.Empty));
+        clear.MinWidth = KeyWidth;
+        shortcuts.AddChild(clear);
         _powers.AddChild(shortcuts);
         _powers.AddChild(_assignment);
         _powers.AddChild(_list);
@@ -249,7 +264,7 @@ public sealed partial class WGEsperWindow : DefaultWindow
 
     private static RichTextLabel Help(string key)
     {
-        var hint = new RichTextLabel { MaxWidth = 420 };
+        var hint = new RichTextLabel { MaxWidth = 420, HorizontalAlignment = HAlignment.Left };
         hint.SetMessage(FormattedMessage.FromMarkupPermissive(Loc.GetString(key), out _));
         return hint;
     }
@@ -296,7 +311,8 @@ public sealed partial class WGEsperWindow : DefaultWindow
         _view.Psion = psion;
         _state.Text = Loc.GetString("wg-plot-state", ("holds", psion.Holds),
             ("max", WGPsionicHolds.Capacity(psion.PrimaryDepth)),
-            ("quiet", WGPsionicWheelPopup.QuietWord(psion.Quiet)), ("field", psion.Field.ToString("0.00")));
+            ("quiet", WGPsionicWheelPopup.QuietWord(psion)), ("field", psion.Field.ToString("0.00")));
+        ShowJam(psion.Interference);
         if (psion.Debt > 0)
             _state.Text += Loc.GetString("wg-plot-debt", ("debt", psion.Debt));
         _sense.Text = Loc.GetString(_look.Looking ? "wg-plot-on" : "wg-plot-off");
@@ -344,17 +360,32 @@ public sealed partial class WGEsperWindow : DefaultWindow
         if (!_powers.Visible)
             return;
         for (var i = 0; i < _slots.Length; i++)
-            _slots[i].Text = Loc.GetString("wg-field-slot", ("index", i + 1), ("key", _system.Binding(i)));
+            _slots[i].Text = _system.Binding(i) is { } key
+                ? Loc.GetString("wg-field-slot", ("index", i + 1), ("key", key))
+                : Loc.GetString("wg-field-slot-unbound", ("index", i + 1));
         var assigned = _system.Shortcut(_slot);
         _assignment.Text = Loc.GetString("wg-field-bound", ("index", _slot + 1),
             ("name", assigned.Length > 0 && psion.Powers.Contains(assigned) && _proto.TryIndex<WGPsionicPowerPrototype>(assigned, out var power)
                 ? Loc.GetString(power.Name) : Loc.GetString("wg-field-none")));
 
-        var changed = psion.Powers.Count != _known.Count;
+        var changed = psion.Powers.Count != _known.Count || _listed != psion.Interference;
         for (var i = 0; !changed && i < _known.Count; i++)
             changed = psion.Powers[i].Id != _known[i];
         if (changed)
             Rebuild(psion);
+    }
+
+    /// <summary>Says plainly, on every page, when a suppression field has hold of them and what it takes away.</summary>
+    private void ShowJam(WGEsperInterferenceLevel level)
+    {
+        _state.FontColorOverride = level == WGEsperInterferenceLevel.Off ? Deck.Cream : Deck.Red;
+        if (_jam == level)
+            return;
+
+        _jam = level;
+        _warning.Visible = level != WGEsperInterferenceLevel.Off;
+        if (_warning.Visible)
+            _warningText.SetMessage(FormattedMessage.FromMarkupPermissive(Loc.GetString($"wg-field-jam-{WGEsperInterference.Key(level)}"), out _));
     }
 
     private static string Value(int? n) => n?.ToString() ?? Loc.GetString("wg-field-none");
@@ -393,6 +424,7 @@ public sealed partial class WGEsperWindow : DefaultWindow
     private void Rebuild(WGPsionComponent psion)
     {
         _known.Clear();
+        _listed = psion.Interference;
         _list.RemoveAllChildren();
         foreach (var id in psion.Powers)
         {
@@ -401,17 +433,27 @@ public sealed partial class WGEsperWindow : DefaultWindow
                 continue;
 
             var row = Row();
-            var show = new CheckBox { Text = Loc.GetString("wg-field-wheel"), Pressed = _system.ShowOnWheel(p.ID) };
+            var show = new CheckBox { Text = Loc.GetString("wg-field-wheel"), Pressed = _system.ShowOnWheel(p.ID), MinWidth = KeyWidth };
             show.OnToggled += _ => _system.ToggleWheelPower(p.ID);
             var use = new Button
             {
-                Text = Loc.GetString(p.Name), ToolTip = Loc.GetString(p.Description), HorizontalExpand = true,
+                Text = Loc.GetString(p.Name), ToolTip = Loc.GetString(p.Description), SetWidth = NameWidth, ClipText = true,
+                Disabled = !WGEsperInterference.Allows(psion.Interference, p),
             };
+            use.AddStyleClass("WgWeapon"); // lines the names up on the left
             use.OnPressed += _ => _system.Activate(p.ID);
+            var assign = Click("wg-field-assign", () => _system.Assign(_slot, p.ID));
+            assign.MinWidth = KeyWidth;
             row.AddChild(use);
-            row.AddChild(new Label { Text = Loc.GetString("wg-field-cost", ("cost", p.Cost)) });
-            row.AddChild(Click("wg-field-assign", () => _system.Assign(_slot, p.ID)));
+            row.AddChild(new Label
+            {
+                Text = Loc.GetString("wg-field-cost", ("cost", p.Cost + WGEsperInterference.ExtraCost(psion.Interference, p))),
+                MinWidth = CostWidth,
+            });
+            row.AddChild(new Control { HorizontalExpand = true });
+            row.AddChild(assign);
             row.AddChild(show);
+            Deck.Apply(row);
             _list.AddChild(row);
         }
     }

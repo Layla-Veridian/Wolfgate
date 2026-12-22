@@ -1,3 +1,5 @@
+using Content.Shared._WG.Psionics.Lab;
+
 namespace Content.Server._WG.Psionics.Lab;
 
 /// <summary>A hand-held fork that reads how loud the room is. Anyone can use it; it says nothing about people.</summary>
@@ -11,6 +13,9 @@ public sealed partial class WGSurveyForkComponent : Component
 
     /// <summary>Last band read, 0 (silent) to 3 (loud); -1 before the first strike.</summary>
     public int Reading = -1;
+
+    /// <summary>The interference it last read.</summary>
+    public WGEsperInterferenceLevel Interference;
 }
 
 /// <summary>

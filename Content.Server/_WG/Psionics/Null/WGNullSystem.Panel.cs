@@ -40,6 +40,7 @@ public sealed partial class WGNullSystem
         WGPsionicsCVars.SlipFloor,
         WGPsionicsCVars.DampenedSlipSeconds,
         WGPsionicsCVars.OverdrawBlackout,
+        WGPsionicsCVars.OverdrawBrainChance,
         WGPsionicsCVars.OverdrawBrain,
         WGPsionicsCVars.OverdrawStamina,
         WGPsionicsCVars.FieldBandFalloff,

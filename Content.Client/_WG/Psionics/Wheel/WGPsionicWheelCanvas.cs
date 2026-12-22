@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client.Resources;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Lab;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
@@ -276,7 +277,7 @@ public sealed class WGPsionicWheelCanvas : Control
         Color accent)
     {
         var all = power.SpendsAll || power.SpendsAllOnSpot;
-        var pips = Math.Clamp(power.Cost, 0, MostPips);
+        var pips = Math.Clamp(_view.Cost(power), 0, MostPips);
         var count = pips + (all ? 1 : 0);
         if (count == 0)
             return;
@@ -290,7 +291,7 @@ public sealed class WGPsionicWheelCanvas : Control
         handle.DrawRect(UIBox2.FromDimensions(new Vector2(left - size * 1.7f * squash, y - size * 1.7f), new Vector2(width, size * 3.4f)),
             Fill.WithAlpha(0.92f * fade));
 
-        var borrowable = psion.OverdrawArmed && !power.NoBorrow ? Math.Max(0, WGPsionicWheelLayout.AssumedOverdraw - psion.Debt) : 0;
+        var borrowable = psion.OverdrawArmed && WGEsperInterference.CanBorrow(psion.Interference) ? Math.Max(0, WGPsionicWheelLayout.AssumedOverdraw - psion.Debt) : 0;
         for (var i = 0; i < pips; i++)
         {
             var spot = new Vector2(left + i * step, y);

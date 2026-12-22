@@ -98,8 +98,8 @@ first, then `exec lab.cfg` (scanner, two cradles, fork, balance, wrench), `exec 
 12. **Cloaks.** The drobe and the ASF neck loadouts have the five cloaks. Raise and lower each hood from the cloak.
     The outer loadouts offer the handler mantle and the contractor lab coats.
 13. **Manifest.** As a Kinesis Esper (depth 1+), with an empty hand, cast Manifest: a knife forms in your colour.
-    Reshape it through its verbs; the timer does not restart. Drop it or swap hands: it is gone, nothing on the
-    floor. Depth 2 adds the buckler, depth 3 both sabres. Check the in-hand sprites in all four directions.
+    Reshape it through its verbs. Drop it, throw it or have it taken: it is gone, nothing on the floor. Depth 2 adds
+    the buckler, depth 3 both sabres. Check the in-hand sprites in all four directions. Steps 32 to 34 cover the rest.
 
 ### Lantern anchor (2026-12-21)
 
@@ -155,6 +155,31 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
     with `wg_psion_flash 10`. With Reduced Motion on it is one still picture.
 31. **Perhaps.** The lab's cat. Leave her alone and quiet for 15 seconds and she is in two places, half dark and half
     pale. Pet either. Use Resonance on either. Try to hurt her.
+
+### Fixes from Kiki's first playtest (2026-12-22)
+
+32. **Two hands.** Cast Manifest twice: one projection in each hand. Reshape one: the other stays as it is. With one hand
+    full, the cast fills the empty one. Wait well past a minute, get hurt, swap hands: both stay. Drop one: only it goes.
+33. **Blades.** With a knife or a sabre, in combat mode, hold right click: the heavy attack charges like any other
+    blade's. Cycle the attack mode: Slash and Stab for the knife, Sunder too for the sabres.
+34. **Buckler.** In combat mode, hold Space (the guard) facing an attacker. The buckler takes the blow, you don't, and
+    it stays in your hand. Lowered, or from behind, it blocks nothing. It breaks after 80 damage.
+35. **Rescue.** Grip someone who is lying down, stunned to the floor, unconscious or dead and carry
+    them. Let go: they are set down, not thrown. If they stand up they slip out. A standing person is still refused.
+36. **Thrown weight.** Grip a tool, swing it and let go at someone, then do it with a crate. Both hit; the crate hurts
+    much more. A raised shield takes the hit.
+37. **Overdraw.** With five Holds, arm Overdraw and cast Tempest. Borrowing hurts the brain one time in four now, by 2
+    of its 15 health a Hold borrowed. Both numbers are in the Null panel. Mannitol mends it.
+38. **Suppression readouts.** Turn the interference on and stand in it. The fork names the setting and its needle is
+    pinned; examining it says so too. The Esper's window has a red banner on every tab, and the wheel marks what can't
+    be used and what costs more.
+39. **Room plan.** Point at any mark: a box says what it is, what it is doing and what it is for. Point at an entry in
+    the legend: every mark of that kind is ringed and the rest fade. Plate numbers match the log.
+40. **Powers tab and wheel.** Every button in a row fits. The wheel is on N now, because the melee update uses U to change
+    the attack mode. Hover Crush without the Focus for it: the box stays still.
+41. **Null in the admin menu.** Wolfgate tab, "Null (Espers)".
+42. **Gloves and boots.** One pair of each for all five suits. The ASF drobe has the first three; Riptide and Nacre are
+    printed with their suits. Dye the set one colour. Check all four directions.
 
 ## Later
 

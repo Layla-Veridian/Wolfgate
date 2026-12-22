@@ -1,15 +1,15 @@
 # The Celestial Keystones
 wg-psionics-power-tempest = Tempest
-wg-psionics-power-tempest-desc = Call rain that has not decided which way to fall over a square of five tiles. It warns for a second, then strikes three times. It spares nobody under it, you included, and it puts out fires. Walls and windows shelter whoever is behind them. Requires six Focus. Overdraw cannot supply it.
+wg-psionics-power-tempest-desc = Call rain that has not decided which way to fall over a square of five tiles. It warns for a second, then strikes three times. It spares nobody under it, you included, and it puts out fires. Walls and windows shelter whoever is behind them. Costs six Focus.
 ent-WGActionPsionicTempest = Tempest
-    .desc = Call rain that has not decided which way to fall over a square of five tiles. It warns for a second, then strikes three times. It spares nobody under it, you included, and it puts out fires. Walls and windows shelter whoever is behind them. Requires six Focus. Overdraw cannot supply it.
+    .desc = Call rain that has not decided which way to fall over a square of five tiles. It warns for a second, then strikes three times. It spares nobody under it, you included, and it puts out fires. Walls and windows shelter whoever is behind them. Costs six Focus.
 ent-WGPsionicTempestStorm = tempest
     .desc = Some of the drops are falling up.
 
 wg-psionics-power-king-tide = King Tide
-wg-psionics-power-king-tide-desc = Let go of everything at once, towards the spot you choose. One wave widens to five tiles over seven, and shoves everyone and everything loose in its way, once. Being thrown into something solid hurts. Magboots, a seat or a wall will hold against it. Requires six Focus. Overdraw cannot supply it.
+wg-psionics-power-king-tide-desc = Let go of everything at once, towards the spot you choose. One wave widens to five tiles over seven, and shoves everyone and everything loose in its way, once. Being thrown into something solid hurts. Magboots, a seat or a wall will hold against it. Costs six Focus.
 ent-WGActionPsionicKingTide = King Tide
-    .desc = Let go of everything at once, towards the spot you choose. One wave widens to five tiles over seven, and shoves everyone and everything loose in its way, once. Being thrown into something solid hurts. Magboots, a seat or a wall will hold against it. Requires six Focus. Overdraw cannot supply it.
+    .desc = Let go of everything at once, towards the spot you choose. One wave widens to five tiles over seven, and shoves everyone and everything loose in its way, once. Being thrown into something solid hurts. Magboots, a seat or a wall will hold against it. Costs six Focus.
 ent-WGPsionicKingTideWave = king tide
     .desc = The room leans, all at once.
 

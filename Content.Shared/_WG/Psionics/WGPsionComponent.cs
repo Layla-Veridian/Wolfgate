@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._WG.Psionics.Lab;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -81,6 +82,10 @@ public sealed partial class WGPsionComponent : Component
     /// <summary>The field's strength where the psion stands; 1 is Central with every anchor standing.</summary>
     [DataField, AutoNetworkedField]
     public float Field = 1f;
+
+    /// <summary>The suppression field they stand in, from a lab's interference generator. Ordinary people never learn of it.</summary>
+    [DataField, AutoNetworkedField]
+    public WGEsperInterferenceLevel Interference;
 
     /// <summary>Null has shut the psion out until then: nothing can be drawn.</summary>
     [DataField, AutoNetworkedField, AutoPausedField]

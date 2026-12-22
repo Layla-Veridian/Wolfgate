@@ -1,8 +1,10 @@
 using System.Numerics;
 using System.Linq;
 using Deck = Content.Client._WG.CombatConsole.WGInstrumentTheme;
+using Content.Client.Resources;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._WG.Psionics.Lab;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Timing;
@@ -24,7 +26,7 @@ public sealed class WGEsperLabControlWindow : FancyWindow
     /// <summary>Raised with a message for the console.</summary>
     public event Action<BoundUserInterfaceMessage>? OnSend;
 
-    private readonly WGEsperLabPlan _plan = new();
+    private readonly WGEsperLabPlan _plan;
     private readonly Label _noise = new();
     private readonly Dictionary<WGEsperInterferenceLevel, Button> _interference = new();
     private readonly Label _generators = new() { FontColorOverride = Dim };
@@ -75,14 +77,29 @@ public sealed class WGEsperLabControlWindow : FancyWindow
 
         // Room
         var room = Row();
+        var font = IoCManager.Resolve<IResourceCache>().GetFont(Deck.Skin.MenuFonts, 10);
+        _plan = new WGEsperLabPlan(font);
         _plan.HorizontalExpand = true;
         _plan.VerticalExpand = true;
         var left = Column();
         left.HorizontalExpand = true;
         left.AddChild(_plan);
         left.VerticalExpand = true;
-        left.AddChild(Deck.Label("wg-esper-legend-instruments", Deck.Cream));
-        left.AddChild(Deck.Label("wg-esper-legend-people", Deck.Muted));
+        // The legend shows each mark lit, as it looks when there is something to see.
+        var legend = new GridContainer { Columns = 2, HorizontalExpand = true };
+        foreach (var (device, lit) in new[]
+                 {
+                     (WGEsperLabDevice.Console, (byte) 0), (WGEsperLabDevice.Plate, (byte) WGEsperPlateState.Armed),
+                     (WGEsperLabDevice.Generator, (byte) WGEsperInterferenceLevel.Suppress), (WGEsperLabDevice.Door, (byte) 1),
+                     (WGEsperLabDevice.Lamp, (byte) WGEsperLabLights.Normal), (WGEsperLabDevice.Coil, (byte) 1),
+                     (WGEsperLabDevice.Subject, (byte) 0),
+                 })
+        {
+            legend.AddChild(new WGEsperLabPlanKey(_plan, font, device, lit));
+        }
+
+        left.AddChild(legend);
+        left.AddChild(Deck.Label("wg-esper-plan-hint", Deck.Muted));
         var plan = Deck.Panel("wg-esper-plan-heading", left, true, padding: 8);
         room.AddChild(plan);
 
@@ -338,7 +355,7 @@ public sealed class WGEsperLabControlWindow : FancyWindow
         if (_sure <= 0f)
             _contain.Text = Loc.GetString(_contained ? "wg-esper-control-contain-lift" : "wg-esper-control-contain");
 
-        _plan.Show(state.Plan);
+        _plan.Show(state.Plan, SubjectName(state));
         _noise.Text = Loc.GetString($"wg-esper-control-band-{state.Band}");
         _noise.FontColorOverride = state.Band <= 1 ? Good : state.Band == 2 ? Warn : Bad;
 
@@ -371,6 +388,23 @@ public sealed class WGEsperLabControlWindow : FancyWindow
         UpdateTrials(state);
         UpdateReport(state);
         UpdateLog(state);
+    }
+
+    /// <summary>The walls round the console, which the client can see for itself.</summary>
+    public void ShowRoom(Dictionary<Vector2i, WGEsperLabCell> cells, Vector2 corner)
+    {
+        _plan.ShowRoom(cells, corner);
+    }
+
+    private static string SubjectName(WGEsperLabControlState state)
+    {
+        foreach (var person in state.People)
+        {
+            if (person.Entity == state.Subject)
+                return person.Name;
+        }
+
+        return Loc.GetString("wg-esper-control-subject-none");
     }
 
     private void UpdateTrials(WGEsperLabControlState state)

@@ -1,9 +1,9 @@
 ## Kinesis: the weight of the deep.
 
 wg-psionics-power-grip = Grip
-wg-psionics-power-grip-desc = Take hold of something loose and keep it at your cursor. Swing it; let go while it moves and it flies. It costs one Focus every few seconds you hold it. Deeper, you lift heavier things, and at the bottom, the fallen.
+wg-psionics-power-grip-desc = Take hold of something loose, or of someone lying down, and keep it at your cursor. Let go while a thing moves and it flies, and the heavier it is the harder it hits. It costs one Focus every few seconds you hold it. Deeper, you lift heavier things.
 ent-WGActionPsionicGrip = Grip
-    .desc = Take hold of something loose and keep it at your cursor. Swing it; let go while it moves and it flies. It costs one Focus every few seconds you hold it. Deeper, you lift heavier things, and at the bottom, the fallen.
+    .desc = Take hold of something loose, or of someone lying down, and keep it at your cursor. Let go while a thing moves and it flies, and the heavier it is the harder it hits. It costs one Focus every few seconds you hold it. Deeper, you lift heavier things.
 
 wg-psionics-power-pull = Pull
 wg-psionics-power-pull-desc = Yank one person you can see to your feet, and down. Whoever is buckled, bolted or magbooted holds.
@@ -37,7 +37,7 @@ ent-WGActionPsionicCrush = Crush
 
 wg-psionics-kinesis-grip-nothing = There is nothing loose there to hold.
 wg-psionics-kinesis-grip-anchored = { CAPITALIZE(THE($target)) } is fixed in place.
-wg-psionics-kinesis-grip-person = { CAPITALIZE(THE($target)) } is standing. The deep will not take them from their feet.
+wg-psionics-kinesis-grip-person = { CAPITALIZE(THE($target)) } is on { POSS-ADJ($target) } feet. The deep only takes those who are lying down.
 wg-psionics-kinesis-grip-heavy = { CAPITALIZE(THE($target)) } is too heavy for you. Not yet.
 wg-psionics-kinesis-resists = { CAPITALIZE(THE($target)) } is held fast to the deck.
 wg-psionics-kinesis-unarmed = { CAPITALIZE(THE($target)) } holds no weapon.

@@ -5,6 +5,7 @@ using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Hush;
 using Content.Server._WG.Psionics.Null;
 using Content.Server._WG.Psionics.Scout;
+using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Null;
@@ -160,6 +161,34 @@ public sealed class WGPsionicsCoreTest
             entMan.DeleteEntity(mob);
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(0f)]
+    [TestCase(1f)]
+    public async Task OverdrawHurtsTheBrainOnlyByChance(float chance)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var usual = server.CfgMan.GetCVar(WGPsionicsCVars.OverdrawBrainChance);
+            server.CfgMan.SetCVar(WGPsionicsCVars.OverdrawBrainChance, chance);
+            var mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(450f, -400f), map.MapId));
+            var ent = psionics.MakePsion(mob, 1, "WGPsionicKinesis");
+            var brain = server.System<WolfmedLifeSystem>().GetBrainOrgan(mob)!.Value;
+            var before = brain.Comp.Health;
+            psionics.SetHolds(ent, 0);
+            ent.Comp.OverdrawArmed = true;
+            Assert.That(psionics.TryCast(ent, "WGPsionicManifest", null, null), "Overdraw wouldn't borrow one Hold.");
+            Assert.That(ent.Comp.Debt, Is.EqualTo(1));
+            Assert.That((before - brain.Comp.Health).Float(), Is.EqualTo(chance * server.CfgMan.GetCVar(WGPsionicsCVars.OverdrawBrain)).Within(0.01f));
+            server.CfgMan.SetCVar(WGPsionicsCVars.OverdrawBrainChance, usual);
+            entMan.DeleteEntity(mob);
+        });
         await pair.CleanReturnAsync();
     }
 

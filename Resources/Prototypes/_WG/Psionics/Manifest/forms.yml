@@ -1,4 +1,4 @@
-# Optional test kit. Cast once using the existing Grip mode and change shape on the held item.
+# One cast fills one empty hand; change shape on the held item. Swings, heavy blows, guards and modes are MeleeCombat's.
 - type: wgPsionicPower
   id: WGPsionicManifest
   name: wg-manifest-name
@@ -14,7 +14,6 @@
     state: manifest
   effects:
   - !type:WGPsionicManifest
-    seconds: 45
     tools: [ WGManifestKnife, WGManifestProbe, WGManifestDriver, WGManifestSpanner, WGManifestCutters, WGManifestPryBar ]
     depthTwo: [ WGManifestBuckler ]
     depthThree: [ WGManifestSabre, WGManifestTwin ]
@@ -96,6 +95,11 @@
     damage:
       types:
         Slash: 6
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+  - type: WGMeleeModes # its size only keeps it out of bags; it is no guard breaker
+    modes: [ WGMeleeModeSlash, WGMeleeModeStab ]
+  - type: WGMeleeTintFromGags
 
 - type: entity
   parent: WGManifestBase
@@ -355,21 +359,30 @@
         shader: unshaded
       - state: inhand-right-core
         shader: unshaded
-  - type: Blocking
+  - type: Blocking # hand shields only meet blows while raised with Guard, and cover the front
     passiveBlockModifier:
       coefficients:
         Blunt: 1
         Slash: 1
+        Piercing: 1
+        Heat: 1
     activeBlockModifier:
       coefficients:
-        Blunt: 0.7
-        Slash: 0.7
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+    blockSound:
+      path: /Audio/Weapons/egloves.ogg
+      params:
+        volume: -4
+        variation: 0.250
   - type: Damageable
     damageContainer: Shield
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
-        damage: 35
+        damage: 80
       behaviors:
       - !type:DoActsBehavior
         acts: [ Destruction ]
@@ -418,6 +431,14 @@
     damage:
       types:
         Slash: 15
+    soundHit:
+      path: /Audio/Weapons/eblade1.ogg
+    soundSwing:
+      path: /Audio/Weapons/eblademiss.ogg
+      params:
+        volume: -4
+        variation: 0.250
+  - type: WGMeleeTintFromGags
 
 - type: entity
   parent: WGManifestBase
@@ -463,3 +484,11 @@
     damage:
       types:
         Slash: 15
+    soundHit:
+      path: /Audio/Weapons/eblade1.ogg
+    soundSwing:
+      path: /Audio/Weapons/eblademiss.ogg
+      params:
+        volume: -4
+        variation: 0.250
+  - type: WGMeleeTintFromGags

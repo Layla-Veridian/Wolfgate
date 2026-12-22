@@ -91,14 +91,14 @@ public sealed class WGFieldRehearsalTest
                 var spot = new EntityCoordinates(grid, 7.5f, .5f);
                 var state = em.GetComponent<WGPsionComponent>(esper);
                 powers.SetHolds((esper, state), 5);
-                state.OverdrawArmed = true;
-                Assert.That(powers.TryCast((esper, state), id, null, spot), Is.False, id + " borrowed Focus");
-                Assert.That(state.Debt, Is.Zero);
-                Assert.That(state.Holds, Is.EqualTo(5));
                 state.OverdrawArmed = false;
-                powers.SetHolds((esper, state), 6);
-                Assert.That(powers.TryCast((esper, state), id, null, spot), Is.True, id + " failed in the bay");
+                Assert.That(powers.TryCast((esper, state), id, null, spot), Is.False, id + " came cheap");
+                Assert.That(state.Holds, Is.EqualTo(5));
+                state.OverdrawArmed = true;
+                Assert.That(powers.TryCast((esper, state), id, null, spot), Is.True, id + " would not take a borrowed Hold");
                 Assert.That(state.Holds, Is.Zero);
+                Assert.That(state.Debt, Is.EqualTo(1));
+                powers.SetHolds((esper, state), 0, 0);
             });
             await pair.RunTicksSync((int) server.Timing.TickRate * 4);
         }

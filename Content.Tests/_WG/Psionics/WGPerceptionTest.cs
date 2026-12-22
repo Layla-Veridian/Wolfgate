@@ -24,21 +24,21 @@ public sealed class WGPerceptionTest
     public void EmptySpaceAndUnspecifiedPowersStayAvailable()
     {
         foreach (var hint in System.Enum.GetValues<WGPowerContext>())
-            Assert.That(WGPerception.Matches(hint, WGCursorKind.Empty, 1), Is.True);
+            Assert.That(WGPerception.Matches(hint, WGCursorKind.Empty), Is.True);
         foreach (var cursor in System.Enum.GetValues<WGCursorKind>())
-            Assert.That(WGPerception.Matches(WGPowerContext.Any, cursor, 1), Is.True);
+            Assert.That(WGPerception.Matches(WGPowerContext.Any, cursor), Is.True);
     }
 
-    [TestCase(WGPowerContext.Grip, WGCursorKind.Loose, 1, true)]
-    [TestCase(WGPowerContext.Grip, WGCursorKind.Person, 3, false)]
-    [TestCase(WGPowerContext.Grip, WGCursorKind.Person, 4, true)]
-    [TestCase(WGPowerContext.Equipment, WGCursorKind.Person, 2, false)]
-    [TestCase(WGPowerContext.Fixture, WGCursorKind.Structure, 1, true)]
-    [TestCase(WGPowerContext.Fixture, WGCursorKind.Machine, 1, true)]
-    [TestCase(WGPowerContext.Person, WGCursorKind.Machine, 1, false)]
-    public void VisibleContext(WGPowerContext hint, WGCursorKind cursor, int depth, bool visible)
+    [TestCase(WGPowerContext.Movable, WGCursorKind.Loose, true)]
+    [TestCase(WGPowerContext.Movable, WGCursorKind.Person, true)]
+    [TestCase(WGPowerContext.Movable, WGCursorKind.Structure, false)]
+    [TestCase(WGPowerContext.Equipment, WGCursorKind.Person, false)]
+    [TestCase(WGPowerContext.Fixture, WGCursorKind.Structure, true)]
+    [TestCase(WGPowerContext.Fixture, WGCursorKind.Machine, true)]
+    [TestCase(WGPowerContext.Person, WGCursorKind.Machine, false)]
+    public void VisibleContext(WGPowerContext hint, WGCursorKind cursor, bool visible)
     {
-        Assert.That(WGPerception.Matches(hint, cursor, depth), Is.EqualTo(visible));
+        Assert.That(WGPerception.Matches(hint, cursor), Is.EqualTo(visible));
     }
 
     [Test]

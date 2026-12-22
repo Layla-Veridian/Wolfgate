@@ -1,6 +1,6 @@
 wg-manifest-name = Manifest
-wg-manifest-desc = Form a utility knife in an empty active hand for up to 45 seconds. Use the held item's menu to reshape it. Losing focus or letting go dissolves it.
-wg-manifest-free-hand = You need an empty active hand and no existing projection.
+wg-manifest-desc = Form a utility knife in an empty hand. Cast it again to fill your other hand. Use the held item's menu to reshape it. It lasts until you let go of it.
+wg-manifest-free-hand = You need an empty hand.
 wg-manifest-shape = Shape into { $form }
 ent-WGActionPsionicManifest = Manifest
     .desc = { wg-manifest-desc }
@@ -18,7 +18,7 @@ ent-WGManifestCutters = wirecutters
 ent-WGManifestPryBar = pry bar
     .desc = A hooked claw to lift floor plates and pry lids. It dissolves when released.
 ent-WGManifestBuckler = buckler
-    .desc = A small shield projected across the forearm. It dissolves when released.
+    .desc = A small shield projected across the forearm. Guard with it to meet blows and shots from the front. It dissolves when released.
 ent-WGManifestSabre = tide sabre
     .desc = A long, swept edge and a floating knuckle guard. It dissolves when released.
 ent-WGManifestTwin = double sabre

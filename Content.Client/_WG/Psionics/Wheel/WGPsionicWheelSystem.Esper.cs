@@ -90,7 +90,9 @@ public sealed partial class WGPsionicWheelSystem
     }
 
     internal string Shortcut(int slot) => _shortcuts[slot];
-    internal string Binding(int slot) => _input.GetKeyFunctionButtonString(Keys[slot]);
+    /// <summary>The key a shortcut is on, or null while it has none.</summary>
+    internal string? Binding(int slot) =>
+        _input.TryGetKeyBinding(Keys[slot], out _) ? _input.GetKeyFunctionButtonString(Keys[slot]) : null;
     internal bool ShowOnWheel(string id) => !_hidden.Contains(id);
 
     internal void Assign(int slot, string id)

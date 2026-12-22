@@ -1,8 +1,13 @@
-using Content.Server._WG.Psionics.Focus;
+using System.Diagnostics.CodeAnalysis;
 using Content.Server._WG.Psionics.Hooks;
+using Content.Server._WG.Psionics.Lab;
 using Content.Shared._WG.Gags;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Lab;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.Hands;
+using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Verbs;
 using Robust.Shared.Configuration;
@@ -10,44 +15,51 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Psionics.Manifest;
 
-/// <summary>One cast, one continuous focus and one occupied hand. Reshaping never resets the timer.</summary>
+/// <summary>
+/// One cast fills one empty hand, so two casts arm both. A projection lasts for as long as its Esper holds it and can
+/// keep it up; nothing times it out, and being hurt doesn't break it.
+/// </summary>
 public sealed partial class WGManifestSystem : EntitySystem
 {
     [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private WGPsionicFocusSystem _focus = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
+    [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private SharedWGGagsSystem _dye = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
 
     private static readonly ProtoId<WGPsionicPowerPrototype> Power = "WGPsionicManifest";
     private static readonly ProtoId<WGPsionicDisciplinePrototype> Kinesis = "WGPsionicKinesis";
+    private static readonly ProtoId<DamageTypePrototype> WearType = "Blunt";
+    private const float CheckSeconds = 0.5f;
+
+    private float _accumulator;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<WGManifestFormComponent, GotUnequippedHandEvent>(OnLeaveHand);
         SubscribeLocalEvent<WGManifestFormComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
-        SubscribeLocalEvent<WGPsionicFocusEndedEvent>(OnEnd);
     }
 
     public bool Begin(WGPsionicCastArgs args, WGPsionicManifest effect)
     {
-        if (effect.Tools.Count == 0 || _focus.IsFocused(args.User, Power) ||
-            !_hands.TryGetActiveHand(args.User, out var hand) || hand.HeldEntity != null)
+        if (effect.Tools.Count == 0 || !TryGetFreeHand(args.User, out var hand))
         {
             args.Refusal = Loc.GetString("wg-manifest-free-hand");
             return false;
         }
 
-        if (Make(args.User, args.Psion, effect.Tools[0]) is not { } item)
-            return false;
-
-        _focus.Begin(args.User, Power, item, args.Seconds(effect.Seconds), needsSight: false);
-        return true;
+        return Make(args.User, args.Psion, effect.Tools[0], hand) != null;
     }
 
-    private EntityUid? Make(EntityUid user, WGPsionComponent psion, EntProtoId form)
+    /// <summary>The active hand if it is empty, else any other empty one.</summary>
+    private bool TryGetFreeHand(EntityUid user, [NotNullWhen(true)] out Hand? hand)
+    {
+        return _hands.TryGetActiveHand(user, out hand) && hand.IsEmpty || _hands.TryGetEmptyHand(user, out hand);
+    }
+
+    private EntityUid? Make(EntityUid user, WGPsionComponent psion, EntProtoId form, Hand hand, float wear = 0f)
     {
         var item = Spawn(form, Transform(user).Coordinates);
         if (!TryComp<WGManifestFormComponent>(item, out var shape))
@@ -57,8 +69,12 @@ public sealed partial class WGManifestSystem : EntitySystem
         }
 
         shape.OwnerPsion = user;
+        shape.Wear = wear;
+        if (wear > 0f && HasComp<DamageableComponent>(item))
+            _damage.TryChangeDamage(item, new DamageSpecifier(_proto.Index(WearType), wear), true);
+
         _dye.SetColors(item, new List<Color> { psion.Colour });
-        if (_hands.TryPickup(user, item, animate: false) && _hands.GetActiveItem(user) == item)
+        if (_hands.TryPickup(user, item, hand, animate: false) && hand.HeldEntity == item)
             return item;
 
         QueueDel(item);
@@ -90,19 +106,38 @@ public sealed partial class WGManifestSystem : EntitySystem
         }
     }
 
-    private bool Current(EntityUid item, WGManifestFormComponent shape, EntityUid user)
+    /// <summary>Whether an Esper can still keep a projection up: awake, holding it, and not cut off from the field.</summary>
+    private bool Sustained(EntityUid item, WGManifestFormComponent shape, [NotNullWhen(true)] out Hand? hand)
     {
-        return !shape.Reshaping && shape.OwnerPsion == user &&
-               _cfg.GetCVar(WGPsionicsCVars.Enabled) && !_bodies.CannotAct(user) &&
+        hand = null;
+        return shape.OwnerPsion is { } user && !TerminatingOrDeleted(user) &&
+               _hands.IsHolding(user, item, out hand) &&
+               _cfg.GetCVar(WGPsionicsCVars.Enabled) && !_bodies.IsIncapacitated(user) &&
                TryComp<WGPsionComponent>(user, out var psion) && !psion.Chrome && psion.Powers.Contains(Power) &&
-               TryComp<WGPsionicFocusComponent>(user, out var focus) && focus.Power == Power &&
-               focus.Target == item && _hands.GetActiveItem(user) == item;
+               CompOrNull<WGEsperInterferedComponent>(user)?.Level != WGEsperInterferenceLevel.Silence;
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        _accumulator += frameTime;
+        if (_accumulator < CheckSeconds)
+            return;
+
+        _accumulator = 0f;
+        var forms = EntityQueryEnumerator<WGManifestFormComponent>();
+        while (forms.MoveNext(out var uid, out var shape))
+        {
+            if (!Sustained(uid, shape, out _))
+                QueueDel(uid);
+        }
     }
 
     private void OnGetVerbs(EntityUid uid, WGManifestFormComponent shape, GetVerbsEvent<Verb> args)
     {
         var user = args.User;
-        if (!args.CanAccess || !args.CanInteract || args.Hands == null || !Current(uid, shape, user))
+        if (!args.CanAccess || !args.CanInteract || args.Hands == null || shape.OwnerPsion != user ||
+            !Sustained(uid, shape, out _))
             return;
 
         foreach (var id in Choices(Comp<WGPsionComponent>(user)))
@@ -118,10 +153,11 @@ public sealed partial class WGManifestSystem : EntitySystem
         }
     }
 
-    /// <summary>Validate the owner, form and active hand again when executing the verb.</summary>
+    /// <summary>Turns a held projection into another form in the same hand, for nothing. Checks everything again, as a verb can be stale.</summary>
     public bool Reshape(EntityUid user, EntityUid old, EntProtoId next)
     {
-        if (!TryComp<WGManifestFormComponent>(old, out var shape) || !Current(old, shape, user) ||
+        if (!TryComp<WGManifestFormComponent>(old, out var shape) || shape.Reshaping || shape.OwnerPsion != user ||
+            _bodies.CannotAct(user) || !Sustained(old, shape, out var hand) ||
             !_proto.TryIndex(next, out var candidate) || MetaData(old).EntityPrototype == candidate ||
             !candidate.TryComp<WGManifestFormComponent>(out _, Factory))
             return false;
@@ -133,49 +169,21 @@ public sealed partial class WGManifestSystem : EntitySystem
             if (id == next)
                 allowed = true;
         }
+
         if (!allowed || !_hands.CanDrop(user, old))
             return false;
 
-        // Retire the old projection before spawning its replacement. No ground item, salvage or second cast.
-        var focus = Comp<WGPsionicFocusComponent>(user);
+        // The old projection goes first, so nothing is ever left on the floor.
+        var wear = TryComp<DamageableComponent>(old, out var damage) ? damage.TotalDamage.Float() : shape.Wear;
         shape.Reshaping = true;
         Del(old);
-        if (Make(user, psion, next) is not { } formed)
-        {
-            if (focus.Target == old && _focus.IsFocused(user, Power))
-                _focus.End(user);
-            return false;
-        }
-        if (!_focus.IsFocused(user, Power) || focus.Target != old ||
-            !ReferenceEquals(focus, Comp<WGPsionicFocusComponent>(user)))
-        {
-            QueueDel(formed);
-            return false;
-        }
-
-        focus.Target = formed;
-        return true;
+        return Make(user, psion, next, hand, wear) != null;
     }
 
+    /// <summary>Dropped, thrown, taken or put away: it is gone.</summary>
     private void OnLeaveHand(EntityUid uid, WGManifestFormComponent shape, GotUnequippedHandEvent args)
     {
-        if (shape.Reshaping)
-            return;
-
-        if (shape.OwnerPsion is { } user && TryComp<WGPsionicFocusComponent>(user, out var focus) &&
-            focus.Power == Power && focus.Target == uid)
-            _focus.End(user);
-        else if (!TerminatingOrDeleted(uid))
+        if (!shape.Reshaping && !TerminatingOrDeleted(uid))
             QueueDel(uid);
-    }
-
-    private void OnEnd(ref WGPsionicFocusEndedEvent args)
-    {
-        if (args.Power == Power && args.Target is { } item && !TerminatingOrDeleted(item) &&
-            TryComp<WGManifestFormComponent>(item, out var shape) && shape.OwnerPsion == args.Psion)
-        {
-            shape.OwnerPsion = null;
-            QueueDel(item);
-        }
     }
 }

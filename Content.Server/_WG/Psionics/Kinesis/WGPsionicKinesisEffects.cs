@@ -5,13 +5,9 @@ namespace Content.Server._WG.Psionics.Kinesis;
 /// <summary>Grip: hold a loose object at the cursor, swing it, fling it. Bigger things as the psion goes deeper.</summary>
 public sealed partial class WGPsionicGrip : WGPsionicEffect
 {
-    /// <summary>The heaviest thing it holds at each primary depth, from depth 1, in kilograms.</summary>
+    /// <summary>The heaviest thing it holds at each primary depth, from depth 1, in kilograms. A person lying down is never too heavy.</summary>
     [DataField]
     public List<float> MaxMass = new() { 10f, 25f, 50f, 120f };
-
-    /// <summary>The primary depth at which it can hold a downed body.</summary>
-    [DataField]
-    public int BodyDepth = 4;
 
     /// <summary>Holds drained each second while it is held.</summary>
     [DataField]
@@ -25,6 +21,17 @@ public sealed partial class WGPsionicGrip : WGPsionicEffect
 
     [DataField]
     public float ThrowThreshold = 4f;
+
+    /// <summary>Blunt damage a flung object does before its mass counts.</summary>
+    [DataField]
+    public float ImpactBase = 2f;
+
+    /// <summary>Blunt damage for each root of a kilogram it weighs.</summary>
+    [DataField]
+    public float ImpactPerRoot = 3f;
+
+    [DataField]
+    public float ImpactMax = 30f;
 
     public override bool Cast(WGPsionicCastArgs args)
     {

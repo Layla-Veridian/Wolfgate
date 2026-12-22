@@ -7,7 +7,7 @@ namespace Content.Shared._WG.Psionics.Perception;
 public enum WGCursorKind : byte { Empty, Person, Loose, Machine, Structure }
 
 /// <summary>Prototype hint for the wheel. The server still decides whether a cast is legal.</summary>
-public enum WGPowerContext : byte { Any, Person, Movable, Equipment, Fixture, Point, Grip, Instrument }
+public enum WGPowerContext : byte { Any, Person, Movable, Equipment, Fixture, Point, Instrument }
 
 /// <summary>Action to toggle the owner's Esper window, independent of casting.</summary>
 public sealed partial class WGOpenEsperActionEvent : InstantActionEvent;
@@ -60,7 +60,7 @@ public static class WGPerception
     public const int ContactLimit = 16;
 
     /// <summary>Context never inspects another character's private state or consent.</summary>
-    public static bool Matches(WGPowerContext hint, WGCursorKind kind, int depth)
+    public static bool Matches(WGPowerContext hint, WGCursorKind kind)
     {
         if (kind == WGCursorKind.Empty || hint == WGPowerContext.Any)
             return true;
@@ -72,7 +72,6 @@ public static class WGPerception
             WGPowerContext.Movable => kind is WGCursorKind.Person or WGCursorKind.Loose,
             WGPowerContext.Equipment => kind is WGCursorKind.Machine or WGCursorKind.Loose,
             WGPowerContext.Fixture => kind is WGCursorKind.Machine or WGCursorKind.Structure,
-            WGPowerContext.Grip => kind == WGCursorKind.Loose || kind == WGCursorKind.Person && depth >= 4,
             _ => false,
         };
     }

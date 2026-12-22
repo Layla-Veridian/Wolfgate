@@ -12,6 +12,8 @@ using Content.Shared._WG.Psionics.Lab;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Doors.Components;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
@@ -72,6 +74,42 @@ public sealed class WGEsperLabControlTest
             Put(server, map, "WallSolid", 2, 0);
             Assert.That(interference.At(esper, out _), Is.EqualTo(WGEsperInterferenceLevel.Off), "A wall should stop it.");
         });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SuppressionShowsOnTheForkAndToTheEsper()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        EntityUid generator = default, esper = default, handler = default, fork = default;
+        await server.WaitAssertion(() =>
+        {
+            Floor(server, map);
+            generator = Put(server, map, "WGEsperInterference", 0, 0);
+            esper = Put(server, map, "MobHuman", 3, 0);
+            handler = Put(server, map, "MobHuman", 3, 1);
+            fork = Put(server, map, "WGEsperSurveyFork", 3, 1);
+            server.System<WGPsionicsSystem>().MakePsion(esper, 3, "WGPsionicKinesis");
+            Assert.That(server.System<SharedHandsSystem>().TryPickup(handler, fork, checkActionBlocker: false, animate: false));
+        });
+        await pair.RunTicksSync((int) server.Timing.TickRate); // The power net only settles a few times a second.
+        foreach (var level in new[] { WGEsperInterferenceLevel.Suppress, WGEsperInterferenceLevel.Off })
+        {
+            await server.WaitAssertion(() =>
+                server.System<WGEsperInterferenceSystem>().SetLevel((generator, server.EntMan.GetComponent<WGEsperInterferenceComponent>(generator)), level));
+            await pair.RunTicksSync((int) (server.Timing.TickRate * 6f)); // Long enough for the fork to be struck again.
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(server.EntMan.GetComponent<WGPsionComponent>(esper).Interference, Is.EqualTo(level), "The Esper isn't told what field they stand in.");
+                Assert.That(server.System<WGPsionicsSystem>().TryCast((esper, server.EntMan.GetComponent<WGPsionComponent>(esper)), WGPsionics.Overdraw, null, null),
+                    Is.EqualTo(level == WGEsperInterferenceLevel.Off), "Overdraw should only arm where it can borrow.");
+                Assert.That(server.System<SharedInteractionSystem>().UseInHandInteraction(handler, fork), "The fork wouldn't ring.");
+                Assert.That(server.EntMan.GetComponent<WGSurveyForkComponent>(fork).Interference, Is.EqualTo(level), "The fork missed the field.");
+            });
+        }
+
         await pair.CleanReturnAsync();
     }
 

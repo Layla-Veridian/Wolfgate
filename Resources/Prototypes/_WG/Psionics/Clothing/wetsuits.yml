@@ -270,6 +270,10 @@
   recipeUnlocks:
   - WGClothingUniformJumpsuitEsperRiptide
   - WGClothingUniformJumpsuitEsperNacre
+  - WGClothingHandsEsperRiptide
+  - WGClothingShoesEsperRiptide
+  - WGClothingHandsEsperNacre
+  - WGClothingShoesEsperNacre
   position: -2, -7
 
 - type: latheRecipe

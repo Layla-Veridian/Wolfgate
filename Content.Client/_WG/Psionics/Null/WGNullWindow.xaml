@@ -1,7 +1,7 @@
 <DefaultWindow xmlns="https://spacestation14.io"
                Title="{Loc wg-null-panel-title}"
                MinSize="920 560"
-               SetSize="1000 660">
+               SetSize="1040 660">
     <BoxContainer Orientation="Vertical" SeparationOverride="4">
         <TabContainer Name="Tabs" VerticalExpand="True">
             <!-- Psions -->

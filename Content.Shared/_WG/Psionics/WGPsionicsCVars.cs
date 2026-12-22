@@ -63,9 +63,13 @@ public sealed class WGPsionicsCVars
     public static readonly CVarDef<float> OverdrawBlackout =
         CVarDef.Create("wg.psionics.overdraw.blackout", 4f, CVar.SERVERONLY);
 
-    /// <summary>Brain damage for each borrowed Hold.</summary>
+    /// <summary>The chance, 0 to 1, that a cast paid for with borrowed Holds hurts the brain.</summary>
+    public static readonly CVarDef<float> OverdrawBrainChance =
+        CVarDef.Create("wg.psionics.overdraw.brain_chance", 0.25f, CVar.SERVERONLY);
+
+    /// <summary>Brain damage for each borrowed Hold, when a cast does hurt it. A human brain has 15 health.</summary>
     public static readonly CVarDef<float> OverdrawBrain =
-        CVarDef.Create("wg.psionics.overdraw.brain", 6f, CVar.SERVERONLY);
+        CVarDef.Create("wg.psionics.overdraw.brain", 2f, CVar.SERVERONLY);
 
     /// <summary>Stamina damage for each borrowed Hold.</summary>
     public static readonly CVarDef<float> OverdrawStamina =

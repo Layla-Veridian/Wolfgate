@@ -15,6 +15,7 @@ using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Silicons.Borgs.Components;
+using Content.Shared.Standing;
 using Content.Shared.Stunnable;
 using Robust.Shared.Prototypes;
 
@@ -34,6 +35,7 @@ public sealed partial class WGPsionicBodyHooks : EntitySystem
     [Dependency] private OrganHealthSystem _organHealth = default!;
     [Dependency] private WGLowPowerSystem _synthetics = default!;
     [Dependency] private PuddleSystem _puddle = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
 
     /// <summary>Blood a nosebleed puts on the floor.</summary>
     private const float NosebleedDrip = 1.5f;
@@ -79,6 +81,12 @@ public sealed partial class WGPsionicBodyHooks : EntitySystem
     public bool IsIncapacitated(EntityUid uid)
     {
         return _mobState.IsIncapacitated(uid);
+    }
+
+    /// <summary>Off their feet for any reason: lying down, knocked down, collapsed or dead.</summary>
+    public bool IsLying(EntityUid uid)
+    {
+        return _standing.IsDown(uid) || _mobState.IsIncapacitated(uid);
     }
 
     /// <summary>Stunned or knocked out: in no state to hold a thought still.</summary>

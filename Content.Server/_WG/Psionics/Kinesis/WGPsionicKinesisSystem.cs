@@ -25,6 +25,7 @@ using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -50,6 +51,7 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
     [Dependency] private ItemToggleSystem _toggle = default!;
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -112,13 +114,14 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
             _pulling.TryStopPull(uid, pullable);
     }
 
-    private void Hurt(EntityUid target, float amount, EntityUid psion)
+    private void Hurt(EntityUid target, float amount, EntityUid psion, EntityUid? tool = null)
     {
         if (amount <= 0f)
             return;
 
         var damage = new DamageSpecifier(_proto.Index(Blunt), FixedPoint2.New(amount));
-        _damage.TryChangeDamage(target, damage, origin: psion, canSever: false, targetPart: TargetBodyPart.Torso);
+        _damage.TryChangeDamage(target, damage, origin: psion, canSever: false, targetPart: TargetBodyPart.Torso,
+            tool: tool);
     }
 
     /// <summary>Buckled, anchored or magbooted: held to the deck against a pull.</summary>

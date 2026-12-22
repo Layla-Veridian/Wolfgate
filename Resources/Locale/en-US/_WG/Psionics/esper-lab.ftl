@@ -37,7 +37,7 @@ ent-WGEsperKineticBalance = kinetic balance
     .desc = A gyroscope hung between two ceramic points. It does nothing for hands. Grip it with something else and see what it does.
 
 ent-WGEsperSurveyFork = noise survey fork
-    .desc = A tuning fork with a meter in the grip. Strike it to read how loud the room is. It reads the room, not the person holding it.
+    .desc = A tuning fork with a meter in the grip. Strike it to read how loud the room is, and whether something is jamming the field in it. It reads the room, not the person holding it.
 
 ent-WGEsperMantle = handler mantle
     .desc = A split coat for the Handlers who look after Espers in the lab. The channel in the clasp takes whatever colour you give it.
@@ -60,7 +60,9 @@ tiles-wg-esper-lab-sensitive = sensor lab floor
 tiles-wg-esper-lab-threshold = lab threshold stripe
 
 wg-esper-fork-reading = The fork rings out and settles. The room reads { $band }.
+wg-esper-fork-reading-interference = The fork rings, then the note is dragged flat. Something is jamming the field here, set to { $level }. The room itself reads { $band }.
 wg-esper-fork-last = Its meter last read { $band }.
+wg-esper-fork-last-interference = Its needle is pinned by interference, set to { $level }. The room itself last read { $band }.
 wg-esper-fork-unstruck = Strike it in your hand to read the room.
 wg-esper-fork-silent = silent
 wg-esper-fork-quiet = quiet

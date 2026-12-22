@@ -7,7 +7,8 @@ wg-psionics-still-begin = You go still.
 wg-psionics-hold-slips = The noise costs you one Focus.
 wg-psionics-overdraw-armed = You will take what you do not have.
 wg-psionics-overdraw-disarmed = You let the thought go.
-wg-psionics-overdraw = Something behind your eyes tears.
+wg-psionics-overdraw = You spend what was never yours. Your nose runs red.
+wg-psionics-overdraw-brain = Something behind your eyes tears.
 wg-psionics-overdraw-blackout = You took too much. The world goes out.
 
 # Why nothing happened

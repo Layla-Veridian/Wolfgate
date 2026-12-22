@@ -4,6 +4,7 @@ using Content.Shared.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 
 namespace Content.Server._WG.Psionics;
 
@@ -106,7 +107,7 @@ public sealed partial class WGPsionicsSystem
         var holds = psion.Holds;
         var debt = psion.Debt;
         var maxDebt = _cfg.GetCVar(WGPsionicsCVars.OverdrawMax);
-        if (!WGPsionicHolds.TrySpend(ref holds, ref debt, cost, psion.OverdrawArmed && !power.NoBorrow && !attempt.NoBorrow,
+        if (!WGPsionicHolds.TrySpend(ref holds, ref debt, cost, psion.OverdrawArmed && !attempt.NoBorrow,
                 maxDebt, out var borrowed))
             return Refuse(user, "wg-psionics-refuse-holds", ("cost", cost), ("holds", psion.Holds));
 
@@ -152,13 +153,17 @@ public sealed partial class WGPsionicsSystem
         return true;
     }
 
-    /// <summary>The blood price of a borrowed Hold: a nosebleed, the brain, stamina. The last one that can be borrowed blacks them out.</summary>
+    /// <summary>The blood price of a borrowed Hold: a nosebleed, stamina and, by chance, the brain. The last one that can be borrowed blacks them out.</summary>
     private void PayInBlood(Entity<WGPsionComponent> ent, int borrowed, bool last)
     {
         _bodies.Nosebleed(ent, 0.3f * borrowed);
-        _bodies.BrainDamage(ent, _cfg.GetCVar(WGPsionicsCVars.OverdrawBrain) * borrowed);
+        var hurt = _random.Prob(Math.Clamp(_cfg.GetCVar(WGPsionicsCVars.OverdrawBrainChance), 0f, 1f));
+        if (hurt)
+            _bodies.BrainDamage(ent, _cfg.GetCVar(WGPsionicsCVars.OverdrawBrain) * borrowed);
         _bodies.StaminaDamage(ent, _cfg.GetCVar(WGPsionicsCVars.OverdrawStamina) * borrowed);
         _popup.PopupEntity(Loc.GetString(last ? "wg-psionics-overdraw-blackout" : "wg-psionics-overdraw"), ent, ent, PopupType.LargeCaution);
+        if (hurt)
+            _popup.PopupEntity(Loc.GetString("wg-psionics-overdraw-brain"), ent, ent, PopupType.LargeCaution);
         if (TryComp<ActorComponent>(ent, out var actor))
             RaiseNetworkEvent(new WGPsionicBreachEvent(), actor.PlayerSession);
         if (last)

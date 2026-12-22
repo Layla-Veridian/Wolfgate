@@ -4,7 +4,7 @@
 # Grip: a loose object held at the cursor, swung, flung. 1 Hold, then one every 8 s. Use it again or click to let go.
 - type: wgPsionicPower
   id: WGPsionicGrip
-  context: Grip
+  context: Movable
   quickItem: true
   name: wg-psionics-power-grip
   description: wg-psionics-power-grip-desc
@@ -19,11 +19,13 @@
   effects:
   - !type:WGPsionicGrip
     maxMass: [ 10, 25, 50, 120 ]
-    bodyDepth: 4
     drain: 0.125
     range: 6
     maxSpeed: 12
     throwThreshold: 4
+    impactBase: 2
+    impactPerRoot: 3
+    impactMax: 30
 
 - type: entity
   id: WGActionPsionicGrip

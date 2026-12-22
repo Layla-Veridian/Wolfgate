@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Lab;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -26,6 +27,9 @@ public sealed class WGPsionicWheelPopup : Popup
     /// <summary>What an empty line of the readout holds. A label with no text has no height, and the readout must not change size.</summary>
     private const string Blank = " ";
 
+    /// <summary>Room for the strip's words to change to longer ones.</summary>
+    private const float StripSlack = 70f;
+
     private readonly WGPsionicWheelSystem _system;
     private readonly WGPsionicWheelView _view = new();
     private readonly WGPsionicWheelCanvas _canvas;
@@ -39,6 +43,7 @@ public sealed class WGPsionicWheelPopup : Popup
     private readonly Label _strip;
     private readonly WGPsionicWheelSettings _settings;
     private readonly PanelContainer _panel;
+    private readonly BoxContainer _readout;
     private WGPsionicWheelCell? _shown;
     private string _shownKey = string.Empty;
     private Vector2 _openedAt;
@@ -100,17 +105,19 @@ public sealed class WGPsionicWheelPopup : Popup
         _strip = new Label { HorizontalAlignment = HAlignment.Center, FontColorOverride = Muted, Margin = new Thickness(0, 4, 0, 0) };
         _settings = new WGPsionicWheelSettings(system) { Visible = false, MaxWidth = width };
 
+        _readout = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            Margin = new Thickness(8),
+            Children = { top, _canvas, _name, _cost, _description, _strip, _settings },
+        };
+
         _panel = new PanelContainer
         {
             PanelOverride = new StyleBoxFlat { BackgroundColor = Panel, BorderColor = WGPsionics.FleetBlueDim, BorderThickness = new Thickness(1) },
             Children =
             {
-                new BoxContainer
-                {
-                    Orientation = BoxContainer.LayoutOrientation.Vertical,
-                    Margin = new Thickness(8),
-                    Children = { top, _canvas, _name, _cost, _description, _strip, _settings },
-                },
+                _readout,
             },
         };
         AddChild(_panel);
@@ -167,16 +174,31 @@ public sealed class WGPsionicWheelPopup : Popup
     }
 
     /// <summary>
-    /// Keeps the readout as tall as the psion's longest description. A wheel that grew with the text would, at the
-    /// foot of the screen, slide under the pointer as it crossed from one cell to the next.
+    /// Fixes the readout at the size its longest text needs, across and down. A wheel that grew with the text would
+    /// slide under the pointer as it crossed onto a cell, off the cell again, and flicker between the two.
     /// </summary>
     private void ReserveReadout()
     {
         _description.MinHeight = 0f;
+        var unbounded = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+        var room = new Vector2(_canvas.MinSize.X, float.PositiveInfinity);
+        var widest = _canvas.MinSize.X;
         var tallest = 0f;
+
+        float Width(Label label, string text)
+        {
+            var before = label.Text;
+            label.Text = text;
+            label.Measure(unbounded);
+            var width = label.DesiredSize.X;
+            label.Text = before;
+            return width;
+        }
+
         if (_view.Psion is { } psion)
         {
-            var room = new Vector2(_canvas.MinSize.X, float.PositiveInfinity);
+            var longest = Loc.GetString("wg-psionics-wheel-joined", ("first", Loc.GetString("wg-psionics-wheel-short")),
+                ("second", Loc.GetString("wg-psionics-wheel-cooldown", ("seconds", 999))));
             foreach (var id in psion.Powers)
             {
                 if (!_proto.TryIndex(id, out var power))
@@ -185,11 +207,17 @@ public sealed class WGPsionicWheelPopup : Popup
                 _description.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString(power.Description)));
                 _description.Measure(room);
                 tallest = Math.Max(tallest, _description.DesiredSize.Y);
+                widest = Math.Max(widest, Width(_name, Loc.GetString(power.Name)));
+                widest = Math.Max(widest, Width(_cost, Loc.GetString("wg-psionics-wheel-joined", ("first", Price(power)), ("second", longest))));
             }
+
+            // The strip changes while the wheel is open, by a word at a time.
+            widest = Math.Max(widest, Width(_strip, Strip()) + StripSlack);
         }
 
         _description.SetMessage(FormattedMessage.FromUnformatted(string.Empty));
         _description.MinHeight = tallest;
+        _readout.SetWidth = widest;
     }
 
     private void Refresh()
@@ -257,18 +285,11 @@ public sealed class WGPsionicWheelPopup : Popup
 
     private string Cost(WGPsionicWheelCell cell, WGPsionicPowerPrototype power)
     {
-        string text;
-        if (power.SpendsAll)
-            text = Loc.GetString("wg-psionics-wheel-cost-all", ("cost", power.Cost));
-        else if (power.SpendsAllOnSpot)
-            text = Loc.GetString("wg-psionics-wheel-cost-all-spot", ("cost", power.Cost));
-        else if (power.Cost <= 0)
-            text = Loc.GetString("wg-psionics-wheel-cost-free");
-        else
-            text = Loc.GetString("wg-psionics-wheel-cost", ("cost", power.Cost));
-
+        var text = Price(power);
         var pay = _view.Pay(power, out _, out var borrowed);
-        if (pay == WGPsionicWheelPay.Short)
+        if (_view.Jammed(power))
+            text = Loc.GetString("wg-psionics-wheel-joined", ("first", text), ("second", Loc.GetString("wg-psionics-wheel-jammed")));
+        else if (pay == WGPsionicWheelPay.Short)
             text = Loc.GetString("wg-psionics-wheel-joined", ("first", text), ("second", Loc.GetString("wg-psionics-wheel-short")));
         else if (pay == WGPsionicWheelPay.Borrowed)
             text = Loc.GetString("wg-psionics-wheel-joined", ("first", text), ("second", Loc.GetString("wg-psionics-wheel-borrow", ("borrowed", borrowed))));
@@ -280,6 +301,17 @@ public sealed class WGPsionicWheelPopup : Popup
         }
 
         return text;
+    }
+
+    private string Price(WGPsionicPowerPrototype power)
+    {
+        var cost = _view.Cost(power);
+        if (power.SpendsAll)
+            return Loc.GetString("wg-psionics-wheel-cost-all", ("cost", cost));
+        if (power.SpendsAllOnSpot)
+            return Loc.GetString("wg-psionics-wheel-cost-all-spot", ("cost", cost));
+
+        return cost <= 0 ? Loc.GetString("wg-psionics-wheel-cost-free") : Loc.GetString("wg-psionics-wheel-cost", ("cost", cost));
     }
 
     private string Strip()
@@ -301,7 +333,7 @@ public sealed class WGPsionicWheelPopup : Popup
         else if (psion.StilledUntil > _view.Now)
             state = Loc.GetString("wg-psionics-wheel-stilled");
         else
-            state = Loc.GetString("wg-psionics-wheel-state", ("field", FieldWord(psion.Field)), ("quiet", QuietWord(psion.Quiet)));
+            state = Loc.GetString("wg-psionics-wheel-state", ("field", FieldWord(psion.Field)), ("quiet", QuietWord(psion)));
 
         return Loc.GetString("wg-psionics-wheel-strip",
             ("rank", rank),
@@ -329,9 +361,13 @@ public sealed class WGPsionicWheelPopup : Popup
         });
     }
 
-    internal static string QuietWord(WGPsionicQuiet quiet)
+    /// <summary>How quiet it is here for a psion, or what is jamming them: a silent room says nothing about that.</summary>
+    internal static string QuietWord(WGPsionComponent psion)
     {
-        return Loc.GetString(quiet switch
+        if (psion.Interference != WGEsperInterferenceLevel.Off)
+            return Loc.GetString($"wg-psionics-wheel-quiet-jam-{WGEsperInterference.Key(psion.Interference)}");
+
+        return Loc.GetString(psion.Quiet switch
         {
             WGPsionicQuiet.Silent => "wg-psionics-wheel-quiet-silent",
             WGPsionicQuiet.Quiet => "wg-psionics-wheel-quiet-quiet",

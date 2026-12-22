@@ -1,4 +1,5 @@
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Lab;
 using Content.Shared.Actions;
 using Robust.Client.Graphics;
 
@@ -79,8 +80,21 @@ public sealed class WGPsionicWheelView
         if (Psion is not { } psion)
             return WGPsionicWheelPay.Short;
 
-        return WGPsionicWheelLayout.Pay(power.Cost, power.SpendsAll, psion.Holds, psion.Debt, psion.OverdrawArmed && !power.NoBorrow,
+        return WGPsionicWheelLayout.Pay(Cost(power), power.SpendsAll, psion.Holds, psion.Debt,
+            psion.OverdrawArmed && WGEsperInterference.CanBorrow(psion.Interference),
             WGPsionicWheelLayout.AssumedOverdraw, out total, out borrowed);
+    }
+
+    /// <summary>A power's price here and now, with what interference adds to it.</summary>
+    public int Cost(WGPsionicPowerPrototype power)
+    {
+        return power.Cost + WGEsperInterference.ExtraCost(Psion?.Interference ?? WGEsperInterferenceLevel.Off, power);
+    }
+
+    /// <summary>Whether interference shuts this power out where the psion stands.</summary>
+    public bool Jammed(WGPsionicPowerPrototype power)
+    {
+        return Psion is { } psion && !WGEsperInterference.Allows(psion.Interference, power);
     }
 
     /// <summary>Whether choosing a cell would do anything at the moment.</summary>
@@ -89,7 +103,7 @@ public sealed class WGPsionicWheelView
         if (cell.Power is not { } power || Psion is not { } psion || !Enabled || psion.Chrome)
             return false;
 
-        if (cell.ActionComp is { Enabled: false })
+        if (cell.ActionComp is { Enabled: false } || Jammed(power))
             return false;
 
         return Pay(power, out _, out _) != WGPsionicWheelPay.Short;

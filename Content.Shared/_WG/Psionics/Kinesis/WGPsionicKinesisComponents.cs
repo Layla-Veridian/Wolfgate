@@ -32,6 +32,16 @@ public sealed partial class WGPsionicGripperComponent : Component
     /// <summary>Let go while moving at least this fast, it is thrown.</summary>
     [DataField]
     public float ThrowThreshold = 4f;
+
+    /// <summary>What it does to whoever it hits when thrown: a base, more for its mass, and a ceiling.</summary>
+    [DataField]
+    public float ImpactBase = 2f;
+
+    [DataField]
+    public float ImpactPerRoot = 3f;
+
+    [DataField]
+    public float ImpactMax = 30f;
 }
 
 /// <summary>Held at a psion's cursor by Grip.</summary>

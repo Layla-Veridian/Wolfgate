@@ -8,4 +8,7 @@ public sealed partial class WGManifestFormComponent : Component
     public EntityUid? OwnerPsion;
 
     public bool Reshaping;
+
+    /// <summary>Damage its shield form has taken, kept through every shape so that reshaping doesn't mend it.</summary>
+    public float Wear;
 }
