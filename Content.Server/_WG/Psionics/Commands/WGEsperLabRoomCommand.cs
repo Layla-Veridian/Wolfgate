@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Server._WG.CodaSites;
 using Content.Server._WG.Psionics.Lab;
 using Content.Server.Administration;
+using Content.Server.Atmos.EntitySystems;
 using Content.Shared._WG.Psionics;
 using Content.Shared.Administration;
 using Content.Shared.Atmos;
@@ -23,6 +24,7 @@ namespace Content.Server._WG.Psionics.Commands;
 [AdminCommand(AdminFlags.Fun)]
 public sealed partial class WGEsperLabRoomCommand : LocalizedEntityCommands
 {
+    [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private MapSystem _maps = default!;
@@ -40,6 +42,8 @@ public sealed partial class WGEsperLabRoomCommand : LocalizedEntityCommands
     {
         ("WGEsperLabLamp", -8, 6),
         ("WGEsperLabLamp", -3, 6),
+        ("WGEsperLabLamp", -8, -6),
+        ("WGEsperLabLamp", -3, -6),
         ("WGMeditationChamber", -9, 5),
         ("WGEsperMindScanner", -6, 5),
         ("WGFieldCalibrationCoil", -9, -5),
@@ -129,6 +133,9 @@ public sealed partial class WGEsperLabRoomCommand : LocalizedEntityCommands
             else if (x == Divider && y != 0)
                 Put(grid, "WGEsperLabWindow", x, y);
         }
+
+        // Air from the first moment, so nobody arrives in a vacuum.
+        _atmos.WgFixGridAtmos(grid);
 
         _control.Furnish(grid);
         foreach (var (prototype, x, y) in Extras)

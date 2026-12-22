@@ -66,15 +66,16 @@ public sealed class WGEsperLabControlWindow : FancyWindow
         ContentsContainer.AddChild(tabs);
 
         // Room
+        var page = Column();
         var room = Row();
+        room.VerticalExpand = true;
+        page.AddChild(room);
+        page.AddChild(new Label { Text = Loc.GetString("wg-esper-control-legend"), FontColorOverride = Dim, ClipText = true, Margin = new Thickness(0, 4, 0, 0) });
         _plan.HorizontalExpand = true;
         _plan.VerticalExpand = true;
         var left = Column();
         left.HorizontalExpand = true;
         left.AddChild(_plan);
-        var legend = new RichTextLabel { Margin = new Thickness(0, 4, 0, 0) };
-        legend.SetMessage(Loc.GetString("wg-esper-control-legend"), Dim);
-        left.AddChild(legend);
         room.AddChild(left);
 
         var right = Column();
@@ -128,7 +129,7 @@ public sealed class WGEsperLabControlWindow : FancyWindow
         _contain.StyleClasses.Add("Caution");
         _contain.OnPressed += _ => Contain();
         right.AddChild(_contain);
-        Tab(tabs, room, "wg-esper-control-tab-room");
+        Tab(tabs, page, "wg-esper-control-tab-room");
 
         // Trials
         var trials = Column();

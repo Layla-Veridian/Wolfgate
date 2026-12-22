@@ -148,6 +148,7 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 27. **Report and log.** Stand on a plate with yourself as the subject: rank, growth and trial results. Print it.
 28. **Tempest.** Six Holds, on open floor up to 10 tiles away. Corners mark five tiles by five, a halo opens, and after about a
     second three strikes land. It hurts everyone inside, you too, puts out fires and stops at walls.
+    Open the wheel with the pointer on open floor: it only shows what can reach the spot under it.
 29. **King Tide.** Six Holds, aimed. The wave crosses seven tiles and widens to five. Loose bodies and items are thrown
     once; hitting something solid hurts. Magboots, buckles and anchors hold. Walls stop it.
 30. **The flash.** Arm Overdraw, empty your Holds, use anything. The view breaks for under half a second. Watch it slowly
