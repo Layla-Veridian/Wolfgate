@@ -209,6 +209,7 @@ public sealed partial class WGEsperWindow : DefaultWindow
         _profile.AddChild(Help("wg-field-grow-help"));
         _setup.AddChild(Preference("wg-field-context", WGPsionicsCVars.ContextWheel));
         _setup.AddChild(Preference("wg-field-quick", WGPsionicsCVars.QuickItems));
+        _setup.AddChild(Preference("wg-field-mind", WGPsionicsCVars.Mind));
         _setup.AddChild(_colour);
         Deck.Install(stack);
     }

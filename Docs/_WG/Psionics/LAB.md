@@ -183,6 +183,25 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 42. **Gloves and boots.** One pair of each for all five suits. The ASF drobe has the first three; Riptide and Nacre are
     printed with their suits. Dye the set one colour. Check all four directions.
 
+### Eyes shut (the Esper's own mind)
+
+43. **Shutting them.** Press Esper on the hotbar. The lids close, the ordinary interface fades and the chat stays. Pulses
+    go out from you and the room comes back as outlines. Point at a coil, a terminal, a person: a line says how it
+    feels, and a dim line under it says the same thing plainly. Things out of sight stay out of it.
+44. **Listening for one thing.** Under the words, pick iron, warmth, cracks and so on. The rest falls back.
+45. **Sinking.** Scroll down once: your powers open out in shells, in the same directions as on the wheel. Point at one
+    for its price and what it does; click it. A power with a target opens your eyes with it already in hand.
+46. **Underneath.** Scroll down again. Your ranks are lights below you, your disciplines are currents beside you and
+    a ready trial pulls from its side of the screen.
+47. **Coming back.** Each of these opens your eyes: Escape, the Esper action, and scrolling up or right-clicking in the room.
+    Walking from further down brings you up to the room, and you can walk in it. Being hurt or stunned throws them open
+    with a red flash.
+48. **Reflexes and habits.** Point at a power and press Reflex 1. Give the reflex a key in Controls and try it with
+    your eyes open. Click yourself for your colour, the habits and the plain list (the older window).
+49. **State.** Watch it change with interference on, with Overdraw armed, in loud noise, with strain, burnt out, and
+    with an empty hex. Look at it with Reduced motion on: nothing travels, and it all still reads.
+50. **A second Esper.** With both windows open, each is a light without a face to the other. Sink one: it goes faint.
+
 ## Later
 
 - **Esper ranks** (Kiki, 2026-12-20): Spark, Luminary, Radiant, Astral. The wetsuits (Sounding, Current, Esper

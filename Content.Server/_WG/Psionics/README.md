@@ -13,7 +13,7 @@ it learns from other forks' code but never calls it.
 
 - **Players** read the guidebook page (Psionics, under the Wolfgate guides) and the lore pages it links. Once they
   are a psion they see the gauge as an alert: clicking it, or the Be Still action, starts and stops drawing. The wheel
-  (U by default) filters by the original cursor target. Point at open floor to see every selected power. Its second page
+  (N by default) filters by the original cursor target. Point at open floor to see every selected power. Its second page
   is the Undercurrent, the consent-gated roleplay powers, whose toggles sit straight after adult content in the
   consent settings.
 - **Becoming a psion** has five ways in, all of which start a latent: the Still Mind trait, the quiescent lobe (a
@@ -34,8 +34,16 @@ it learns from other forks' code but never calls it.
 
 ## Esper controls and perception
 
-The **Esper** action is the one automatic hotbar entry. All powers remain normal actions. The panel uses Wolfgate's
-standard window pop-out. Assign up to four powers there and bind their keys under Controls. The keys start unbound
+The **Esper** action is the one automatic hotbar entry. It shuts the Esper's eyes (`Content.Client/_WG/Psionics/Mind`): a
+client-side view, drawn at the game's pixel size, of what their client already knows. Three places lie under each other:
+the room (Sense's contacts, people in sight, Echo's lights), themselves (powers in shells round the body) and what is
+underneath (ranks, disciplines, a shrine's pull). `WGMindState` moves the lids and depth, `WGMindLayout` seats the powers, and
+`WGPsionicMindOverlay` draws. Their own colour is theirs and fleet blue is whatever comes from outside. Every
+impression in `mind.ftl` has a plain line under it. `wg.psionics.mind` off gives the older window instead, which uses
+Wolfgate's standard window pop-out. A new power needs a `wg-mind-power-<ID>` line and a sign from
+`Tools/_WG/Psionics/gen_mind_signs.py`; a test checks both.
+
+All powers remain normal actions. Assign up to four as reflexes in either view and bind their keys under Controls. The keys start unbound
 to avoid collisions with piloting and chat. Power IDs, wheel exclusions and quick-cast preferences are client settings.
 Colour still follows the character. The server grants all actions and validates every cast.
 
@@ -371,6 +379,17 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Content.Client/_WG/Psionics/Lab/WGRelayBoundUserInterface.cs`](../../../Content.Client/_WG/Psionics/Lab/WGRelayBoundUserInterface.cs)
 - [`Content.Client/_WG/Psionics/Lantern/WGLanternAnchorVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lantern/WGLanternAnchorVisualizerSystem.cs)
 - [`Content.Client/_WG/Psionics/Lantern/WGLanternSealVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lantern/WGLanternSealVisualizerSystem.cs)
+- [`Content.Client/_WG/Psionics/Mind/WGMindBrush.cs`](../../../Content.Client/_WG/Psionics/Mind/WGMindBrush.cs)
+- [`Content.Client/_WG/Psionics/Mind/WGMindLayout.cs`](../../../Content.Client/_WG/Psionics/Mind/WGMindLayout.cs)
+- [`Content.Client/_WG/Psionics/Mind/WGMindParts.cs`](../../../Content.Client/_WG/Psionics/Mind/WGMindParts.cs)
+- [`Content.Client/_WG/Psionics/Mind/WGMindState.cs`](../../../Content.Client/_WG/Psionics/Mind/WGMindState.cs)
+- [`Content.Client/_WG/Psionics/Mind/WGPsionicMindOverlay.cs`](../../../Content.Client/_WG/Psionics/Mind/WGPsionicMindOverlay.cs)
+- [`Content.Client/_WG/Psionics/Mind/WGPsionicMindOverlay.Room.cs`](../../../Content.Client/_WG/Psionics/Mind/WGPsionicMindOverlay.Room.cs)
+- [`Content.Client/_WG/Psionics/Mind/WGPsionicMindOverlay.Self.cs`](../../../Content.Client/_WG/Psionics/Mind/WGPsionicMindOverlay.Self.cs)
+- [`Content.Client/_WG/Psionics/Mind/WGPsionicMindOverlay.Under.cs`](../../../Content.Client/_WG/Psionics/Mind/WGPsionicMindOverlay.Under.cs)
+- [`Content.Client/_WG/Psionics/Mind/WGPsionicMindSystem.cs`](../../../Content.Client/_WG/Psionics/Mind/WGPsionicMindSystem.cs)
+- [`Content.Client/_WG/Psionics/Mind/WGPsionicMindSystem.Words.cs`](../../../Content.Client/_WG/Psionics/Mind/WGPsionicMindSystem.Words.cs)
+- [`Content.Client/_WG/Psionics/Mind/WGPsionicMindView.cs`](../../../Content.Client/_WG/Psionics/Mind/WGPsionicMindView.cs)
 - [`Content.Client/_WG/Psionics/Null/WGNullEui.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullEui.cs)
 - [`Content.Client/_WG/Psionics/Null/WGNullOfferEui.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullOfferEui.cs)
 - [`Content.Client/_WG/Psionics/Null/WGNullOfferWindow.xaml`](../../../Content.Client/_WG/Psionics/Null/WGNullOfferWindow.xaml)
@@ -431,6 +450,7 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKinesisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKinesisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicLanceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicLanceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMachinesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMachinesTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMindTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMindTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPersistenceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPersistenceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicsCoreTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicsCoreTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicScoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicScoutTest.cs)
@@ -446,6 +466,7 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 
 - [`Content.Tests/_WG/Psionics/WGPerceptionTest.cs`](../../../Content.Tests/_WG/Psionics/WGPerceptionTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicHoldsTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicHoldsTest.cs)
+- [`Content.Tests/_WG/Psionics/WGPsionicMindTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicMindTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicRelicPuzzleTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicRelicPuzzleTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicWheelLayoutTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicWheelLayoutTest.cs)
 - [`Content.Tests/_WG/Psionics/WGSilenceCodeTest.cs`](../../../Content.Tests/_WG/Psionics/WGSilenceCodeTest.cs)
@@ -511,6 +532,7 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Resources/Locale/en-US/_WG/Psionics/Lantern/lantern.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/Lantern/lantern.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/machines.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/machines.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/Manifest/forms.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/Manifest/forms.ftl)
+- [`Resources/Locale/en-US/_WG/Psionics/mind.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/mind.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/null-panel.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/null-panel.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/null.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/null.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/powers.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/powers.ftl)
@@ -610,8 +632,12 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Resources/Textures/_WG/Psionics/Manifest/twin.rsi/`](../../../Resources/Textures/_WG/Psionics/Manifest/twin.rsi/)
 - [`Resources/Textures/_WG/Psionics/Manifest/ward.rsi/`](../../../Resources/Textures/_WG/Psionics/Manifest/ward.rsi/)
 - [`Resources/Textures/_WG/Psionics/Manifest/wheel.rsi/`](../../../Resources/Textures/_WG/Psionics/Manifest/wheel.rsi/)
+- [`Resources/Textures/_WG/Psionics/Mind/signs.rsi/`](../../../Resources/Textures/_WG/Psionics/Mind/signs.rsi/)
 - [`Resources/Textures/_WG/Psionics/Scout/scout.rsi/`](../../../Resources/Textures/_WG/Psionics/Scout/scout.rsi/)
 - [`Resources/Textures/_WG/Psionics/Shaders/breach.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/breach.swsl)
+- [`Resources/Textures/_WG/Psionics/Shaders/mind.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/mind.swsl)
+- [`Resources/Textures/_WG/Psionics/Shaders/mind_body.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/mind_body.swsl)
+- [`Resources/Textures/_WG/Psionics/Shaders/mind_felt.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/mind_felt.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/null_eyes.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/null_eyes.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/tell.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/tell.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/undercurrent.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/undercurrent.swsl)
@@ -646,6 +672,7 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Tools/_WG/Psionics/gen_angler.py`](../../../Tools/_WG/Psionics/gen_angler.py)
 - [`Tools/_WG/Psionics/gen_deep.py`](../../../Tools/_WG/Psionics/gen_deep.py)
 - [`Tools/_WG/Psionics/gen_icons.py`](../../../Tools/_WG/Psionics/gen_icons.py)
+- [`Tools/_WG/Psionics/gen_mind_signs.py`](../../../Tools/_WG/Psionics/gen_mind_signs.py)
 - [`Tools/_WG/Psionics/gen_scout.py`](../../../Tools/_WG/Psionics/gen_scout.py)
 - [`Tools/_WG/Psionics/gen_shrine.py`](../../../Tools/_WG/Psionics/gen_shrine.py)
 - [`Tools/_WG/Psionics/gen_silence_code.py`](../../../Tools/_WG/Psionics/gen_silence_code.py)
@@ -686,6 +713,7 @@ anchor's code is Claude's, and so are the wetsuits' gloves and boots. Its sounds
 - [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs): opens the psionic wheel
 - [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): opens the psionic wheel
 - [`Content.Client/UserInterface/Systems/Alerts/Controls/AlertControl.cs`](../../../Content.Client/UserInterface/Systems/Alerts/Controls/AlertControl.cs): Keep the owner's strain visible even with the wheel closed.
+- [`Content.Client/UserInterface/Systems/EscapeMenu/EscapeContextUIController.cs`](../../../Content.Client/UserInterface/Systems/EscapeMenu/EscapeContextUIController.cs): Escape opens an Esper's eyes before it opens the game menu.
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs)
   - shrines are grids other tests' maps don't expect
   - the scout would change the field under other tests

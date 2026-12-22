@@ -38,7 +38,7 @@ public sealed class WGPsionicStasisTest
         var xforms = entMan.System<SharedTransformSystem>();
         var from = xforms.GetMapCoordinates(shooter);
         var direction = Vector2.Normalize(xforms.GetMapCoordinates(target).Position - from.Position);
-        var round = entMan.SpawnEntity(Round, from.Offset(direction * 0.6f));
+        var round = entMan.Spawn(Round, from.Offset(direction * 0.6f));
         entMan.System<SharedGunSystem>().ShootProjectile(round, direction, Vector2.Zero, shooter, shooter, 20f);
         return round;
     }

@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from the psionic power icons for Wolfgate, directed by Oriana Faeryline and drawn with OpenAI Codex and Claude (2026), by Tools/_WG/Psionics/gen_mind_signs.py.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "barrier"
+    },
+    {
+      "name": "be_still"
+    },
+    {
+      "name": "blackout"
+    },
+    {
+      "name": "blink"
+    },
+    {
+      "name": "catch"
+    },
+    {
+      "name": "crush"
+    },
+    {
+      "name": "dead_air"
+    },
+    {
+      "name": "dead_calm"
+    },
+    {
+      "name": "dead_ship"
+    },
+    {
+      "name": "dread"
+    },
+    {
+      "name": "entangle"
+    },
+    {
+      "name": "exchange"
+    },
+    {
+      "name": "exile"
+    },
+    {
+      "name": "feeling"
+    },
+    {
+      "name": "gate"
+    },
+    {
+      "name": "grip"
+    },
+    {
+      "name": "hold"
+    },
+    {
+      "name": "hush"
+    },
+    {
+      "name": "jam"
+    },
+    {
+      "name": "king_tide"
+    },
+    {
+      "name": "lance"
+    },
+    {
+      "name": "lift"
+    },
+    {
+      "name": "look"
+    },
+    {
+      "name": "manifest"
+    },
+    {
+      "name": "overdraw"
+    },
+    {
+      "name": "pair"
+    },
+    {
+      "name": "pull"
+    },
+    {
+      "name": "reach"
+    },
+    {
+      "name": "read"
+    },
+    {
+      "name": "recall"
+    },
+    {
+      "name": "resonance"
+    },
+    {
+      "name": "return"
+    },
+    {
+      "name": "seam"
+    },
+    {
+      "name": "severance"
+    },
+    {
+      "name": "sink"
+    },
+    {
+      "name": "slam"
+    },
+    {
+      "name": "snuff"
+    },
+    {
+      "name": "stillwater"
+    },
+    {
+      "name": "stop"
+    },
+    {
+      "name": "summon"
+    },
+    {
+      "name": "swap"
+    },
+    {
+      "name": "tempest"
+    },
+    {
+      "name": "thought"
+    },
+    {
+      "name": "thread"
+    },
+    {
+      "name": "throw"
+    },
+    {
+      "name": "tint"
+    },
+    {
+      "name": "touch"
+    },
+    {
+      "name": "unobserved"
+    },
+    {
+      "name": "urge"
+    },
+    {
+      "name": "wrest"
+    }
+  ]
+}

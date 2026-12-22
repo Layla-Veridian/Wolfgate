@@ -54,7 +54,7 @@ public sealed partial class WGPsionicWheelSystem
                 if (args.State != BoundKeyState.Down || IsOpen || !Awake())
                     return false;
 
-                return Activate(_shortcuts[slot], args.EntityUid);
+                return _mind.Reflex(slot) || Activate(_shortcuts[slot], args.EntityUid);
             }, outsidePrediction: true));
         }
 
@@ -83,6 +83,13 @@ public sealed partial class WGPsionicWheelSystem
         }
 
         Close();
+        if (_mind.Plain && !_mind.Inside || !_mind.Toggle())
+            OpenPlain();
+    }
+
+    /// <summary>Opens the window: everything the closed-eye view does, as a plain list.</summary>
+    internal void OpenPlain()
+    {
         _owner = _player.LocalEntity;
         _panel ??= new WGEsperWindow(this);
         _panel.ShowCurrent();

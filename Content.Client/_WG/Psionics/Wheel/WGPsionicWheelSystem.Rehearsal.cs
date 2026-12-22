@@ -56,7 +56,7 @@ public sealed partial class WGPsionicWheelSystem
         if (_restorePanel)
         {
             _restorePanel = false;
-            OnPanel(new WGOpenEsperEvent());
+            OpenPlain();
         }
 
         if (_step >= 13)
@@ -111,7 +111,7 @@ public sealed partial class WGPsionicWheelSystem
             case 0:
                 _ui.GetUIController<WGLoreBookUIController>().Window?.Close();
                 if (_panel is not { IsOpen: true })
-                    OnPanel(new WGOpenEsperEvent());
+                    OpenPlain();
                 if (!_cfg.GetCVar(WGPsionicsCVars.FieldCapture))
                     _step = 13;
                 return;
@@ -127,7 +127,7 @@ public sealed partial class WGPsionicWheelSystem
                 _panel?.Close();
                 return;
             case 8:
-                OnPanel(new WGOpenEsperEvent());
+                OpenPlain();
                 look.Pulse();
                 return;
             case 10:

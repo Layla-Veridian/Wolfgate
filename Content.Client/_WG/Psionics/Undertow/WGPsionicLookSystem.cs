@@ -52,6 +52,9 @@ public sealed partial class WGPsionicLookSystem : EntitySystem
     /// <summary>Whether the local player is looking into the Undertow.</summary>
     public bool Looking { get; private set; }
 
+    /// <summary>The Esper's eyes are shut, and what Sense finds is drawn there instead (<see cref="Mind.WGPsionicMindOverlay"/>).</summary>
+    internal bool Covered;
+
     /// <summary>Raised each frame the Look view is drawn, in world space, after the psions and the weather.</summary>
     public event WGUndertowDrawHandler? DrawExtra;
 

@@ -170,7 +170,7 @@ public sealed class WGPsionicWaysTest
 
     private static EntityUid Minded(IEntityManager entMan, SharedMindSystem minds, MapCoordinates at, string proto)
     {
-        var mob = entMan.SpawnEntity(proto, at);
+        var mob = entMan.Spawn(proto, at);
         var mind = minds.CreateMind(null);
         minds.TransferTo(mind, mob);
         return mob;

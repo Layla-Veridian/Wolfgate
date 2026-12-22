@@ -6,13 +6,13 @@
 
   ## Getting your bearings
 
-  - Open **Esper** on your hotbar. Turn on **Sense** for a look around. Try **Magnetic** near a coil.
-  - **My view** matches your screen. **North up** keeps north at the top. Two tiles between rings.
-  - Hold [keybind="WGOpenPsionicWheel"] and point to a power, or tap to leave the wheel open. Point at clear floor for the lot.
-  - Under **Powers**, click a name to use it. Untick **Wheel** to hide it there. Pick a shortcut, then **Assign**. Set its key in Controls.
-  - Pick your colour in **Settings**. Yes, other people can see it too.
+  - Press **Esper** on your hotbar and shut your eyes. **Sense** comes on by itself. Point at what glows, or at anyone nearby. Try **iron** near a coil.
+- Scroll down to sink. First the **room**, then **yourself**, then **what's underneath**. Scroll up or right-click to come back. Walking brings you up to the room. Escape or a good knock opens your eyes.
+- Your powers sit round you in shells, deeper ones further out. Click one to use it. Hold it to a **Reflex** below and it answers a key from Controls, eyes shut or open.
+- Hold [keybind="WGOpenPsionicWheel"] and point to a power, or tap to leave the wheel open. Point at clear floor for the lot.
+- Click yourself to pick your colour. Yes, other people can see it too. If you'd rather have a plain window with a compass, that's in there as well.
 
-  ## Focus
+## Focus
 
   One lit edge, one Focus. Click the hexagon or use **Be Still** to draw. Click again to stop. Moving, acting or getting hurt breaks your concentration.
 

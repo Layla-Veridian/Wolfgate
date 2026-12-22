@@ -1,3 +1,4 @@
+using Content.Client._WG.Psionics.Mind;
 using Content.Client.Actions;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Wheel;
@@ -29,6 +30,7 @@ public sealed partial class WGPsionicWheelSystem : EntitySystem
     [Dependency] private ActionsSystem _actions = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private WGPsionicMindSystem _mind = default!;
 
     /// <summary>A press held at least this long chooses the cell it is let go over; a shorter one leaves the wheel open.</summary>
     private static readonly TimeSpan HoldTime = TimeSpan.FromSeconds(0.25);
@@ -93,6 +95,7 @@ public sealed partial class WGPsionicWheelSystem : EntitySystem
         if (!Awake())
             return;
 
+        _mind.Open();
         _owner = _player.LocalEntity;
         _cursorTarget = target;
         _context = _cfg.GetCVar(WGPsionicsCVars.ContextWheel) ? Classify(target) : WGCursorKind.Empty;
@@ -143,7 +146,7 @@ public sealed partial class WGPsionicWheelSystem : EntitySystem
     }
 
     /// <summary>Whether the local player is a psion who is awake: no power answers one who is out cold or dead.</summary>
-    private bool Awake()
+    internal bool Awake()
     {
         return _cfg.GetCVar(WGPsionicsCVars.Enabled) && _player.LocalEntity is { } local && HasComp<WGPsionComponent>(local) && _blocker.CanConsciouslyPerformAction(local);
     }

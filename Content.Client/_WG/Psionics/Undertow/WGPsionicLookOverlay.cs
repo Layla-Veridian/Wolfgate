@@ -51,7 +51,7 @@ public sealed partial class WGPsionicLookOverlay : Overlay
 
         var now = _timing.RealTime;
         _system.Ripples.RemoveAll(r => r.Ripple.Age + (float) (now - r.Heard).TotalSeconds > EchoSeconds);
-        return true;
+        return !_system.Covered;
     }
 
     protected override void Draw(in OverlayDrawArgs args)

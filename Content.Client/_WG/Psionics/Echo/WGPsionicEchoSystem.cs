@@ -40,6 +40,26 @@ public sealed partial class WGPsionicEchoSystem : EntitySystem
     private TimeSpan _heard;
     private WGPsionicDreadOverlay _dread = default!;
 
+    /// <summary>The minds Read finds now, or none once the server has stopped saying.</summary>
+    internal IReadOnlyList<WGPsionicMindLight> Minds
+    {
+        get
+        {
+            if (_timing.RealTime - _heard > Stale)
+                _minds.Clear();
+            return _minds;
+        }
+    }
+
+    /// <summary>The colour of a mind's light.</summary>
+    internal static Color Light(WGPsionicMindState state) => state switch
+    {
+        WGPsionicMindState.Afraid => Afraid,
+        WGPsionicMindState.Hurt => Hurt,
+        WGPsionicMindState.Dying => Dying,
+        _ => Calm,
+    };
+
     public override void Initialize()
     {
         base.Initialize();
@@ -67,24 +87,15 @@ public sealed partial class WGPsionicEchoSystem : EntitySystem
 
     private void DrawMinds(DrawingHandleWorld handle, Box2Rotated bounds, MapId map)
     {
-        if (_timing.RealTime - _heard > Stale)
-            return;
-
         var time = (float) _timing.RealTime.TotalSeconds;
-        foreach (var mind in _minds)
+        foreach (var mind in Minds)
         {
             if (GetEntity(mind.Map) is not { Valid: true } mapUid
                 || !TryComp(mapUid, out TransformComponent? mapXform)
                 || mapXform.MapID != map)
                 continue;
 
-            var colour = mind.State switch
-            {
-                WGPsionicMindState.Afraid => Afraid,
-                WGPsionicMindState.Hurt => Hurt,
-                WGPsionicMindState.Dying => Dying,
-                _ => Calm,
-            };
+            var colour = Light(mind.State);
 
             // A dying light flickers; the rest breathe.
             var pulse = mind.State == WGPsionicMindState.Dying

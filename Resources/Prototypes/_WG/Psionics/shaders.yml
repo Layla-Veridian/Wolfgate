@@ -21,3 +21,19 @@
   id: WGPsionicBreach
   kind: source
   path: "/Textures/_WG/Psionics/Shaders/breach.swsl"
+
+# An Esper with their eyes shut (WGPsionicMindOverlay): the whole view, something felt in the room, and the Esper.
+- type: shader
+  id: WGPsionicMind
+  kind: source
+  path: "/Textures/_WG/Psionics/Shaders/mind.swsl"
+
+- type: shader
+  id: WGPsionicMindFelt
+  kind: source
+  path: "/Textures/_WG/Psionics/Shaders/mind_felt.swsl"
+
+- type: shader
+  id: WGPsionicMindBody
+  kind: source
+  path: "/Textures/_WG/Psionics/Shaders/mind_body.swsl"
