@@ -72,6 +72,10 @@ public sealed class WGPsionicShimmerEvent(NetCoordinates at, Color colour, float
     public readonly float Seconds = seconds;
 }
 
+/// <summary>Sent to an Esper who has just borrowed a Hold: for a moment something looks back.</summary>
+[Serializable, NetSerializable]
+public sealed class WGPsionicBreachEvent : EntityEventArgs;
+
 /// <summary>The psion picks their own colour from the wheel.</summary>
 [Serializable, NetSerializable]
 public sealed class WGPsionicSetColourEvent(Color colour) : EntityEventArgs

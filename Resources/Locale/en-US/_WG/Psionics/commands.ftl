@@ -20,3 +20,11 @@ cmd-wg_psion-hint-keystone = Keystone
 cmd-wg_psion-hint-experience = Experience to add
 cmd-wg_psion-hint-attention = Attention, 0 and up
 cmd-wg_psion-hint-deep = Seconds in the Deep, up to 300; none brings them back now
+
+cmd-wg_esper_lab-desc = Builds a furnished Esper lab on a map of its own, for testing.
+cmd-wg_esper_lab-help = Usage: {$command} [Esper's player name] [other players...]. The first player is made a rank 6 Esper with both Celestial Keystones and everyone named is brought to the lab.
+cmd-wg_esper_lab-done = Esper lab built as grid {$grid}.
+wg-esper-lab-room-name = Esper Lab
+
+cmd-wg_psion_flash-desc = Plays the overdraw flash on your own screen, to look at it.
+cmd-wg_psion_flash-help = Usage: {$command} [times slower, 1 to 40]

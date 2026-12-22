@@ -15,3 +15,9 @@
   id: WGUndercurrentEdge
   kind: source
   path: "/Textures/_WG/Psionics/Shaders/undercurrent.swsl"
+
+# The overdraw flash: the view breaks like glass for less than half a second (WGPsionicBreachOverlay).
+- type: shader
+  id: WGPsionicBreach
+  kind: source
+  path: "/Textures/_WG/Psionics/Shaders/breach.swsl"

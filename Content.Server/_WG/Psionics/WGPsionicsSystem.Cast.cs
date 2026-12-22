@@ -101,18 +101,19 @@ public sealed partial class WGPsionicsSystem
         }
 
         var all = power.SpendsAll || power.SpendsAllOnSpot && target == null;
-        var cost = all ? Math.Max(power.Cost, psion.Holds) : power.Cost;
+        var extra = power.Cost > 0 ? attempt.ExtraCost : 0;
+        var cost = all ? Math.Max(power.Cost + extra, psion.Holds) : power.Cost + extra;
         var holds = psion.Holds;
         var debt = psion.Debt;
         var maxDebt = _cfg.GetCVar(WGPsionicsCVars.OverdrawMax);
-        if (!WGPsionicHolds.TrySpend(ref holds, ref debt, cost, psion.OverdrawArmed, maxDebt, out var borrowed))
+        if (!WGPsionicHolds.TrySpend(ref holds, ref debt, cost, psion.OverdrawArmed && !attempt.NoBorrow, maxDebt, out var borrowed))
             return Refuse(user, "wg-psionics-refuse-holds", ("cost", cost), ("holds", psion.Holds));
 
         var cast = new WGPsionicCastArgs(EntityManager, user, psion, power)
         {
             Target = target,
             Coords = coords ?? Transform(target ?? user).Coordinates,
-            Spent = cost,
+            Spent = cost - extra,
             Scale = scale,
         };
 
@@ -157,6 +158,8 @@ public sealed partial class WGPsionicsSystem
         _bodies.BrainDamage(ent, _cfg.GetCVar(WGPsionicsCVars.OverdrawBrain) * borrowed);
         _bodies.StaminaDamage(ent, _cfg.GetCVar(WGPsionicsCVars.OverdrawStamina) * borrowed);
         _popup.PopupEntity(Loc.GetString(last ? "wg-psionics-overdraw-blackout" : "wg-psionics-overdraw"), ent, ent, PopupType.LargeCaution);
+        if (TryComp<ActorComponent>(ent, out var actor))
+            RaiseNetworkEvent(new WGPsionicBreachEvent(), actor.PlayerSession);
         if (last)
             _stun.TryParalyze(ent, TimeSpan.FromSeconds(_cfg.GetCVar(WGPsionicsCVars.OverdrawBlackout)), true);
     }
@@ -211,6 +214,12 @@ public record struct WGPsionicCastAttemptEvent(EntityUid Psion, WGPsionicPowerPr
 
     /// <summary>The Fluent line the psion is shown, if not the usual one.</summary>
     public string? Reason;
+
+    /// <summary>Holds it costs on top of its own price, which buy nothing. Free powers stay free.</summary>
+    public int ExtraCost;
+
+    /// <summary>Overdraw can't pay for this one.</summary>
+    public bool NoBorrow;
 
     public void Cancel(string reason)
     {
