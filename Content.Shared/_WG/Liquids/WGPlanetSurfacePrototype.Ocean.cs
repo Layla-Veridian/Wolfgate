@@ -22,6 +22,14 @@ public sealed partial class WGPlanetSurfacePrototype
     [DataField]
     public float LandingIsland;
 
+    /// <summary>Open sea temperature at the surface in kelvin. Null follows the world's air and season, like a lake.</summary>
+    [DataField]
+    public float? SeaTemperature;
+
+    /// <summary>Sea temperature in kelvin at <see cref="Content.Shared._WG.Liquids.WGWaterTemperature.DeepDepth"/> and below. 4 C is where water is densest.</summary>
+    [DataField]
+    public float DeepSeaTemperature = 277.15f;
+
     /// <summary>Additional island centres in tiles relative to the landing site, in site placement order.</summary>
     [DataField]
     public Vector2[] IslandOffsets = Array.Empty<Vector2>();

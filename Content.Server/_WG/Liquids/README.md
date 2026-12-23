@@ -34,6 +34,12 @@ Armoured outerwear adds 35% to swimming effort. The vest supports an exhausted s
 on the surface. It cannot provide air underwater or inside a flooded room.
 Water exchanges heat with swimmers. A pressure suit with a matching protective helmet
 prevents this direct exposure. Finite baths use the solution temperature.
+Open water follows its world (`WGSeaSpillSystem.Temperature`): a sea or lake is the world's base air plus its season,
+kept between 1 and 35 °C, unless the surface recipe sets `seaTemperature`. The sea cools with depth in a straight line
+to `deepSeaTemperature` (default 4 °C) at eight metres, so on Neris sand and reef are about 25 °C, a channel bed 17 °C and
+a trench 4 °C. Swimmers at the surface feel the surface. Thrascias's polar lakes stay at 2 °C or colder. Floodwater, and
+what a bilge pump draws, is the sea it came from: on the seabed the sea at the depth of the open water above it.
+Water off a world stays 25 °C.
 
 Print pool tiles at the cutter machine, lay them edge to edge, then use an open bucket. A filled vessel pours
 and an empty one draws. The Homestead guide covers filling and rescue.
@@ -457,6 +463,7 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.Server/_WG/Liquids/WGSeabedViewSystem.cs`](WGSeabedViewSystem.cs)
 - [`Content.Server/_WG/Liquids/WGSeaEvents.cs`](WGSeaEvents.cs)
 - [`Content.Server/_WG/Liquids/WGSeaSpillSystem.cs`](WGSeaSpillSystem.cs)
+- [`Content.Server/_WG/Liquids/WGSeaSpillSystem.Temperature.cs`](WGSeaSpillSystem.Temperature.cs)
 - [`Content.Server/_WG/Liquids/WGSplashSystem.cs`](WGSplashSystem.cs)
 - [`Content.Server/_WG/Liquids/WGSplashSystem.Walls.cs`](WGSplashSystem.Walls.cs)
 - [`Content.Server/_WG/Liquids/WGSwimThermalSystem.cs`](WGSwimThermalSystem.cs)
@@ -503,6 +510,7 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.IntegrationTests/Tests/_WG/Liquids/OceanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/OceanTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Liquids/RainSoakTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/RainSoakTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Liquids/SplashTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/SplashTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Liquids/WaterTemperatureTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/WaterTemperatureTest.cs)
 
 ### Unit tests
 
