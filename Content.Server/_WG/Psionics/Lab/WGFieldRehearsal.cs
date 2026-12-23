@@ -36,6 +36,7 @@ public sealed partial class WGFieldRehearsal : EntitySystem
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private TileSystem _turf = default!;
     [Dependency] private PointLightSystem _lights = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -213,13 +214,14 @@ public sealed partial class WGFieldRehearsal : EntitySystem
         var grid = _map.CreateGridEntity(id);
         var uid = grid.Owner;
         var tiles = new List<(Vector2i, Tile)>();
+        var random = new System.Random();
         for (var x = -11; x <= 11; x++)
         for (var y = -7; y <= 7; y++)
         {
             var tile = Math.Abs(x) == 10 || Math.Abs(y) == 6 ? "WGEsperLabService" :
                 y == 0 && Math.Abs(x - 1) <= 1 ? "WGEsperLabThreshold" :
                 x > 2 && x < 10 && Math.Abs(y) < 5 ? "WGEsperLabSensitive" : "WGEsperLabCeramic";
-            tiles.Add((new Vector2i(x, y), new Tile(_tiles[tile].TileId)));
+            tiles.Add((new Vector2i(x, y), _turf.GetVariantTile((ContentTileDefinition) _tiles[tile], random)));
         }
         _map.SetTiles(uid, grid.Comp, tiles);
         var gravity = EnsureComp<GravityComponent>(uid);

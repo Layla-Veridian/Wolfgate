@@ -1,12 +1,12 @@
-# The ASF Esper lab's room kit, R6, by OpenAI Codex (Astra) for Kiki. The sensor floor is art only: it does not read
-# anyone. Floors drop ordinary steel tiles.
+# The ASF Esper lab's room kit, R6, by OpenAI Codex (Astra) for Kiki. The sensor floor lights under Espers
+# (WGLivingFloorSystem); what can happen to it is in floor.yml. Floors drop ordinary steel tiles.
 - type: tile
   id: WGEsperLabCeramic
   parent: BaseStationTile
   name: tiles-wg-esper-lab-ceramic
   sprite: /Textures/_WG/Psionics/Lab/Tiles/ceramic.png
   variants: 4
-  placementVariants: [1.0, 1.0, 1.0, 1.0]
+  placementVariants: [4.0, 1.0, 1.0, 1.0]
   itemDrop: FloorTileItemSteel
 
 - type: tile
@@ -15,7 +15,7 @@
   name: tiles-wg-esper-lab-service
   sprite: /Textures/_WG/Psionics/Lab/Tiles/service.png
   variants: 4
-  placementVariants: [1.0, 1.0, 1.0, 1.0]
+  placementVariants: [4.0, 1.0, 1.0, 1.0]
   itemDrop: FloorTileItemSteel
 
 - type: tile
@@ -24,7 +24,7 @@
   name: tiles-wg-esper-lab-sensitive
   sprite: /Textures/_WG/Psionics/Lab/Tiles/sensitive.png
   variants: 4
-  placementVariants: [1.0, 1.0, 1.0, 1.0]
+  placementVariants: [4.0, 1.0, 1.0, 1.0]
   itemDrop: FloorTileItemSteel
 
 - type: tile
@@ -33,7 +33,7 @@
   name: tiles-wg-esper-lab-threshold
   sprite: /Textures/_WG/Psionics/Lab/Tiles/threshold.png
   variants: 4
-  placementVariants: [1.0, 1.0, 1.0, 1.0]
+  placementVariants: [4.0, 1.0, 1.0, 1.0]
   itemDrop: FloorTileItemSteel
 
 - type: entity

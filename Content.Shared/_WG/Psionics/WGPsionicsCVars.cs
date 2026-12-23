@@ -211,6 +211,10 @@ public sealed class WGPsionicsCVars
     public static readonly CVarDef<int> ShrineQuestions =
         CVarDef.Create("wg.psionics.shrine.questions", 3, CVar.SERVERONLY);
 
+    /// <summary>The chance each minute that an empty sensor floor lights under nobody, while somebody can see it. 0 turns it off.</summary>
+    public static readonly CVarDef<float> FloorVisitChance =
+        CVarDef.Create("wg.psionics.floor_visit_chance", 0.04f, CVar.SERVERONLY);
+
     /// <summary>Whether the silence of a power also shows as a ripple at the edge of the screen.</summary>
     public static readonly CVarDef<bool> TellVisual =
         CVarDef.Create("wg.psionics.tell_visual", true, CVar.CLIENTONLY | CVar.ARCHIVE);

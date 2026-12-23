@@ -1,0 +1,139 @@
+# What happens to the lab's sensor floor, and the marks people leave on the rest of it.
+- type: entity
+  abstract: true
+  id: WGEsperLabCellBase
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: WGFloorCell
+
+# An Esper who blacks out from Overdraw burns out the cell under them. The break is the one in the flash they see.
+- type: entity
+  parent: WGEsperLabCellBase
+  id: WGEsperLabCellBurnt
+  components:
+  - type: Sprite
+    sprite: _WG/Psionics/Lab/Floor/cell.rsi
+    state: burnt
+    drawdepth: FloorTiles
+  - type: Construction
+    graph: WGEsperLabCell
+    node: burnt
+
+- type: entity
+  parent: WGEsperLabCellBase
+  id: WGEsperLabCellMended
+  components:
+  - type: Sprite
+    sprite: _WG/Psionics/Lab/Floor/cell.rsi
+    drawdepth: FloorTiles
+    layers:
+    - state: mended
+    - state: mended-light
+      map: [ "enum.WGFloorCellLayers.Seam" ]
+      shader: unshaded
+      color: "#FFFFFF00"
+  - type: WGFloorCell
+    mended: true
+  - type: Construction
+    graph: WGEsperLabCell
+    node: mended
+
+- type: constructionGraph
+  id: WGEsperLabCell
+  start: burnt
+  graph:
+  - node: burnt
+    entity: WGEsperLabCellBurnt
+    edges:
+    - to: mended
+      steps:
+      - material: Gold
+        amount: 1
+        doAfter: 5
+  - node: mended
+    entity: WGEsperLabCellMended
+
+# Somebody the floor feels and nobody sees.
+- type: entity
+  id: WGFloorVisitor
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGFloorVisitor
+
+# Marks for mappers. Kept off the tiles themselves so they don't repeat like wallpaper.
+- type: decal
+  id: WGEsperLabTape
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: tape
+
+- type: decal
+  id: WGEsperLabScuffs
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: scuffs
+
+- type: decal
+  id: WGEsperLabPaws
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: paws
+
+- type: decal
+  id: WGEsperLabTally
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: tally
+
+- type: decal
+  id: WGEsperLabMugRing
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: mug
+
+- type: decal
+  id: WGEsperLabGoldSeam
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: gold
+
+# New ceramic cut to fit over an older deck, on the older tile. The letter is the side the ceramic is on.
+- type: decal
+  id: WGEsperLabCutN
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: cut_n
+
+- type: decal
+  id: WGEsperLabCutS
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: cut_s
+
+- type: decal
+  id: WGEsperLabCutE
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: cut_e
+
+- type: decal
+  id: WGEsperLabCutW
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: cut_w

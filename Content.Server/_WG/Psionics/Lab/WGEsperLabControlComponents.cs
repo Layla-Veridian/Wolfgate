@@ -20,6 +20,10 @@ public sealed partial class WGEsperLabControlComponent : Component
     [DataField]
     public WGEsperLabLights Lights;
 
+    /// <summary>Whether the sensor floor in reach lights under Espers.</summary>
+    [DataField]
+    public bool Floor = true;
+
     [DataField]
     public SoundSpecifier PrintSound = new SoundPathSpecifier("/Audio/Machines/printer.ogg");
 

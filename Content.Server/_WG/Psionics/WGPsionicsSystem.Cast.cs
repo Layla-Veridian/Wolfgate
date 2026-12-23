@@ -180,6 +180,8 @@ public sealed partial class WGPsionicsSystem
         if (last)
         {
             _stun.TryParalyze(ent, TimeSpan.FromSeconds(_cfg.GetCVar(WGPsionicsCVars.OverdrawBlackout)), true);
+            var blackout = new WGPsionicBlackoutEvent(ent);
+            RaiseLocalEvent(ref blackout);
             var now = _timing.CurTime;
             if (now < psion.BlackoutWindow)
             {
@@ -275,6 +277,10 @@ public readonly record struct WGPsionicPowerUsedEvent(
     EntityCoordinates Coords,
     int Cost,
     int Borrowed);
+
+/// <summary>Broadcast when a psion borrowed the last Hold they could and blacked out.</summary>
+[ByRefEvent]
+public readonly record struct WGPsionicBlackoutEvent(EntityUid Psion);
 
 /// <summary>
 /// Raised on a psion, and broadcast, to ask how loud it is for them. A part of the module that makes them a quiet

@@ -29,6 +29,7 @@ public sealed partial class WGEsperLabRoomCommand : LocalizedEntityCommands
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private MapSystem _maps = default!;
     [Dependency] private MetaDataSystem _meta = default!;
+    [Dependency] private TileSystem _turf = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private WGEsperLabControlSystem _control = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
@@ -109,12 +110,13 @@ public sealed partial class WGEsperLabRoomCommand : LocalizedEntityCommands
         _maps.CreateMap(out var mapId);
         var grid = _maps.CreateGridEntity(mapId);
         _meta.SetEntityName(grid, Loc.GetString("wg-esper-lab-room-name"));
-        var floor = new Tile(_tiles["WGEsperLabCeramic"].TileId);
-        var test = new Tile(_tiles["WGEsperLabSensitive"].TileId);
+        var floor = (ContentTileDefinition) _tiles["WGEsperLabCeramic"];
+        var test = (ContentTileDefinition) _tiles["WGEsperLabSensitive"];
+        var random = new System.Random();
         var tiles = new List<(Vector2i, Tile)>();
         for (var x = -Wide; x <= Wide; x++)
         for (var y = -High; y <= High; y++)
-            tiles.Add((new Vector2i(x, y), x > Divider && x < Wide && Math.Abs(y) < High ? test : floor));
+            tiles.Add((new Vector2i(x, y), _turf.GetVariantTile(x > Divider && x < Wide && Math.Abs(y) < High ? test : floor, random)));
         _maps.SetTiles(grid, grid.Comp, tiles);
 
         EntityManager.EnsureComponent<WGSelfPoweredGridComponent>(grid);

@@ -26,5 +26,16 @@ cmd-wg_esper_lab-help = Usage: {$command} [Esper's player name] [other players..
 cmd-wg_esper_lab-done = Esper lab built as grid {$grid}.
 wg-esper-lab-room-name = Esper Lab
 
+cmd-wg_floor-desc = Make the lab's sensor floor nearest you do something.
+cmd-wg_floor-help = Usage: {$command} write <words> | visit | burn
+    write: spells a word in Silence code, one letter to a cell, if a row is long enough.
+    visit: somebody nobody can see crosses the floor.
+    burn: burns out the cell you're standing on.
+cmd-wg_floor-hint = write, visit or burn
+cmd-wg_floor-no-floor = There's no sensor floor within 14 tiles of you.
+cmd-wg_floor-no-room = No row of cells is long enough for that.
+cmd-wg_floor-no-cell = You're not standing on a cell that can burn.
+cmd-wg_floor-done = Done.
+
 cmd-wg_psion_flash-desc = Preview the Overdraw flash on your screen.
 cmd-wg_psion_flash-help = Usage: {$command} [times slower, 1 to 40]

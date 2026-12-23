@@ -102,3 +102,9 @@ wg-esper-cradle-superposed = The light under the glass can't quite make up its m
 wg-esper-cradle-tally = Found here · { $here }    In its twin · { $there }
 wg-esper-cradle-observed = Ah. Here it is.
 wg-esper-cradle-decohered = The light under the glass goes out.
+
+# What happens to the sensor floor
+ent-WGEsperLabCellBurnt = burnt out sensor cell
+    .desc = The glass has gone to mirror. Nothing answers here any more. A bar of gold would carry the charge again.
+ent-WGEsperLabCellMended = mended sensor cell
+    .desc = Somebody filled the breaks with gold. It's the brightest cell in the floor.

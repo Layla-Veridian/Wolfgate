@@ -3,6 +3,7 @@ using Content.Server._WG.Noise;
 using Content.Server._WG.Psionics.Perception;
 using Content.Server._WG.Psionics.Progression;
 using Content.Server.Administration.Logs;
+using Content.Server.Decals;
 using Content.Server.GameTicking;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
@@ -15,6 +16,7 @@ using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
 using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Paper;
 using Content.Shared.Popups;
@@ -23,6 +25,7 @@ using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -38,8 +41,11 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private DecalSystem _decals = default!;
     [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private MapSystem _map = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private PaperSystem _paper = default!;
@@ -49,10 +55,12 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDoorSystem _doors = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private TileSystem _turf = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private WGEsperInterferenceSystem _interference = default!;
     [Dependency] private WGEsperLabSystem _lab = default!;
+    [Dependency] private WGLivingFloorSystem _floor = default!;
     [Dependency] private WGNoiseSystem _noise = default!;
     [Dependency] private WGPsionicProgressionSystem _progression = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
@@ -74,6 +82,7 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
         SubscribeLocalEvent<WGEsperLabControlComponent, WGEsperLabLightsMessage>(OnLights);
         SubscribeLocalEvent<WGEsperLabControlComponent, WGEsperLabDoorsMessage>(OnDoors);
         SubscribeLocalEvent<WGEsperLabControlComponent, WGEsperLabCoilMessage>(OnCoil);
+        SubscribeLocalEvent<WGEsperLabControlComponent, WGEsperLabFloorMessage>(OnFloor);
         SubscribeLocalEvent<WGEsperLabControlComponent, WGEsperLabContainMessage>(OnContain);
         SubscribeLocalEvent<WGEsperLabControlComponent, WGEsperLabSubjectMessage>(OnSubject);
         SubscribeLocalEvent<WGEsperLabControlComponent, WGEsperLabTrialMessage>(OnTrial);
@@ -223,6 +232,12 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
         Note(ent, Loc.GetString(on ? "wg-esper-log-coil-on" : "wg-esper-log-coil-off"));
     }
 
+    public void SetFloor(Entity<WGEsperLabControlComponent> ent, bool on)
+    {
+        ent.Comp.Floor = on;
+        Note(ent, Loc.GetString(on ? "wg-esper-log-floor-on" : "wg-esper-log-floor-off"));
+    }
+
     /// <summary>
     /// Containment: the doors shut, the lights go to emergency and every generator to Silence. Lifting it puts back what
     /// was there before.
@@ -288,7 +303,36 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
             placed.Add(uid);
         }
 
+        LiveIn(grid);
         return placed;
+    }
+
+    /// <summary>The marks of the people who were here before: old deck showing through, tape, scuffs, a count of days.</summary>
+    private void LiveIn(EntityUid grid)
+    {
+        if (!TryComp<MapGridComponent>(grid, out var comp))
+            return;
+
+        void Mark(string decal, int x, int y) => _decals.TryAddDecal(decal, new EntityCoordinates(grid, x, y), out _);
+
+        var old = (ContentTileDefinition) _tiles["FloorSteelDirty"];
+        var (left, bottom, right, top) = WGEsperLabRoomKit.OldDeck;
+        for (var x = left; x <= right; x++)
+        for (var y = bottom; y <= top; y++)
+        {
+            _map.SetTile(grid, comp, new Vector2i(x, y), _turf.GetVariantTile(old, _random.Next()));
+            if (x == left)
+                Mark("WGEsperLabCutW", x, y);
+            if (x == right)
+                Mark("WGEsperLabCutE", x, y);
+            if (y == bottom)
+                Mark("WGEsperLabCutS", x, y);
+            if (y == top)
+                Mark("WGEsperLabCutN", x, y);
+        }
+
+        foreach (var (decal, x, y) in WGEsperLabRoomKit.Marks)
+            Mark(decal, x, y);
     }
 
     /// <summary>Notes the start or the end of an echo hunt in the log of every console that reaches it.</summary>
@@ -346,6 +390,13 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
     {
         if (_power.IsPowered(ent))
             SetCoil(ent, args.On);
+        UpdateUi(ent);
+    }
+
+    private void OnFloor(Entity<WGEsperLabControlComponent> ent, ref WGEsperLabFloorMessage args)
+    {
+        if (_power.IsPowered(ent) && ent.Comp.Floor != args.On)
+            SetFloor(ent, args.On);
         UpdateUi(ent);
     }
 
@@ -511,6 +562,9 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
             Plates = plates.Count,
             Coils = coils.Count,
             CoilOn = coils.Any(c => _power.IsPowered(c)),
+            HasFloor = _floor.Nearest(ent, (int) comp.Range) != null,
+            FloorOn = comp.Floor,
+            FloorFeels = Find<WGFloorPresenceComponent>(ent).Count,
             Contained = comp.Before != null,
             Band = _lab.Band(_noise.LoudnessAt(_transform.GetMapCoordinates(ent))),
             Subject = GetNetEntity(comp.Subject),

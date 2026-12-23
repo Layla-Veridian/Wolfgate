@@ -31,6 +31,7 @@ Null, and nothing here makes an Esper stronger by itself. Built on GPT Astra's R
 | Relay pads | `WGEsperRelayPad` | none | Astra's Pair targets. While paired, the two show opposite spins. |
 | Handler mantle, temple band | `WGEsperMantle`, `WGEsperTempleBand` | none | Lab wear for Handlers, recolourable. |
 | Room kit | `WGEsperLab*` | none | Ceramic, service grate, sensor and threshold floors; padded and observation walls; recessed window; Astra's terminal, puck and strip light. |
+| Living floor | `WGEsperLabSensitive`, `WGEsperLabCellBurnt`, `WGEsperLabCellMended` | none | See below. |
 
 The chamber's Drift shelter is Astra's 50 %. Drift's own code gives 20 % asleep and 50 % asleep on a sheltered ship,
 so the chamber matches a good night's sleep on a stabilised ship and does not stack into immunity.
@@ -52,7 +53,35 @@ can sit every one of them except the cast, which makes them the control.
 | Perhaps | `WGEsperLabCat` | A cat |
 | Tempest, King Tide | `WGPsionicTempest`, `WGPsionicKingTide` | Rank 6, six Holds; granted, and switched by Null |
 
+### The living floor (2026-12-23)
+
+The sensor floor lights under any Esper on it or within two tiles: brightest underfoot, gone within three tiles, in their own
+colour, throwing real light. It fades behind them over 3.5 s. From Kiki's plan for the hex tiles and Astra's "The sensitive floor" (field notes).
+
+- **What it says.** That somebody is an Esper, where they are, and roughly how loud it is. Not their rank, Holds, debt or
+  discipline: the pool is the same for everyone. A latent gives nothing, so nobody is found out by crossing a room.
+- **What stops it.** Powered implants, burnout, a Stilling, a closed isolation chamber, Suppress or Silence, being Sunk,
+  and the switch on Lab Control. Noise wears the pool away from its edge; Dampen shrinks it.
+- **Two Espers.** Their pools cross in moving bands. A power sends a ring across the floor. An Esper Being Still has a wider
+  pool that breathes. Reduced motion keeps the light and drops the bands, rings and breathing.
+- **Burnt cells.** Whoever blacks out from Overdraw burns out the cell under them, broken like the glass in the flash
+  they saw. It stays dead until somebody puts a bar of gold into it (5 s); the seam then shines with the floor.
+- **After hours.** With nobody on the floor and somebody near enough to see, there is a 4 % chance each minute that it lights
+  under someone who isn't there. They cross to a burnt cell, stand beside it for 7 s and are gone. About one time in
+  three the floor then writes STILL in Silence code. The console's switch makes no difference to them, and the console
+  counts them.
+- **Perhaps** lights nothing until there are two of her. Then both do.
+- **Marks for mappers** (decals): `WGEsperLabTape`, `Scuffs`, `Paws`, `Tally`, `MugRing`, `GoldSeam`, and `CutN`, `CutS`,
+  `CutE`, `CutW` for ceramic cut to fit over an older deck: put them on the older tile, on the side the ceramic is on.
+
+The tiles are lit from above like the walls: one bright pixel on a plate's near edge, none on its sides, and a groove's near
+lip catching the light. `Tools/_WG/Psionics/Lab/floors.py` draws them; the sensor grooves must stay under the masks in
+`Lab/Floor/response.rsi`.
+
 ## Hooks
+
+- `WGLivingFloorSystem.Write(grid, near, text, colour)` writes on the floor, `Visit(grid, near)` sends the visitor, and
+  `Burn(uid)` burns the cell under somebody. `WGPsionicBlackoutEvent` is broadcast when Overdraw blacks an Esper out.
 
 - `WGMeditationChamberSystem.SealedIn(uid)`: the chamber somebody is sealed in, or null. The strap says who is in the bed
   and `Closed` says whether the canopy is down; ask this instead of keeping another record. `Occupant(chamber)` is
@@ -227,6 +256,22 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 57. **Tempest on people and chassis.** Stand under it with something in hand. The first strikes burn but nobody drops
     anything or locks up; the last one knocks down.
 
+### The living floor
+
+58. **Walking on it.** Cross the sensor floor. The hexes wake under you in your colour, the ones near you join up, and a trail
+    fades behind you. Turn the lights off at Lab Control: you light the walls and yourself. Step onto the ceramic: it
+    stops there. Have the Handler cross: nothing.
+59. **What changes it.** Be Still (wider, breathing). Set Dampen, then Suppress. Make noise beside it. Cast something. Change your
+    colour, and try a very dark one: it should still show.
+60. **Two Espers.** Stand two tiles apart and look between you. Is it clear whose light is whose? Try Reduced motion.
+61. **Burning a cell.** Borrow until you black out while on the floor. The cell under you goes to mirror and stays dark. Use a
+    gold bar on it, then walk over it. There is a burnt one in the far corner and a mended one in the middle already.
+62. **After hours.** Leave the floor and watch from the Handler's side. `wg_floor visit` calls them now. Turn the floor off at
+    the console first and call them again. `wg_floor write still` shows the writing by itself.
+63. **The marks.** Find the tape, the chair's scuffs, the mug, the paw prints, the count of days by the bed and the
+    corner where the old deck shows. Do any of them read as clutter? They are decals, so mappers choose.
+64. **Perhaps.** Leave her alone by the plates and watch through the glass until there are two of her.
+
 ## Later
 
 - **Esper ranks** (Kiki, 2026-12-20): Spark, Luminary, Radiant, Astral. The wetsuits (Sounding, Current, Esper
@@ -243,6 +288,8 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
   `Lab/Windows`). CC-BY-SA-3.0, credited in each `meta.json`.
 - Astra (OpenAI Codex) for Kiki, 2026-12-21: Esper wetsuits R2 with their zip code, the ASF cloaks, the Manifest
   forms with their pilot code, and the Lantern Anchor and seal art to Kiki's design. CC-BY-SA-3.0 proposed.
+- The floor's lights (`Lab/Floor/response.rsi`) and tiles are Astra's. Claude relit the tiles and drew the cells and marks
+  (`floors.py`), 2026-12-23. CC-BY-SA-3.0.
 - Claude (Anthropic) for Kiki, in Astra's palette: reservoir, heat cell, relay pad, calibration coil, cradle, scan
   record, the chamber's interference pulse, straps and canopy, the patient monitor, the chair's paired motes, and the resonance, exchange, pair and esper
   icons. CC-BY-SA-3.0. Generators in `Tools/_WG/Psionics/Lab` (`lab_sprites.py`, `refine.py`, `chamber_bed.py`, `bedside_sprites.py`) and

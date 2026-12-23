@@ -37,6 +37,9 @@ public sealed class WGEsperLabControlWindow : FancyWindow
     private readonly Label _coil = new() { FontColorOverride = Dim };
     private readonly Button _coilOn;
     private readonly Button _coilOff;
+    private readonly Label _floor = new() { FontColorOverride = Dim };
+    private readonly Button _floorOn;
+    private readonly Button _floorOff;
     private readonly Button _contain;
 
     private readonly OptionButton _subject = new() { HorizontalExpand = true };
@@ -66,7 +69,7 @@ public sealed class WGEsperLabControlWindow : FancyWindow
     public WGEsperLabControlWindow()
     {
         Title = Loc.GetString("wg-esper-control-title");
-        MinSize = new Vector2(808, 550);
+        MinSize = new Vector2(808, 596);
         Deck.FitWindow(this, new Vector2(968, 636));
         Resizable = true;
         var tabs = Deck.Row();
@@ -151,6 +154,13 @@ public sealed class WGEsperLabControlWindow : FancyWindow
         _coilOn = Choice(coil, group, "wg-esper-control-on", null, () => OnSend?.Invoke(new WGEsperLabCoilMessage(true)));
         _coilOff = Choice(coil, group, "wg-esper-control-off", null, () => OnSend?.Invoke(new WGEsperLabCoilMessage(false)));
         right.AddChild(coil);
+
+        Head(right, "wg-esper-control-floor", _floor);
+        var floor = Row();
+        group = new ButtonGroup();
+        _floorOn = Choice(floor, group, "wg-esper-control-on", "wg-esper-control-floor-tip", () => OnSend?.Invoke(new WGEsperLabFloorMessage(true)));
+        _floorOff = Choice(floor, group, "wg-esper-control-off", null, () => OnSend?.Invoke(new WGEsperLabFloorMessage(false)));
+        right.AddChild(floor);
 
         right.AddChild(new Control { VerticalExpand = true });
         _contain = new Button { Text = Loc.GetString("wg-esper-control-contain"), ToolTip = Loc.GetString("wg-esper-control-contain-tip"), MinHeight = 34 };
@@ -384,6 +394,15 @@ public sealed class WGEsperLabControlWindow : FancyWindow
         _coilOn.Pressed = state.CoilOn;
         _coilOff.Pressed = !state.CoilOn;
         _coilOn.Disabled = _coilOff.Disabled = state.Coils == 0;
+
+        _floor.Text = !state.HasFloor
+            ? Loc.GetString("wg-esper-control-floor-none")
+            : state.FloorFeels > 0
+                ? Loc.GetString("wg-esper-control-floor-feels", ("count", state.FloorFeels))
+                : Loc.GetString("wg-esper-control-floor-quiet");
+        _floorOn.Pressed = state.FloorOn;
+        _floorOff.Pressed = !state.FloorOn;
+        _floorOn.Disabled = _floorOff.Disabled = !state.HasFloor;
 
         UpdateTrials(state);
         UpdateReport(state);

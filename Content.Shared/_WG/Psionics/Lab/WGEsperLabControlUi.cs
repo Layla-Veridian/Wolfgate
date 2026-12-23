@@ -139,6 +139,12 @@ public sealed class WGEsperLabControlState : BoundUserInterfaceState
     public int Plates;
     public int Coils;
     public bool CoilOn;
+    public bool HasFloor;
+    public bool FloorOn;
+
+    /// <summary>How many the sensor floor feels right now. It doesn't say who, and it isn't always somebody.</summary>
+    public int FloorFeels;
+
     public bool Contained;
 
     /// <summary>How loud the room is, 0 (silent) to 3 (loud).</summary>
@@ -176,6 +182,12 @@ public sealed class WGEsperLabDoorsMessage(bool shut) : BoundUserInterfaceMessag
 
 [Serializable, NetSerializable]
 public sealed class WGEsperLabCoilMessage(bool on) : BoundUserInterfaceMessage
+{
+    public readonly bool On = on;
+}
+
+[Serializable, NetSerializable]
+public sealed class WGEsperLabFloorMessage(bool on) : BoundUserInterfaceMessage
 {
     public readonly bool On = on;
 }

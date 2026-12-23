@@ -89,6 +89,14 @@ wg-esper-control-doors-open = Open
 wg-esper-control-doors-shut = Shut
 wg-esper-control-coil = Coils
 wg-esper-control-coil-none = No coils nearby
+wg-esper-control-floor = Sensor floor
+wg-esper-control-floor-none = No sensor floor nearby
+wg-esper-control-floor-quiet = Nobody on it
+wg-esper-control-floor-feels = { $count ->
+        [one] Feels someone
+       *[other] Feels { $count }
+    }
+wg-esper-control-floor-tip = Lights under Espers, in their own colour. It runs on them, so there's nothing to plug in.
 wg-esper-control-on = On
 wg-esper-control-off = Off
 wg-esper-control-noise = Room noise
@@ -158,6 +166,8 @@ wg-esper-log-doors-shut = Lab doors shut.
 wg-esper-log-doors-open = Lab doors opened.
 wg-esper-log-coil-on = Calibration coil on.
 wg-esper-log-coil-off = Calibration coil off.
+wg-esper-log-floor-on = Sensor floor on.
+wg-esper-log-floor-off = Sensor floor off.
 wg-esper-log-contained = CONTAINMENT ACTIVE
 wg-esper-log-lifted = Containment lifted.
 wg-esper-log-power = Plate { $plate } · { $name } · { $power } · { $cost } Focus

@@ -22,5 +22,26 @@ public static class WGEsperLabRoomKit
         ("WGEsperTestPlate", 4, -2),
         ("WGEsperTestPlate", 8, -2),
         ("WGEsperLabCat", 6, -4),
+        // Somebody backed into the corner furthest from the door. Somebody else was put right.
+        ("WGEsperLabCellBurnt", 9, -4),
+        ("WGEsperLabCellMended", 6, 0),
+    };
+
+    /// <summary>Where the old deck still shows: the new ceramic was never finished here. Bottom left and top right.</summary>
+    public static readonly (int Left, int Bottom, int Right, int Top) OldDeck = (-1, -5, 0, -4);
+
+    /// <summary>What people left on the floor.</summary>
+    public static readonly (string Decal, int X, int Y)[] Marks =
+    {
+        // Stand here, please.
+        ("WGEsperLabTape", 6, 2),
+        // The console's chair, and whoever would rather sit by the glass and watch.
+        ("WGEsperLabScuffs", -1, 1),
+        ("WGEsperLabMugRing", 0, 3),
+        // Eighteen days, next to the bed.
+        ("WGEsperLabTally", -9, 3),
+        // The cat has no business in the old deck.
+        ("WGEsperLabPaws", 0, -3),
+        ("WGEsperLabGoldSeam", -4, 0),
     };
 }
