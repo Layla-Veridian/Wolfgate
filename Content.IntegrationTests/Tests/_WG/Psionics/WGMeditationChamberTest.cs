@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Hush;
@@ -19,9 +20,11 @@ using Content.Shared.Medical;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
+using Content.Shared.SSDIndicator;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 
 namespace Content.IntegrationTests.Tests._WG.Psionics;
@@ -221,6 +224,110 @@ public sealed class WGMeditationChamberTest
             Assert.That(em.HasComponent<WGChamberOccupantComponent>(first), Is.False);
             Assert.That(em.GetComponent<PhysicsComponent>(first).CanCollide);
             Assert.That(em.GetComponent<BuckleComponent>(first).Buckled, Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A patient whose player drops out stays a patient, can be let out by anyone, and comes back to a canopy that opens.</summary>
+    [Test]
+    public async Task ALostConnectionShutsNobodyIn()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var map = await pair.CreateTestMap();
+        var em = server.EntMan;
+        var chambers = server.System<WGMeditationChamberSystem>();
+        var monitors = server.System<WGPatientMonitorSystem>();
+        var net = client.ResolveDependency<IClientNetManager>();
+        var second = (int) server.Timing.TickRate;
+        var name = pair.Player!.Name;
+        EntityUid esper = default, medic = default, bed = default;
+        WGMeditationChamberComponent chamber = default!;
+        Entity<WGPatientMonitorComponent> monitor = default;
+        var session = 0;
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            var at = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+            bed = em.SpawnAttachedTo("WGMeditationChamber", at);
+            chamber = em.GetComponent<WGMeditationChamberComponent>(bed);
+            var screen = em.SpawnAttachedTo("WGEsperPatientMonitor", at);
+            monitor = (screen, em.GetComponent<WGPatientMonitorComponent>(screen));
+            foreach (var machine in new[] { bed, screen })
+                server.System<PowerReceiverSystem>().SetNeedsPower(machine, false);
+
+            esper = em.SpawnAttachedTo("MobHuman", at);
+            medic = em.SpawnAttachedTo("MobHuman", at);
+            server.System<WGPsionicsSystem>().MakePsion(esper, 1, "WGPsionicKinesis");
+            Assert.That(server.PlayerMan.SetAttachedEntity(pair.Player, esper));
+            Assert.That(server.System<SharedBuckleSystem>().TryBuckle(esper, esper, bed));
+        });
+        await pair.RunTicksSync(second);
+        await server.WaitAssertion(() =>
+        {
+            // The monitor stands right against them.
+            Assert.That(em.GetComponent<BuckleComponent>(esper).BuckledTo, Is.EqualTo(bed), "A monitor knocked the patient out of the straps.");
+            Assert.That(chambers.SetCanopy((bed, chamber), true, esper));
+        });
+        await pair.RunTicksSync((int) (monitor.Comp.Settle.TotalSeconds * second) + second);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(monitors.Read(monitor).Scan, Is.EqualTo(WGPatientScan.Read));
+            session = monitor.Comp.Session;
+        });
+
+        await client.WaitPost(() => net.ClientDisconnect("For testing"));
+        await pair.RunTicksSync(second * 2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.PlayerMan.PlayerCount, Is.Zero);
+            Assert.That(em.GetComponent<SSDIndicatorComponent>(esper).IsSSD);
+            Assert.That(chambers.SealedIn(esper)?.Owner, Is.EqualTo(bed), "The bed let go of somebody who only lost their connection.");
+
+            var alone = monitors.Read(monitor);
+            Assert.That(alone.Session, Is.EqualTo(session), "The monitor took a lost connection for a new patient.");
+            Assert.That(alone.Scan, Is.EqualTo(WGPatientScan.Read));
+            Assert.That(alone.Vitals, Is.Not.Null);
+
+            Assert.That(chambers.SetCanopy((bed, chamber), false, medic), "Nobody could let them out.");
+            Assert.That(server.System<ActionBlockerSystem>().CanInteract(medic, esper));
+        });
+        await pair.RunTicksSync(second);
+        await server.WaitAssertion(() => Assert.That(chambers.SetCanopy((bed, chamber), true, medic)));
+
+        client.SetConnectTarget(server);
+        await client.WaitPost(() => net.ClientConnect(null!, 0, name));
+        await pair.RunTicksSync(second);
+
+        // The test server keeps no round to rejoin, so they are put back in their body by hand.
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions.Single(), esper));
+            Assert.That(em.GetComponent<SSDIndicatorComponent>(esper).IsSSD, Is.False);
+            Assert.That(chambers.SealedIn(esper)?.Owner, Is.EqualTo(bed));
+        });
+        await pair.RunTicksSync(second);
+
+        // Their own client has to know it too, or it would let them walk about under the glass.
+        await client.WaitAssertion(() =>
+        {
+            var self = client.PlayerMan.LocalEntity!.Value;
+            Assert.That(client.EntMan.GetEntity(em.GetNetEntity(esper)), Is.EqualTo(self));
+            Assert.That(client.EntMan.GetComponent<WGChamberOccupantComponent>(self).Chamber, Is.EqualTo(client.EntMan.GetEntity(em.GetNetEntity(bed))));
+            Assert.That(client.System<SharedWGMeditationChamberSystem>().SealedIn(self), Is.Not.Null);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var mover = em.GetComponent<InputMoverComponent>(esper);
+            mover.HeldMoveButtons = MoveButtons.Up;
+            var push = new MoveInputEvent((esper, mover), MoveButtons.None);
+            em.EventBus.RaiseLocalEvent(esper, ref push);
+            mover.HeldMoveButtons = MoveButtons.None;
+            Assert.That(chamber.Closed, Is.False, "They came back and couldn't get out.");
+            Assert.That(em.HasComponent<WGChamberOccupantComponent>(esper), Is.False);
         });
         await pair.CleanReturnAsync();
     }

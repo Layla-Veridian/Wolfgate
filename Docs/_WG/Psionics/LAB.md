@@ -242,8 +242,10 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 51. **Straps and canopy.** Strap somebody in and close the canopy: you see them through the glass. Try to undo the
     straps: the canopy lifts first and they stay strapped in; a second click undoes the straps. Start a bandage on
     them and try to close the canopy: it refuses until you have finished.
+    Push the monitor right into the open bed: the straps hold.
 52. **From outside.** With the canopy down, hit the patient, shoot at them, inject them and pull them. None of it gets
     through. Stand a Tempest over the chamber: the patient is untouched. Break the shell (150 damage): they are let go.
+    Let the patient's player disconnect under the canopy: anyone can lift it, and when they come back it opens for them.
 53. **Bad air.** Close the canopy with the power on and vent the room: the patient breathes. Do it with the power off:
     they last on what was in there when it closed.
 54. **Monitor.** Click it. It names its bed by distance and direction. Strap in a hurt patient and compare its lines with
