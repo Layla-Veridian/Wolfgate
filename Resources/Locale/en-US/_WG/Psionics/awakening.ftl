@@ -230,6 +230,8 @@ wg-awakening-hurt = Pain. Your eyes are open.
 wg-awakening-hurt-plain = Nothing is decided. Come back to it when it's quiet.
 
 ## 7. What is written in the chat afterwards
+#
+# The server sends these three, so a change here shows the next time you start the game.
 
 wg-awakening-chat-first = [color=#8fb8d8][italic]{ $path }. Oh, that does suit you.[/italic][/color]
 wg-awakening-chat-second = [color=#8fb8d8][italic]{ $path }. There's room for two, it seems.[/italic][/color]
