@@ -38,6 +38,9 @@ public sealed partial class WGPsionicTellSystem : EntitySystem
     private float _holeFloor = 1f;
     private float _drawFactor = 1f;
 
+    /// <summary>How much of the mix the silence of a power leaves right now: 1 when there is none.</summary>
+    public float Left { get; private set; } = 1f;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -111,6 +114,7 @@ public sealed partial class WGPsionicTellSystem : EntitySystem
             hole = MathHelper.Lerp(MathHelper.Lerp(1f, _holeFloor, down), 1f, up);
         }
 
+        Left = hole;
         _gain.Set(TellKey, hole);
 
         var target = DrawingNearby() ? DrawGain : 1f;

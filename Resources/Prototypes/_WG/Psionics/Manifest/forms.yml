@@ -9,6 +9,7 @@
   cost: 1
   order: 1
   action: WGActionPsionicManifest
+  shimmer: false
   icon:
     sprite: _WG/Psionics/Manifest/wheel.rsi
     state: manifest

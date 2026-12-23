@@ -122,6 +122,10 @@ public sealed partial class WGPsionicPowerPrototype : IPrototype
     [DataField]
     public WGPsionicTell Tell = WGPsionicTell.Spend;
 
+    /// <summary>Whether hexes open on what it touched. Off for a power with pictures of its own.</summary>
+    [DataField]
+    public bool Shimmer = true;
+
     /// <summary>Whether the target has to be in sight.</summary>
     [DataField]
     public bool NeedsSight = true;

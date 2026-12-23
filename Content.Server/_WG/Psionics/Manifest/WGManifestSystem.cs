@@ -1,8 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server._WG.Psionics.Hooks;
+using Content.Server._WG.Psionics.Kinesis;
 using Content.Server._WG.Psionics.Lab;
 using Content.Shared._WG.Gags;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Kinesis;
 using Content.Shared._WG.Psionics.Lab;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -23,6 +25,7 @@ public sealed partial class WGManifestSystem : EntitySystem
 {
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
+    [Dependency] private WGPsionicKinesisSystem _kinesis = default!;
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private SharedWGGagsSystem _dye = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -50,7 +53,7 @@ public sealed partial class WGManifestSystem : EntitySystem
             return false;
         }
 
-        return Make(args.User, args.Psion, effect.Tools[0], hand) != null;
+        return Make(args.User, args.Psion, effect.Tools[0], hand, WGPsionicKinesisMoment.Manifest) != null;
     }
 
     /// <summary>The active hand if it is empty, else any other empty one.</summary>
@@ -59,7 +62,8 @@ public sealed partial class WGManifestSystem : EntitySystem
         return _hands.TryGetActiveHand(user, out hand) && hand.IsEmpty || _hands.TryGetEmptyHand(user, out hand);
     }
 
-    private EntityUid? Make(EntityUid user, WGPsionComponent psion, EntProtoId form, Hand hand, float wear = 0f)
+    private EntityUid? Make(EntityUid user, WGPsionComponent psion, EntProtoId form, Hand hand, WGPsionicKinesisMoment moment,
+        float wear = 0f)
     {
         var item = SpawnAttachedTo(form, Transform(user).Coordinates);
         if (!TryComp<WGManifestFormComponent>(item, out var shape))
@@ -75,7 +79,10 @@ public sealed partial class WGManifestSystem : EntitySystem
 
         _dye.SetColors(item, new List<Color> { psion.Colour });
         if (_hands.TryPickup(user, item, hand, animate: false) && hand.HeldEntity == item)
+        {
+            _kinesis.Show(user, moment, psion.Colour, hand: hand.Location);
             return item;
+        }
 
         QueueDel(item);
         return null;
@@ -177,7 +184,7 @@ public sealed partial class WGManifestSystem : EntitySystem
         var wear = TryComp<DamageableComponent>(old, out var damage) ? damage.TotalDamage.Float() : shape.Wear;
         shape.Reshaping = true;
         Del(old);
-        return Make(user, psion, next, hand, wear) != null;
+        return Make(user, psion, next, hand, WGPsionicKinesisMoment.Reshape, wear) != null;
     }
 
     /// <summary>Dropped, thrown, taken or put away: it is gone.</summary>

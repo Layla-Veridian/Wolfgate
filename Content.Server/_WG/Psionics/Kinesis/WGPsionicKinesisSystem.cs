@@ -76,7 +76,8 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
     /// <summary>How far short of the psion a pulled body lands.</summary>
     private const float FeetOffset = 0.8f;
 
-    private readonly List<(EntityUid Target, EntityUid Psion, float Amount)> _beats = new();
+    private readonly List<(Entity<WGPsionicCrushedComponent> Target, EntityUid Psion, float Amount)> _beats = new();
+    private readonly List<Entity<WGPsionicCrushedComponent>> _lost = new();
 
     public override void Initialize()
     {
@@ -93,7 +94,7 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
             LetDown(lifted, args.Psion);
         else if (args.Power == CrushPower && args.Target is { } crushed
                  && TryComp<WGPsionicCrushedComponent>(crushed, out var crush) && crush.Psion == args.Psion)
-            RemComp<WGPsionicCrushedComponent>(crushed);
+            EndCrush(crushed, crush);
     }
 
     /// <summary>A person, not the psion: something with a mob state.</summary>
@@ -164,6 +165,7 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
         }
 
         _stun.TryKnockdown(target, knockdown, true);
+        Show(target, WGPsionicKinesisMoment.Pull, args.Colour, Way(from, to));
         _popup.PopupEntity(Loc.GetString("wg-psionics-kinesis-pulled"), target, target, PopupType.MediumCaution);
         return true;
     }
@@ -175,20 +177,36 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
     /// <summary>The weapon in someone's hands, if any: a gun first, else a melee weapon that hits hard enough.</summary>
     public EntityUid? FindWeapon(EntityUid person, float meleeMinimum)
     {
+        return FindWeapon(person, meleeMinimum, out _);
+    }
+
+    /// <summary>As the other, and which hand it is in.</summary>
+    private EntityUid? FindWeapon(EntityUid person, float meleeMinimum, out HandLocation where)
+    {
+        where = HandLocation.Middle;
         if (!TryComp<HandsComponent>(person, out var hands))
             return null;
 
         EntityUid? melee = null;
-        foreach (var held in _hands.EnumerateHeld(person, hands))
+        foreach (var hand in _hands.EnumerateHands(person, hands))
         {
+            if (hand.HeldEntity is not { } held)
+                continue;
+
             if (HasComp<VirtualItemComponent>(held) || HasComp<UnremoveableComponent>(held))
                 continue;
 
             if (HasComp<GunComponent>(held))
+            {
+                where = hand.Location;
                 return held;
+            }
 
             if (melee == null && TryComp<MeleeWeaponComponent>(held, out var weapon) && weapon.Damage.GetTotal() >= meleeMinimum)
+            {
                 melee = held;
+                where = hand.Location;
+            }
         }
 
         return melee;
@@ -200,25 +218,26 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
         var user = args.User;
         if (args.Target is { } person && person != user && HasComp<HandsComponent>(person))
         {
-            if (FindWeapon(person, meleeMinimum) is not { } weapon || !_hands.TryDrop(person, weapon, checkActionBlocker: false))
+            if (FindWeapon(person, meleeMinimum, out var hand) is not { } weapon || !_hands.TryDrop(person, weapon, checkActionBlocker: false))
                 return Refuse(args, "wg-psionics-kinesis-unarmed", ("target", person));
 
             _hands.PickupOrDrop(user, weapon, checkActionBlocker: false);
+            Show(person, WGPsionicKinesisMoment.Wrest, args.Colour, Way(person, user), hand);
             _popup.PopupEntity(Loc.GetString("wg-psionics-kinesis-wrested"), person, person, PopupType.MediumCaution);
             return true;
         }
 
         var spot = _transform.ToMapCoordinates(args.Coords);
         var count = args.Spent - 2;
-        var armed = new List<(EntityUid Person, EntityUid Weapon, float Distance)>();
+        var armed = new List<(EntityUid Person, EntityUid Weapon, HandLocation Hand, float Distance)>();
         foreach (var other in _lookup.GetEntitiesInRange<HandsComponent>(spot, radius))
         {
             if (other.Owner == user || HasComp<WGChamberOccupantComponent>(other)
-                || FindWeapon(other, meleeMinimum) is not { } weapon)
+                || FindWeapon(other, meleeMinimum, out var hand) is not { } weapon)
                 continue;
 
             var at = _transform.GetMapCoordinates(other);
-            armed.Add((other, weapon, (at.Position - spot.Position).LengthSquared()));
+            armed.Add((other, weapon, hand, (at.Position - spot.Position).LengthSquared()));
         }
 
         if (count <= 0 || armed.Count == 0)
@@ -226,7 +245,7 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
 
         var feet = _transform.GetMapCoordinates(user);
         var torn = 0;
-        foreach (var (other, weapon, _) in armed.OrderBy(a => a.Distance))
+        foreach (var (other, weapon, hand, _) in armed.OrderBy(a => a.Distance))
         {
             if (torn >= count)
                 break;
@@ -234,6 +253,8 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
             if (!_hands.TryDrop(other, weapon, checkActionBlocker: false))
                 continue;
 
+            // One sound for the cast, however many it disarms.
+            Show(other, WGPsionicKinesisMoment.Wrest, args.Colour, Way(other, user), hand, quiet: torn > 0);
             torn++;
             _popup.PopupEntity(Loc.GetString("wg-psionics-kinesis-wrested"), other, other, PopupType.MediumCaution);
             var from = _transform.GetMapCoordinates(weapon);
@@ -275,6 +296,7 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
         lifted.Psion = args.User;
         lifted.Colour = args.Colour;
         Dirty(target, lifted);
+        Show(target, WGPsionicKinesisMoment.Lift, args.Colour);
         _popup.PopupEntity(Loc.GetString("wg-psionics-kinesis-lifted"), target, target, PopupType.LargeCaution);
         return true;
     }
@@ -282,8 +304,12 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
     /// <summary>Lets a lifted person down.</summary>
     public void LetDown(EntityUid target, EntityUid? psion = null)
     {
-        if (TryComp<WGPsionicLiftedComponent>(target, out var lifted) && (psion == null || lifted.Psion == psion))
-            RemComp<WGPsionicLiftedComponent>(target);
+        if (!TryComp<WGPsionicLiftedComponent>(target, out var lifted) || psion != null && lifted.Psion != psion)
+            return;
+
+        var colour = lifted.Colour;
+        RemComp<WGPsionicLiftedComponent>(target);
+        Show(target, WGPsionicKinesisMoment.LiftEnd, colour);
     }
 
     /// <summary>Ends the Lift and hands back whom it held, refusing with a line if there was nobody.</summary>
@@ -296,8 +322,9 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
             return false;
         }
 
+        // The hold goes first, so what follows cuts straight in with no letting down between them.
+        RemComp<WGPsionicLiftedComponent>(target);
         _focus.End(args.User);
-        LetDown(target);
         args.Target = target;
         args.Coords = Transform(target).Coordinates;
         return true;
@@ -311,6 +338,7 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
 
         var scale = _bodies.HasChrome(target) ? _cfg.GetCVar(WGPsionicsCVars.ChromeFactor) : 1f;
         Hurt(target, damage, args.User);
+        Show(target, WGPsionicKinesisMoment.Slam, args.Colour);
         _stun.TryKnockdown(target, TimeSpan.FromSeconds(knockdown * scale), true);
         return true;
     }
@@ -325,12 +353,16 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
         var from = _transform.GetMapCoordinates(target);
         var vector = spot.Position - from.Position;
         if (spot.MapId != from.MapId || vector.LengthSquared() < 0.01f)
+        {
+            Show(target, WGPsionicKinesisMoment.LiftEnd, args.Colour);
             return true;
+        }
 
         if (vector.Length() > distance)
             vector = vector.Normalized() * distance;
 
         _throwing.TryThrow(target, vector, speed, args.User, pushbackRatio: 0f, recoil: false);
+        Show(target, WGPsionicKinesisMoment.Throw, args.Colour, new Angle(vector));
         return true;
     }
 
@@ -351,6 +383,7 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
         _focus.Begin(args.User, args.Power.ID, target, time, true, crush.Range, needsStill: true);
         var crushed = EnsureComp<WGPsionicCrushedComponent>(target);
         crushed.Psion = args.User;
+        crushed.Colour = args.Colour;
         crushed.Started = now;
         crushed.Until = now + time;
         crushed.NextBeat = now + Beat;
@@ -360,6 +393,7 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
         crushed.Max = crush.Max;
         Dirty(target, crushed);
         _stun.TryKnockdown(target, CrushPin, true);
+        Show(target, WGPsionicKinesisMoment.Crush, args.Colour);
         _popup.PopupEntity(Loc.GetString("wg-psionics-kinesis-crushed"), target, target, PopupType.LargeCaution);
         return true;
     }
@@ -382,13 +416,14 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
         }
 
         _beats.Clear();
+        _lost.Clear();
         var crushed = EntityQueryEnumerator<WGPsionicCrushedComponent>();
         while (crushed.MoveNext(out var uid, out var crush))
         {
             // The focus ends it; this only catches one whose psion vanished without a word.
             if (now > crush.Until + Beat)
             {
-                RemCompDeferred<WGPsionicCrushedComponent>(uid);
+                _lost.Add((uid, crush));
                 continue;
             }
 
@@ -397,13 +432,26 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
 
             crush.NextBeat += Beat;
             crush.Beats++;
-            _beats.Add((uid, psion, Math.Min(crush.Start + crush.Step * (crush.Beats - 1), crush.Max)));
+            _beats.Add(((uid, crush), psion, Math.Min(crush.Start + crush.Step * (crush.Beats - 1), crush.Max)));
         }
 
-        foreach (var (uid, psion, amount) in _beats)
+        foreach (var (target, psion, amount) in _beats)
         {
-            Hurt(uid, amount, psion);
-            _stun.TryKnockdown(uid, CrushPin, true);
+            Hurt(target, amount, psion);
+            _stun.TryKnockdown(target, CrushPin, true);
+
+            // The hurt itself can end it: then its end has already been shown.
+            var crush = target.Comp;
+            if (crush.Running)
+            {
+                Show(target, now + Beat / 2 < crush.Until ? WGPsionicKinesisMoment.Crush : WGPsionicKinesisMoment.CrushLast,
+                    crush.Colour, step: crush.Beats);
+            }
+        }
+
+        foreach (var (uid, crush) in _lost)
+        {
+            EndCrush(uid, crush);
         }
     }
 }

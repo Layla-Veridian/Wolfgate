@@ -79,6 +79,10 @@ public sealed partial class WGPsionicCrushedComponent : Component
     [DataField]
     public EntityUid? Psion;
 
+    /// <summary>The psion's colour. Server only: others are shown each second as it lands.</summary>
+    [DataField]
+    public Color Colour = Color.White;
+
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan Started;
 

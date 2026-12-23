@@ -214,7 +214,7 @@ public sealed partial class WGPsionicsSystem
         var radius = _cfg.GetCVar(capstone ? WGPsionicsCVars.TellCapstoneRadius : WGPsionicsCVars.TellRadius);
         Tell(_transform.GetMapCoordinates(user), radius, capstone ? CapstoneTellSeconds : SpendTellSeconds, colour,
             capstone ? WGPsionicTellKind.Capstone : WGPsionicTellKind.Spend);
-        if (at.IsValid(EntityManager))
+        if (power.Shimmer && at.IsValid(EntityManager))
             Shimmer(at, colour, capstone ? 2f : 0.8f);
     }
 

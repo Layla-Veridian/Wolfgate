@@ -127,6 +127,7 @@ public sealed partial class WGPsionicKinesisSystem
         gripped.Psion = user;
         gripped.Colour = args.Colour;
         Dirty(target, gripped);
+        Show(target, WGPsionicKinesisMoment.Grip, args.Colour);
 
         if (TryComp<PhysicsComponent>(target, out var body))
             _physics.SetBodyStatus(target, body, BodyStatus.InAir);
@@ -171,7 +172,13 @@ public sealed partial class WGPsionicKinesisSystem
         if (held is not { } item || TerminatingOrDeleted(item))
             return;
 
-        RemComp<WGPsionicGrippedComponent>(item);
+        if (TryComp<WGPsionicGrippedComponent>(item, out var gripped))
+        {
+            var colour = gripped.Colour;
+            RemComp<WGPsionicGrippedComponent>(item);
+            Show(item, WGPsionicKinesisMoment.GripEnd, colour);
+        }
+
         if (!TryComp<PhysicsComponent>(item, out var body))
             return;
 

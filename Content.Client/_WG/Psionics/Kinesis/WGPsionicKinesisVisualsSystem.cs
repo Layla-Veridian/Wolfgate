@@ -1,7 +1,9 @@
 using System.Numerics;
 using Content.Shared._WG.Psionics.Kinesis;
+using Content.Shared.CCVar;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Shared.Configuration;
 using Robust.Shared.Timing;
 
 namespace Content.Client._WG.Psionics.Kinesis;
@@ -12,13 +14,20 @@ namespace Content.Client._WG.Psionics.Kinesis;
 /// </summary>
 public sealed partial class WGPsionicKinesisVisualsSystem : EntitySystem
 {
+    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private WGPsionicKinesisMomentSystem _moments = default!;
 
     private const float TintBlend = 0.45f;
     private const float RiseSeconds = 0.3f;
+    private const float Height = 0.35f;
     private const float Sway = 0.04f;
+
+    /// <summary>Seconds a lifted body takes to come down: let go of, or driven into the floor.</summary>
+    private const float FallSeconds = 0.3f;
+    private const float SlamSeconds = 0.1f;
 
     private readonly Dictionary<EntityUid, Color> _tinted = new();
     private readonly Dictionary<EntityUid, Vector2> _raised = new();
@@ -78,12 +87,13 @@ public sealed partial class WGPsionicKinesisVisualsSystem : EntitySystem
     private void Raise(float frameTime)
     {
         var time = (float) _timing.RealTime.TotalSeconds;
+        var sway = _cfg.GetCVar(CCVars.ReducedMotion) ? 0f : Sway;
         var query = EntityQueryEnumerator<WGPsionicLiftedComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var lifted, out var sprite))
         {
             var applied = _raised.GetValueOrDefault(uid);
             var rise = MathF.Min(lifted.Height, applied.Y + lifted.Height * frameTime / RiseSeconds);
-            var goal = new Vector2(MathF.Sin(time * 2.1f + uid.Id) * Sway, rise + MathF.Sin(time * 3.3f) * Sway);
+            var goal = new Vector2(MathF.Sin(time * 2.1f + uid.Id) * sway, rise + MathF.Sin(time * 3.3f) * sway);
             _sprite.SetOffset((uid, sprite), sprite.Offset - applied + goal);
             _raised[uid] = goal;
         }
@@ -98,9 +108,20 @@ public sealed partial class WGPsionicKinesisVisualsSystem : EntitySystem
         foreach (var uid in _stale)
         {
             var applied = _raised[uid];
-            _raised.Remove(uid);
-            if (TryComp<SpriteComponent>(uid, out var sprite))
-                _sprite.SetOffset((uid, sprite), sprite.Offset - applied);
+            if (!TryComp<SpriteComponent>(uid, out var sprite))
+            {
+                _raised.Remove(uid);
+                continue;
+            }
+
+            var slammed = _moments.Playing.TryGetValue(uid, out var playing) && playing.Moment == WGPsionicKinesisMoment.Slam;
+            var fall = Height * frameTime / (slammed ? SlamSeconds : FallSeconds);
+            var goal = applied.Length() <= fall ? Vector2.Zero : applied - applied.Normalized() * fall;
+            _sprite.SetOffset((uid, sprite), sprite.Offset - applied + goal);
+            if (goal == Vector2.Zero)
+                _raised.Remove(uid);
+            else
+                _raised[uid] = goal;
         }
     }
 }

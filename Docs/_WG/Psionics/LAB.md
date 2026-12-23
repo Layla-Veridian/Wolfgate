@@ -274,6 +274,20 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
     corner where the old deck shows. Do any of them read as clutter? They are decals, so mappers choose.
 64. **Perhaps.** Leave her alone by the plates and watch through the glass until there are two of her.
 
+### Kinesis effects
+
+65. **All eight.** With a second person to aim at, use Grip, Manifest, Pull, Wrest, Lift, Slam, Throw and Crush. Each has its own
+    picture in your colour, on the body or the hand it touches. A refused cast shows and plays nothing.
+66. **Chains.** Lift then Slam, and Lift then Throw: the second cuts straight in, with no letting down between them. Throw
+    to the left, up and down: the wake always trails behind.
+67. **Crush.** It gets heavier every two seconds, with a lower beat each second. Have somebody hit you in the middle of it: the
+    weight lifts at once and nothing more lands.
+68. **What others see.** The Handler sees all of it through the glass, and nothing on it says whose it is. A Wrest on the floor
+    shows one knot for each weapon and makes one sound.
+69. **The sounds.** The room still drops away as a power lands, and the power itself is what you hear in the gap. Is any of them
+    too loud, or too much in a row? They are the ten files in `Resources/Audio/_WG/Psionics/Kinesis`.
+70. **Reduced Motion.** Each power is one still picture that fades, and nobody sways while lifted.
+
 ## Later
 
 - **Esper ranks** (Kiki, 2026-12-20): Spark, Luminary, Radiant, Astral. The wetsuits (Sounding, Current, Esper
@@ -292,6 +306,7 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
   forms with their pilot code, and the Lantern Anchor and seal art to Kiki's design. CC-BY-SA-3.0 proposed.
 - The floor's lights (`Lab/Floor/response.rsi`) and tiles are Astra's. Claude relit the tiles and drew the cells and marks
   (`floors.py`), 2026-12-23. CC-BY-SA-3.0.
+- The Kinesis effects and their sounds are Dot's (Astra, OpenAI Codex), 2026-12-23. CC-BY-SA-3.0.
 - Claude (Anthropic) for Kiki, in Astra's palette: reservoir, heat cell, relay pad, calibration coil, cradle, scan
   record, the chamber's interference pulse, straps and canopy, the patient monitor, the chair's paired motes, and the resonance, exchange, pair and esper
   icons. CC-BY-SA-3.0. Generators in `Tools/_WG/Psionics/Lab` (`lab_sprites.py`, `refine.py`, `chamber_bed.py`, `bedside_sprites.py`) and
