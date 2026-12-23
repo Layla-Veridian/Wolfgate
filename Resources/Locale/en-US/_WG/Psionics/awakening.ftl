@@ -7,7 +7,8 @@
 #     wg_awakening          all of it, from the beginning
 #     wg_awakening ask 4    from the fourth question
 #     wg_awakening sky      the six constellations
-#     wg_awakening own      looking at the paths you have, and letting one go
+#     wg_awakening own      two paths of your own, and letting one go with a Handler
+#     wg_awakening alone    one path of your own, and letting it go alone
 #   None of that changes the character.
 #
 # Good to know:
@@ -102,6 +103,8 @@ wg-awakening-leaning = leaning your way
 # Under one they already have.
 wg-awakening-yours = already yours
 wg-awakening-choose = Go this way
+# With one path open: back to all of them.
+wg-awakening-back = All six
 
 # When you point at one star. The second line is the plain one.
 wg-awakening-star-plain = { $power }, depth { $depth }. { $plain }
@@ -209,6 +212,8 @@ wg-awakening-open = Open your eyes
 
 wg-awakening-own = This is what you have made of it.
 wg-awakening-own-choose = Let go of this one
+# With one path open: back to both of them.
+wg-awakening-own-back = Both of them
 
 wg-awakening-release = Let go of { $path }?
 wg-awakening-release-plain = Everything on it goes quiet at once. Your colour, your Keystones and your other path stay.

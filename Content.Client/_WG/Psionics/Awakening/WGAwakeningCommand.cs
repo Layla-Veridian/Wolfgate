@@ -47,6 +47,9 @@ public sealed partial class WGAwakeningCommand : LocalizedEntityCommands
             default:
                 state.Step = WGPsionicPathStep.Own;
                 state.Price = part == "alone" ? WGPsionicPathPrice.Rank : WGPsionicPathPrice.Guided;
+                // One path looks different from two, so this shows both of them.
+                if (part == "own")
+                    secondary ??= WGAwakeningSky.Order.First(id => id.Id != primary).Id;
                 question = 0;
                 break;
         }

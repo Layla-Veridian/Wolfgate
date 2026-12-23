@@ -65,8 +65,8 @@ Colour still follows the character. The server grants all actions and validates 
 ### The awakening
 
 A psion's first rank opens their awakening (`Content.Client/_WG/Psionics/Awakening`): they close their eyes, answer six
-questions and see the six disciplines as constellations, one of which leans their way. The second discipline and letting one
-go use the same sky.
+questions and see the six disciplines as constellations, two by three with a thin stream between them. One leans their way. A
+click opens one alone, with its stars and what to expect of it. The second discipline and letting one go use the same sky.
 
 - **Its words** are all in `Resources/Locale/en-US/_WG/Psionics/awakening.ftl`, which explains itself. The scene looks them up
   again as it plays, so a saved change shows as soon as the game window is clicked. `wg_awakening` (client console) plays it or a

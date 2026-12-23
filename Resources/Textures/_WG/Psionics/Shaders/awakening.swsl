@@ -1,4 +1,4 @@
-// Behind an Esper's eyes while they find their path: the clouds of the six constellations, the thin streams between them
+// Behind an Esper's eyes while they find their path: the clouds of the six constellations, the thin stream between them
 // and the cloud round the body that takes the shape of their answers. All of it is laid on a ramp of twelve flat steps at
 // the game's own pixel size. All sums are on a scale of 0 to 255, in sRGB. Everything is measured in game pixels from the
 // top left corner. The stars and the lines between them are drawn over it.
@@ -11,18 +11,15 @@ uniform highp vec2 size;            // The part that shows, which is the picture
 uniform highp float time;
 uniform highp vec3 own;
 uniform highp vec3 pale;
-uniform highp vec2[6] spans;        // Where each constellation's column begins and ends.
 uniform highp vec2[6] middles;
 uniform highp vec2[6] halves;
 uniform highp vec2[6] weights;      // How thick each cloud is, and how much of it is in the Esper's own colour.
 uniform highp float[6] soul;        // What the cloud round the body is made of.
 uniform highp float soulShown;
 uniform highp vec2 body;
-uniform highp float[5] streams;
-uniform highp int streamCount;
-uniform highp float flow;           // How strongly the streams run.
+uniform highp float flow;           // How strongly the stream runs, down the middle.
 uniform highp float sky;
-uniform bool mine;                  // All of it in the Esper's own colour.
+uniform highp float mine;           // How much of everything is in the Esper's own colour.
 
 const highp float tau = 6.2831853;
 
@@ -96,17 +93,15 @@ void fragment() {
     highp vec2 coarse = floor(at * 0.5) * 2.0;
     highp float grain = bayer(at) * 20.0;
     highp float v = 0.0;
-    bool lit = mine;
+    bool lit = mine * 22.0 > grain;
 
     for (highp int i = 0; i < 6; i++) {
-        if (at.x < spans[i].x || at.x >= spans[i].y) {
-            continue;
-        }
-        lit = lit || weights[i].y * 22.0 > grain;
         if (weights[i].x > 0.03) {
             highp vec2 to = (coarse - middles[i]) / halves[i];
-            if (length(to) < 1.75) {
+            highp float r = length(to);
+            if (r < 1.75) {
                 v += cloud(i, to) * weights[i].x * 150.0;
+                lit = lit || weights[i].y * (1.75 - r) * 22.0 > grain;
             }
         }
     }
@@ -132,17 +127,11 @@ void fragment() {
     v += max(0.0, drift) * 24.0 * (1.1 - up) + clamp(0.5 - up, 0.0, 1.0) * 20.0 * sky;
 
     if (flow > 0.03) {
-        highp float sway = sin(at.y * 0.017 + time * 0.12) * 9.0 + sin(at.y * 0.041 - time * 0.2) * 4.0;
-        for (highp int i = 0; i < 5; i++) {
-            if (i >= streamCount) {
-                continue;
-            }
-            highp float odd = mod(float(i), 2.0);
-            highp float u = abs(at.x - streams[i] - sway * (1.0 - odd * 2.0) * 0.8) / (6.0 - odd * 2.0);
-            if (u < 1.0) {
-                v += flow * (1.0 - u * u) * (92.0 + 56.0 * sin(at.y * 0.11 + time * 2.6 + u * 4.0) * sin(at.x * 0.5 + at.y * 0.045));
-                lit = true;
-            }
+        highp float sway = sin(at.y * 0.017 + time * 0.12) * 4.8 + sin(at.y * 0.041 - time * 0.2) * 3.2;
+        highp float u = abs(at.x - size.x * 0.5 - sway) / 6.0;
+        if (u < 1.0) {
+            v += flow * (1.0 - u * u) * (92.0 + 56.0 * sin(at.y * 0.11 + time * 2.6 + u * 4.0) * sin(at.x * 0.5 + at.y * 0.045));
+            lit = true;
         }
     }
 

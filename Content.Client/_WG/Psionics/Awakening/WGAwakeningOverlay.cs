@@ -9,8 +9,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._WG.Psionics.Awakening;
 
 /// <summary>
-/// The picture of the awakening at the game's own pixel size: the lids, the clouds, the six constellations with their
-/// streams, and the Esper in the middle of it.
+/// The picture of the awakening at the game's own pixel size: the lids, the clouds, the six constellations with the
+/// stream between them, and the Esper in the middle of it.
 /// </summary>
 public sealed partial class WGAwakeningOverlay : Overlay
 {
@@ -38,13 +38,10 @@ public sealed partial class WGAwakeningOverlay : Overlay
     private readonly WGMindBrush _brush = new();
     private readonly System.Random _random = new();
     private readonly (Vector2 At, float Weight, float Turn)[] _snow = new (Vector2, float, float)[Snowflakes];
-    private readonly Vector2[] _spans = new Vector2[6];
     private readonly Vector2[] _middles = new Vector2[6];
     private readonly Vector2[] _halves = new Vector2[6];
     private readonly Vector2[] _weights = new Vector2[6];
     private readonly float[] _soul = new float[6];
-    private readonly float[] _streams = new float[5];
-    private int _streamCount;
     private float _flow;
 
     // What the frame being drawn is drawn with. The colours are linear.
@@ -148,26 +145,23 @@ public sealed partial class WGAwakeningOverlay : Overlay
         var scene = _scene;
         var many = 0;
         var sky = 0f;
-        _streamCount = 0;
+        var mine = scene.Stage == WGAwakeningStage.Sky ? 0f : 1f;
         for (var i = 0; i < 6; i++)
         {
             var cell = scene.Cells[i];
             var lean = i == scene.Leaning;
             var (middle, half) = scene.Frame(i);
-            _spans[i] = cell.Shown > 0.02f ? new Vector2(cell.Left, cell.Left + cell.Width) : Vector2.Zero;
             _middles[i] = middle;
             _halves[i] = Vector2.Max(half, Vector2.One);
-            var thick = scene.Open < 0 ? 1.05f + (lean ? 0.1f : 0f) : 0.62f + 0.5f * cell.Hot;
+            var thick = 1.05f + (lean ? 0.1f : 0f) + 0.15f * cell.Near;
             if (scene.Mine == i && scene.Stage is WGAwakeningStage.Release or WGAwakeningStage.Fading)
                 thick *= scene.Left;
-            var tint = Math.Max(cell.Hot, lean && scene.Open < 0 || scene.Yours(i) ? 0.55f : 0f);
+            var tint = Math.Max(cell.Near, lean || scene.Yours(i) ? 0.55f : 0f);
             _weights[i] = new Vector2(thick * cell.Shown * cell.Born * (1f - scene.Joined), tint);
             sky = Math.Max(sky, cell.Shown);
-            if (cell.Shown < 0.4f)
-                continue;
-
-            if (many++ > 0)
-                _streams[_streamCount++] = cell.Left;
+            mine = Math.Max(mine, cell.Hot * cell.Shown);
+            if (cell.Shown > 0.4f)
+                many++;
         }
 
         _flow += ((many > 1 ? 1f : 0f) - _flow) * (_calm ? 1f : 0.08f);
@@ -186,24 +180,21 @@ public sealed partial class WGAwakeningOverlay : Overlay
         _shader.SetParameter("time", _time);
         _shader.SetParameter("own", new Vector3(own.R, own.G, own.B));
         _shader.SetParameter("pale", new Vector3(Pale.R, Pale.G, Pale.B));
-        _shader.SetParameter("spans", _spans);
         _shader.SetParameter("middles", _middles);
         _shader.SetParameter("halves", _halves);
         _shader.SetParameter("weights", _weights);
         _shader.SetParameter("soul", _soul);
         _shader.SetParameter("soulShown", scene.SoulShown);
         _shader.SetParameter("body", scene.Body);
-        _shader.SetParameter("streams", _streams);
-        _shader.SetParameter("streamCount", _streamCount);
         _shader.SetParameter("flow", _flow);
         _shader.SetParameter("sky", sky);
-        _shader.SetParameter("mine", scene.Stage != WGAwakeningStage.Sky);
+        _shader.SetParameter("mine", mine);
     }
 
-    /// <summary>How far a stream sways at one height.</summary>
-    private float Sway(int stream, float y)
+    /// <summary>Where the stream runs at one height, as it does in the shader.</summary>
+    private float Stream(float y)
     {
-        return (MathF.Sin(y * 0.017f + _time * 0.12f) * 9f + MathF.Sin(y * 0.041f - _time * 0.2f) * 4f) * (stream % 2 == 0 ? 0.8f : -0.8f);
+        return _size.X / 2f + MathF.Sin(y * 0.017f + _time * 0.12f) * 4.8f + MathF.Sin(y * 0.041f - _time * 0.2f) * 3.2f;
     }
 
     private void DrawSnow()
@@ -222,30 +213,24 @@ public sealed partial class WGAwakeningOverlay : Overlay
         }
     }
 
-    /// <summary>What drifts up the streams.</summary>
+    /// <summary>What drifts up the stream.</summary>
     private void DrawMotes()
     {
         if (_flow <= 0.03f)
             return;
 
-        for (var j = 0; j < _streamCount; j++)
+        for (var i = 0; i < Motes; i++)
         {
-            for (var i = 0; i < Motes; i++)
-            {
-                var up = Fraction(i * 0.618f + j * 0.273f + (_calm ? 0f : _time * 0.035f) * (1f + i % 5 * 0.12f + j * 0.03f));
-                var y = _size.Y * (1.04f - up * 1.08f);
-                var x = _streams[j] + Sway(j, y) + (i * 7919 % 101 / 50f - 1f) * 5f;
-                var bright = i % 9 == 0;
-                _brush.Dot(x, y, bright ? _white : _own, _flow * (bright ? 0.8f : 0.42f), i % 11 == 0 ? 2 : 1);
-            }
+            var up = Fraction(i * 0.618f + (_calm ? 0f : _time * 0.035f) * (1f + i % 5 * 0.12f));
+            var y = _size.Y * (1.04f - up * 1.08f);
+            var x = Stream(y) + (i * 7919 % 101 / 50f - 1f) * 5f;
+            var bright = i % 9 == 0;
+            _brush.Dot(x, y, bright ? _white : _own, _flow * (bright ? 0.8f : 0.42f), i % 11 == 0 ? 2 : 1);
         }
     }
 
     private void DrawSky()
     {
-        if (_scene.Stage == WGAwakeningStage.Sky)
-            DrawTies();
-
         for (var i = 0; i < _scene.Cells.Length; i++)
         {
             var cell = _scene.Cells[i];
@@ -255,11 +240,11 @@ public sealed partial class WGAwakeningOverlay : Overlay
             var (middle, half) = _scene.Frame(i);
             var leaving = i == _scene.Mine && _scene.Stage is WGAwakeningStage.Release or WGAwakeningStage.Fading;
             var lean = i == _scene.Leaning && _scene.Open < 0 && _scene.Stage == WGAwakeningStage.Sky;
-            var own = cell.Hot > 0.4f || lean || _scene.Yours(i) || _scene.Stage != WGAwakeningStage.Sky;
+            var own = cell.Hot > 0.4f || cell.Near > 0.4f || lean || _scene.Yours(i) || _scene.Stage != WGAwakeningStage.Sky;
             var colour = own ? _own : _pale;
             var alpha = cell.Shown * (1f - _scene.Joined) * (leaving ? _scene.Left : 1f);
             DrawFigure(i, middle, half, colour,
-                (_scene.Open < 0 ? 0.5f + (lean ? 0.15f : 0f) : 0.3f + 0.3f * cell.Hot) * alpha * Clamp(cell.Born * 2f - 1f), cell.Hot);
+                (0.5f + 0.15f * Math.Max(lean ? 1f : 0f, cell.Near) + 0.1f * cell.Hot) * alpha * Clamp(cell.Born * 2f - 1f), cell.Hot);
             DrawStars(i, cell, colour, leaving);
         }
     }
@@ -292,7 +277,7 @@ public sealed partial class WGAwakeningOverlay : Overlay
 
             if (cell.Hot <= 0.6f)
             {
-                DrawStar(at, stars[j].Depth, colour, alpha * (_scene.Open < 0 ? 1f : 0.7f + 0.3f * cell.Hot), false, j + path * 3, Hollow(path, j));
+                DrawStar(at, stars[j].Depth, colour, alpha, false, j + path * 3, Hollow(path, j));
                 continue;
             }
 
@@ -313,37 +298,6 @@ public sealed partial class WGAwakeningOverlay : Overlay
 
         _brush.Sign(sign, at + Vector2.One, _dark, alpha);
         _brush.Sign(sign, at, colour, alpha);
-    }
-
-    /// <summary>A thread from the first star of each constellation down to the Esper.</summary>
-    private void DrawTies()
-    {
-        var body = _scene.Body;
-        for (var i = 0; i < _scene.Cells.Length; i++)
-        {
-            var cell = _scene.Cells[i];
-            var shown = Clamp(cell.Born * 2f - 1.2f) * cell.Shown;
-            if (shown <= 0f)
-                continue;
-
-            var star = _scene.StarPlace(i, 0);
-            var open = _scene.Open;
-            var mine = open == i || open < 0 && i == _scene.Leaning;
-            var alpha = (open == i ? 0.16f : mine ? 0.6f : open < 0 ? 0.3f : 0.13f) * shown;
-            var bend = new Vector2(body.X + (star.X - body.X) * 0.62f, body.Y - 6f);
-            var from = body - new Vector2(0f, 6f);
-            var steps = (int) ((star - body).Length() / 3.4f);
-            for (var n = 4; n < steps - 2; n++)
-            {
-                var t = n / (float) steps;
-                var at = Vector2.Lerp(Vector2.Lerp(from, bend, t), Vector2.Lerp(bend, star, t), t);
-                if (Math.Abs(at.X - body.X) < 13f && at.Y > body.Y - 24f)
-                    continue;
-
-                var bright = !_calm && Fraction(t * 2f - _time * (mine ? 0.7f : 0.3f) - i * 0.17f) < 0.08f;
-                _brush.Dot(at.X, at.Y, bright ? _white : mine ? _own : _pale, bright ? alpha * 1.9f : alpha);
-            }
-        }
     }
 
     private void DrawFigure(int path, Vector2 middle, Vector2 half, Color colour, float alpha, float hot)

@@ -34,7 +34,7 @@ public sealed class WGPsionicAwakeningTest
     private static readonly string[] Lines =
     [
         "room", "close", "fall-1", "fall-2", "fall-3", "sky", "sky-unasked", "sky-again", "sky-second", "leaning", "yours", "choose", "star-plain",
-        "sure", "sure-plain", "sure-yes", "sure-no", "done", "done-second", "done-power", "open", "own", "own-choose", "release", "release-plain",
+        "sure", "sure-plain", "sure-yes", "sure-no", "done", "done-second", "done-power", "open", "back", "own", "own-choose", "own-back", "release", "release-plain",
         "release-yes", "release-no", "kept", "released", "released-later", "price-rank", "price-growth", "price-handler", "hurt", "hurt-plain",
         "chat-first", "chat-second", "chat-released", "window", "window-question", "window-pick", "window-close",
     ];
@@ -290,6 +290,29 @@ public sealed class WGPsionicAwakeningTest
         EntityCoordinates At(float x) => new(map.Grid, 0.5f + x, 0.5f);
     }
 
+    /// <summary>The arrow keys go among the six as they stand, two to a row, and Enter opens one.</summary>
+    [Test]
+    public void TheKeyboardFindsEveryPath()
+    {
+        var scene = new WGAwakeningScene(new List<WGPsionicQuestionPrototype>());
+        scene.Set(new WGPsionicChoiceState { Disciplines = WGAwakeningSky.Order.Select(id => id.Id).ToList() });
+        scene.Skip(0);
+        Assert.That((scene.Stage, scene.Near, scene.Open), Is.EqualTo((WGAwakeningStage.Sky, -1, -1)));
+
+        scene.Nudge(0, 1);
+        Assert.That(scene.Near, Is.EqualTo(WGAwakeningSky.Hush), "the first press starts at the first path.");
+        scene.Nudge(0, 1);
+        Assert.That(scene.Near, Is.EqualTo(WGAwakeningSky.Stasis));
+        scene.Nudge(1, 0);
+        Assert.That(scene.Near, Is.EqualTo(WGAwakeningSky.Kinesis));
+        scene.Enter();
+        Assert.That(scene.Open, Is.EqualTo(WGAwakeningSky.Kinesis));
+        scene.Nudge(1, 0);
+        Assert.That(scene.Open, Is.EqualTo(WGAwakeningSky.Fold), "with one open, the arrows go on to the next.");
+        scene.Escape();
+        Assert.That(scene.Open, Is.EqualTo(-1));
+    }
+
     [Test]
     public async Task TheSceneIsPlayedThroughAndPainEndsIt()
     {
@@ -337,11 +360,26 @@ public sealed class WGPsionicAwakeningTest
             Assert.That(scene.Stage, Is.EqualTo(WGAwakeningStage.Sky));
             Assert.That(WGAwakeningSky.Order[scene.Leaning].Id, Is.EqualTo(leaning!.Value.Id));
             Assert.That(client.ResolveDependency<IUserInterfaceManager>().ActiveScreen, Is.InstanceOf<InGameScreen>());
+            for (var i = 0; i < 6; i++)
+            {
+                // Every constellation answers to a click on it, and opens alone.
+                scene.Point(scene.Frame(i).Middle);
+                Assert.That(scene.Near, Is.EqualTo(i));
+                scene.Press();
+                Pass(1f);
+                Assert.That(scene.Open, Is.EqualTo(i));
+                Assert.That(awakening.OpenOnEscape());
+                Assert.That((scene.Stage, scene.Open), Is.EqualTo((WGAwakeningStage.Sky, -1)), "Escape goes back to all six.");
+                Pass(1f);
+            }
+
+            scene.Point(null);
             scene.LookAt(WGAwakeningSky.Fold);
             scene.Go();
             Assert.That(scene.Stage, Is.EqualTo(WGAwakeningStage.Sure));
             Assert.That(awakening.OpenOnEscape());
             Assert.That(scene.Stage, Is.EqualTo(WGAwakeningStage.Sky), "Escape goes one step back.");
+            scene.LookAt(WGAwakeningSky.Fold);
             scene.Go();
             scene.Enter();
         });

@@ -22,7 +22,7 @@ public sealed class WGAwakeningRehearsal(WGPsionicChoiceState state, List<WGPsio
                 next.Taken = choice.Discipline;
                 break;
             case WGPsionicReleaseMessage release:
-                next.Step = WGPsionicPathStep.First;
+                next.Step = State.Disciplines.Count > 1 ? WGPsionicPathStep.Second : WGPsionicPathStep.First;
                 next.Released = release.Discipline;
                 next.Disciplines = WGAwakeningSky.Order.Select(id => id.Id)
                     .Where(id => id == release.Discipline || !State.Disciplines.Contains(id))

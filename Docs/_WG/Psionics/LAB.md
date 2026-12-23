@@ -298,8 +298,9 @@ Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.
     and `wg_awakening alone` at letting a path go, with a Handler and without.
 72. **The questions.** Do they sound like the same voice? Does each answer feel like something a person would pick? Which path did
     it lean to for you, and does that feel right? The cloud round you takes the shape of what you answer.
-73. **The six.** Rest the pointer on each, then on its stars. Can you tell what a path is for before you take it? Try the arrow
-    keys and Enter as well. Escape goes back one step, then opens your eyes.
+73. **The six.** They stand two by three with the stream between them, in any window. Rest the pointer on each for its line. Click
+    one: it opens alone, and its stars say what they do. Can you tell what a path is for before you take it? "All six", a right
+    click or Escape goes back. Try the arrow keys and Enter as well. From all six, Escape opens your eyes.
 74. **For real.** `wg_psion awaken <player>` starts a character over and opens the scene for them. Answer, choose, open your eyes.
     Close it in the middle first: it waits at a shrine and asks again. Once every question is answered it never asks again.
 75. **Pain.** Have somebody hit you in the middle of it. Your eyes fly open and nothing is decided.

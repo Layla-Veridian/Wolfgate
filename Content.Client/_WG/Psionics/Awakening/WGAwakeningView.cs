@@ -39,6 +39,7 @@ public sealed partial class WGAwakeningView : LayoutContainer
     private readonly WGSceneText _about;
     private readonly WGSceneWord _go;
     private readonly WGSceneWord _wake;
+    private readonly WGSceneWord _back;
     private readonly WGSceneText[] _names;
     private readonly WGSceneText[] _tags;
     private readonly List<WGSceneWord> _answers = new();
@@ -75,6 +76,7 @@ public sealed partial class WGAwakeningView : LayoutContainer
         _about = Text(_small, Dim);
         _go = Word(_middle, scene.Go, true);
         _wake = Word(_small, () => scene.Wake(false), false);
+        _back = Word(_small, () => scene.LookAt(-1), false);
     }
 
     /// <summary>The words grow with the picture, so that both keep the same proportions on any screen.</summary>
@@ -113,7 +115,10 @@ public sealed partial class WGAwakeningView : LayoutContainer
     {
         base.KeyBindDown(args);
         if (args.Function == EngineKeyFunctions.UIClick)
+        {
+            Point(true);
             _scene.Press();
+        }
         else if (args.Function == EngineKeyFunctions.UIRightClick)
             _scene.LookAt(-1);
         else if (args.Function == EngineKeyFunctions.TextCursorLeft)
@@ -126,17 +131,20 @@ public sealed partial class WGAwakeningView : LayoutContainer
             _scene.Nudge(0, 1);
         else if (args.Function == EngineKeyFunctions.TextSubmit)
             _scene.Enter();
+        // Escape, for whatever has the keyboard. The first click gives it to this.
+        else if (args.Function == EngineKeyFunctions.TextReleaseFocus)
+            _scene.Escape();
         else
             return;
 
         args.Handle();
     }
 
-    /// <summary>Only a pointer that moves says anything, so that the arrow keys can be used beside it.</summary>
-    private void Point()
+    /// <summary>Only a pointer that moves or clicks says anything, so that the arrow keys can be used beside it.</summary>
+    private void Point(bool clicked = false)
     {
         var at = UserInterfaceManager.MousePositionScaled.Position;
-        if ((at - _pointer).LengthSquared() < 1f)
+        if (!clicked && (at - _pointer).LengthSquared() < 1f)
             return;
 
         _pointer = at;
@@ -174,12 +182,12 @@ public sealed partial class WGAwakeningView : LayoutContainer
             _title.Font = _large;
             _plain.Font = _note.Font = _about.Font = _small;
             _go.Words.Font = _middle;
-            _wake.Words.Font = _small;
+            _wake.Words.Font = _back.Words.Font = _small;
             _key = null;
         }
 
         Point();
-        var key = (_scene.Stage, _scene.Question, _scene.Open, _scene.Star, _scene.Acts.Count, _scene.SaidAt, _scene.Given);
+        var key = (_scene.Stage, _scene.Question, _scene.Near, _scene.Open, _scene.Star, _scene.Acts.Count, _scene.SaidAt, _scene.Given);
         _read -= args.DeltaSeconds;
         if (!key.Equals(_key) || _read <= 0f)
         {
@@ -195,7 +203,8 @@ public sealed partial class WGAwakeningView : LayoutContainer
 
     private void Read()
     {
-        Write(_title, _scene.Title);
+        // Pointed at, a path says its own line.
+        Write(_title, _scene.Near >= 0 ? new WGAwakeningLine(WGAwakeningSky.Key(_scene.Near)) : _scene.Title);
         Write(_plain, _scene.Plain);
         Write(_note, _scene.Note);
         _title.Font = _scene.Stage == WGAwakeningStage.Sky ? _middle : _large;
@@ -240,6 +249,8 @@ public sealed partial class WGAwakeningView : LayoutContainer
             ? Loc.GetString(_scene.Given.Step == Content.Shared._WG.Psionics.Progression.WGPsionicPathStep.Own ? "wg-awakening-own-choose" : "wg-awakening-choose")
             : string.Empty;
         _wake.Words.Text = _scene.Stage is WGAwakeningStage.Ask or WGAwakeningStage.Sky ? Loc.GetString("wg-awakening-open") : string.Empty;
+        _back.Words.Text = !_scene.CanClose ? string.Empty
+            : Loc.GetString(_scene.Given.Step == Content.Shared._WG.Psionics.Progression.WGPsionicPathStep.Own ? "wg-awakening-own-back" : "wg-awakening-back");
 
         var question = _scene.Asking;
         Match(_answers, question?.Answers.Count ?? 0, i => _scene.Answer(i));
@@ -372,14 +383,20 @@ public sealed partial class WGAwakeningView : LayoutContainer
             var cell = _scene.Cells[i];
             var open = _scene.Open == i;
             var alpha = lids * Math.Clamp(cell.Shown * 1.2f, 0f, 1f) * Math.Clamp(cell.Born * 3f, 0f, 1f);
-            _names[i].Colour = open ? Color.White : Soft;
+            var x = _scene.Frame(i).Middle.X;
+            // A name with nothing under it stands a little lower, so that every row reads as one.
+            var line = MathHelper.Lerp(cell.Top + (_tags[i].Text.Length > 0 ? 1f : 5f), 25f, cell.Hot);
+            _names[i].Colour = open || _scene.Near == i ? Color.White : Soft;
             _tags[i].Colour = _system.Tint;
-            var under = Centre(_names[i], cell.Left + cell.Width / 2f, 25f, sky ? alpha : 0f);
-            Centre(_tags[i], cell.Left + cell.Width / 2f, under - 2f, sky ? alpha : 0f);
+            var under = Centre(_names[i], x, line, sky ? alpha : 0f);
+            Centre(_tags[i], x, under - 2f, sky ? alpha : 0f);
         }
 
         Prepare(_wake, _wake.Words.Text.Length > 0, lids * 0.8f);
         SetPosition(_wake, new Vector2(_origin.X + 6f * _scale, _origin.Y + (_scene.Size.Y - 8f) * _scale - _wake.DesiredSize.Y));
+
+        Prepare(_back, _back.Words.Text.Length > 0, lids * 0.8f);
+        SetPosition(_back, new Vector2(_origin.X + (_scene.Side + 6f) * _scale, _origin.Y + 20f * _scale));
 
         var at = sky ? _scene.Open : -1;
         var shown = at < 0 ? 0f : lids * Math.Clamp(_scene.Cells[at].Hot * 2f - 0.9f, 0f, 1f);
@@ -404,7 +421,7 @@ public sealed partial class WGAwakeningView : LayoutContainer
         }
 
         var (middle, half) = _scene.Frame(at);
-        var width = Math.Min(620f * _size, _scene.Cells[at].Width * _scale) - 16f;
+        var width = Math.Min(620f * _size, _scene.Size.X * _scale) - 16f;
         _heading.LineWidth = _about.LineWidth = Math.Max(160f, width);
         var top = middle.Y + half.Y * 0.95f + 31f;
         var y = Centre(_heading, middle.X, top, shown);

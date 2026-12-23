@@ -21,7 +21,7 @@ public static class WGAwakeningSky
     public const int Fold = 4;
     public const int Echo = 5;
 
-    /// <summary>The disciplines from left to right. A new one needs a constellation here and a cloud in <c>awakening.swsl</c>.</summary>
+    /// <summary>The disciplines as they are read, two to a row. A new one needs a constellation here and a cloud in <c>awakening.swsl</c>.</summary>
     public static readonly ProtoId<WGPsionicDisciplinePrototype>[] Order =
     {
         "WGPsionicHush", "WGPsionicNull", "WGPsionicStasis", "WGPsionicKinesis", "WGPsionicFold", "WGPsionicEcho",
@@ -102,15 +102,16 @@ public static class WGAwakeningSky
     /// <summary>The name a discipline's words go by in <c>awakening.ftl</c>.</summary>
     public static string Key(int discipline) => $"wg-awakening-{Order[discipline].Id.Replace("WGPsionic", string.Empty).ToLowerInvariant()}";
 
-    /// <summary>The middle of a constellation and half its size, for the column it has and how far it is opened.</summary>
-    public static (Vector2 Middle, Vector2 Half) Frame(int discipline, float left, float width, float open, Vector2 size)
+    /// <summary>The middle of a constellation and half its size: in its own place among the six, or opened over all of it.</summary>
+    public static (Vector2 Middle, Vector2 Half) Frame(int discipline, WGAwakeningCell cell, Vector2 size)
     {
-        var tall = Math.Min(Math.Min(size.Y * 0.225f, 90f), Math.Max(50f, (size.Y - 164f) / 1.9f));
-        var wide = Math.Min(width * 0.37f, tall * 1.06f);
-        var high = Math.Min(tall * (1.12f - 0.12f * open), wide * 2.3f);
-        var low = size.Y * 0.41f;
-        var y = low + (Math.Max(61f + high * 0.95f, size.Y * 0.36f) - low) * open;
-        return (new Vector2(left + width / 2f, y), new Vector2(discipline == Fold ? wide * (1f - 0.2f * open) : wide, high));
+        var tall = Math.Min(cell.Height * 0.29f, cell.Width * 0.83f) * (1f + 0.08f * cell.Near);
+        var middle = new Vector2(cell.Left + cell.Width / 2f, cell.Top + cell.Height * 0.6f);
+
+        var high = Math.Min(Math.Min(size.Y * 0.225f, 90f), Math.Max(50f, (size.Y - 164f) / 1.9f));
+        var wide = Math.Min(size.X * 0.37f, high * 1.06f) * (discipline == Fold ? 0.8f : 1f);
+        var opened = new Vector2(size.X / 2f, Math.Max(61f + high * 0.95f, size.Y * 0.36f));
+        return (Vector2.Lerp(middle, opened, cell.Hot), Vector2.Lerp(new Vector2(tall * 1.06f, tall), new Vector2(wide, high), cell.Hot));
     }
 
     private static WGAwakeningStar Star(string power, int depth, float x, float y) => new(power, depth, new Vector2(x, y));
