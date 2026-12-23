@@ -253,7 +253,7 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
     }
 
     /// <summary>Soaks the body in the open while it rains or snows; otherwise dries it, faster under cover or by a fire.</summary>
-    private bool Sealed(EntityUid body) =>
+    public bool Sealed(EntityUid body) =>
         _inventory.TryGetSlotEntity(body, "outerClothing", out var suit) && HasComp<PressureProtectionComponent>(suit) &&
         _inventory.TryGetSlotEntity(body, "head", out var helmet) && HasComp<PressureProtectionComponent>(helmet);
 
