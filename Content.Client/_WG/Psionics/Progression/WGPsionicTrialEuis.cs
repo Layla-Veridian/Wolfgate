@@ -1,3 +1,4 @@
+using Content.Client._WG.Psionics.Awakening;
 using Content.Client.Eui;
 using Content.Shared._WG.Psionics.Progression;
 using Content.Shared.Eui;
@@ -74,37 +75,43 @@ public sealed class WGPsionicPhantomEui : BaseEui
     }
 }
 
-/// <summary>Client half of the choice of a discipline.</summary>
+/// <summary>Client half of a psion's awakening. It is a scene behind closed eyes, or a plain window for players who want one.</summary>
 public sealed class WGPsionicChoiceEui : BaseEui
 {
-    private readonly WGPsionicChoiceWindow _window;
+    private IWGPsionicPaths? _paths;
     private bool _closed;
-
-    public WGPsionicChoiceEui()
-    {
-        _window = new WGPsionicChoiceWindow();
-        _window.OnChosen += discipline => SendMessage(new WGPsionicChoiceMessage(discipline));
-        _window.OnClose += () =>
-        {
-            if (!_closed)
-                SendMessage(new CloseEuiMessage());
-        };
-    }
-
-    public override void Opened()
-    {
-        _window.OpenCentered();
-    }
 
     public override void Closed()
     {
         _closed = true;
-        _window.Close();
+        _paths?.Leave();
     }
 
     public override void HandleState(EuiStateBase state)
     {
-        if (state is WGPsionicChoiceState choice)
-            _window.Set(choice);
+        if (state is not WGPsionicChoiceState choice)
+            return;
+
+        _paths ??= Open();
+        _paths.Set(choice);
+    }
+
+    private IWGPsionicPaths Open()
+    {
+        IWGPsionicPaths? paths = IoCManager.Resolve<IEntityManager>().System<WGAwakeningSystem>().Start();
+        if (paths == null)
+        {
+            var window = new WGPsionicChoiceWindow();
+            window.OpenCentered();
+            paths = window;
+        }
+
+        paths.OnSay += SendMessage;
+        paths.OnLeave += () =>
+        {
+            if (!_closed)
+                SendMessage(new CloseEuiMessage());
+        };
+        return paths;
     }
 }

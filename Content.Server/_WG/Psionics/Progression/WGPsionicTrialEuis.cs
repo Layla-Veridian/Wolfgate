@@ -104,9 +104,14 @@ public sealed class WGPsionicPhantomEui(WGPsionicShrineSystem system, EntityUid 
     }
 }
 
-/// <summary>The choice of a discipline, put to a psion whose rank has room for one.</summary>
-public sealed class WGPsionicChoiceEui(WGPsionicShrineSystem system, EntityUid psion, List<string> disciplines, bool secondary) : BaseEui
+/// <summary>A psion's awakening: the questions, the paths, choosing one and letting one go. The rules are the shrine system's.</summary>
+public sealed class WGPsionicChoiceEui(WGPsionicShrineSystem system, EntityUid psion, WGPsionicPathPlace place, bool own) : BaseEui
 {
+    private bool _own = own;
+    private WGPsionicPathStep _step;
+    private string? _taken;
+    private string? _released;
+
     public override void Opened()
     {
         StateDirty();
@@ -119,16 +124,50 @@ public sealed class WGPsionicChoiceEui(WGPsionicShrineSystem system, EntityUid p
 
     public override EuiStateBase GetNewState()
     {
-        return new WGPsionicChoiceState(disciplines, secondary);
+        var state = system.Paths(psion, place, _own);
+        if (_taken != null)
+            state.Step = _step;
+        else
+            _step = state.Step;
+
+        // What is left once a path is gone is only shown to choose another.
+        if (_released != null && state.Step == WGPsionicPathStep.Own)
+            state.Disciplines.Clear();
+
+        state.Taken = _taken;
+        state.Released = _released;
+        return state;
     }
 
     public override void HandleMessage(EuiMessageBase msg)
     {
         base.HandleMessage(msg);
-        if (msg is not WGPsionicChoiceMessage choice || Player.AttachedEntity != psion || !disciplines.Contains(choice.Discipline))
+        if (Player.AttachedEntity != psion || _taken != null || IsShutDown)
             return;
 
-        if (system.Chosen(psion, choice.Discipline, secondary))
-            Close();
+        switch (msg)
+        {
+            case WGPsionicAnswersMessage answers:
+                system.Answered(psion, answers.Answers);
+                break;
+            case WGPsionicChoiceMessage choice:
+                if (system.Chosen(psion, choice.Discipline, _step == WGPsionicPathStep.Second))
+                    _taken = choice.Discipline;
+                break;
+            case WGPsionicReleaseMessage release when _released == null:
+                if (!system.Release(psion, release.Discipline, place))
+                {
+                    Close();
+                    return;
+                }
+
+                _released = release.Discipline;
+                _own = false;
+                break;
+            default:
+                return;
+        }
+
+        StateDirty();
     }
 }

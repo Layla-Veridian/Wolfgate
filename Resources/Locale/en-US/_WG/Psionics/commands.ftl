@@ -1,8 +1,9 @@
 cmd-wg_psion-desc = Inspect or edit an Esper.
-cmd-wg_psion-help = Usage: {$command} info <player> | make <player> [rank 0-6] [primary] [secondary] | remove <player> | holds <player> <holds> [debt] | keystone <player> <keystone> [grant|revoke] | experience <player> <amount> | attention <player> <value> | null <player> <headache|nosebleed|whisper|eyes|silence|still|release> | deep <player> [seconds]
+cmd-wg_psion-help = Usage: {$command} info <player> | make <player> [rank 0-6] [primary] [secondary] | remove <player> | holds <player> <holds> [debt] | keystone <player> <keystone> [grant|revoke] | experience <player> <amount> | attention <player> <value> | null <player> <headache|nosebleed|whisper|eyes|silence|still|release> | deep <player> [seconds] | awaken <player>
 cmd-wg_psion-no-player = No active body for { $name }.
 cmd-wg_psion-not-psion = { $name } isn't an Esper.
 cmd-wg_psion-no-discipline = No such discipline.
+cmd-wg_psion-awakened = { $name } starts over with no path, and their awakening has begun.
 cmd-wg_psion-removed = { $name } is no longer an Esper.
 cmd-wg_psion-keystone-done = Updated Keystone · { $keystone }
 cmd-wg_psion-keystone-failed = No change. Check the Keystone ID and current grant for { $keystone }.
@@ -39,3 +40,8 @@ cmd-wg_floor-done = Done.
 
 cmd-wg_psion_flash-desc = Preview the Overdraw flash on your screen.
 cmd-wg_psion_flash-help = Usage: {$command} [times slower, 1 to 40]
+
+cmd-wg_awakening-desc = Plays the awakening for you alone. Nothing about your character changes.
+cmd-wg_awakening-help = Usage: {$command} [all | ask <question> | sky | second | own | alone]
+cmd-wg_awakening-no = Can't close your eyes right now. You need a body, and your own view of the game.
+cmd-wg_awakening-hint-ask = Which question, from 1

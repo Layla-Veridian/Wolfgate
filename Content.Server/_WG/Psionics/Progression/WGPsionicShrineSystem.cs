@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Server._Mono.Cleanup;
 using Content.Server._WG.Lattice;
 using Content.Server._WG.Psionics.Hooks;
+using Content.Server._WG.Psionics.Lab;
 using Content.Server._WG.Psionics.Undertow;
 using Content.Server.Administration.Logs;
 using Content.Server.EUI;
@@ -11,6 +12,7 @@ using Content.Server.Shuttles.Systems;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Null;
 using Content.Shared._WG.Psionics.Progression;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
@@ -18,6 +20,7 @@ using Content.Shared.Gravity;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Verbs;
 using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
@@ -41,6 +44,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private EuiManager _eui = default!;
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private MetaDataSystem _meta = default!;
@@ -49,6 +53,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     [Dependency] private ShuttleSystem _shuttle = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private WGLatticeSystem _lattice = default!;
+    [Dependency] private WGMeditationChamberSystem _chambers = default!;
     [Dependency] private WGPsionicChatHooks _chat = default!;
     [Dependency] private WGPsionicDeepSystem _deep = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
@@ -97,6 +102,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
 
         SubscribeLocalEvent<WGPsionicShrineComponent, ActivateInWorldEvent>(OnActivate);
         SubscribeLocalEvent<WGPsionicShrineComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<WGPsionicShrineComponent, GetVerbsEvent<AlternativeVerb>>(OnVerbs);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
         SubscribeLocalEvent<WGPsionRemovedEvent>(OnPsionRemoved);
     }
@@ -283,6 +289,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
         {
             Calling.Trial => "wg-psionics-shrine-examine-trial",
             Calling.Primary or Calling.Secondary => "wg-psionics-shrine-examine-choice",
+            _ when HasPath(psion) => "wg-psionics-shrine-examine-path",
             _ => "wg-psionics-shrine-examine-nothing",
         }));
     }
@@ -301,12 +308,14 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
 
         switch (CallingOf(psion))
         {
+            case Calling.Nothing when HasPath(psion):
+                return OfferOwn((user, psion), shrine);
             case Calling.Nothing:
                 _popup.PopupEntity(Loc.GetString("wg-psionics-shrine-nothing"), shrine, user);
                 return false;
             case Calling.Primary:
             case Calling.Secondary:
-                return OfferChoice((user, psion));
+                return OfferChoice((user, psion), shrine);
         }
 
         if (shrine.Comp.TurnedAway.TryGetValue(user, out var until) && until > _timing.CurTime)
@@ -395,7 +404,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
 
         RankUp((uid, psion));
         if (CallingOf(psion) is Calling.Primary or Calling.Secondary)
-            OfferChoice((uid, psion));
+            OfferChoice((uid, psion), shrine);
     }
 
     /// <summary>Takes a psion one rank deeper, with everything that marks it.</summary>
@@ -418,52 +427,6 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
         }
 
         _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{ToPrettyString(ent):player} passed a shrine's trial and reached rank {rank}");
-    }
-
-    /// <summary>Opens the choice of a discipline for a psion whose rank has room for one.</summary>
-    public bool OfferChoice(Entity<WGPsionComponent> ent)
-    {
-        var calling = CallingOf(ent.Comp);
-        if (calling is not (Calling.Primary or Calling.Secondary) || !TryComp<ActorComponent>(ent, out var actor))
-            return false;
-
-        var disciplines = _proto.EnumeratePrototypes<WGPsionicDisciplinePrototype>()
-            .Where(d => d.ID != ent.Comp.Primary?.Id)
-            .OrderBy(d => d.Order)
-            .Select(d => d.ID)
-            .ToList();
-        if (disciplines.Count == 0)
-            return false;
-
-        CloseOpen(ent);
-        var eui = new WGPsionicChoiceEui(this, ent, disciplines, calling == Calling.Secondary);
-        _open[ent] = eui;
-        _eui.OpenEui(eui, actor.PlayerSession);
-        return true;
-    }
-
-    /// <summary>A psion has chosen. Refused if that choice is no longer theirs to make.</summary>
-    public bool Chosen(EntityUid uid, string discipline, bool secondary)
-    {
-        if (!TryComp<WGPsionComponent>(uid, out var psion)
-            || !_proto.TryIndex<WGPsionicDisciplinePrototype>(discipline, out var chosen)
-            || CallingOf(psion) != (secondary ? Calling.Secondary : Calling.Primary)
-            || psion.Primary?.Id == discipline)
-        {
-            return false;
-        }
-
-        var id = new ProtoId<WGPsionicDisciplinePrototype>(discipline);
-        if (secondary)
-            _psionics.SetDisciplines((uid, psion), psion.Primary, id);
-        else
-            _psionics.SetDisciplines((uid, psion), id, psion.Secondary);
-
-        _psionics.Shimmer(Transform(uid).Coordinates, psion.Colour, 1.4f, 1f);
-        _chat.Private(uid, Loc.GetString(secondary ? "wg-psionics-chosen-secondary" : "wg-psionics-chosen-primary",
-            ("discipline", Loc.GetString(chosen.Name))));
-        _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{ToPrettyString(uid):player} chose the discipline {discipline}");
-        return true;
     }
 
     #endregion

@@ -62,6 +62,7 @@ public sealed partial class WGNullSystem
         WGPsionicsCVars.StillnessCap,
         WGPsionicsCVars.UseCap,
         WGPsionicsCVars.CompanyCap,
+        WGPsionicsCVars.AffinityBonus,
     };
 
     private static readonly CVarDef<int>[] WholeVariables =

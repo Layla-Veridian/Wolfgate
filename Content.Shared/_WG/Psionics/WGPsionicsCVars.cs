@@ -191,6 +191,10 @@ public sealed class WGPsionicsCVars
     public static readonly CVarDef<float> CompanyCap =
         CVarDef.Create("wg.psionics.experience.company_cap", 50f, CVar.SERVERONLY);
 
+    /// <summary>How much more experience a psion earns on the path their awakening leaned towards. Players aren't told.</summary>
+    public static readonly CVarDef<float> AffinityBonus =
+        CVarDef.Create("wg.psionics.experience.affinity_bonus", 0.1f, CVar.SERVERONLY);
+
     /// <summary>How many shrines drift in each sector that has a Lattice. None are set adrift at 0.</summary>
     public static readonly CVarDef<int> ShrineCount =
         CVarDef.Create("wg.psionics.shrine.count", 3, CVar.SERVERONLY);

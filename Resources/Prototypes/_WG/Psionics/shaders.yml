@@ -37,3 +37,8 @@
   id: WGPsionicMindBody
   kind: source
   path: "/Textures/_WG/Psionics/Shaders/mind_body.swsl"
+
+- type: shader
+  id: WGPsionicAwakening
+  kind: source
+  path: "/Textures/_WG/Psionics/Shaders/awakening.swsl"

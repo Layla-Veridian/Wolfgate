@@ -26,12 +26,13 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
     [Dependency] private WGNullSystem _null = default!;
     [Dependency] private WGPsionicChatHooks _chat = default!;
     [Dependency] private WGPsionicDeepSystem _deep = default!;
+    [Dependency] private WGPsionicShrineSystem _shrines = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
 
     /// <summary>The longest the console will leave someone in the Deep.</summary>
     private const float MaxDeepSeconds = 300f;
 
-    private static readonly string[] Verbs = { "info", "make", "remove", "holds", "keystone", "experience", "attention", "null", "deep" };
+    private static readonly string[] Verbs = { "info", "make", "remove", "holds", "keystone", "experience", "attention", "null", "deep", "awaken" };
     private static readonly string[] Answers = { "headache", "nosebleed", "whisper", "eyes", "silence", "still", "release" };
 
     public override string Command => "wg_psion";
@@ -60,6 +61,13 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
         if (verb == "deep")
         {
             Deep(shell, mob, args);
+            return;
+        }
+
+        if (verb == "awaken")
+        {
+            _shrines.Awaken(mob);
+            shell.WriteLine(Loc.GetString("cmd-wg_psion-awakened", ("name", args[1])));
             return;
         }
 

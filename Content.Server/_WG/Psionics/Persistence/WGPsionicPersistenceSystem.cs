@@ -200,6 +200,7 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
             Rank = psion.Rank,
             PrimaryDiscipline = psion.Primary?.Id,
             SecondaryDiscipline = psion.Secondary?.Id,
+            Affinity = psion.Affinity?.Id,
             Experience = psion.Experience,
             Colour = psion.Colour.ToHex(),
             Keystones = string.Join(',', psion.Keystones.Select(k => k.Id)),
@@ -216,6 +217,7 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
         if (ent.Comp.Primary != primary || ent.Comp.Secondary != secondary)
             _psionics.SetDisciplines(ent, primary, secondary);
 
+        ent.Comp.Affinity = Discipline(row.Affinity);
         ent.Comp.Experience = Math.Max(0f, row.Experience);
         if (Color.TryFromHex(row.Colour, out var colour))
             ent.Comp.Colour = colour;

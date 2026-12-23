@@ -3701,6 +3701,11 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("INTEGER")
                         .HasColumnName("profile_id");
 
+                    b.Property<string>("Affinity")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("affinity");
+
                     b.Property<string>("Colour")
                         .IsRequired()
                         .HasMaxLength(16)

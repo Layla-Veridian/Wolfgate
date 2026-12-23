@@ -17,6 +17,7 @@ public sealed class WGPatientMonitorBoundUserInterface(EntityUid owner, Enum uiK
         _window = this.CreateWindow<WGPatientMonitorWindow>();
         _window.OnCanopy += closed => SendMessage(new WGPatientCanopyMessage(closed));
         _window.OnLink += () => SendMessage(new WGPatientLinkMessage());
+        _window.OnGuide += () => SendMessage(new WGPatientGuideMessage());
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

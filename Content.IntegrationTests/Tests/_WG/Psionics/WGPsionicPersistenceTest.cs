@@ -49,6 +49,7 @@ public sealed class WGPsionicPersistenceTest
             Colour = "#6FB6FFFF",
             Keystones = "WGPsionicLance",
             UndercurrentBarred = true,
+            Affinity = Hush,
         };
         Assert.That(await db.SavePsionAsync(row), "a record for a real character wasn't written.");
 
@@ -63,6 +64,7 @@ public sealed class WGPsionicPersistenceTest
             Assert.That(read.Colour, Is.EqualTo("#6FB6FFFF"));
             Assert.That(read.Keystones, Is.EqualTo("WGPsionicLance"));
             Assert.That(read.UndercurrentBarred);
+            Assert.That(read.Affinity, Is.EqualTo(Hush));
         });
 
         row.Rank = 4;
@@ -70,6 +72,7 @@ public sealed class WGPsionicPersistenceTest
         row.Experience = 0f;
         row.Keystones = "";
         row.UndercurrentBarred = false;
+        row.Affinity = null;
         Assert.That(await db.SavePsionAsync(row));
         read = await db.GetPsionAsync(profileId);
         Assert.Multiple(() =>
@@ -79,6 +82,7 @@ public sealed class WGPsionicPersistenceTest
             Assert.That(read.Experience, Is.Zero);
             Assert.That(read.Keystones, Is.Empty);
             Assert.That(read.UndercurrentBarred, Is.False);
+            Assert.That(read.Affinity, Is.Null);
         });
 
         Assert.That(await db.SavePsionAsync(new WolfgatePsion { ProfileId = int.MaxValue - 7, Colour = "#FFFFFFFF" }), Is.False,
@@ -113,6 +117,7 @@ public sealed class WGPsionicPersistenceTest
                 Colour = "#FF8800FF",
                 Keystones = "WGNoSuchKeystone, ",
                 UndercurrentBarred = true,
+                Affinity = Stasis,
             });
 
             Assert.Multiple(() =>
@@ -126,6 +131,7 @@ public sealed class WGPsionicPersistenceTest
                 Assert.That(ent.Comp.TrialReady, "a trial that was waiting when they were saved didn't reopen.");
                 Assert.That(ent.Comp.Colour, Is.EqualTo(Color.FromHex("#FF8800FF")));
                 Assert.That(ent.Comp.UndercurrentBarred);
+                Assert.That(ent.Comp.Affinity?.Id, Is.EqualTo(Stasis));
                 Assert.That(ent.Comp.Keystones, Is.Empty, "a Keystone that no longer exists was granted.");
                 Assert.That(ent.Comp.Unsaved, Is.False, "a psion just read from their record is waiting to be written.");
             });
@@ -138,6 +144,7 @@ public sealed class WGPsionicPersistenceTest
                 Assert.That(back.PrimaryDiscipline, Is.EqualTo(Hush));
                 Assert.That(back.SecondaryDiscipline, Is.EqualTo(Stasis));
                 Assert.That(back.Experience, Is.EqualTo(400f));
+                Assert.That(back.Affinity, Is.EqualTo(Stasis));
                 Assert.That(Color.FromHex(back.Colour), Is.EqualTo(Color.FromHex("#FF8800FF")));
                 Assert.That(back.UndercurrentBarred);
             });

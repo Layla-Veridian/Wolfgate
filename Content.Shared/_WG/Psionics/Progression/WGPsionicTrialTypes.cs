@@ -65,19 +65,3 @@ public sealed class WGPsionicPhantomAnswerMessage(int answer) : EuiMessageBase
 {
     public readonly int Answer = answer;
 }
-
-/// <summary>The disciplines a psion may take at this depth.</summary>
-[Serializable, NetSerializable]
-public sealed class WGPsionicChoiceState(List<string> disciplines, bool secondary) : EuiStateBase
-{
-    public readonly List<string> Disciplines = disciplines;
-
-    /// <summary>Choosing the second discipline rather than the first.</summary>
-    public readonly bool Secondary = secondary;
-}
-
-[Serializable, NetSerializable]
-public sealed class WGPsionicChoiceMessage(string discipline) : EuiMessageBase
-{
-    public readonly string Discipline = discipline;
-}

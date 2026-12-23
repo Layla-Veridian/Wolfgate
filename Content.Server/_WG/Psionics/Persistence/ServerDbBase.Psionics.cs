@@ -32,6 +32,7 @@ public abstract partial class ServerDbBase
         row.Rank = psion.Rank;
         row.PrimaryDiscipline = psion.PrimaryDiscipline;
         row.SecondaryDiscipline = psion.SecondaryDiscipline;
+        row.Affinity = psion.Affinity;
         row.Experience = psion.Experience;
         row.Colour = psion.Colour;
         row.Keystones = psion.Keystones;

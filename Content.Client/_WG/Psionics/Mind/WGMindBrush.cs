@@ -58,6 +58,28 @@ public sealed class WGMindBrush
         _dots[_count++] = d;
     }
 
+    /// <summary>A flat rectangle. Its alpha is taken as it is.</summary>
+    public void Box(float x, float y, float wide, float tall, Color colour, float alpha = 1f)
+    {
+        if (alpha <= 0.01f || wide <= 0f || tall <= 0f)
+            return;
+
+        if (_count + 6 > _dots.Length)
+            Flush();
+
+        colour.A = Math.Min(1f, alpha);
+        var a = new DrawVertexUV2DColor(new Vector2(x, y), new Vector2(0.5f), colour);
+        var b = new DrawVertexUV2DColor(new Vector2(x + wide, y), new Vector2(0.5f), colour);
+        var c = new DrawVertexUV2DColor(new Vector2(x + wide, y + tall), new Vector2(0.5f), colour);
+        var d = new DrawVertexUV2DColor(new Vector2(x, y + tall), new Vector2(0.5f), colour);
+        _dots[_count++] = a;
+        _dots[_count++] = b;
+        _dots[_count++] = c;
+        _dots[_count++] = a;
+        _dots[_count++] = c;
+        _dots[_count++] = d;
+    }
+
     /// <summary>A dot that keeps clear of the words.</summary>
     public void Faint(float x, float y, Color colour, float alpha = 1f, int size = 1)
     {

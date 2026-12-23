@@ -57,7 +57,7 @@
   - **Humming relic**. Tap a cell to flip it and its neighbours. Quiet the lot.
   - **Pale watcher**. Answer its questions. Get one wrong and you'll have to come back later.
 
-  Passing a trial gives you a rank. **Your discipline choices are permanent** unless a storyteller changes them.
+  Passing a trial gives you a rank. The first one also **asks you a few things** and shows you all six disciplines. One will lean your way. Any of them can be yours.
 
   - **Rank 1**. Pick your first discipline. Depth 1, two Focus.
   - **Rank 2**. First discipline to depth 2, three Focus.
@@ -67,6 +67,13 @@
   - **Rank 6**. First discipline to depth 4, its final power and all six Focus.
 
   Rank, disciplines, progress, colour and Keystones stay with the character between shifts. You start each shift with an empty hex.
+
+  ### Changing your mind
+
+  You can let a discipline go and take another. Your colour, your Keystones and your other discipline stay.
+
+  - **Alone, at a shrine**. Use one that has nothing else for you, or choose "Look at your paths" on it. It costs **one rank** and your progress towards the next. At rank 1 it only costs the progress.
+  - **With a Handler**. Get into an isolation chamber and close the canopy. The Handler presses "Talk them through it" on the patient monitor and stays close. It only costs the progress.
 
   ## Disciplines
 

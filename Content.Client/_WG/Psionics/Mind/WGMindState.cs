@@ -174,7 +174,7 @@ public sealed class WGMindState
     }
 
     /// <summary>Heavy lids: nearly half shut, a little open again, then shut.</summary>
-    private static float Falling(float t)
+    public static float Falling(float t)
     {
         if (t < 0.38f)
             return Ease(t / 0.38f) * 0.42f;

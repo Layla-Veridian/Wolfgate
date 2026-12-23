@@ -11,6 +11,8 @@ wg-psionics-shrine-turned-away = It won't meet your eyes just yet.
 wg-psionics-shrine-examine-trial = [color=#6fb6ff]It's been waiting for you. Go on, touch it.[/color]
 wg-psionics-shrine-examine-choice = [color=#6fb6ff]You still have a choice to make.[/color]
 wg-psionics-shrine-examine-nothing = It knows you're here. Early, aren't you?
+wg-psionics-shrine-examine-path = It knows you're here. Quiet enough to look at what you've made of yourself.. and to let some of it go.
+wg-psionics-shrine-verb-path = Look at your paths
 
 wg-psionics-relic-title = The relic
 wg-psionics-relic-hint = Tap a cell to flip it and its neighbours. Quiet them all.
@@ -25,16 +27,6 @@ wg-psionics-phantom-count = Question { $asked } of { $total }
 wg-psionics-phantom-asks = [color=#8fb8d8][italic]{ $question }[/italic][/color]
 wg-psionics-phantom-failed = [color=#8fb8d8][italic]Ah.. you've lost its attention. Try again after some time in the quiet.[/italic][/color]
 wg-psionics-phantom-leave = Leave
-
-wg-psionics-choice-title = Your discipline
-wg-psionics-choice-intro-primary = Your first discipline goes all the way to depth four. Choose carefully. It's yours for good.
-wg-psionics-choice-intro-secondary = Pick a second discipline. It goes to depth two, and it's yours for good too.
-wg-psionics-choice-about = [bold]{ $name }[/bold]
-    { $description }
-wg-psionics-choice-confirm-none = Choose a discipline
-wg-psionics-choice-confirm = Choose { $name } for good
-wg-psionics-chosen-primary = [color=#8fb8d8][italic]{ $discipline }. Oh, that does suit you.[/italic][/color]
-wg-psionics-chosen-secondary = [color=#8fb8d8][italic]{ $discipline }. There's room for two, it seems.[/italic][/color]
 
 wg-psionics-rank-up = [color=#8fb8d8][italic]A little further in..[/italic][/color] [color=#6fb6ff](Rank { $rank })[/color]
 wg-psionics-rank-line-1 = Heard.

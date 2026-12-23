@@ -88,3 +88,7 @@ public sealed class WGPatientCanopyMessage(bool closed) : BoundUserInterfaceMess
 /// <summary>Asks the monitor to take the next free bed in reach.</summary>
 [Serializable, NetSerializable]
 public sealed class WGPatientLinkMessage : BoundUserInterfaceMessage;
+
+/// <summary>Talks whoever is sealed in the bed through their paths. The monitor never says whether they had any.</summary>
+[Serializable, NetSerializable]
+public sealed class WGPatientGuideMessage : BoundUserInterfaceMessage;

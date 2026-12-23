@@ -288,6 +288,31 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
     too loud, or too much in a row? They are the ten files in `Resources/Audio/_WG/Psionics/Kinesis`.
 70. **Reduced Motion.** Each power is one still picture that fades, and nobody sways while lifted.
 
+### The awakening
+
+Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.ftl`. `Edit-Awakening-Words.cmd` opens it.
+
+71. **Your own words.** Type `wg_awakening` in the console (the key under Escape) and look around. It plays on your screen only
+    and changes nothing about your character. Change a line in the file, save, click back into the game: the new words are
+    there. `wg_awakening ask 4` starts at the fourth question, `wg_awakening sky` at the six constellations, `wg_awakening own`
+    and `wg_awakening alone` at letting a path go, with a Handler and without.
+72. **The questions.** Do they sound like the same voice? Does each answer feel like something a person would pick? Which path did
+    it lean to for you, and does that feel right? The cloud round you takes the shape of what you answer.
+73. **The six.** Rest the pointer on each, then on its stars. Can you tell what a path is for before you take it? Try the arrow
+    keys and Enter as well. Escape goes back one step, then opens your eyes.
+74. **For real.** `wg_psion awaken <player>` starts a character over and opens the scene for them. Answer, choose, open your eyes.
+    Close it in the middle first: it waits at a shrine and asks again. Once every question is answered it never asks again.
+75. **Pain.** Have somebody hit you in the middle of it. Your eyes fly open and nothing is decided.
+76. **Speaking.** The chat goes quiet with your eyes shut. Have somebody near you speak: it comes back. The radio doesn't bring it
+    back. Press T: it comes back too.
+77. **Letting go alone.** At a shrine with nothing waiting for you, use it, or pick "Look at your paths" on it. Let a path go: one
+    rank and your growth. At rank 1, only the growth. Your colour, Keystones and other path stay.
+78. **Letting go with a Handler.** Lie in the chamber and close the canopy. The Handler presses "Talk them through it" on the
+    patient monitor and stays near. Only the growth goes. If they walk off, nothing happens.
+79. **The plain window.** Type `cvar wg.psionics.mind false` and do 74 again: the same words in an ordinary window. `true` brings the
+    scene back.
+80. **Reduced Motion.** Nothing drifts and every change is quick.
+
 ## Later
 
 - **Esper ranks** (Kiki, 2026-12-20): Spark, Luminary, Radiant, Astral. The wetsuits (Sounding, Current, Esper
@@ -306,6 +331,8 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
   forms with their pilot code, and the Lantern Anchor and seal art to Kiki's design. CC-BY-SA-3.0 proposed.
 - The floor's lights (`Lab/Floor/response.rsi`) and tiles are Astra's. Claude relit the tiles and drew the cells and marks
   (`floors.py`), 2026-12-23. CC-BY-SA-3.0.
+- The awakening is Claude's (Anthropic) after Kiki's brief and rulings, 2026-12-23. Its two sounds are made by
+  `Tools/_WG/Psionics/gen_awakening_sounds.py`. CC0-1.0.
 - The Kinesis effects and their sounds are Dot's (Astra, OpenAI Codex), 2026-12-23. CC-BY-SA-3.0.
 - Claude (Anthropic) for Kiki, in Astra's palette: reservoir, heat cell, relay pad, calibration coil, cradle, scan
   record, the chamber's interference pulse, straps and canopy, the patient monitor, the chair's paired motes, and the resonance, exchange, pair and esper

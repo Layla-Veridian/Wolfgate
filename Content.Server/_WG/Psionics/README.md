@@ -20,7 +20,7 @@ it learns from other forks' code but never calls it.
   rare find in medical salvage, set into the head by surgery), an artifact effect, an offer from Null to people who
   roleplay and carry no augments, and a storyteller. A latent grows by stillness, careful use and company, is pulled to a shrine when a rank is ready, and
   passes a trial there. Rank, disciplines, experience, colour and Keystones are saved with the character.
-- **Admins and event staff** make and change psions with `wg_psion` (`info`, `make`, `remove`, `holds`, `keystone`,
+- **Admins and event staff** make and change psions with `wg_psion` (`info`, `make`, `remove`, `awaken`, `holds`, `keystone`,
   `experience`, `attention`, `null`, and `deep` to send anyone to the Deep for a while), run Null from her panel
   (`wg_nullpanel`: announcements in words or silence code, her presence across the server, the ship-scale switch,
   Keystone gates, the scout) and move the fleet's scout with `wg_scout`. Everything hostile is logged under the
@@ -61,6 +61,24 @@ Colour still follows the character. The server grants all actions and validates 
   player's personal meter. These meters are diagnostic and do not affect Holds. Field samples never raise `WGNoiseEvent`. Remade hearing and Null's attention rules are unchanged.
 - The isolation chamber (`WGMeditationChamber`) and calibration coil (`WGFieldCalibrationCoil`) are part of the
   Esper lab below.
+
+### The awakening
+
+A psion's first rank opens their awakening (`Content.Client/_WG/Psionics/Awakening`): they close their eyes, answer six
+questions and see the six disciplines as constellations, one of which leans their way. The second discipline and letting one
+go use the same sky.
+
+- **Its words** are all in `Resources/Locale/en-US/_WG/Psionics/awakening.ftl`, which explains itself. The scene looks them up
+  again as it plays, so a saved change shows as soon as the game window is clicked. `wg_awakening` (client console) plays it or a
+  part of it without touching the character. What each answer leans towards is in
+  `Resources/Prototypes/_WG/Psionics/Progression/awakening.yml`.
+- **The rules** are the server's (`WGPsionicShrineSystem.Paths.cs`). Questions are answered once per character, and what they
+  leaned towards is saved. `wg.psionics.experience.affinity_bonus` is what following it is worth. Players aren't told.
+- **Letting a discipline go** costs a rank and the progress towards the next at a shrine, and only the progress with a Handler at the
+  patient monitor of the chamber the psion is sealed in. Rank 1 is never lost. `wg_psion awaken <player>` starts someone over.
+- `WGAwakeningScene` holds what happens, `WGAwakeningOverlay` draws it and `WGAwakeningView` lays the words over it. Pain ends it.
+  With `wg.psionics.mind` off, `WGPsionicChoiceWindow` asks the same in an ordinary window.
+- A new power needs a star in `WGAwakeningSky` and two lines in `awakening.ftl`. A test checks both.
 
 ### Bench tests
 
@@ -314,6 +332,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicProgressionSystem.cs`](Progression/WGPsionicProgressionSystem.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineComponent.cs`](Progression/WGPsionicShrineComponent.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineSystem.cs`](Progression/WGPsionicShrineSystem.cs)
+- [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineSystem.Paths.cs`](Progression/WGPsionicShrineSystem.Paths.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicTrialEuis.cs`](Progression/WGPsionicTrialEuis.cs)
 - [`Content.Server/_WG/Psionics/Scout/WGPsionicScoutSystem.cs`](Scout/WGPsionicScoutSystem.cs)
 - [`Content.Server/_WG/Psionics/Scout/WGScoutCommand.cs`](Scout/WGScoutCommand.cs)
@@ -366,6 +385,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Shared/_WG/Psionics/Null/WGNullEvents.cs`](../../../Content.Shared/_WG/Psionics/Null/WGNullEvents.cs)
 - [`Content.Shared/_WG/Psionics/Null/WGSilenceCode.cs`](../../../Content.Shared/_WG/Psionics/Null/WGSilenceCode.cs)
 - [`Content.Shared/_WG/Psionics/Perception/WGPerception.cs`](../../../Content.Shared/_WG/Psionics/Perception/WGPerception.cs)
+- [`Content.Shared/_WG/Psionics/Progression/WGPsionicAwakening.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicAwakening.cs)
 - [`Content.Shared/_WG/Psionics/Progression/WGPsionicRelicPuzzle.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicRelicPuzzle.cs)
 - [`Content.Shared/_WG/Psionics/Progression/WGPsionicTrialTypes.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicTrialTypes.cs)
 - [`Content.Shared/_WG/Psionics/Scout/WGPsionicScoutComponent.cs`](../../../Content.Shared/_WG/Psionics/Scout/WGPsionicScoutComponent.cs)
@@ -389,6 +409,14 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Client
 
+- [`Content.Client/_WG/Psionics/Awakening/WGAwakeningCommand.cs`](../../../Content.Client/_WG/Psionics/Awakening/WGAwakeningCommand.cs)
+- [`Content.Client/_WG/Psionics/Awakening/WGAwakeningOverlay.cs`](../../../Content.Client/_WG/Psionics/Awakening/WGAwakeningOverlay.cs)
+- [`Content.Client/_WG/Psionics/Awakening/WGAwakeningRehearsal.cs`](../../../Content.Client/_WG/Psionics/Awakening/WGAwakeningRehearsal.cs)
+- [`Content.Client/_WG/Psionics/Awakening/WGAwakeningScene.cs`](../../../Content.Client/_WG/Psionics/Awakening/WGAwakeningScene.cs)
+- [`Content.Client/_WG/Psionics/Awakening/WGAwakeningSky.cs`](../../../Content.Client/_WG/Psionics/Awakening/WGAwakeningSky.cs)
+- [`Content.Client/_WG/Psionics/Awakening/WGAwakeningSystem.cs`](../../../Content.Client/_WG/Psionics/Awakening/WGAwakeningSystem.cs)
+- [`Content.Client/_WG/Psionics/Awakening/WGAwakeningView.cs`](../../../Content.Client/_WG/Psionics/Awakening/WGAwakeningView.cs)
+- [`Content.Client/_WG/Psionics/Awakening/WGSceneText.cs`](../../../Content.Client/_WG/Psionics/Awakening/WGSceneText.cs)
 - [`Content.Client/_WG/Psionics/Breach/WGPsionicBreachCommand.cs`](../../../Content.Client/_WG/Psionics/Breach/WGPsionicBreachCommand.cs)
 - [`Content.Client/_WG/Psionics/Breach/WGPsionicBreachOverlay.cs`](../../../Content.Client/_WG/Psionics/Breach/WGPsionicBreachOverlay.cs)
 - [`Content.Client/_WG/Psionics/Breach/WGPsionicBreachSystem.cs`](../../../Content.Client/_WG/Psionics/Breach/WGPsionicBreachSystem.cs)
@@ -425,6 +453,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Client/_WG/Psionics/Lantern/WGLanternAnchorVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lantern/WGLanternAnchorVisualizerSystem.cs)
 - [`Content.Client/_WG/Psionics/Lantern/WGLanternSealVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lantern/WGLanternSealVisualizerSystem.cs)
 - [`Content.Client/_WG/Psionics/Mind/WGMindBrush.cs`](../../../Content.Client/_WG/Psionics/Mind/WGMindBrush.cs)
+- [`Content.Client/_WG/Psionics/Mind/WGMindCurtain.cs`](../../../Content.Client/_WG/Psionics/Mind/WGMindCurtain.cs)
 - [`Content.Client/_WG/Psionics/Mind/WGMindLayout.cs`](../../../Content.Client/_WG/Psionics/Mind/WGMindLayout.cs)
 - [`Content.Client/_WG/Psionics/Mind/WGMindParts.cs`](../../../Content.Client/_WG/Psionics/Mind/WGMindParts.cs)
 - [`Content.Client/_WG/Psionics/Mind/WGMindState.cs`](../../../Content.Client/_WG/Psionics/Mind/WGMindState.cs)
@@ -443,6 +472,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Client/_WG/Psionics/Null/WGNullVisionSystem.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullVisionSystem.cs)
 - [`Content.Client/_WG/Psionics/Null/WGNullWindow.xaml`](../../../Content.Client/_WG/Psionics/Null/WGNullWindow.xaml)
 - [`Content.Client/_WG/Psionics/Null/WGNullWindow.xaml.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullWindow.xaml.cs)
+- [`Content.Client/_WG/Psionics/Progression/IWGPsionicPaths.cs`](../../../Content.Client/_WG/Psionics/Progression/IWGPsionicPaths.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicChoiceWindow.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicChoiceWindow.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicPhantomWindow.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicPhantomWindow.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicPullOverlay.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicPullOverlay.cs)
@@ -490,6 +520,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGManifestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGManifestTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGMeditationChamberTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGMeditationChamberTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPatientMonitorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPatientMonitorTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicAwakeningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicAwakeningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCelestialTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCelestialTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs)
@@ -557,6 +588,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Prototypes/_WG/Psionics/Powers/stasis.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/stasis.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/undercurrent.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/undercurrent.yml)
 - [`Resources/Prototypes/_WG/Psionics/Powers/undertow.yml`](../../../Resources/Prototypes/_WG/Psionics/Powers/undertow.yml)
+- [`Resources/Prototypes/_WG/Psionics/Progression/awakening.yml`](../../../Resources/Prototypes/_WG/Psionics/Progression/awakening.yml)
 - [`Resources/Prototypes/_WG/Psionics/Progression/riddles.yml`](../../../Resources/Prototypes/_WG/Psionics/Progression/riddles.yml)
 - [`Resources/Prototypes/_WG/Psionics/Progression/shrines.yml`](../../../Resources/Prototypes/_WG/Psionics/Progression/shrines.yml)
 - [`Resources/Prototypes/_WG/Psionics/Scout/scout.yml`](../../../Resources/Prototypes/_WG/Psionics/Scout/scout.yml)
@@ -568,6 +600,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Psionics/awakening.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/awakening.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/celestial.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/celestial.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/commands.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/commands.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/consent.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/consent.ftl)
@@ -699,6 +732,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Textures/_WG/Psionics/Manifest/wheel.rsi/`](../../../Resources/Textures/_WG/Psionics/Manifest/wheel.rsi/)
 - [`Resources/Textures/_WG/Psionics/Mind/signs.rsi/`](../../../Resources/Textures/_WG/Psionics/Mind/signs.rsi/)
 - [`Resources/Textures/_WG/Psionics/Scout/scout.rsi/`](../../../Resources/Textures/_WG/Psionics/Scout/scout.rsi/)
+- [`Resources/Textures/_WG/Psionics/Shaders/awakening.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/awakening.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/breach.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/breach.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/mind.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/mind.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/mind_body.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/mind_body.swsl)
@@ -719,6 +753,9 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Audio
 
+- [`Resources/Audio/_WG/Psionics/Awakening/attributions.yml`](../../../Resources/Audio/_WG/Psionics/Awakening/attributions.yml)
+- [`Resources/Audio/_WG/Psionics/Awakening/heart.ogg`](../../../Resources/Audio/_WG/Psionics/Awakening/heart.ogg)
+- [`Resources/Audio/_WG/Psionics/Awakening/star.ogg`](../../../Resources/Audio/_WG/Psionics/Awakening/star.ogg)
 - [`Resources/Audio/_WG/Psionics/Kinesis/attributions.yml`](../../../Resources/Audio/_WG/Psionics/Kinesis/attributions.yml)
 - [`Resources/Audio/_WG/Psionics/Kinesis/crush.ogg`](../../../Resources/Audio/_WG/Psionics/Kinesis/crush.ogg)
 - [`Resources/Audio/_WG/Psionics/Kinesis/grip.ogg`](../../../Resources/Audio/_WG/Psionics/Kinesis/grip.ogg)
@@ -749,6 +786,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Tools/_WG/Psionics/Celestial/draw_celestial.py`](../../../Tools/_WG/Psionics/Celestial/draw_celestial.py)
 - [`Tools/_WG/Psionics/Clothing/esper_gloves_boots.py`](../../../Tools/_WG/Psionics/Clothing/esper_gloves_boots.py)
 - [`Tools/_WG/Psionics/gen_angler.py`](../../../Tools/_WG/Psionics/gen_angler.py)
+- [`Tools/_WG/Psionics/gen_awakening_sounds.py`](../../../Tools/_WG/Psionics/gen_awakening_sounds.py)
 - [`Tools/_WG/Psionics/gen_deep.py`](../../../Tools/_WG/Psionics/gen_deep.py)
 - [`Tools/_WG/Psionics/gen_icons.py`](../../../Tools/_WG/Psionics/gen_icons.py)
 - [`Tools/_WG/Psionics/gen_mind_signs.py`](../../../Tools/_WG/Psionics/gen_mind_signs.py)

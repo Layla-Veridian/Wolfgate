@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._WG.Psionics.Perception;
+using Content.Server._WG.Psionics.Progression;
 using Content.Server.Medical;
 using Content.Server.Popups;
 using Content.Server.Power.EntitySystems;
@@ -49,6 +50,9 @@ public sealed partial class WGPatientMonitorComponent : Component
     public readonly float[] Stray = new float[WGPatientReading.Axes];
 
     public TimeSpan NextState;
+
+    /// <summary>When somebody can be talked through their paths again.</summary>
+    public TimeSpan NextGuide;
 }
 
 /// <summary>
@@ -61,6 +65,7 @@ public sealed partial class WGPatientMonitorSystem : EntitySystem
     [Dependency] private HealthAnalyzerSystem _analyzer = default!;
     [Dependency] private WGMeditationChamberSystem _chambers = default!;
     [Dependency] private WGFieldPerceptionSystem _fields = default!;
+    [Dependency] private WGPsionicShrineSystem _shrines = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private PopupSystem _popup = default!;
@@ -75,6 +80,8 @@ public sealed partial class WGPatientMonitorSystem : EntitySystem
     private static readonly TimeSpan Glance = TimeSpan.FromSeconds(0.25);
 
     private static readonly TimeSpan Refresh = TimeSpan.FromSeconds(1);
+
+    private static readonly TimeSpan GuideRest = TimeSpan.FromSeconds(10);
 
     /// <summary>How clear a lean is in somebody awake and not Being Still, and in somebody burnt out.</summary>
     private const float Restless = 0.7f;
@@ -91,6 +98,7 @@ public sealed partial class WGPatientMonitorSystem : EntitySystem
         SubscribeLocalEvent<WGPatientMonitorComponent, BoundUIOpenedEvent>(OnOpened);
         SubscribeLocalEvent<WGPatientMonitorComponent, WGPatientCanopyMessage>(OnCanopy);
         SubscribeLocalEvent<WGPatientMonitorComponent, WGPatientLinkMessage>(OnLink);
+        SubscribeLocalEvent<WGPatientMonitorComponent, WGPatientGuideMessage>(OnGuide);
     }
 
     public override void Update(float frameTime)
@@ -293,6 +301,18 @@ public sealed partial class WGPatientMonitorSystem : EntitySystem
     {
         Relink(ent, args.Actor);
         Send(ent);
+    }
+
+    /// <summary>The Handler's half of choosing a path or letting one go. They hear the same whoever is in the bed.</summary>
+    private void OnGuide(Entity<WGPatientMonitorComponent> ent, ref WGPatientGuideMessage args)
+    {
+        if (!_power.IsPowered(ent.Owner) || Bed(ent) is not { } bed || !InReach(ent, bed) || !bed.Comp.Closed
+            || _chambers.Occupant(bed) is not { } patient || patient == args.Actor || _timing.CurTime < ent.Comp.NextGuide)
+            return;
+
+        ent.Comp.NextGuide = _timing.CurTime + GuideRest;
+        _shrines.OfferGuided(patient, args.Actor);
+        _popup.PopupEntity(Loc.GetString("wg-patient-guided"), ent, args.Actor);
     }
 
     private void Relink(Entity<WGPatientMonitorComponent> ent, EntityUid user)

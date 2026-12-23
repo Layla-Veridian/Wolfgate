@@ -2747,6 +2747,10 @@ namespace Content.Server.Database
         [MaxLength(64)]
         public string? SecondaryDiscipline { get; set; }
 
+        /// <summary>The discipline the character's awakening leaned towards, or null if they were never asked.</summary>
+        [MaxLength(64)]
+        public string? Affinity { get; set; }
+
         public float Experience { get; set; }
 
         /// <summary>The psion's colour as hex.</summary>

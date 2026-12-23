@@ -21,6 +21,7 @@ public sealed class WGPatientMonitorWindow : DefaultWindow
 {
     public event Action<bool>? OnCanopy;
     public event Action? OnLink;
+    public event Action? OnGuide;
 
     private readonly WGPatientPlot _plot;
     private readonly Label _scan = new() { ClipText = true, HorizontalExpand = true, Align = Label.AlignMode.Center };
@@ -34,6 +35,7 @@ public sealed class WGPatientMonitorWindow : DefaultWindow
     private readonly Label _shell = new() { ClipText = true, HorizontalExpand = true };
     private readonly Button _canopy = Deck.Button("wg-patient-canopy-close");
     private readonly Button _link = Deck.Button("wg-patient-link");
+    private readonly Button _guide = Deck.Button("wg-patient-guide");
     private bool _closed;
 
     public WGPatientMonitorWindow()
@@ -56,7 +58,7 @@ public sealed class WGPatientMonitorWindow : DefaultWindow
         var mind = Deck.Column(_plot, _scan);
         mind.VerticalExpand = true;
         var body = Deck.Column(_patient, _state, _signs, _first, _blood, _warmth);
-        var bed = Deck.Column(_bed, _shell, Deck.Row(_canopy, _link));
+        var bed = Deck.Column(_bed, _shell, Deck.Row(_canopy, _link), _guide);
         var side = Deck.Column(
             Deck.Panel("wg-patient-body", body, true, padding: 9, gap: 3),
             Deck.Panel("wg-patient-bed", bed, padding: 9, gap: 3));
@@ -71,6 +73,8 @@ public sealed class WGPatientMonitorWindow : DefaultWindow
 
         _canopy.OnPressed += _ => OnCanopy?.Invoke(!_closed);
         _link.OnPressed += _ => OnLink?.Invoke();
+        _guide.ToolTip = Loc.GetString("wg-patient-guide-hint");
+        _guide.OnPressed += _ => OnGuide?.Invoke();
     }
 
     public void Show(WGPatientMonitorState state)
@@ -100,6 +104,7 @@ public sealed class WGPatientMonitorWindow : DefaultWindow
         });
         _shell.FontColorOverride = state.Closed && state.Shielded ? Deck.Green : Deck.Muted;
         _canopy.Disabled = !state.Linked;
+        _guide.Disabled = !state.Closed || state.Patient == null;
         _canopy.Text = Loc.GetString(state.Closed ? "wg-patient-canopy-open" : "wg-patient-canopy-close");
     }
 

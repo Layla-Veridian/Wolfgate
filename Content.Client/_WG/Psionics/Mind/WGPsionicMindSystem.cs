@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.Psionics.Awakening;
 using Content.Client._WG.Psionics.Echo;
 using Content.Client._WG.Psionics.Undertow;
 using Content.Client._WG.Psionics.Wheel;
@@ -57,6 +58,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     [Dependency] private WGPsionicEchoSystem _echo = default!;
     [Dependency] private WGPsionicLookSystem _look = default!;
     [Dependency] private WGPsionicWheelSystem _wheel = default!;
+    [Dependency] private WGAwakeningSystem _awakening = default!;
 
     internal const string Look = "WGPsionicLook";
 
@@ -84,7 +86,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     private const float SettleSeconds = 0.6f;
     private const float PersonRange = 12f;
 
-    private readonly List<(Control Control, Color Was, bool Shown)> _faded = new();
+    private readonly WGMindCurtain _curtain = new();
     private readonly WGPsionicWheelView _view = new();
     private readonly Dictionary<string, (EntityUid Id, BaseActionComponent Comp)> _actionsByPrototype = new();
     private readonly Dictionary<EntityUid, float> _ringing = new();
@@ -170,7 +172,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     /// <summary>Shuts the eyes and ends up at a place.</summary>
     public bool Close(WGMindPlace place = WGMindPlace.Room)
     {
-        if (Inside || LocalPsion == null || _ui.ActiveScreen is not InGameScreen screen || screen.GetWidget<MainViewport>() == null
+        if (Inside || _awakening.Scene != null || LocalPsion == null || _ui.ActiveScreen is not InGameScreen screen || screen.GetWidget<MainViewport>() == null
             || _player.LocalEntity is not { } local || !TryComp(local, out EyeComponent? eye) || _eye.CurrentEye != eye.Eye
             || HasComp<StunnedComponent>(local))
             return false;
@@ -180,7 +182,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
         _screen = screen;
         _words = new WGPsionicMindView(this, screen);
         screen.AddChild(_words);
-        Fade(screen);
+        _curtain.Gather(screen, _words);
         _overlays.AddOverlay(_overlay);
         _held = LocalPsion.Holds;
         _harm = CompOrNull<DamageableComponent>(local)?.TotalDamage.Float() ?? 0f;
@@ -213,12 +215,18 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     /// <summary>Opens shut eyes for the Escape key. False if they were open.</summary>
     public bool OpenOnEscape()
     {
+        if (_awakening.OpenOnEscape())
+            return true;
+
         if (!Inside)
             return false;
 
         Open();
         return true;
     }
+
+    /// <summary>Has the eyes open at once, for another scene to close them.</summary>
+    public void Wake() => LetGo();
 
     /// <summary>Everything back as it was, at once.</summary>
     private void LetGo()
@@ -229,7 +237,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
             State.Step(1f, 0f);
         }
 
-        Restore();
+        _curtain.Restore();
         _words?.Orphan();
         _words = null;
         _screen = null;
@@ -284,18 +292,12 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
             Say(string.Empty, string.Empty, 0f);
 
         _look.Covered = State.Shut;
-        foreach (var (control, was, shown) in _faded)
-        {
-            // Pictures of items don't take a tint, so they go when the lids are nearly shut.
-            control.Modulate = was.WithAlpha(was.A * State.Hud);
-            control.Visible = shown && State.Hud > 0.25f;
-        }
-
+        _curtain.Set(State.Hud);
         SettleLook(frameTime);
         UpdateSaying(frameTime);
         if (State.Awake && !State.Moving)
         {
-            Restore();
+            _curtain.Restore();
             _overlays.RemoveOverlay(_overlay);
             if (!Speaking)
                 LetGo();
@@ -633,7 +635,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     }
 
     /// <summary>A power's icon without its frame, all in white. One without a sign of its own shows the icon.</summary>
-    private Texture? Sign(WGPsionicPowerPrototype power)
+    public Texture? Sign(WGPsionicPowerPrototype power)
     {
         if (power.Icon is SpriteSpecifier.Rsi icon && _cache.TryGetResource<RSIResource>(Signs, out var signs)
             && signs.RSI.TryGetState(icon.RsiState, out var state))
@@ -923,42 +925,5 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
         _lookRetry = SettleSeconds;
         if (!_wheel.Activate(Look))
             _ownLook = wanted;
-    }
-
-    /// <summary>Gathers up the ordinary interface over the view. The chat stays: ears are still open.</summary>
-    private void Fade(Control control)
-    {
-        foreach (var child in control.Children)
-        {
-            if (child is MainViewport or ChatBox || child == _words)
-                continue;
-
-            if (child is UIWidget)
-                _faded.Add((child, child.Modulate, child.Visible));
-            else if (!Holds<ChatBox>(child) || Holds<MainViewport>(child))
-                Fade(child);
-        }
-    }
-
-    private static bool Holds<T>(Control control) where T : Control
-    {
-        foreach (var child in control.Children)
-        {
-            if (child is T || Holds<T>(child))
-                return true;
-        }
-
-        return false;
-    }
-
-    private void Restore()
-    {
-        foreach (var (control, was, shown) in _faded)
-        {
-            control.Modulate = was;
-            control.Visible = shown;
-        }
-
-        _faded.Clear();
     }
 }

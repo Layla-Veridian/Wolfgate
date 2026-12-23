@@ -180,6 +180,13 @@ public sealed partial class WGPsionComponent : Component
     [DataField, AutoPausedField]
     public TimeSpan NextCompany;
 
+    /// <summary>
+    /// The discipline the character's awakening leaned towards, once they have been asked. The server's alone: growth is a
+    /// little quicker along it, which players aren't told.
+    /// </summary>
+    [DataField]
+    public ProtoId<WGPsionicDisciplinePrototype>? Affinity;
+
     /// <summary>Something that is kept between rounds has changed since it was last saved.</summary>
     [DataField]
     public bool Unsaved;

@@ -164,3 +164,4 @@ wg-null-var-wg-psionics-rank-experience = Rank 1 XP and increase per rank
 wg-null-var-wg-psionics-experience-stillness-cap = Stillness XP cap per round
 wg-null-var-wg-psionics-experience-use-cap = Careful use XP cap per round
 wg-null-var-wg-psionics-experience-company-cap = Company XP cap per round
+wg-null-var-wg-psionics-experience-affinity-bonus = Extra XP on the path they lean towards (don't tell them)

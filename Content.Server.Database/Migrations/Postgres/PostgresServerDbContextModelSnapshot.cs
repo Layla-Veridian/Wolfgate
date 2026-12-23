@@ -3847,6 +3847,11 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("integer")
                         .HasColumnName("profile_id");
 
+                    b.Property<string>("Affinity")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("affinity");
+
                     b.Property<string>("Colour")
                         .IsRequired()
                         .HasMaxLength(16)

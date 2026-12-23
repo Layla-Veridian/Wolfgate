@@ -58,7 +58,15 @@ public sealed partial class WGPsionicProgressionSystem : EntitySystem
             return;
 
         earned += amount;
-        Grant(ent, amount);
+        Grant(ent, amount * Quickening(ent.Comp));
+    }
+
+    /// <summary>What earned experience is multiplied by: a little more on the path the character's awakening leaned towards.</summary>
+    public float Quickening(WGPsionComponent psion)
+    {
+        return psion.Affinity is { } leaning && (psion.Primary == leaning || psion.Secondary == leaning)
+            ? 1f + Math.Max(0f, _cfg.GetCVar(WGPsionicsCVars.AffinityBonus))
+            : 1f;
     }
 
     /// <summary>Experience from anywhere, uncapped: a storyteller's gift, a trial's reward.</summary>
