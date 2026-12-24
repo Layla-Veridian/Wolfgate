@@ -316,7 +316,7 @@ public sealed class WGEsperLabControlTest
         var cats = server.System<WGEsperLabCatSystem>();
         await server.WaitAssertion(() =>
         {
-            Floor(server, map);
+            Floor(server, map, 19, 19); // Room for three hops, so she never lands in a corner with nowhere to go.
             var user = Put(server, map, "MobHuman", 4, -3);
             var cat = Put(server, map, "WGEsperLabCat", 0, 0);
             var ent = (cat, server.EntMan.GetComponent<WGEsperLabCatComponent>(cat));
