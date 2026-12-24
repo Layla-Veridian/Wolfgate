@@ -23,9 +23,12 @@
   ## Roles
 
   - [color=#A66BE0]Envoy[/color]: runs Lantern Post and speaks for the Federation.
-  - [color=#A66BE0]Enforcer[/color]: keeps the post and ASF members safe. May or may not hold a rank within the Navy.
-  - [color=#A66BE0]Field Researcher[/color]: takes survey ships out, studies what they find, and brings the data back to the lab.
-  - [color=#A66BE0]Colonist[/color]: keeps the post running and looks for expansion opportunities.
+  - [color=#A66BE0]Concord[/color]: keeps the post on good terms with everyone, itself included. Watch Officer, Diplomat, Medic or Handler.
+  - [color=#A66BE0]Pathfinders[/color]: take ships out and bring back what they find. Surveyor, Field Researcher, Pilot or Recovery.
+  - [color=#A66BE0]Stewards[/color]: keep the post running and call it home. Engineer, Quartermaster, Cook or Colonist.
+  - [color=#A66BE0]Wardens[/color]: keep ASF members safe, and may or may not hold a rank within the Navy. Warden, Escort or Rescue.
+
+  A role is where you stand; your job is the ID card you pick first in the role's loadout. The card carries your title, brings the tools of the job, and may open a door or two that the role doesn't.
 
   All ASF crew answer to the Envoy, and the Envoy to the Federation council.
 

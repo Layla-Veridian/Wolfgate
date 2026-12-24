@@ -8,26 +8,38 @@ using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Asf;
 
-/// <summary>Checks which ASF roles open which Lantern Post doors and lockers, and that every ASF role can use the shipyard console.</summary>
+/// <summary>Checks which ASF ID cards open which Lantern Post doors and lockers, and that every ASF role can use the shipyard console.</summary>
 [TestFixture]
 public sealed class AsfAccessTest
 {
-    private static readonly string[] Jobs = ["WGAsfEnvoy", "WGAsfEnforcer", "WGAsfFieldResearcher", "WGAsfColonist"];
+    private static readonly string[] Roles = ["WGAsfEnvoy", "WGAsfConcord", "WGAsfEnforcer", "WGAsfFieldResearcher", "WGAsfColonist"];
 
-    /// <summary>Lock, then the jobs whose ID opens it.</summary>
+    private static readonly string[] Pathfinders = ["WGAsfSurveyor", "WGAsfFieldResearcher", "WGAsfPilot", "WGAsfRecovery"];
+    private static readonly string[] Wardens = ["WGAsfEnforcer", "WGAsfEscort", "WGAsfRescue"];
+    private static readonly string[] Concord = ["WGAsfWatchOfficer", "WGAsfDiplomat", "WGAsfMedic", "WGAsfHandler"];
+    private static readonly string[] Stewards = ["WGAsfEngineer", "WGAsfQuartermaster", "WGAsfCook", "WGAsfColonist"];
+
+    /// <summary>Every ASF ID card, without its "IDCard" ending.</summary>
+    private static readonly string[] Cards = ["WGAsfEnvoy", .. Concord, .. Pathfinders, .. Stewards, .. Wardens];
+
+    /// <summary>Lock, then the ID cards that open it.</summary>
     private static readonly (string Target, string[] Allowed)[] Locks =
     [
-        ("WGAsfAirlock", Jobs),
-        ("WGAsfAirlockBridge", ["WGAsfEnvoy", "WGAsfEnforcer", "WGAsfFieldResearcher"]),
-        ("WGAsfAirlockSecurity", ["WGAsfEnvoy", "WGAsfEnforcer"]),
-        ("WGAsfLockerSecurity", ["WGAsfEnvoy", "WGAsfEnforcer"]),
+        ("WGAsfAirlock", Cards),
+        ("WGAsfAirlockBridge", ["WGAsfEnvoy", "WGAsfWatchOfficer", .. Pathfinders, .. Wardens]),
+        ("WGAsfAirlockSecurity", ["WGAsfEnvoy", .. Wardens]),
+        ("WGAsfLockerSecurity", ["WGAsfEnvoy", .. Wardens]),
         ("WGAsfAirlockCommand", ["WGAsfEnvoy"]),
+        ("WGAsfAirlockInfirmary", ["WGAsfEnvoy", .. Concord, "WGAsfRescue"]),
+        ("WGAsfAirlockEsperLab", ["WGAsfEnvoy", .. Concord]),
+        ("WGAsfAirlockHangar", ["WGAsfEnvoy", .. Pathfinders, "WGAsfEscort", "WGAsfRescue"]),
+        ("WGAsfAirlockEngineering", ["WGAsfEnvoy", .. Stewards]),
     ];
 
     private static readonly EntProtoId ShipyardConsole = "WGAsfComputerShipyard";
 
     [Test]
-    public async Task AsfRolesOpenTheirLocks()
+    public async Task AsfCardsOpenTheirLocks()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -39,18 +51,21 @@ public sealed class AsfAccessTest
 
         await server.WaitAssertion(() =>
         {
-            foreach (var job in Jobs)
+            foreach (var id in Cards)
             {
-                var card = entities.SpawnAttachedTo(job + "IDCard", map.GridCoords);
+                var card = entities.SpawnAttachedTo(id + "IDCard", map.GridCoords);
                 foreach (var (target, allowed) in Locks)
                 {
                     var lockEnt = entities.SpawnAttachedTo(target, map.GridCoords);
-                    Assert.That(access.IsAllowed(card, lockEnt), Is.EqualTo(allowed.Contains(job)),
-                        allowed.Contains(job) ? $"{job} should open {target}." : $"{job} shouldn't open {target}.");
+                    Assert.That(access.IsAllowed(card, lockEnt), Is.EqualTo(allowed.Contains(id)),
+                        allowed.Contains(id) ? $"{id} should open {target}." : $"{id} shouldn't open {target}.");
                     entities.DeleteEntity(lockEnt);
                 }
+            }
 
-                Assert.That(prototypes.Index<JobPrototype>(job).AssignedCompany.Id, Is.EqualTo("WGAsf"));
+            foreach (var role in Roles)
+            {
+                Assert.That(prototypes.Index<JobPrototype>(role).AssignedCompany.Id, Is.EqualTo("WGAsf"));
             }
 
             // A buyer's only ID card is in the console's slot while they buy, so the console must not check ID access.

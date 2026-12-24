@@ -1,5 +1,5 @@
 # Hourly wages of station roles. The ID is the job's ID. Jobs left out earn nothing: free agents with no assigned
-# work (Contractor, Mercenary, TsfCivilian, PdvCivilian, WGAsfColonist) and borgs, which have no bank.
+# work (Contractor, Mercenary, TsfCivilian, PdvCivilian) and borgs, which have no bank.
 # Wages are paid in full and draw on no sector account (a role may still name one with `account`, and a short account
 # then pays everyone on it a share); the sector accounts are left to their leaders.
 
@@ -138,12 +138,21 @@
   wage: 16000
 
 - type: wgStationSalary
+  id: WGAsfConcord
+  wage: 12000
+
+- type: wgStationSalary
   id: WGAsfEnforcer
   wage: 12000
 
 - type: wgStationSalary
   id: WGAsfFieldResearcher
   wage: 12000
+
+# The Stewards, working jobs and Colonists alike.
+- type: wgStationSalary
+  id: WGAsfColonist
+  wage: 10000
 
 - type: wgStationSalary
   id: CrocusDockworker

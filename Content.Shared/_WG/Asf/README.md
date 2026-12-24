@@ -4,8 +4,8 @@ The Astraeus Solar Federation (ASF): a noblebright, multispecies federation with
 sector. It coexists with the TSF rather than replacing or fighting it. Purple is its colour, and its doctrine is
 good shields, lasers first and a few self-loading torpedoes.
 
-Players join at ASF Lantern Post (`WGAsfLantern`, `Resources/Prototypes/_WG/Asf/lantern.yml`) as Envoy, Enforcer,
-Field Researcher or Colonist. Their IDs are keyed to a crew record at the post, for ship doors, but they are left out of
+Players join at ASF Lantern Post (`WGAsfLantern`, `Resources/Prototypes/_WG/Asf/lantern.yml`) as Envoy (one slot),
+Concord, Pathfinders, Stewards or Wardens, and pick their job as an ID card in the loadout (Roles and ID cards below). Their IDs are keyed to a crew record at the post, for ship doors, but they are left out of
 the sector's records and the bounty board's list of targets. It is a base ship that spawns as a mobile POI (no ForceAnchor) with gyroscopes and a
 station anchor. Its hull follows the Starsector Apogee at about Saturn size (35x74 tiles): a hammerhead bow, a narrow
 spine, flared shoulders with the docks, a pinched waist and a wide engineering stern. From bow to stern:
@@ -19,7 +19,8 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
   magazines. Racks and suit units are in `Entities/armory.yml`.
 - Crew, private, behind a transverse corridor: the colonists' bunk room with cryo and a lounge pod, washroom, EVA ready
   room, commons, galley with a freezer, and a chapel.
-- The spine, public: consular office, library, and the Enforcer's and Field Researcher's cabins.
+- The spine, public: consular office, library, and two cabins where Wardens and Pathfinders wake. Concord wakes in
+  the consular office.
 - The shoulders, public: the dock concourse runs out into a port docking arm (3 docks; a FuelVend and a FlatpackVend)
   and a starboard annex (2 docks). Below it are the clinic, an atrium garden on the spine, and the cargo bay: four
   sell pallets and a sale console, the ASF bounty console, the grant kiosk and a hand labeler, with an artifact vault.
@@ -89,11 +90,28 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
     recoloured, standing in until they are drawn.
   - `WGAsfBountyFallowstone` pays 40 ARG for one record of Fallowstone (LostWorlds), what three of any other earn.
 - Lantern Post clears drones within 1.5 km and keeps world-gen debris out of 800 m, like Hokkaido and Camelot.
-- Access (`faction.yml`): every role has `WGAsf` (private rooms), all but the Colonist have `WGAsfBridge`, the
-  Enforcer and Envoy have `WGAsfSecurity` (the post and its lockers), and only the Envoy has `WGAsfCommand` (the
-  envoy office). The shipyard console checks the ASF company, not ID access, since the buyer's ID sits in its
+- Roles and ID cards: a role takes the slot and carries the places, the pay, the playtime and the general doors
+  (`Roles/jobs.yml`). The job is the ID card picked in the role's first loadout group (`Roles/cards.yml`, JobCards
+  module), which carries the title, the icon, the tools and any door of its own.
+
+  | Role | Job ID | Doors on top of `WGAsf` | Cards |
+  |---|---|---|---|
+  | Envoy (one slot) | `WGAsfEnvoy` | all of them | Envoy |
+  | Concord | `WGAsfConcord` | infirmary, Esper Lab | Watch Officer (and the bridge), Diplomat, Medic, Handler |
+  | Pathfinders | `WGAsfFieldResearcher` | bridge, hangar | Surveyor, Field Researcher, Pilot, Recovery |
+  | Stewards | `WGAsfColonist` | engineering and stores | Engineer, Quartermaster, Cook, Colonist |
+  | Wardens | `WGAsfEnforcer` | bridge, security (the armoury) | Warden, Escort (and the hangar), Rescue (and the hangar and infirmary) |
+
+  Three roles keep the job ID they had before the cards, so saved characters, playtime, bans and saved crews carry over
+  untouched: a character saved without a card gets the group's fallback, which is their old job. To tell a Handler or
+  an Envoy from anyone else, ask `WGJobCardSystem.HasCard(user, "WGAsfHandler")`; access can't, since a whole role
+  shares it.
+- Access (`faction.yml`): every role has `WGAsf` (private rooms), and only the Envoy has `WGAsfCommand` (the envoy
+  office). `WGAsfInfirmary`, `WGAsfEsperLab`, `WGAsfHangar` and `WGAsfEngineering` have airlocks for the mapper but no
+  door on Lantern Post yet. The shipyard console checks the ASF company, not ID access, since the buyer's ID sits in its
   slot; `AsfAccessTest` covers this.
-- Each role has a purple PDA with its own trim and an ID card whose symbol copies its job icon.
+- Each role has a purple PDA with its own trim, and each job an ID card whose symbol copies its job icon. The icons,
+  symbols and the Concord trim are drawn by `Tools/_WG/Asf/gen_job_cards.py`.
 - Official clothing: `WGAsfClothingUniformService`, `WGAsfClothingHeadBeret`, `WGAsfClothingOuterGreatcoat`.
   `Entities/clothing_wardrobe.yml` adds 19 more pieces, including the backpack, satchel and duffel the drobe sells.
 - Coilguns (`Entities/weapons.yml`): the Type-3 coil rifle (`WGAsfWeaponRifleCoil`) and Type-2 coil pistol
@@ -102,7 +120,7 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
   (`boltClosed: null`). Both share one slug (20 piercing, 0.15 AP). The rifle's longer coil gives x1.4 damage (28), speed 70,
   semi or fast 3-round bursts (about 210 dps sustained against the TSF Lecter's 192), 24 rounds; the pistol gives x1.1
   (22) at 5 shots a second, 15 rounds (about 110 dps against the TSF Mk58's 100). Faction gear tier 2 and 1, allowed for the ASF
-  department. Research `WGAsfCoilArms` and print guns and magazines at `WGAsfLathe`. The Enforcer starts with a pistol
+  department. Research `WGAsfCoilArms` and print guns and magazines at `WGAsfLathe`. Wardens start with a pistol
   and a spare magazine.
   Loose slugs come in 60-round boxes (`WGAsfBoxCoilSlug`), printed under the same research.
 - Field modsuits (`Entities/modsuit.yml`), recolours of Goob's Minerva (RD) modsuit with a visor
@@ -192,6 +210,7 @@ The wardrobe sprites and the seven hulls come from
 - [`Resources/Prototypes/_WG/Asf/guidebook.yml`](../../../Resources/Prototypes/_WG/Asf/guidebook.yml)
 - [`Resources/Prototypes/_WG/Asf/lantern.yml`](../../../Resources/Prototypes/_WG/Asf/lantern.yml)
 - [`Resources/Prototypes/_WG/Asf/research.yml`](../../../Resources/Prototypes/_WG/Asf/research.yml)
+- [`Resources/Prototypes/_WG/Asf/Roles/cards.yml`](../../../Resources/Prototypes/_WG/Asf/Roles/cards.yml)
 - [`Resources/Prototypes/_WG/Asf/Roles/jobs.yml`](../../../Resources/Prototypes/_WG/Asf/Roles/jobs.yml)
 - [`Resources/Prototypes/_WG/Asf/Roles/loadouts.yml`](../../../Resources/Prototypes/_WG/Asf/Roles/loadouts.yml)
 
@@ -295,6 +314,10 @@ The wardrobe sprites and the seven hulls come from
 - [`Resources/ServerInfo/_WG/Asf/Guidebook/Factions/Asf.md`](../../../Resources/ServerInfo/_WG/Asf/Guidebook/Factions/Asf.md)
 - [`Resources/ServerInfo/_WG/Asf/Guidebook/Shipyard/Revelation.md`](../../../Resources/ServerInfo/_WG/Asf/Guidebook/Shipyard/Revelation.md)
 - [`Resources/ServerInfo/_WG/Asf/Guidebook/Shipyard/Surveyor.md`](../../../Resources/ServerInfo/_WG/Asf/Guidebook/Shipyard/Surveyor.md)
+
+### Tools
+
+- [`Tools/_WG/Asf/gen_job_cards.py`](../../../Tools/_WG/Asf/gen_job_cards.py)
 
 ## Non-modular edits
 

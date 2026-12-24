@@ -280,6 +280,15 @@
   fallbacks:
   - WGAsfLoadoutOuterCoatLab
 
+# The same coats, but a diplomat doesn't start in one.
+- type: loadoutGroup
+  id: WGAsfOuterConcord
+  name: loadout-group-contractor-outerclothing
+  minLimit: 0
+  loadouts: []
+  subgroups:
+  - WGAsfOuter
+
 - type: loadoutGroup
   id: WGAsfOuterEnforcer
   name: loadout-group-contractor-outerclothing
