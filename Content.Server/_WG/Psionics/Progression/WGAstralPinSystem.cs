@@ -100,7 +100,7 @@ public sealed partial class WGAstralPinSystem : EntitySystem
         if (theirs.Count > 0)
             return;
 
-        var given = Spawn(Pin, Transform(psion).Coordinates);
+        var given = SpawnAtPosition(Pin, Transform(psion).Coordinates);
         Bind((given, EnsureComp<WGAstralPinComponent>(given)), psion);
         if (_inventory.TryEquip(psion, given, "neck", silent: true)
             || _inventory.TryGetSlotEntity(psion, "back", out var bag) && _storage.Insert(bag.Value, given, out _, playSound: false))

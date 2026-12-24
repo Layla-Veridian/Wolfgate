@@ -388,6 +388,9 @@
   "Content.Shared/_WG/Psionics/Kinesis/WGPsionicLiftedSystem.cs": {
     "CS0618": 1
   },
+  "Content.Shared/_WG/Psionics/Lab/SharedWGMeditationChamberSystem.cs": {
+    "CS0618": 1
+  },
   "Content.Shared/_WG/Psionics/Stasis/SharedWGPsionicStasisSystem.cs": {
     "CS0618": 1
   },

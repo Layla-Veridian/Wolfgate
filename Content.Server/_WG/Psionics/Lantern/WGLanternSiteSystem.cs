@@ -63,8 +63,7 @@ public sealed partial class WGLanternSiteSystem : EntitySystem
     /// <summary>Whether the anchor stands here already, at any stage. If it is ever destroyed, the footing lies bare again.</summary>
     private bool Standing(Entity<MapGridComponent> grid, TransformComponent site)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, grid, _map.TileIndicesFor(grid, grid, site.Coordinates));
-        while (anchored.MoveNext(out var other))
+        foreach (var other in _map.GetAnchoredEntities(grid, site.Coordinates))
         {
             if (HasComp<WGLanternAnchorComponent>(other) && !TerminatingOrDeleted(other))
                 return true;
