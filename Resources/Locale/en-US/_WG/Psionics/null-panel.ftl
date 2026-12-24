@@ -16,14 +16,14 @@ wg-null-panel-no-offer = Already an Esper or no player present.
 
 # The list and the selected player
 wg-null-panel-psions-only = Espers only
-wg-null-panel-row-psion = { $name } · rank { $rank } · { $holds }/{ $capacity } · attention { $attention }
+wg-null-panel-row-psion = { $name } · level { $rank } · { $holds }/{ $capacity } · attention { $attention }
 wg-null-panel-row-plain = { $name } · company { $company }
 wg-null-panel-nobody = [color=#8fa3b8]Pick someone from the list.[/color]
 wg-null-panel-none = None
 wg-null-panel-yes = yes
 wg-null-panel-no = no
 wg-null-panel-detail-title = [bold]{ $name }[/bold] [color=#8fa3b8]({ $player })[/color]
-wg-null-panel-detail = Rank { $rank } · { $primary } / { $secondary }
+wg-null-panel-detail = Level { $rank } · { $primary } / { $secondary }
     Focus [bold]{ $holds }[/bold]/{ $capacity } · Debt { $debt } · Field { $field } · { $quiet } · Interference { $interference }/100
     Attention [bold]{ $attention }[/bold] · Stage { $rung }/6 · Recently borrowed { $blood } · Stilled { $stilled } s
     XP { $experience }/{ $needed } · Trial ready { $trial } · Company { $company }
@@ -36,7 +36,7 @@ wg-null-panel-quiet-loud = loud
 wg-null-panel-quiet-dampened = dampened
 
 wg-null-panel-heading-psion = Character
-wg-null-panel-rank = Rank
+wg-null-panel-rank = Level
 wg-null-panel-rank-0 = 0 · Latent
 wg-null-panel-rank-1 = 1 · Primary 1
 wg-null-panel-rank-2 = 2 · Primary 2
@@ -169,7 +169,7 @@ wg-null-var-wg-psionics-null-look-through-seconds = Time looking through an Espe
 wg-null-var-wg-psionics-null-offer-company = Company required for an offer
 wg-null-var-wg-psionics-null-offer-chance = Offer chance per eligible player per minute
 wg-null-var-wg-psionics-null-offer-limit = Automatic offers (opt in) per round
-wg-null-var-wg-psionics-rank-experience = Rank 1 XP and increase per rank
+wg-null-var-wg-psionics-rank-experience = Level 1 XP and increase per level
 wg-null-var-wg-psionics-experience-stillness-cap = Stillness XP cap per round
 wg-null-var-wg-psionics-experience-use-cap = Careful use XP cap per round
 wg-null-var-wg-psionics-experience-company-cap = Company XP cap per round
@@ -177,6 +177,13 @@ wg-null-var-wg-psionics-experience-affinity-bonus = Extra XP on the path they le
 wg-null-var-wg-psionics-practice-uses = Uses before a new power stops burning (0 = never burns)
 wg-null-var-wg-psionics-practice-rest-seconds = Wait before the same new power teaches again (s)
 wg-null-var-wg-psionics-practice-burn = Highest strain a new power can cause (0–2)
+wg-null-var-wg-psionics-scan-rest-seconds = Wait between an Esper's own scans (s)
+wg-null-var-wg-psionics-scan-handler-seconds = Wait before a Handler can start another (s)
+wg-null-var-wg-psionics-tremor-seconds = Shaking hands after a power in noise (s, twice that where it's loud)
+wg-null-var-wg-psionics-tremor-slip-chance = Chance something slips from shaking hands (0–1)
+wg-null-var-wg-psionics-ringing-seconds = Ringing ears after a capstone (s)
+wg-null-var-wg-psionics-last-chance = Chance of one more rescue in a burnout (0–1)
+wg-null-var-wg-psionics-trade-level = Power level needed to give a life for a life
 wg-null-var-wg-psionics-coherency-care = Coherency from finished care
 wg-null-var-wg-psionics-coherency-work = Coherency from shared work
 wg-null-var-wg-psionics-coherency-cap = Coherency cap per pair per round

@@ -73,6 +73,40 @@
     event: !type:WGPsionicInstantActionEvent
       power: WGPsionicBarrier
 
+# Not Yet: a mode of Barrier. The Barrier takes one more hit after it should have broken, at the price of the worst burn.
+- type: wgPsionicPower
+  id: WGPsionicNotYet
+  name: wg-psionics-power-not-yet
+  description: wg-psionics-power-not-yet-desc
+  discipline: WGPsionicStasis
+  parent: WGPsionicBarrier
+  depth: 2
+  cost: 0
+  order: 2
+  tell: None
+  shimmer: false
+  action: WGActionPsionicNotYet
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: not_yet
+  effects:
+  - !type:WGPsionicNotYet {}
+
+- type: entity
+  id: WGActionPsionicNotYet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    autoPopulate: false
+    useDelay: 1
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: not_yet
+    event: !type:WGPsionicInstantActionEvent
+      power: WGPsionicNotYet
+
 # Hold: one person or object in sight, frozen for 4 s; a dying person for a minute, their decline slowed.
 - type: wgPsionicPower
   id: WGPsionicHold

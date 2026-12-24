@@ -244,7 +244,7 @@ public sealed partial class WGPsionicMindView : LayoutContainer
         var place = _system.State.Place;
         var glyph = _system.Find(_system.Selected);
         var key = !shut ? string.Empty : $"{place}/{_system.Listen}/{_system.Selected}/{glyph?.Reflex}/{glyph?.Usable}/{glyph?.Lit}/{_system.Tint.ToHex()}"
-            + (place == WGMindPlace.Habits ? $"{_system.Habit(WGPsionicsCVars.QuickItems)}{_system.Habit(WGPsionicsCVars.ContextWheel)}{_system.Habit(WGPsionicsCVars.TellVisual)}" : string.Empty)
+            + (place == WGMindPlace.Habits ? $"{_system.Habit(WGPsionicsCVars.QuickItems)}{_system.Habit(WGPsionicsCVars.ContextWheel)}{_system.Habit(WGPsionicsCVars.TellVisual)}{_system.Habit(WGPsionicsCVars.BleedVisual)}{_system.Habit(WGPsionicsCVars.RingingEars)}" : string.Empty)
             + (glyph?.Power is { } shown ? _system.OnWheel(shown.ID).ToString() : string.Empty);
         foreach (var child in _tools.Children)
         {
@@ -285,6 +285,8 @@ public sealed partial class WGPsionicMindView : LayoutContainer
                 Habit("wg-mind-habit-quick", WGPsionicsCVars.QuickItems, false);
                 Habit("wg-mind-habit-context", WGPsionicsCVars.ContextWheel, false);
                 Habit("wg-mind-habit-tell", WGPsionicsCVars.TellVisual, false);
+                Habit("wg-mind-habit-bleed", WGPsionicsCVars.BleedVisual, false);
+                Habit("wg-mind-habit-ringing", WGPsionicsCVars.RingingEars, false);
                 Habit("wg-mind-habit-plain", WGPsionicsCVars.Mind, true);
                 break;
         }

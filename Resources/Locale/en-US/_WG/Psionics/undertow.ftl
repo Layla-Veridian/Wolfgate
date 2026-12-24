@@ -1,4 +1,4 @@
-# The Undertow: Look, Sink and the Deep.
+# The Undertow: Sense, Sink and the Deep.
 
 wg-psionics-power-look = Sense
 wg-psionics-power-look-desc = See what's nearby on the Field plot. Pick a band for a closer look. Free, though a stun or interference can cut it short.

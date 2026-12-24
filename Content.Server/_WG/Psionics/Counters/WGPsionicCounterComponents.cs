@@ -1,7 +1,7 @@
 namespace Content.Server._WG.Psionics.Counters;
 
 /// <summary>
-/// The noise grenade, shown as a depth charge. Once triggered it screams for a while: psions near it are dampened,
+/// The ESP disruptor grenade. Once triggered it screams for a while: psions near it are dampened,
 /// it is loud for everyone, and anyone sunk is forced up.
 /// </summary>
 [RegisterComponent, AutoGenerateComponentPause]

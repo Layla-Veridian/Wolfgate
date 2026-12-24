@@ -10,6 +10,11 @@ wg-psionics-power-barrier-desc = A shell against shots, beams and thrown objects
 ent-WGActionPsionicBarrier = Barrier
     .desc = A shell against shots, beams and thrown objects. Lasts up to twenty seconds. Blades slip through. Blasts break it.
 
+wg-psionics-power-not-yet = Not Yet
+wg-psionics-power-not-yet-desc = Your Barrier takes one more hit after it should have broken. Costs nothing unless it comes to that. Then it burns you as badly as anything can.
+ent-WGActionPsionicNotYet = Not Yet
+    .desc = Your Barrier takes one more hit after it should have broken. Costs nothing unless it comes to that. Then it burns you as badly as anything can.
+
 wg-psionics-power-hold = Hold
 wg-psionics-power-hold-desc = Freeze and protect a target for four seconds. A full minute for someone dying. Even the bleeding waits.
 ent-WGActionPsionicHold = Hold
@@ -26,6 +31,7 @@ ent-WGActionPsionicReturn = Return
     .desc = Drop the dome and send every round back the way it came. Yours now~
 
 wg-psionics-stasis-no-dome = No dome to release.
+wg-psionics-stasis-no-barrier = No barrier to hold on to.
 wg-psionics-stasis-held = Everything stops. You cannot move.
 wg-psionics-stasis-held-dying = Even the cold stops.
 wg-psionics-stasis-barrier-breaks = Your barrier shatters.

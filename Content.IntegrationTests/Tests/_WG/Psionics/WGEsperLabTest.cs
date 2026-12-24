@@ -4,6 +4,7 @@ using Content.Server._WG.Psionics.Lab;
 using Content.Server._WG.Psionics.Perception;
 using Content.Server._WG.Psionics.Undertow;
 using Content.Server.Power.Components;
+using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Perception;
 using Content.Shared._WG.Psionics.Undertow;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
@@ -13,6 +14,7 @@ using Content.Server.Research.Disk;
 using Content.Server.Storage.Components;
 using Content.Shared._WG.Psionics.Lab;
 using Content.Shared.Buckle;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -237,6 +239,84 @@ public sealed class WGEsperLabTest
             entities.DeleteEntity(chair);
         });
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AHandlerStartsAnotherScanSoonerAndItBurns()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var scans = server.System<WGMindScannerSystem>();
+        var tick = (int) server.Timing.TickRate;
+        EntityUid user = default, chair = default, handler = default;
+        WGPsionComponent psion = default!;
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            server.CfgMan.SetCVar(WGPsionicsCVars.ScanAgain, 3f);
+            var at = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+            chair = entities.SpawnAttachedTo("WGEsperMindScanner", at);
+            user = entities.SpawnAttachedTo("MobHuman", at);
+            handler = entities.SpawnAttachedTo("MobHuman", at);
+            psion = psionics.MakePsion(user, 6, "WGPsionicKinesis").Comp;
+            entities.GetComponent<WGMindScannerComponent>(chair).Session = 2f;
+            server.System<PowerReceiverSystem>().SetNeedsPower(chair, false);
+            Assert.That(server.System<SharedBuckleSystem>().TryBuckle(user, user, chair));
+        });
+        await pair.RunTicksSync(tick);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Again(), Is.False, "somebody without ASF access ran the scanner.");
+            Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(handler, entities.SpawnAttachedTo("WGAsfFieldResearcherIDCard", new EntityCoordinates(map.Grid, 0.5f, 0.5f))));
+            Assert.That(Again(), Is.False, "an Esper who was never scanned has nothing to be rushed through.");
+            Assert.That(psionics.BeginStill((user, psion)));
+        });
+        await Until(1);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(psion.Strain, Is.Zero, "a first scan burnt them.");
+            Assert.That(Again(), Is.False, "the halo was still cooling.");
+        });
+        await pair.RunTicksSync(tick * 4);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Records(), Is.EqualTo(1), "another scan started by itself.");
+            Assert.That(Again(), "a Handler couldn't start another.");
+        });
+        await Until(2);
+        await server.WaitAssertion(() => Assert.That(psion.Strain, Is.EqualTo(1), "a second scan so soon didn't burn."));
+
+        // The third grade is as far as anybody can push them.
+        await server.WaitPost(() => psionics.Burn((user, psion), 2));
+        await pair.RunTicksSync(tick * 4);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(psion.Strain, Is.EqualTo(3));
+            Assert.That(Again(), Is.False, "they were scanned with nothing left to give.");
+        });
+        await pair.CleanReturnAsync();
+        return;
+
+        bool Again() => scans.Again((chair, entities.GetComponent<WGMindScannerComponent>(chair)), handler);
+
+        int Records() => entities.EntityQuery<ResearchDiskComponent>().Count();
+
+        async Task Until(int records)
+        {
+            for (var i = 0; i < 8; i++)
+            {
+                await pair.RunTicksSync(tick);
+                var found = 0;
+                await server.WaitPost(() => found = Records());
+                if (found >= records)
+                    return;
+            }
+
+            Assert.Fail($"No record number {records}.");
+        }
     }
 
     [Test]

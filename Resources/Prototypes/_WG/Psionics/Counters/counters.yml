@@ -1,6 +1,6 @@
-# What everyone else has against psions. The name of the noise grenade is not final; it lives in counters.ftl.
+# What everyone else has against Espers.
 
-# Thrown; screams for 20 s. Within six tiles psions are dampened and anyone sunk is forced up. No damage.
+# The ESP disruptor grenade. Screams for 20 s: within six tiles Espers are dampened and anyone sunk is forced up. No damage.
 - type: entity
   parent: GrenadeBase
   id: WGPsionicNoiseGrenade

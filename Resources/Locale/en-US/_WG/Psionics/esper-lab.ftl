@@ -92,6 +92,20 @@ wg-esper-scanner-recent = You've just had a scan. Try again in about { $minutes 
        *[other] minutes
     }.
 wg-esper-scanner-done = A click. Out comes your scan.
+wg-esper-scanner-rest = Leave { $minutes } { $minutes ->
+        [one] minute
+       *[other] minutes
+    } between scans. With ASF access you can start another after { $seconds } seconds, but it burns them.
+wg-esper-scanner-verb-again = Start another scan
+wg-esper-scanner-verb-again-message = Sooner than they should. Each one adds a grade of resonance burn.
+wg-esper-scanner-warm = It's ready when they are. They only have to be Still.
+wg-esper-scanner-cooling = Still cooling. About { $seconds } { $seconds ->
+        [one] second
+       *[other] seconds
+    }.
+wg-esper-scanner-enough = It won't start. They've burnt enough for now.
+wg-esper-scanner-again = Another one, already? This will burn.
+wg-esper-scanner-again-handler = The halo warms up again. Watch them.
 
 wg-esper-cradle-unpaired = Anchor a second cradle nearby. They'll find each other.
 wg-esper-cradle-paired = Paired with a cradle { $tiles } { $tiles ->

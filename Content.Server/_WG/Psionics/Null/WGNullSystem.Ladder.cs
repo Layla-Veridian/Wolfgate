@@ -26,6 +26,7 @@ public sealed partial class WGNullSystem
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
     [Dependency] private WGPsionicChatHooks _chatHooks = default!;
     [Dependency] private WGPsionicHushSystem _hush = default!;
+    [Dependency] private Strain.WGPsionicStrainSystem _strain = default!;
 
     /// <summary>The attention each rung is answered at, lowest first.</summary>
     private static readonly float[] Rungs = { 25f, 45f, 65f, 85f, 110f, 140f };
@@ -137,6 +138,7 @@ public sealed partial class WGNullSystem
         line ??= Loc.GetString($"wg-null-whisper-{_random.Next(1, WhisperLines + 1)}");
         _chatHooks.Private(uid, Loc.GetString("wg-null-voice", ("line", _chatHooks.Escape(line))));
         _popup.PopupEntity(line, uid, uid, PopupType.Medium);
+        Ring(uid, 0.6f);
     }
 
     /// <summary>Her eyes, over one player's view, with or without a line beneath.</summary>
@@ -146,6 +148,7 @@ public sealed partial class WGNullSystem
             return;
 
         RaiseNetworkEvent(new WGNullVisionEvent(WGNullVisionKind.Eyes, line, seconds), actor.PlayerSession);
+        Ring(uid, 1f);
         if (line != null)
             _chatHooks.Private(uid, Loc.GetString("wg-null-voice", ("line", _chatHooks.Escape(line))));
     }
@@ -171,12 +174,19 @@ public sealed partial class WGNullSystem
             _psionics.SetHolds((uid, psion), 0, psion.Debt);
         }
 
+        Ring(uid, 1.5f);
         _psionics.Tell(_transform.GetMapCoordinates(uid), SilenceTellRadius, 1f, WGPsionics.FleetBlue, WGPsionicTellKind.Capstone);
         _popup.PopupEntity(Loc.GetString("wg-null-be-silent-others", ("target", uid)), uid, Filter.PvsExcept(uid), true, PopupType.MediumCaution);
         _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"Null ordered {ToPrettyString(uid):player} to be silent for {seconds} seconds");
     }
 
     private const float SilenceTellRadius = 9f;
+
+    /// <summary>Her attention leaves their ears ringing, for this share of what a capstone does.</summary>
+    private void Ring(EntityUid uid, float share)
+    {
+        _strain.Ring(uid, _cfg.GetCVar(WGPsionicsCVars.RingingSeconds) * share);
+    }
 
     /// <summary>The Stilling: shut out of the field for this long, and without a voice for the first part of it.</summary>
     public void Still(Entity<WGPsionComponent> ent, TimeSpan time)

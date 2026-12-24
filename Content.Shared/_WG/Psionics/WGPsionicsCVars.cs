@@ -171,11 +171,11 @@ public sealed class WGPsionicsCVars
     public static readonly CVarDef<bool> Undercurrent =
         CVarDef.Create("wg.psionics.undercurrent", true, CVar.SERVER | CVar.REPLICATED);
 
-    /// <summary>Whether psions earn experience towards their next rank by themselves.</summary>
+    /// <summary>Whether psions earn experience towards their next power level by themselves.</summary>
     public static readonly CVarDef<bool> Progression =
         CVarDef.Create("wg.psionics.progression", true, CVar.SERVERONLY);
 
-    /// <summary>Experience needed for the first rank. Each later rank needs this much more than the one before.</summary>
+    /// <summary>Experience needed for the first power level. Each later one needs this much more than the one before.</summary>
     public static readonly CVarDef<float> RankExperience =
         CVarDef.Create("wg.psionics.rank_experience", 100f, CVar.SERVERONLY);
 
@@ -206,6 +206,34 @@ public sealed class WGPsionicsCVars
     /// <summary>The grade of strain that using new powers can bring somebody to. Never the third.</summary>
     public static readonly CVarDef<int> PracticeBurn =
         CVarDef.Create("wg.psionics.practice.burn", 2, CVar.SERVERONLY);
+
+    /// <summary>Seconds an Esper by themselves waits between scans.</summary>
+    public static readonly CVarDef<float> ScanRest =
+        CVarDef.Create("wg.psionics.scan.rest_seconds", 300f, CVar.SERVERONLY);
+
+    /// <summary>Seconds after a scan before a Handler can start another. Until they have rested, each one burns.</summary>
+    public static readonly CVarDef<float> ScanAgain =
+        CVarDef.Create("wg.psionics.scan.handler_seconds", 30f, CVar.SERVERONLY);
+
+    /// <summary>Seconds of shaking hands from a power used in a murmur. Twice as long where it is loud. 0 turns tremors off.</summary>
+    public static readonly CVarDef<float> TremorSeconds =
+        CVarDef.Create("wg.psionics.tremor.seconds", 45f, CVar.SERVERONLY);
+
+    /// <summary>The chance that something slips each time a power is used with shaking hands.</summary>
+    public static readonly CVarDef<float> TremorSlip =
+        CVarDef.Create("wg.psionics.tremor.slip_chance", 0.15f, CVar.SERVERONLY);
+
+    /// <summary>Seconds an Esper's ears ring after a capstone. Null's voice and her eyes last in proportion. 0 turns it off.</summary>
+    public static readonly CVarDef<float> RingingSeconds =
+        CVarDef.Create("wg.psionics.ringing.seconds", 75f, CVar.SERVERONLY);
+
+    /// <summary>The chance, once in each burnout, that an Esper can still help somebody who goes down near them. 0 turns it off.</summary>
+    public static readonly CVarDef<float> LastChance =
+        CVarDef.Create("wg.psionics.last_chance", 0.25f, CVar.SERVERONLY);
+
+    /// <summary>The power level from which an Esper can give their life for somebody who has died.</summary>
+    public static readonly CVarDef<int> TradeLevel =
+        CVarDef.Create("wg.psionics.trade.level", 3, CVar.SERVERONLY);
 
     /// <summary>Coherency from one piece of care that was seen through, out of 100.</summary>
     public static readonly CVarDef<float> CoherencyCare =
@@ -258,4 +286,12 @@ public sealed class WGPsionicsCVars
     /// <summary>Whether the silence of a power also shows as a ripple at the edge of the screen.</summary>
     public static readonly CVarDef<bool> TellVisual =
         CVarDef.Create("wg.psionics.tell_visual", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>Whether an Esper's own burn runs across their screen in cracks of colour.</summary>
+    public static readonly CVarDef<bool> BleedVisual =
+        CVarDef.Create("wg.psionics.bleed_visual", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>Whether an Esper's ears ring, and the world is quieter, after a great power.</summary>
+    public static readonly CVarDef<bool> RingingEars =
+        CVarDef.Create("wg.psionics.ringing_ears", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 }

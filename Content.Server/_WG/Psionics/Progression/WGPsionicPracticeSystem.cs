@@ -20,6 +20,7 @@ public sealed partial class WGPsionicPracticeSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private WGPsionicChatHooks _chat = default!;
+    [Dependency] private WGPsionicsSystem _psionics = default!;
 
     public override void Initialize()
     {
@@ -28,7 +29,7 @@ public sealed partial class WGPsionicPracticeSystem : EntitySystem
     }
 
     /// <summary>Marks every power a psion has now and didn't have before as new to them.</summary>
-    public void Learn(Entity<WGPsionComponent> ent, IReadOnlyCollection<ProtoId<WGPsionicPowerPrototype>> before)
+    public void Learn(Entity<WGPsionComponent> ent, IReadOnlyCollection<ProtoId<WGPsionicPowerPrototype>> before, bool tell = true)
     {
         var uses = Math.Clamp(_cfg.GetCVar(WGPsionicsCVars.PracticeUses), 0, WGPsionicPractice.Most);
         if (uses == 0)
@@ -49,7 +50,8 @@ public sealed partial class WGPsionicPracticeSystem : EntitySystem
 
         ent.Comp.Unsaved = true;
         Dirty(ent);
-        _chat.Private(ent, Loc.GetString("wg-psionics-practice-new", ("powers", string.Join(", ", names))));
+        if (tell)
+            _chat.Private(ent, Loc.GetString("wg-psionics-practice-new", ("powers", string.Join(", ", names))));
     }
 
     /// <summary>Drops the training of powers a psion no longer has. Learned again, they are new again.</summary>
@@ -73,10 +75,7 @@ public sealed partial class WGPsionicPracticeSystem : EntitySystem
 
         var burn = Math.Clamp(_cfg.GetCVar(WGPsionicsCVars.PracticeBurn), 0, 2);
         if (psion.Strain < burn)
-        {
-            psion.Strain++;
-            psion.RestSeconds = 0f;
-        }
+            _psionics.Burn((args.Psion, psion), 1);
 
         var now = _timing.CurTime;
         if (psion.PracticeNext.TryGetValue(args.Power.ID, out var next) && now < next)

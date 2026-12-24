@@ -42,3 +42,9 @@
   id: WGPsionicAwakening
   kind: source
   path: "/Textures/_WG/Psionics/Shaders/awakening.swsl"
+
+# Colour bleed: an Esper's own burn, in cracks of colour from the edge of their view (WGPsionicBleedOverlay).
+- type: shader
+  id: WGPsionicBleed
+  kind: source
+  path: "/Textures/_WG/Psionics/Shaders/bleed.swsl"

@@ -1,5 +1,5 @@
-# The noise grenade. Its player-facing name is not final: change it here only.
-ent-WGPsionicNoiseGrenade = depth charge
+# The ESP disruptor grenade (Kiki, 2026-12-24)
+ent-WGPsionicNoiseGrenade = ESP disruptor grenade
     .desc = Twenty seconds of screaming. Harmless. Mostly just very, very loud.
 
 # Damping restraints

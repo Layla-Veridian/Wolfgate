@@ -286,7 +286,7 @@ The Force and biotics. The fleet lives at the bottom of something, and this is i
 
 | Depth | Power | Holds | What it does |
 |---|---|---|---|
-| 1 | **Grip** | 1, then a slow drain | v3's Grip, as Kiki ruled it: hold an object at the cursor, swing it, flick it to throw it. It grows with depth, and at depth 4 it can hold a downed person. |
+| 1 | **Grip** | 1, then a slow drain | v3's Grip, as Kiki ruled it: hold an object at the cursor, swing it, flick it to throw it. What it can carry grows with depth. From the first it also takes anybody who is down, whatever put them there, to get them out (Kiki, 2026-12-24). |
 | 2 | **Pull** | 2 | Yank a person to your feet, knocked down; or tear the weapon out of their hands and into yours. |
 | 3 | **Lift** | 3 | Raise a person off the floor for 4 s, helpless. Then let them down, or spend 1 more to **Slam** them into the floor or **Throw** them. |
 | 4 | **Crush** | 6 | The weight of the abyss on one person or a two-tile patch: pinned flat, blunt damage climbing every second for as long as you stay still and keep them in sight (up to 8 s). Floor cracks round them, the edges of their screen go dark. Any hit on you breaks it. The Force choke. |
@@ -337,10 +337,10 @@ Minds, fear and summoning. The fleet watches; observation changes what is watche
 
 | Depth | Power | Holds | What it does |
 |---|---|---|---|
-| 1 | **Read** | 0 or 1 | In Look you see every mind out to ten tiles, through walls, coloured by how it is: calm, afraid, hurt, dying. Spend 1 to mark one person and see their light wherever they go for a minute. |
+| 1 | **Read** | 1 | In Look you see every mind out to ten tiles, through walls, coloured by how it is: calm, afraid, hurt, dying. That comes free. Spend 1 to mark one person and see their light wherever they go for a minute. |
 | 2 | **Unobserved** | 1 | Where nobody is looking, you can be anywhere. While no living eye has you in sight, step to any spot within eight tiles that no living eye has in sight either and that you could walk to without passing a door, with no shimmer and no sound. You only move between the places nobody is watching. Turn the corner and they are closer. |
 | 3 | **Dread** | 3 | The fleet looks at one person through you for 20 s. The Undertow bleeds into their world: hex seams in the walls, a shape under the floor, their own heartbeat and nothing else. Their aim shakes and they drop what they hold. |
-| 4 | **Summon** | 6 | Call an **Angler** up out of the Undertow: a shell of black carbon and hex seams with one eye in your colour. A ghost takes it through the normal ghost roles window for three minutes, bound to you: it cannot stray past fifteen tiles from you, it passes through people, only psions see it until it strikes, and its touch is cold and silencing. With no ghost in ten seconds an NPC Angler follows your orders instead. When it dies it comes apart into hexes. |
+| 4 | **Summon** | 6 | Call an **Angler** up out of the Undertow: a deep-sea fish in black hexagon plates, with needle teeth, one eye and a lure in your colour. A ghost takes it through the normal ghost roles window for three minutes, bound to you: it cannot stray past fifteen tiles from you, it passes through people, only psions see it until it strikes, and its touch is cold and silencing. With no ghost in ten seconds it follows you by itself and turns on whoever hurts you. When it dies it comes apart into hexes. |
 
 - **Alternates:** **Echo of the Dead** (raise the last moments of someone who died here: their shape, and their last
   words spoken again; the Remade already keep a corpse's last lines in `WGLastWordsComponent`), **Motes** (small
@@ -814,7 +814,7 @@ Kiki's answers, and what each one means for the build. Decided, unless marked as
 | Summons as ghost roles | **Yes.** More interaction is better. |
 | The fleet and the lore | The singularity is the **Black Halo** (below). The ADS may be a guard left behind by someone who knew. The Lattices stay as they are. |
 | The Field of Dreams | Not reused. **The Deep is our own map**, with its own lighting, tiling and feel. |
-| Names | All stand except **Clatterbox** (below). |
+| Names | All stand except **Clatterbox** (below). Players read **Focus** and **Sense** where this document says Holds and Look (final, 2026-12-24). |
 | Where the field is strongest | **On Central, falling off with the Lattice's bands.** Fewer anchors, weaker field. Near the scout, stronger. |
 | Depth | **All of it:** several ways in, then experience and trials (below). |
 | The six disciplines | **Kept.** |
@@ -886,23 +886,16 @@ sleeps. The fleet calls it that too. The ADS, the uncrewed fleet set to guard th
 who knew what lies beyond the Halo and meant to keep it shut. Nobody in the sector knows that. The fleet's scout keeps
 clear of ADS patrols, and the Lattices are left as they are for now.
 
-### The noise grenade: what it does, and a name
+### The ESP disruptor grenade
 
-Kiki asked what the Clatterbox does exactly, so a better name can be found. It is a thrown charge that screams for
-20 seconds. It does no damage. Within six tiles of it:
+What the first design called the Clatterbox. Kiki named it on 2026-12-24. It is a thrown charge that screams for 20 seconds. It
+does no damage. Within six tiles of it:
 
 - nobody can draw, and Holds slip away about one every two seconds;
 - nobody can Sink, and anyone already sunk is thrown out and stunned for a moment;
 - it is loud for everyone, the Remade included, who come to look.
 
-It is how a squad with no psion of its own fights one. Names, best first (a proposal):
-
-1. **Depth charge.** What you throw at something that has sunk, to force it up. It fits Sink, the Deep and the
-   Undertow, and soldiers would call it exactly that.
-2. **Kettle.** Noise up here is weather down there, and this one makes the water boil.
-3. **Howler**, or **Din**: plain, and says what it does.
-
-The build calls it `WGPsionicNoiseGrenade` and shows it as a depth charge until Kiki picks.
+It is how a squad with no psion of its own fights one. Its prototype is `WGPsionicNoiseGrenade`.
 
 ### Becoming a psion, and growing
 
@@ -921,10 +914,12 @@ The build calls it `WGPsionicNoiseGrenade` and shows it as a depth charge until 
    spent without overdraw), and from stillness (time drawing). It is saved with the character.
 2. **A trial.** When a psion has enough, they start to feel a pull towards a shrine somewhere in the sector. Each
    shrine holds one trial: a relic to be set right, or a phantom who asks riddles and questions. Passing it raises
-   them a rank.
+   them a power level.
 
-Ranks run: latent; primary depth 1, where the discipline is chosen; primary 2; secondary 1, where the second is
-chosen; primary 3; secondary 2; primary 4 and the full hex.
+Power levels run: latent; primary depth 1, where the discipline is chosen; primary 2; secondary 1, where the second is
+chosen; primary 3; secondary 2; primary 4 and the full hex. The code calls a power level a rank. It isn't one: the ranks are the
+ASF's Spark, Luminary and Radiant, with Astral above them. They are certificates of what somebody can be trusted with, whatever
+their power level is (Kiki, 2026-12-24).
 
 **The shrines, as built.** Each sector with a Lattice gets three shrines a round (`wg.psionics.shrine.count`), each on
 a small dark platform of its own between 900 and 2,600 m from the centre, with gravity and no label on any scanner. A
@@ -932,12 +927,12 @@ psion with a trial waiting, or a discipline still to choose, feels the nearest o
 the edge of their sight on the side that faces it, brighter the nearer it is. Nothing says what it is.
 
 - **The relic** is a honeycomb. Touching a cell turns it and every cell beside it, and the trial is to make the whole
-  of it silent: seven cells below rank 3, nineteen from there.
+  of it silent: seven cells below level 3, nineteen from there.
 - **The phantom** asks three questions (`wg.psionics.shrine.questions`) from a pool of riddles and of things a psion
   learns by playing. One wrong answer and it will not speak to them again for five minutes.
 
-Passing raises the rank at once. Ranks 1 and 3 leave a discipline to choose, which any shrine will hear, then or
-later; a discipline nobody has chosen has no depth. Since 2026-12-23 a discipline can be let go again, for a rank at a
+Passing raises the level at once. Levels 1 and 3 leave a discipline to choose, which any shrine will hear, then or
+later; a discipline nobody has chosen has no depth. Since 2026-12-23 a discipline can be let go again, for a level at a
 shrine or for the progress alone with a Handler (`LAB.md`, The awakening).
 
 ### The Undercurrent's toggles
@@ -975,7 +970,10 @@ earlier one differ, the code follows this one. The module README lists every fil
 | Keystones: the Lance | `Keystones/` | `WGPsionicLanceTest` |
 | The fleet's scout | `Scout/` | `WGPsionicScoutTest` |
 | Counters | `Counters/` | `WGPsionicCountersTest` |
-| A psion kept with their character | `Persistence/` | `WGPsionicPersistenceTest` |
+| A psion kept with their character | `Persistence/` | `WGPsionicPersistenceTest`, `WGPsionicPathwaysTest` |
+| What pushing too hard leaves behind | `Strain/` | `WGPsionicStrainTest` |
+| The lab | `Lab/` | `WGEsperLabTest`, `WGEsperLabControlTest`, `WGLivingFloorTest` and others |
+| The Lantern anchor | `Lantern/` | `WGLanternAnchorTest` |
 
 ### Where the build chose
 
@@ -983,12 +981,12 @@ earlier one differ, the code follows this one. The module README lists every fil
   in that power's place while the switch is off, at the same depth and order, so it takes the same cell on the wheel.
   A mode of a power (Return, Slam, Throw, Swap, a Seam) is given only while its own power is, so a stand-in brings its
   own modes.
-- **Experience.** A rank needs 100 for each rank it is (`wg.psionics.rank_experience`), and experience stops at what
-  the next rank needs until the trial is passed. In one round stillness gives at most 20, careful use 30 and company
-  50, so a rank is several rounds of ordinary play and cannot be ground out in one.
+- **Experience.** A power level needs 100 for each level it is (`wg.psionics.rank_experience`), and experience stops at what
+  the next one needs until the trial is passed. In one round stillness gives at most 20, careful use 30 and company
+  50, so a level is several rounds of ordinary play and cannot be ground out in one.
 - **Shrines stand on the Deep's own floor**, the tile the Deep is laid with, so the first sight of that floor is a
   shrine and Exile explains it later.
-- **What is kept.** Rank, both disciplines, experience, colour, Keystones and whether the Undercurrent is barred are
+- **What is kept.** Power level, both disciplines, experience, colour, Keystones and whether the Undercurrent is barred are
   saved for each character (table `wolfgate_psion`, migration `WolfgatePsions`) every thirty seconds while they
   change, when the psion's body goes and at round end. Holds, debt and Null's attention are not kept. Removing a psion
   removes the record. `wg.psionics.persistence` turns it off. Since 2026-12-24 it also keeps what an awakening leaned
@@ -1003,7 +1001,13 @@ earlier one differ, the code follows this one. The module README lists every fil
   Only the two of them are told, in words.
 - **Null's eyes are drawn by a shader**, two hexagonal irises in fleet blue, so nothing depends on the painting until
   its artist and licence are known.
-- **The noise grenade is shown as a depth charge** until a name is chosen.
+- **The gift lives in the brain** (Kiki, 2026-12-24). Somebody revived is as they were, and a brain moved to another body takes
+  its training along. Whoever wakes with a brain that never learnt, a clone or somebody whose brain was lost, still knows every
+  power and has to burn each one in again: three uses, as when it was new.
+- **What pushing too hard leaves behind** (Kiki, 2026-12-24): colour bleed on their own screen and at their temples, shaking hands
+  after noise, ringing ears after a capstone, a Barrier held one hit too long, one last chance in a burnout and a life for a life.
+  The numbers and the switches are in the module README. None of it changes how anybody aims.
+- **Astral** is an admin's gift: the pin, spawned by a storyteller, becomes theirs when an Esper at power level 6 puts it on.
 - **The scout** is one sprite about twelve tiles by thirty-two with no body: nothing collides with it and no scanner
   sees it. It wanders between 800 and 6,000 from the Lattice's centre and never picks a point within 1,200 of an ADS
   patrol, stepping away if one closes on it. A storyteller can hold it anywhere, which overrides both. It arrives by
@@ -1019,7 +1023,8 @@ earlier one differ, the code follows this one. The module README lists every fil
   a player as observers, within fourteen tiles and with a clear line to the psion or to the spot, and wants a walk of
   open floor with no door in it. Dread drops what is held once, at the start, triples gun spread and takes the
   victim's own volume down to a quarter under a heartbeat. The Angler takes no orders: a ghost may take it if one
-  answers within ten seconds, otherwise it follows its psion and turns on whoever hurts them.
+  answers within ten seconds, otherwise it follows its psion and turns on whoever hurts them. Kiki kept that on 2026-12-24, and
+  chose its body: the fish, drawn by `Tools/_WG/Psionics/gen_angler.py`.
 - **The Lance** is held through focus for up to six seconds and burns four times a second along a line a fifth of a
   tile wide, the Moyo excepted, to the first wall, window or closed door. Using it again lets it go. It is granted
   and taken back with `wg_psion keystone` or from Null's panel, which also holds the switch that closes it to everyone.

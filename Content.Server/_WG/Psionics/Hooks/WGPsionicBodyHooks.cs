@@ -77,6 +77,21 @@ public sealed partial class WGPsionicBodyHooks : EntitySystem
         return false;
     }
 
+    /// <summary>The brain a body has now, whatever its species calls it.</summary>
+    public EntityUid? Brain(EntityUid uid)
+    {
+        if (!TryComp<BodyComponent>(uid, out var body))
+            return null;
+
+        foreach (var (organ, _) in _body.GetBodyOrgans(uid, body))
+        {
+            if (HasComp<BrainComponent>(organ))
+                return organ;
+        }
+
+        return null;
+    }
+
     /// <summary>A living creature, awake or not: something with a mind for the field to find.</summary>
     public bool IsLivingMind(EntityUid uid)
     {

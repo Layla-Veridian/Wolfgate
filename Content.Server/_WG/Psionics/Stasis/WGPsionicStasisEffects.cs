@@ -50,6 +50,19 @@ public sealed partial class WGPsionicRaiseBarrier : WGPsionicEffect
     }
 }
 
+/// <summary>Not Yet: the psion's own Barrier will hold for one hit more than it should, and cost them for it.</summary>
+public sealed partial class WGPsionicNotYet : WGPsionicEffect
+{
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        if (args.EntMan.System<WGPsionicStasisSystem>().Brace(args.User))
+            return true;
+
+        args.Refusal = Loc.GetString("wg-psionics-stasis-no-barrier");
+        return false;
+    }
+}
+
 /// <summary>Hold: freezes one person or object. On the dying it lasts far longer and slows their decline.</summary>
 public sealed partial class WGPsionicHold : WGPsionicEffect
 {

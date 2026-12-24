@@ -28,7 +28,7 @@ wg-psionics-phantom-asks = [color=#8fb8d8][italic]{ $question }[/italic][/color]
 wg-psionics-phantom-failed = [color=#8fb8d8][italic]Ah.. you've lost its attention. Try again after some time in the quiet.[/italic][/color]
 wg-psionics-phantom-leave = Leave
 
-wg-psionics-rank-up = [color=#8fb8d8][italic]A little further in..[/italic][/color] [color=#6fb6ff](Rank { $rank })[/color]
+wg-psionics-rank-up = [color=#8fb8d8][italic]A little further in..[/italic][/color] [color=#6fb6ff](Level { $rank })[/color]
 wg-psionics-rank-line-1 = Heard.
 wg-psionics-rank-line-2 = Quieter.
 wg-psionics-rank-line-3 = Two, now.

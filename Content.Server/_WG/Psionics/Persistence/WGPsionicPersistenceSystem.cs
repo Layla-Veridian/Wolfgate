@@ -34,6 +34,9 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
     /// <summary>The last write queued for each character, so a character's writes land in order.</summary>
     private readonly Dictionary<int, Task> _writes = new();
 
+    /// <summary>The last record written for each character this round. Null for one whose psionics was taken for good.</summary>
+    private readonly Dictionary<int, WolfgatePsion?> _latest = new();
+
     private TimeSpan _nextSave;
 
     public override void Initialize()
@@ -43,6 +46,7 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
         SubscribeLocalEvent<WGPsionRemovedEvent>(OnRemoved);
         SubscribeLocalEvent<WGPsionForgottenEvent>(OnForgotten);
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevel);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _latest.Clear());
     }
 
     public override void Update(float frameTime)
@@ -143,6 +147,7 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
 
         character.Forgetting = true;
         var profileId = character.ProfileId;
+        _latest[profileId] = null;
         Queue(profileId, () => _db.DeletePsionAsync(profileId));
     }
 
@@ -174,6 +179,7 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
 
         var row = Snapshot(character.ProfileId, psion);
         psion.Unsaved = false;
+        _latest[character.ProfileId] = row;
         return Queue(character.ProfileId, () => _db.SavePsionAsync(row));
     }
 
@@ -192,6 +198,52 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
         character.ProfileId = profileId;
         character.Loaded = true;
         Loaded(mob, profileId);
+    }
+
+    /// <summary>What a body's person is now. Null for somebody with no saved character who isn't an Esper.</summary>
+    public WGPsionicMemory? Remember(EntityUid body, NetUserId? user)
+    {
+        var profileId = TryComp<WGPsionicCharacterComponent>(body, out var character) ? character.ProfileId : 0;
+        var record = TryComp<WGPsionComponent>(body, out var psion) ? Snapshot(profileId, psion) : null;
+        return profileId == 0 && record == null ? null : new WGPsionicMemory(profileId, user, record);
+    }
+
+    /// <summary>The newest record there is of a remembered character: a body that still has it, the last one written, or their own memory of it.</summary>
+    public WolfgatePsion? Latest(WGPsionicMemory memory)
+    {
+        if (memory.ProfileId == 0)
+            return memory.Record;
+
+        var query = EntityQueryEnumerator<WGPsionComponent, WGPsionicCharacterComponent>();
+        while (query.MoveNext(out _, out var psion, out var character))
+        {
+            if (character.ProfileId == memory.ProfileId)
+                return Snapshot(memory.ProfileId, psion);
+        }
+
+        return _latest.TryGetValue(memory.ProfileId, out var row) ? row : memory.Record;
+    }
+
+    /// <summary>Makes a body the only one that is a character's. Any other they had is nobody's now, and no Esper.</summary>
+    public void Move(EntityUid body, int profileId)
+    {
+        var query = EntityQueryEnumerator<WGPsionicCharacterComponent>();
+        while (query.MoveNext(out var uid, out var character))
+        {
+            if (uid == body || character.ProfileId != profileId)
+                continue;
+
+            RemComp<WGPsionComponent>(uid);
+            RemCompDeferred<WGPsionicCharacterComponent>(uid);
+        }
+
+        SetCharacter(body, profileId);
+    }
+
+    /// <summary>A body is no longer its character's.</summary>
+    public void Leave(EntityUid body)
+    {
+        RemComp<WGPsionicCharacterComponent>(body);
     }
 
     private void Loaded(EntityUid mob, int profileId)

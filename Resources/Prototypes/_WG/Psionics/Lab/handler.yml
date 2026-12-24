@@ -29,10 +29,13 @@
   - type: IdentityBlocker
   - type: WGRelayHood
 
+# Only a storyteller has one to give. Pinned on an Esper at the highest power level it is theirs for good.
 - type: entity
   parent: ClothingNeckBase
   id: WGEsperAstralPin
+  suffix: Admin
   components:
+  - type: WGAstralPin
   - type: Sprite
     sprite: _WG/Psionics/Handler/astral_pin.rsi
   - type: Clothing

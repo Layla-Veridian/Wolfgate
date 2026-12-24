@@ -1,29 +1,31 @@
 cmd-wg_psion-desc = Inspect or edit an Esper.
-cmd-wg_psion-help = Usage: {$command} info <player> | make <player> [rank 0-6] [primary] [secondary] | remove <player> | holds <player> <holds> [debt] | keystone <player> <keystone> [grant|revoke] | experience <player> <amount> | attention <player> <value> | null <player> <headache|nosebleed|whisper|eyes|silence|still|release> | deep <player> [seconds] | awaken <player> | astral <player> [on|off] | coherency <player> <player> [0-100]
+cmd-wg_psion-help = Usage: {$command} info <player> | make <player> [level 0-6] [primary] [secondary] | remove <player> | holds <player> <holds> [debt] | burn <player> <0-3|out> | keystone <player> <keystone> [grant|revoke] | experience <player> <amount> | attention <player> <value> | null <player> <headache|nosebleed|whisper|eyes|silence|still|release> | deep <player> [seconds] | awaken <player> | astral <player> [on|off] | coherency <player> <player> [0-100]
 cmd-wg_psion-no-player = No active body for { $name }.
 cmd-wg_psion-not-psion = { $name } isn't an Esper.
 cmd-wg_psion-no-discipline = No such discipline.
 cmd-wg_psion-awakened = { $name } starts over with no path, and their awakening has begun.
 cmd-wg_psion-removed = { $name } is no longer an Esper.
+cmd-wg_psion-burnt = Changed how badly { $name } is burnt.
 cmd-wg_psion-keystone-done = Updated Keystone · { $keystone }
 cmd-wg_psion-keystone-failed = No change. Check the Keystone ID and current grant for { $keystone }.
 cmd-wg_psion-answered = Null · { $answer }
 cmd-wg_psion-deep-sent = { $name } is in the Deep for { $seconds } seconds.
 cmd-wg_psion-deep-failed = Can't send { $name } to the Deep. Check their location and whether they're alive.
 cmd-wg_psion-deep-back = Recalled { $name } if they were in the Deep.
-cmd-wg_psion-info = { $entity } · Rank { $rank } · { $primary } { $primaryDepth } / { $secondary } { $secondaryDepth } · Focus { $holds }/{ $capacity } · Debt { $debt } · Field { $field } · { $quiet } · Attention { $attention } · XP { $experience }/{ $needed } · Powers { $powers }
+cmd-wg_psion-info = { $entity } · Level { $rank } · { $primary } { $primaryDepth } / { $secondary } { $secondaryDepth } · Focus { $holds }/{ $capacity } · Debt { $debt } · Field { $field } · { $quiet } · Attention { $attention } · XP { $experience }/{ $needed } · Powers { $powers }
 cmd-wg_psion-hint-player = Player
-cmd-wg_psion-hint-rank = Rank, 0 (latent) to 6
+cmd-wg_psion-hint-rank = Power level, 0 (latent) to 6
 cmd-wg_psion-hint-discipline = Discipline
 cmd-wg_psion-hint-holds = Focus
 cmd-wg_psion-hint-debt = Borrowed Focus
+cmd-wg_psion-hint-burn = Resonance burn, 0 (none) to 3, or burnt out
 cmd-wg_psion-hint-keystone = Keystone
 cmd-wg_psion-hint-experience = Experience to add
 cmd-wg_psion-hint-attention = Attention, 0 and up
 cmd-wg_psion-hint-deep = Seconds in the Deep (up to 300). Omit to recall.
 
 cmd-wg_esper_lab-desc = Build a separate Esper test lab.
-cmd-wg_esper_lab-help = Usage: {$command} [Esper's player name] [other players...]. The first player is made a rank 6 Esper with both Celestial Keystones and everyone named is brought to the lab.
+cmd-wg_esper_lab-help = Usage: {$command} [Esper's player name] [other players...]. The first player is made a level 6 Esper with both Celestial Keystones and everyone named is brought to the lab.
 cmd-wg_esper_lab-done = Esper lab built as grid {$grid}.
 wg-esper-lab-room-name = Esper Lab
 

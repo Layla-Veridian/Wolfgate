@@ -257,6 +257,7 @@ wg-mind-power-WGPsionicDeadShip = Tell the whole ship to sleep.
 wg-mind-power-WGPsionicDeadCalm = Nothing here has anywhere to be.
 wg-mind-power-WGPsionicCatch = It was going to stop anyway. Let it stop here.
 wg-mind-power-WGPsionicBarrier = The air, asked to stand its ground.
+wg-mind-power-WGPsionicNotYet = It breaks when I say it does.
 wg-mind-power-WGPsionicHold = One moment, kept.
 wg-mind-power-WGPsionicStop = Every clock in the room looks up.
 wg-mind-power-WGPsionicReturn = It can all go back where it came from.
@@ -272,12 +273,12 @@ wg-mind-power-WGPsionicTouch = A hand on the shoulder, and nobody there.
 
 wg-mind-latent = Not yet.
 wg-mind-under-latent = Something is listening back. It hasn't said what it wants with you.
-wg-mind-under-one = Rank { $rank } of { $max }. { $first } runs { $a } deep, on the right.
-wg-mind-under-two = Rank { $rank } of { $max }. { $first } runs { $a } deep on the right, { $second } { $b } deep on the left.
-wg-mind-rank-behind = Rank { $rank }, already behind you.
-wg-mind-rank-next = Rank { $rank }. A little further yet. Experience so far, { $experience }.
-wg-mind-rank-ready = Rank { $rank }. All it wants now is a shrine.
-wg-mind-rank-far = Rank { $rank }. A long way down.
+wg-mind-under-one = Power level { $rank } of { $max }. { $first } runs { $a } deep, on the right.
+wg-mind-under-two = Power level { $rank } of { $max }. { $first } runs { $a } deep on the right, { $second } { $b } deep on the left.
+wg-mind-rank-behind = Level { $rank }, already behind you.
+wg-mind-rank-next = Level { $rank }. A little further yet. Experience so far, { $experience }.
+wg-mind-rank-ready = Level { $rank }. All it wants now is a shrine.
+wg-mind-rank-far = Level { $rank }. A long way down.
 
 ## Habits
 
@@ -294,4 +295,6 @@ wg-mind-hue-ash = Ash.
 wg-mind-habit-quick = Grip takes loose things right under the pointer
 wg-mind-habit-context = The wheel shows only what fits the thing I point at
 wg-mind-habit-tell = Show other Espers' powers at the edge of my sight
+wg-mind-habit-bleed = See my own burn run across my sight
+wg-mind-habit-ringing = Let my ears ring after something great
 wg-mind-habit-plain = A plain list instead of all this

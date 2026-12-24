@@ -28,7 +28,7 @@ wg-psionics-wheel-practice = still burns, { $left ->
 wg-psionics-wheel-joined = { $first } · { $second }
 
 wg-psionics-wheel-rank-latent = Latent
-wg-psionics-wheel-rank = Rank { $rank }
+wg-psionics-wheel-rank = Level { $rank }
 wg-psionics-wheel-no-discipline = no discipline
 wg-psionics-wheel-disciplines = { $primary } / { $secondary }
 wg-psionics-wheel-state = { $field } field · { $quiet }

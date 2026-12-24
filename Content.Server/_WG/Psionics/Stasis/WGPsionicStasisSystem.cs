@@ -79,8 +79,20 @@ public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
         comp.Radius = radius;
         comp.Colour = colour;
         comp.ExplosionFactor = explosionFactor;
+        comp.Braced = false;
+        comp.PastLimit = false;
         Dirty(psion, comp);
         SetBarrierToggled(psion, true);
+    }
+
+    /// <summary>Not Yet: the psion's Barrier will take one more hit after the one that should break it. False without one.</summary>
+    public bool Brace(EntityUid psion)
+    {
+        if (!TryComp<WGPsionicBarrierComponent>(psion, out var barrier) || barrier.Braced || barrier.PastLimit)
+            return false;
+
+        barrier.Braced = true;
+        return true;
     }
 
     /// <summary>Holds someone or something still. On the dying it also slows their blood and decline.</summary>
@@ -507,6 +519,18 @@ public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
         if (comp.Amount > 0f)
         {
             Dirty(barrier);
+            return;
+        }
+
+        if (comp.Braced && TryComp<WGPsionComponent>(barrier, out var psion))
+        {
+            // Whatever comes next breaks it, however small. It never outlasts the time the Barrier had.
+            comp.Braced = false;
+            comp.PastLimit = true;
+            comp.Amount = Math.Min(1f, comp.Max);
+            Dirty(barrier);
+            _psionics.Shimmer(Transform(barrier).Coordinates, comp.Colour, comp.Radius * 1.4f, 0.5f);
+            _psionics.Overreach((barrier, psion));
             return;
         }
 

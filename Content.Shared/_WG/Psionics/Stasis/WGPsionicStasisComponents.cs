@@ -50,6 +50,14 @@ public sealed partial class WGPsionicBarrierComponent : Component
     /// <summary>What a thrown thing with no damage of its own costs the shell.</summary>
     [DataField]
     public float ThrownCost = 5f;
+
+    /// <summary>Not Yet: the psion means to hold it for one more hit when it should break.</summary>
+    [DataField]
+    public bool Braced;
+
+    /// <summary>It should have broken, and is being held for one more hit.</summary>
+    [DataField, AutoNetworkedField]
+    public bool PastLimit;
 }
 
 /// <summary>Hold: frozen in place. Cannot move, act or fall, and nothing hurts them; rounds stop at their skin.</summary>

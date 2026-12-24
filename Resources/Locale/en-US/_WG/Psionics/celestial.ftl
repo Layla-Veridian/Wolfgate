@@ -13,7 +13,7 @@ ent-WGActionPsionicKingTide = King Tide
 ent-WGPsionicKingTideWave = king tide
     .desc = The room leans, all at once.
 
-wg-psionics-keystone-rank = You'll need rank { $rank } for that.
+wg-psionics-keystone-rank = You'll need to be level { $rank } for that.
 wg-psionics-king-tide-no-way = Pick a direction.
 wg-psionics-king-tide-held = You hold your ground. Just.
 wg-psionics-king-tide-hit = The room tilts. So do you!

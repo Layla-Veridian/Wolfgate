@@ -33,7 +33,8 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
     /// <summary>The longest the console will leave someone in the Deep.</summary>
     private const float MaxDeepSeconds = 300f;
 
-    private static readonly string[] Verbs = { "info", "make", "remove", "holds", "keystone", "experience", "attention", "null", "deep", "awaken", "astral", "coherency" };
+    private static readonly string[] Verbs = { "info", "make", "remove", "holds", "keystone", "experience", "attention", "null", "deep", "awaken", "astral", "coherency", "burn" };
+    private const string BurntOut = "out";
     private static readonly string[] Answers = { "headache", "nosebleed", "whisper", "eyes", "silence", "still", "release" };
 
     public override string Command => "wg_psion";
@@ -98,6 +99,10 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
                 var debt = args.Length >= 4 && int.TryParse(args[3], out var parsed) ? parsed : 0;
                 _psionics.SetHolds(ent, holds, debt);
                 Info(shell, ent);
+                break;
+            case "burn" when args.Length >= 3 && (args[2] == BurntOut || int.TryParse(args[2], out _)):
+                _psionics.SetBurn(ent, args[2] == BurntOut ? int.MaxValue : Math.Max(0, int.Parse(args[2])));
+                shell.WriteLine(Loc.GetString("cmd-wg_psion-burnt", ("name", args[1])));
                 break;
             case "keystone" when args.Length >= 3:
                 var revoke = args.Length >= 4 && args[3].Equals("revoke", StringComparison.OrdinalIgnoreCase);
@@ -264,6 +269,7 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
             ("make", 4 or 5) => CompletionResult.FromHintOptions(CompletionHelper.PrototypeIDs<WGPsionicDisciplinePrototype>(), Loc.GetString("cmd-wg_psion-hint-discipline")),
             ("holds", 3) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-holds")),
             ("holds", 4) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-debt")),
+            ("burn", 3) => CompletionResult.FromHintOptions(new[] { "0", "1", "2", "3", BurntOut }, Loc.GetString("cmd-wg_psion-hint-burn")),
             ("keystone", 3) => CompletionResult.FromHintOptions(
                 _proto.EnumeratePrototypes<WGPsionicPowerPrototype>().Where(p => p.Page == WGPsionicPage.Keystone).Select(p => p.ID),
                 Loc.GetString("cmd-wg_psion-hint-keystone")),

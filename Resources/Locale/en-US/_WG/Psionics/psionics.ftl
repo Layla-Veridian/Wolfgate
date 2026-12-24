@@ -4,7 +4,7 @@ alerts-wg-psionic-astral-name = Astral
 alerts-wg-psionic-astral-desc = The ASF has named you Astral. It's a trust, not a power.
 alerts-wg-psionic-holds-desc = Click to Be Still. Click again to stop. One Focus per lit edge. Red is what you owe. Noise drains Focus.
 
-# Drawing and losing Holds
+# Drawing and losing Focus
 wg-psionics-still-begin = You settle.
 wg-psionics-hold-slips = Too loud. One Focus slips away.
 wg-psionics-overdraw-armed = Overdraw ready. Just this once..
@@ -16,8 +16,55 @@ wg-psionics-burnout = Burnt out. Give it a little time..
 wg-psionics-burnout-clear = There you are~ You can draw again.
 wg-psionics-strain-clear = The ache lets go.
 
+# What pushing too hard leaves behind
+wg-psionics-bleed-examine = { $grade ->
+        [1] Faint { $colour } veins show at { POSS-ADJ($target) } temples.
+        [2] Fine { $colour } veins spread from { POSS-ADJ($target) } temples.
+       *[3] Bright { $colour } veins have crept from { POSS-ADJ($target) } temples to { POSS-ADJ($target) } eyes.
+    }
+wg-psionics-bleed-examine-ash = The veins at { POSS-ADJ($target) } temples have gone grey.
+wg-psionics-tremor = Your hands are shaking. Be Still somewhere quiet and it'll pass sooner.
+wg-psionics-tremor-end = Your hands are your own again.
+wg-psionics-tremor-examine = { CAPITALIZE(POSS-ADJ($target)) } hands are shaking.
+wg-psionics-tremor-slip = { CAPITALIZE(THE($item)) } slips out of your hand.
+wg-psionics-tremor-slip-grip = Your grip on { THE($item) } slips.
+wg-psionics-ringing = Your ears are ringing. Everything is a long way off..
+wg-psionics-overreach = It should have broken. So should you.
+
+# Just once more: the one chance in a burnout
+wg-psionics-last-chance-shield = { CAPITALIZE(THE($target)) } is down. There's a little left in you. Just once more..
+wg-psionics-last-chance-life = { CAPITALIZE(THE($target)) } is gone. There's a little left in you. Go to them. Just once more..
+wg-psionics-last-chance-gone = No. That was all of it.
+wg-psionics-last-chance-shielded = Somebody isn't letting go of you.
+ent-WGActionPsionicLastChance = Just Once More
+    .desc = Shield the one who fell, or offer your life for the one who died. It starts your burnout all over again. There won't be another chance in it.
+
+# A life for a life
+wg-psionics-trade-verb = Give them your life
+wg-psionics-trade-verb-message = They wake up. You die. They're asked first, and then so are you.
+wg-psionics-trade-ask-title = Somebody is reaching for you
+wg-psionics-trade-ask = { $name } is offering you their life. Say yes and you wake up whole. They die in your place.
+wg-psionics-trade-ask-yes = Wake up
+wg-psionics-trade-ask-no = Let them live
+wg-psionics-trade-asking = You reach for them. Wait..
+wg-psionics-trade-title = A life for a life
+wg-psionics-trade-question = { $name } wakes up. You die. Do it?
+wg-psionics-trade-yes = Do it
+wg-psionics-trade-no = Not like this
+wg-psionics-trade-warning = You die here, and no medic can bring this body back. Somebody could still clone you.
+wg-psionics-trade-done = { CAPITALIZE(THE($esper)) } goes still. { CAPITALIZE(THE($target)) } breathes in.
+wg-psionics-trade-unrevivable = Nothing left in this brain to start again.
+wg-psionics-trade-nobody = Nobody answers.
+wg-psionics-trade-declined = They let go of your hand.
+wg-psionics-trade-kept = Not like this.
+wg-psionics-trade-late = The moment's gone.
+wg-psionics-trade-alive = They're still here. They don't need it.
+wg-psionics-trade-far = You have to be beside them.
+wg-psionics-trade-gone = There's nobody left to wake.
+
 # A power that is new to somebody burns until they have trained it.
 wg-psionics-practice-new = New to you: { $powers }. It'll burn until you've got the feel of it.
+wg-psionics-practice-fresh = This brain is new. You remember every power you had. It doesn't, so each will burn until you've got the feel of it again.
 wg-psionics-practice-burn = It burns on the way through. { $left ->
         [one] Once more
        *[other] { $left } more times

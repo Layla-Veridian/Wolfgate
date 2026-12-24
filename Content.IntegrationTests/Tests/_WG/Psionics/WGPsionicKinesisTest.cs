@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
@@ -7,8 +8,11 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Kinesis;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.Damage;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Standing;
 using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
@@ -101,6 +105,51 @@ public sealed class WGPsionicKinesisTest
             Assert.That(kinesis.Gripping(mob), Is.Null, "Grip kept hold of someone back on their feet.");
             entMan.DeleteEntity(mob);
             entMan.DeleteEntity(friend);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task GripTakesAnybodyWhoIsDownWhateverPutThemThere()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var kinesis = server.System<WGPsionicKinesisSystem>();
+        EntityUid mob = default;
+        var down = new Dictionary<string, EntityUid>();
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(700f, 500f), map.MapId));
+            psionics.MakePsion(mob, 1, Kinesis);
+            foreach (var why in new[] { "resting", "knocked down", "asleep", "critical", "dead" })
+            {
+                down[why] = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(701f + down.Count, 501f), map.MapId));
+            }
+
+            server.System<StandingStateSystem>().Down(down["resting"]);
+            Assert.That(server.System<SharedStunSystem>().TryKnockdown(down["knocked down"], TimeSpan.FromMinutes(1), true));
+            Assert.That(server.System<SleepingSystem>().TrySleeping(down["asleep"]));
+            server.System<MobStateSystem>().ChangeMobState(down["critical"], MobState.Critical);
+            server.System<MobStateSystem>().ChangeMobState(down["dead"], MobState.Dead);
+        });
+
+        await pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+        {
+            var ent = (mob, entMan.GetComponent<WGPsionComponent>(mob));
+            foreach (var (why, person) in down)
+            {
+                psionics.SetHolds(ent, 2);
+                Assert.That(psionics.TryCast(ent, "WGPsionicGrip", person, null), $"the shallowest Esper couldn't lift somebody {why}.");
+                Assert.That(kinesis.Gripping(mob), Is.EqualTo(person));
+                kinesis.ReleaseGrip(mob, false);
+            }
         });
 
         await pair.CleanReturnAsync();

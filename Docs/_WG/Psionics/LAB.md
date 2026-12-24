@@ -22,7 +22,7 @@ Null, and nothing here makes an Esper stronger by itself. Built on GPT Astra's R
 |---|---|---|---|
 | Isolation chamber | `WGMeditationChamber` | 400 W | A bed for one with straps and a separate canopy, which is moved by hand. Canopy down: halves the patient's felt Drift, powered or not, carried or docked. Anchored and powered: also shuts out ambient noise and feeds them air. Nothing is cast into or out of a closed chamber, and nobody outside can touch the patient. Neutral blue interference pulse while isolating. |
 | Patient monitor | `WGEsperPatientMonitor` | 100 W | Watches one chamber within 6 tiles: Wolfmed's vital signs for whoever is strapped in, and a vague reading across the six disciplines once they have lain sealed in a powered bed for 6 s. Anyone may read it; "Talk them through it" takes ASF access (Kiki, 2026-12-24). |
-| Neural scanning chair | `WGEsperMindScanner` | 300 W | An Esper who sits and holds Be Still for 60 s gets a research disk (`WGEsperScanRecord`) worth 1,500 + 250 per Hold of capacity: 1,750 latent to 3,000 at depth 4. 10 min between records per Esper. Breaking Still, standing up or losing power restarts the session. The halo sweeps for anyone seated, so it reveals nothing. |
+| Neural scanning chair | `WGEsperMindScanner` | 300 W | An Esper who sits and holds Be Still for 60 s gets a research disk (`WGEsperScanRecord`) worth 1,500 + 250 per Hold of capacity: 1,750 latent to 3,000 at depth 4. An Esper by themselves rests 5 min between scans. Somebody with ASF access can start another 30 s after one ends (alternative verb on the chair). Any scan inside those 5 min starts them again and burns by a grade, and the chair refuses at the third (Kiki, 2026-12-24). Breaking Still, standing up or losing power restarts the session. The halo sweeps for anyone seated, so it reveals nothing. |
 | Noise survey fork | `WGEsperSurveyFork` | none | Anyone strikes it in hand: silent, quiet, murmuring or loud. Meter keeps the last reading. Belt slot. |
 | Kinetic balance | `WGEsperKineticBalance` | none | Spins in the gripper's colour while someone holds it with Grip. |
 | Superposition cradles | `WGEsperSuperpositionCradle` | 200 W each | Two anchored cradles on one grid within 12 tiles pair up. Seal one small item (Normal size or less, no mobs) in either, with both closed, powered and in a quiet room: both bells fill with light. Opening either settles the item there or in the twin at even odds. An Esper's Resonance (1 Hold, in sight within 6 tiles) on a cradle settles it there. Murmur or louder at either cradle, power loss or distance collapses it back where it was put. Examine shows a tally of where it was found. |
@@ -51,19 +51,19 @@ can sit every one of them except the cast, which makes them the control.
 | Blast door | `WGEsperLabBlastDoor`, `WGEsperLabBlastDoorClosed` | |
 | Lab lamp | `WGEsperLabLamp` | Normal, Low, Emergency, Off |
 | Perhaps | `WGEsperLabCat` | A cat |
-| Tempest, King Tide | `WGPsionicTempest`, `WGPsionicKingTide` | Rank 6, six Holds; granted, and switched by Null |
+| Tempest, King Tide | `WGPsionicTempest`, `WGPsionicKingTide` | Power level 6, six Holds; granted, and switched by Null |
 
 ### The living floor (2026-12-23)
 
-Every lab tile lights under an Esper (2026-12-24, Kiki). The ceramic, the service grate and the threshold light the one tile
-underfoot and fade behind them. The sensor floor does more: it lights within two tiles, brightest underfoot, gone within
-three, throwing real light. Always in their own colour, fading over 3.5 s. Which tiles light, and how, is one short entry each
-in `Prototypes/_WG/Psionics/Lab/floor.yml` (`wgLivingTile`), so a new tile needs no code. From Kiki's plan for the hex tiles and Astra's "The sensitive floor" (field notes).
+Only the tiles with the hexagon grooves light under an Esper (Kiki, 2026-12-24). They light within two tiles, brightest
+underfoot, gone within three, throwing real light. Always in their own colour, fading over 3.5 s. Which tiles are alive is one
+short entry each in `Prototypes/_WG/Psionics/Lab/floor.yml` (`wgLivingTile`), so a new hexagon tile needs no code. From Kiki's plan
+for the hex tiles and Astra's "The sensitive floor" (field notes).
 
-- **What it says.** That somebody is an Esper, where they are, and roughly how loud it is. Not their rank, Holds, debt or
+- **What it says.** That somebody is an Esper, where they are, and roughly how loud it is. Not their power level, Holds, debt or
   discipline: the pool is the same for everyone. A latent gives nothing, so nobody is found out by crossing a room.
 - **What stops it.** Powered implants, burnout, a Stilling, a closed isolation chamber, Suppress or Silence, being Sunk,
-  and the switch on Lab Control, which turns off every kind of tile. Noise wears the pool away from its edge; Dampen shrinks it.
+  and the switch on Lab Control. Noise wears the pool away from its edge; Dampen shrinks it.
 - **Two Espers.** Their pools cross in moving bands. A power sends a ring across the floor. An Esper Being Still has a wider
   pool that breathes. Reduced motion keeps the light and drops the bands, rings and breathing.
 - **Burnt cells.** Whoever blacks out from Overdraw burns out the cell under them, broken like the glass in the flash
@@ -113,7 +113,10 @@ Kiki's rulings of 22 December, built with first-guess numbers that all turn from
   are left.
 - **Coherency.** Belongs to an Esper and one other person, kept with both characters. A Handler's care is worth twice shared work.
 - **Astral.** An admin appoints it with the box in Null's panel or `wg_psion astral <player> [on|off]`. The Esper sees a pin on
-  their HUD and the word beside their rank. It gives no power.
+  their HUD and the word beside their power level. It gives no power. The pin itself (`WGEsperAstralPin`, from the spawn menu)
+  does the same when an Esper at power level 6 puts it on: it is theirs from then on, in every round, and nobody else can wear it.
+- **A new brain.** The gift lives in the brain. Somebody revived is as they were. A clone still knows every power and burns each
+  one in again, three uses as when it was new.
 
 ## Hooks
 
@@ -151,8 +154,10 @@ first, then `exec lab.cfg` (scanner, two cradles, fork, balance, wrench), `exec 
    canopy shows the blue ripple. Your draw now behaves as in silence. Cut the APC: the ripple stops and noise returns.
    Walk in any direction from inside: the canopy lifts, with or without power.
 5. **Scanner.** As the Esper, buckle in and use Be Still. After about a minute a disk drops. Feed it to a research
-   console and check the points (1,750 to 3,000 by Hold capacity). Sit again: the chair says the record is too
-   recent. Stand up or break Still mid-session: it starts again. A non-Esper in the chair sees the halo sweep but gets nothing.
+   console and check the points (1,750 to 3,000 by Hold capacity). Sit again: the chair says to rest, five minutes. Now have the
+   Handler use the chair's other verb: too soon for thirty seconds, then a second scan starts, and it burns. A third burns more,
+   and past the third grade the chair won't. Stand up or break Still mid-session: it starts again. A non-Esper in the chair sees
+   the halo sweep but gets nothing.
 6. **Balance.** Grip it: it spins in your colour. Release it: it stops and goes back to pale blue.
 7. **Cradles.** Unwrench one, move it a few tiles, wrench it back. Examine both: "paired". Put a small item in one
    and close both. Both bells fill. Open either: the item is in one of them. Repeat about ten times; the tally
@@ -176,21 +181,23 @@ first, then `exec lab.cfg` (scanner, two cradles, fork, balance, wrench), `exec 
     Reshape it through its verbs. Drop it, throw it or have it taken: it is gone, nothing on the floor. Depth 2 adds
     the buckler, depth 3 both sabres. Check the in-hand sprites in all four directions. Steps 32 to 34 cover the rest.
 
-### Lantern anchor (2026-12-21)
+### Lantern anchor (2026-12-21, its place 2026-12-24)
 
-Build it in Lantern Post's garden, the footing on the two tiles north of the pool's centre line. To test alone,
-View Variables on the finished anchor and set its `WGLanternAnchor` `wake` to 1 (and `fuel` if you skip the
+It stands only where a mapper has set down `WGAsfLanternAnchorSite`, and nobody sees that place until the research is done. The
+site is for the middle of the new Lantern Post. The garden pool on today's ship leaves no room for the western seals, so there
+is none there. To try it, spawn the site (Entity Spawn Panel, "Lantern anchor site") on open floor in the ship's middle.
+To test alone, View Variables on the finished anchor and set its `WGLanternAnchor` `wake` to 1 (and `fuel` if you skip the
 crystals).
 
-14. **Research and print.** Lantern anchor appears in the ASF tree at tier 3. Once researched, the ASF fabricator
-    prints its flatpack.
-15. **Stages.** Unpack it with a multitool: the foundation appears with six faint seal marks round it. Add steel and
+14. **The research.** Before the site is there, the ASF research console has no Lantern Post branch. With it, the branch shows the
+    anchor. Nothing shows on the floor and nothing can be built. Unlock it (or turn off `needsResearch` on the site's
+    `WGLanternSite`): within a second a footing draws itself in light, with six faint marks round it.
+15. **Stages.** Click the footing with steel, plasteel, gold and exotic matter, weld: the foundation. Add steel and
     plasteel, weld: frame. Cable and six exotic shards, screw: resonator. Plasteel and gold, multitool: the anchor,
-    and the seals turn to rings. Each stage is its own sprite; the footing stays put. Step back down once with each
-    tool: the materials come back.
+    and the seals turn to rings. Each stage is its own sprite; the footing stays put, and it can't be unbolted or dragged. Step
+    back down once with each tool: the materials come back, and at the end the bare footing is there again.
 16. **Seals.** The six seals match Kiki's garden picture: east and west level with the footing, the corners two and a
-    half tiles above and below. Check they are clear of the pool and paths; they are offsets on `WGLanternAnchor`,
-    `sealOffsets`, if any need moving.
+    half tiles above and below. They are offsets on `WGLanternAnchor`, `sealOffsets`, if any need moving.
 17. **Holding.** Feed it exotic matter (examine shows minutes). An Esper Be Still on a seal: the seal lights in their
     colour with a star and the anchor shows a channel in that colour; listening. At three: it wakes, popup, light on.
     Four and five: the ring spins with the glints in step. Six: still, brightest. Examine shows seals held and the
@@ -240,7 +247,8 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 34. **Buckler.** In combat mode, hold Space (the guard) facing an attacker. The buckler takes the blow, you don't, and
     it stays in your hand. Lowered, or from behind, it blocks nothing. It breaks after 80 damage.
 35. **Rescue.** Grip someone who is lying down, stunned to the floor, unconscious or dead and carry
-    them. Let go: they are set down, not thrown. If they stand up they slip out. A standing person is still refused.
+    them. Let go: they are set down, not thrown. If they stand up they slip out. A standing person is still refused, and
+    somebody strapped to a bed has to be unbuckled first. Any power level can do it.
 36. **Thrown weight.** Grip a tool, swing it and let go at someone, then do it with a crate. Both hit; the crate hurts
     much more. A raised shield takes the hit.
 37. **Overdraw.** With five Focus, arm Overdraw and cast Tempest. Check one red arc and an unharmed brain.
@@ -302,8 +310,7 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 
 58. **Walking on it.** Cross the sensor floor. The hexes wake under you in your colour, the ones near you join up, and a trail
     fades behind you. Turn the lights off at Lab Control: you light the walls and yourself. Step onto the ceramic,
-    the grate and the threshold: only the tile under you lights, and it fades behind you. Ordinary deck stays dark. Have the
-    Handler cross all of it: nothing.
+    the grate and the threshold: they stay dark. Have the Handler cross all of it: nothing.
 59. **What changes it.** Be Still (wider, breathing). Set Dampen, then Suppress. Make noise beside it. Cast something. Change your
     colour, and try a very dark one: it should still show.
 60. **Two Espers.** Stand two tiles apart and look between you. Is it clear whose light is whose? Try Reduced motion.
@@ -376,14 +383,41 @@ Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.
     number and a third value sets it. At 25, 50, 75 and 100 each of them is told, and either can examine the other and see it.
     Nobody else can.
 87. **What it's worth.** Set it to 100 and heal a grade of strain with the partner near: 50 s instead of 60. Send them away: 60.
-88. **Astral.** Tick the box in Null's panel. A pin on the HUD, and the word beside their rank. Leave and come back next round:
-    all three are kept.
+88. **Astral.** Tick the box in Null's panel. A pin on the HUD, and the word beside their power level. Leave and come back next
+    round: all three are kept. Then untick it, spawn the pin (`WGEsperAstralPin`) and have a level 6 Esper put it on. Anybody else
+    who tries it on afterwards can't.
+
+### What pushing too hard leaves behind (2026-12-24)
+
+`wg_psion burn <player> 1` (then `2`, `3`, `out`, and `0` to clear it) sets how badly somebody is burnt, so you needn't earn it.
+
+89. **Colour bleed.** Go through the four. The cracks reach further in with each grade, and burnt out they are grey. Can you still
+    play with a grade 3 on screen? Is it too much, or not enough? "See my own burn run across my sight" among your habits turns them off.
+90. **At the temples.** Have the Handler stand beside you at each grade, then examine you. The veins are under a hat and gone under a
+    whole mask. From four tiles away there is nothing.
+91. **Tremor.** Use a power beside running machinery, or while somebody talks: your hands shake and so does the picture of you when you
+    use the next one. Now and then what you hold slips, or what Grip has. Be Still in the chamber: it passes much sooner.
+92. **Ringing ears.** Use any six-Focus power, or `wg_psion null <player> silence`. The world goes half as loud and creeps back over a minute.
+    Shut yourself in the chamber: it stops. "Let my ears ring after something great" among your habits turns it off.
+93. **Not Yet.** Raise a Barrier, press Not Yet, and have somebody shoot it to pieces. It takes the hit that should have broken it, breaks on
+    the next one and leaves you at the third grade. Do it again while you are there: you burn out.
+94. **Just once more.** `cvar wg.psionics.last_chance 1`, then `wg_psion burn <player> out` on an Esper who knows Barrier, and hurt
+    another player beside them until they go down. A button appears for twelve seconds. Nothing else they have works. Set it back to 0.25.
+95. **A life for a life.** Kill one player. As an Esper of level 3 or more, stand beside the body, right click it and pick "Give them your
+    life". The dead one is asked, then you are, once. Try a no from each. Then a yes. Do the words carry it?
+96. **A new brain.** Clone an Esper at the cloner. They know all their powers, and every one says "still burns, 3 more uses".
+
+### The Angler (2026-12-24)
+
+97. **The fish.** Call it with Summon and walk round it, in the light and in the dark, in two different colours. Does it look as if it is
+    swimming? Its lure lights the floor a little for you and for no one else, until it bites.
 
 ## Later
 
-- **Esper ranks** (Kiki, 2026-12-20): Spark, Luminary, Radiant, Astral. The wetsuits (Sounding, Current, Esper
-  Mantle) dress the first three and are now built in; nothing checks a rank in code yet. Riptide and Nacre are
-  research unlocks outside the ladder.
+- **Esper ranks** (Kiki, 2026-12-20 and 24): Spark, Luminary, Radiant, Astral. They are the ASF's certificates, issued by Academy
+  Arxum and kept with the character, whatever somebody's power level is. The wetsuits (Sounding, Current, Esper Mantle) dress the
+  first three and are built in; the certificates aren't yet. Riptide and Nacre are research unlocks outside the ladder.
+- **ASF jobs.** A Handler becomes a job of its own once the ASF's roles are rebuilt. Until then ASF access stands for one.
 - **Lantern anchor spin speed.** The art pack turns the ring slower at four held than at five; the RSI has one speed.
 
 ## Credits

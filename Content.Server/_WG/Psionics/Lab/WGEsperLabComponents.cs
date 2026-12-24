@@ -36,23 +36,22 @@ public sealed partial class WGMindScannerComponent : Component
     [DataField]
     public int PointsPerHold = 250;
 
-    /// <summary>How long one Esper must wait before their next record is worth taking.</summary>
-    [DataField]
-    public TimeSpan Cooldown = TimeSpan.FromMinutes(10);
-
     [DataField]
     public string Record = "WGEsperScanRecord";
 
     public EntityUid? Subject;
     public float Progress;
     public bool Warned;
+
+    /// <summary>A Handler has started another session for whoever is in the chair, before they had rested.</summary>
+    public bool Again;
 }
 
-/// <summary>When an Esper may next give a scanner record. Survives changing chairs, not rounds.</summary>
+/// <summary>When an Esper last gave a scanner a record. Survives changing chairs, not rounds.</summary>
 [RegisterComponent]
 public sealed partial class WGMindScannedComponent : Component
 {
-    public TimeSpan Next;
+    public TimeSpan? Last;
 }
 
 /// <summary>

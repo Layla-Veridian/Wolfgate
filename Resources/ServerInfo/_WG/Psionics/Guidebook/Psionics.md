@@ -7,7 +7,7 @@
   ## Getting your bearings
 
   - Press **Esper** on your hotbar and shut your eyes. **Sense** comes on by itself. Point at what glows, or at anyone nearby. Try **iron** near a coil.
-- In the lab your colour follows your feet. The sensor tiles hold it a little longer. Watch what happens when another Esper steps close.
+- In the lab, step onto the hexagon tiles. They light up in your colour. Watch what happens when another Esper steps close.
 - Try **Sense** in engineering. Point at a machine and count the bright marks, up to six. More marks mean more power flowing through it. **Resonance** gives a closer reading.
 - Scroll down to sink. First the **room**, then **yourself**, then **what's underneath**. Scroll up or right-click to come back. Walking brings you up to the room. Escape or a good knock opens your eyes.
 - Your powers sit round you in shells, deeper ones further out. Click one to use it. Hold it to a **Reflex** below and it answers a key from Controls, eyes shut or open.
@@ -34,11 +34,25 @@
 
   Best listen. You can lose your sight, hearing and movement for a few seconds. The **Stilling** can shut you out of the field for minutes.
 
+  ## Pushing too hard
+
+  Strain shows. Cracks of colour creep in from the edges of your sight, further each time, and the same fine veins come up at your temples. Anyone standing close can see them. A full mask hides them.
+
+  - **Shaking hands**. Use a power through noise and yours won't keep still. Now and then something slips. Be Still somewhere quiet, or sleep it off.
+  - **Ringing ears**. Anything that takes all six Focus. The world's a long way off for a minute. A powered isolation chamber stops it.
+  - **Burnt out**. The colour goes grey and nothing comes when you call. If somebody goes down beside you, though.. watch your hotbar. Once.
+
+  Past level 3 you can give more than Focus. Stand beside someone who's died and right-click them. They're asked first, then you are. They wake up. You don't.
+
+  If the cracks or the ringing are too much for you, shut your eyes, scroll down to yourself and look through your habits. Both switch off.
+
   ## A little practice
 
   - **Resonance** (1). Check a wall for damage or a machine for power. Try it on a sealed cradle if you're curious.
   - **Thermal Exchange** (1). Hold a heat cell and pick a warmer, anchored reservoir bench. Up to 20 kJ moves into the cell. Check both temperatures.
   - **Pair** (1). One free relay pad in hand, another on the floor. Give one to a friend. Use yours in hand and have them examine theirs. Twelve tiles, 90 seconds.
+
+  - **The scanning chair**. Buckle in and Be Still for a whole minute. The record's worth something at a research console. Rest five minutes before the next. A Handler can start you again sooner, and that one burns.
 
   Got a Handler handy? Ask them to start **Echo Hunt** on their meter. They have the distance. You've got Sense. Find the faulty winding together and use Resonance on it.
 
@@ -63,22 +77,24 @@
   - **Humming relic**. Tap a cell to flip it and its neighbours. Quiet the lot.
   - **Pale watcher**. Answer its questions. Get one wrong and you'll have to come back later.
 
-  Passing a trial gives you a rank. The first one also **asks you a few things** and shows you all six disciplines. One will lean your way. Any of them can be yours.
+  Passing a trial raises your **power level** by one. The first one also **asks you a few things** and shows you all six disciplines. One will lean your way. Any of them can be yours.
 
-  - **Rank 1**. Pick your first discipline. Depth 1, two Focus.
-  - **Rank 2**. First discipline to depth 2, three Focus.
-  - **Rank 3**. Pick a second discipline at depth 1.
-  - **Rank 4**. First discipline to depth 3, four Focus.
-  - **Rank 5**. Second discipline to depth 2. That's as far as this one goes.
-  - **Rank 6**. First discipline to depth 4, its final power and all six Focus.
+  - **Level 1**. Pick your first discipline. Depth 1, two Focus.
+  - **Level 2**. First discipline to depth 2, three Focus.
+  - **Level 3**. Pick a second discipline at depth 1.
+  - **Level 4**. First discipline to depth 3, four Focus.
+  - **Level 5**. Second discipline to depth 2. That's as far as this one goes.
+  - **Level 6**. First discipline to depth 4, its final power and all six Focus.
 
-  Rank, disciplines, progress, colour and Keystones stay with the character between shifts. You start each shift with an empty hex.
+  Power level, disciplines, progress, colour and Keystones stay with the character between shifts. You start each shift with an empty hex.
+
+  The gift lives in your brain. If you ever wake up with a new one, fresh from a cloner say, you'll remember every power you had. You'll just have to burn them all in again.
 
   ### Changing your mind
 
   You can let a discipline go and take another. Your colour, your Keystones and your other discipline stay.
 
-  - **Alone, at a shrine**. Use one that has nothing else for you, or choose "Look at your paths" on it. It costs **one rank** and your progress towards the next. At rank 1 it only costs the progress.
+  - **Alone, at a shrine**. Use one that has nothing else for you, or choose "Look at your paths" on it. It costs **one power level** and your progress towards the next. At level 1 it only costs the progress.
   - **With a Handler**. Get into an isolation chamber and close the canopy. The Handler presses "Talk them through it" on the patient monitor, which takes ASF access, and stays close. It only costs the progress.
 
   ## Disciplines
@@ -103,12 +119,13 @@
 
   - **Catch** (1). Stop the next shot or beam within two seconds. Mind the knives.
   - **Barrier** (2). Up to twenty seconds of cover from shots, beams and thrown objects. Blades pass through. Blasts break it.
+  - **Not Yet** (free). Ask your Barrier for one more hit after it should have broken. If it has to give you that, you'll burn as badly as anyone can.
   - **Hold** (3). Freeze and protect someone or something for four seconds. A full minute for someone dying. Even the bleeding waits.
   - **Stop** (6). A four-tile dome catches rounds and thrown objects for ten seconds. Beams fizzle. Wait and it all drops, or use **Return** for free to send the rounds back.
 
   ### Kinesis
 
-  - **Grip** (1, then 1 every few seconds). Guide a loose item with your cursor. Swing and release to throw it. Heavier objects hit harder. You can also move someone lying down, at any depth. They get a gentler landing.
+  - **Grip** (1, then 1 every few seconds). Guide a loose item with your cursor. Swing and release to throw it. Heavier objects hit harder. You can also move someone who's down, at any depth. Unbuckle them first. They get a gentler landing.
   - **Manifest** (1). A knife in your colour. Cast again for the other hand. Right-click to change shape. Tools straight away, a buckler at depth 2 and two sabres at depth 3. Guard with the buckler facing the threat. No upkeep. Let go and it's gone.
   - **Pull** (2). Bring someone to your feet. Buckles, bolts and magboots hold.
   - **Wrest** (3). Take a weapon from someone's hand. Aim at the floor to spend all your Focus disarming those nearby, one per point past two.
@@ -133,11 +150,11 @@
 
   ## Keystones
 
-  These are given in play. Rank alone won't do it. Overdraw works on them too. Look on the outer ring of the wheel. A Keystone can go quiet for a while and still be yours.
+  These are given in play. Power alone won't do it. Overdraw works on them too. Look on the outer ring of the wheel. A Keystone can go quiet for a while and still be yours.
 
   - **Lance** (6). Moyo only. A line of cold light from your antennae, up to twelve tiles for six seconds. Walls, windows and shut doors stop it. Move, take a hit or use it again to let go.
-  - **Tempest** (6, rank 6). Six strikes over five by five tiles. One every half second. Only the last knocks you down. Step outside the square or take cover behind a wall or window. Puts out fires. **Flashing lightning.**
-  - **King Tide** (6, rank 6). A shove seven tiles long, widening to five across. Loose things and people go with it. Magboots and seats hold. Walls make for a rather abrupt stop.
+  - **Tempest** (6, level 6). Six strikes over five by five tiles. One every half second. Only the last knocks you down. Step outside the square or take cover behind a wall or window. Puts out fires. **Flashing lightning.**
+  - **King Tide** (6, level 6). A shove seven tiles long, widening to five across. Loose things and people go with it. Magboots and seats hold. Walls make for a rather abrupt stop.
 
   ## The Undertow
 
@@ -162,7 +179,7 @@
 
   Make some noise. Break their concentration. Keep an ear out for that little gap in the sound.
 
-  - **Depth charges** scream for twenty seconds. No damage. No drawing. Anyone sunk comes back up.
+  - **ESP disruptor grenades** scream for twenty seconds. No damage. No drawing. Anyone sunk comes back up.
   - **Damping cuffs** stop drawing and casting. **Hebetine** stops drawing but leaves what they've gathered.
   - A **white-noise generator** stops drawing, Sink, Dead Ship and incoming Gates across the hull. Keep an eye on the power bill.
   - Hostile effects wear off twice as fast on heavily augmented bodies. Powers that need a living mind won't work on synthetics.

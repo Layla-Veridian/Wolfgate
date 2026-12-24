@@ -46,7 +46,10 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     [Dependency] private Perception.WGFieldPerceptionSystem _fields = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
     [Dependency] private WGNullSystem _null = default!;
+    [Dependency] private Persistence.WGPsionicPathwaysSystem _pathways = default!;
     [Dependency] private WGPsionicProgressionSystem _progression = default!;
+    [Dependency] private Strain.WGPsionicLastChanceSystem _lastChance = default!;
+    [Dependency] private Strain.WGPsionicStrainSystem _strain = default!;
 
     private static readonly ProtoId<AlertCategoryPrototype> HoldsCategory = "WGPsionicHolds";
     private static readonly ProtoId<AlertPrototype> AstralAlert = "WGPsionicAstral";
@@ -277,6 +280,8 @@ public sealed partial class WGPsionicsSystem : EntitySystem
 
         Dirty(ent);
         _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{ToPrettyString(ent):player} {(astral ? "was appointed" : "is no longer")} Astral");
+        var ev = new WGPsionAstralEvent(ent, astral);
+        RaiseLocalEvent(ref ev);
     }
 
     /// <summary>Takes psionics away from someone for good: whatever saved them as a psion forgets them too.</summary>
@@ -464,6 +469,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         if (now >= psion.NextChromeCheck)
         {
             psion.NextChromeCheck = now + ChromeCheck;
+            _pathways.Settle(ent);
             psion.Chrome = _bodies.HasChrome(ent);
             if (psion.Chrome)
                 psion.Holds = 0;
@@ -544,6 +550,8 @@ public sealed partial class WGPsionicsSystem : EntitySystem
             RemCompDeferred<WGPsionicDrawingComponent>(ent);
 
         _null.Watch(ent, seconds, now);
+        _strain.Tick(ent, seconds, now);
+        _lastChance.Tick(ent, now);
 
         var after = (psion.Holds, psion.Debt, psion.Quiet, psion.Still, rate > 0f, psion.Chrome, Stilled(psion, now));
         if (before != after || rate > 0f || recovering)
@@ -589,6 +597,27 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         if (psion.Strain == 0)
             _popup.PopupEntity(Loc.GetString("wg-psionics-strain-clear"), ent, ent);
         return true;
+    }
+
+    /// <summary>Adds grades of resonance burn, no further than one of them. Rest starts over.</summary>
+    public void Burn(Entity<WGPsionComponent> ent, int grades, int most = WGPsionComponent.MaxStrain)
+    {
+        ent.Comp.RestSeconds = 0f;
+        ent.Comp.Strain = Math.Max(ent.Comp.Strain, Math.Min(ent.Comp.Strain + grades, Math.Min(most, WGPsionComponent.MaxStrain)));
+        ent.Comp.Holds = Math.Min(ent.Comp.Holds, Capacity(ent.Comp));
+        UpdateAlert(ent);
+        Dirty(ent);
+    }
+
+    /// <summary>Sets how badly an Esper is burnt, for a storyteller. 0 is not at all, and anything past the worst burns them out.</summary>
+    public void SetBurn(Entity<WGPsionComponent> ent, int grade)
+    {
+        ent.Comp.BurnoutRemaining = 0f;
+        ent.Comp.Strain = 0;
+        if (grade > WGPsionComponent.MaxStrain)
+            BurnOut(ent);
+        else
+            Burn(ent, grade);
     }
 
     private void Eased(EntityUid uid)
@@ -746,6 +775,10 @@ public readonly record struct WGPsionForgottenEvent(EntityUid Psion);
 /// <summary>Raised on a psion, and broadcast, when they were just hurt. Powers that need concentration break on it.</summary>
 [ByRefEvent]
 public readonly record struct WGPsionHurtEvent(EntityUid Psion, EntityUid? Origin);
+
+/// <summary>Broadcast when somebody becomes Astral, or is no longer. A saved Astral becomes one again each round.</summary>
+[ByRefEvent]
+public readonly record struct WGPsionAstralEvent(EntityUid Psion, bool Astral);
 
 /// <summary>Broadcast when a grade of somebody's strain, or their burnout, has healed.</summary>
 [ByRefEvent]

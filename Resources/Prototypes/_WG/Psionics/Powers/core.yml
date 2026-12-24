@@ -66,3 +66,17 @@
       state: overdraw_on
     event: !type:WGPsionicInstantActionEvent
       power: WGPsionicOverdraw
+
+# Just once more: not on the wheel. A burnt-out Esper is given this button for a few seconds, if they are lucky.
+- type: entity
+  id: WGActionPsionicLastChance
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    temporary: true
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: overdraw_on
+    event: !type:WGPsionicLastChanceActionEvent

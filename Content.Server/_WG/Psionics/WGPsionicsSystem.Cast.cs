@@ -19,6 +19,9 @@ public sealed partial class WGPsionicsSystem
     private const float SpendTellSeconds = 0.4f;
     private const float CapstoneTellSeconds = 1f;
 
+    /// <summary>How long a burnout lasts, unless they rest somewhere closed.</summary>
+    private const float BurnoutSeconds = 360f;
+
     private void InitializeCast()
     {
         SubscribeLocalEvent<WGPsionComponent, WGPsionicInstantActionEvent>(OnInstant);
@@ -168,17 +171,11 @@ public sealed partial class WGPsionicsSystem
         var psion = ent.Comp;
         var risk = Math.Clamp(_cfg.GetCVar(WGPsionicsCVars.OverdrawBrainChance), 0f, 1f) * psion.Strain / 3f;
         var hurt = risk > 0f && _random.Prob(risk);
-        psion.Strain = Math.Min(3, psion.Strain + borrowed);
-        psion.RestSeconds = 0f;
+        Burn(ent, borrowed);
         if (hurt)
             _bodies.BrainDamage(ent, _cfg.GetCVar(WGPsionicsCVars.OverdrawBrain) * borrowed);
         _bodies.StaminaDamage(ent, _cfg.GetCVar(WGPsionicsCVars.OverdrawStamina) * borrowed);
-        if (psion.Strain >= 3 && !psion.SawBreach && TryComp<ActorComponent>(ent, out var actor))
-        {
-            psion.SawBreach = true;
-            RaiseNetworkEvent(new WGPsionicBreachEvent(), actor.PlayerSession);
-        }
-
+        Breach(ent);
         var message = "wg-psionics-overdraw";
         if (last)
         {
@@ -188,11 +185,7 @@ public sealed partial class WGPsionicsSystem
             var now = _timing.CurTime;
             if (now < psion.BlackoutWindow)
             {
-                // The body recovers on its own. Neither rank nor a storyteller's Stilling is touched.
-                psion.BlackoutWindow = TimeSpan.Zero;
-                psion.BurnoutRemaining = 360f;
-                psion.Holds = 0;
-                psion.Progress = 0f;
+                BurnOut(ent);
                 message = "wg-psionics-burnout";
             }
             else
@@ -205,6 +198,52 @@ public sealed partial class WGPsionicsSystem
         _popup.PopupEntity(Loc.GetString(message), ent, ent, PopupType.LargeCaution);
         if (hurt)
             _popup.PopupEntity(Loc.GetString("wg-psionics-overdraw-brain"), ent, ent, PopupType.LargeCaution);
+    }
+
+    /// <summary>Shows an Esper their own view breaking, the first time they are burnt this badly.</summary>
+    private void Breach(Entity<WGPsionComponent> ent)
+    {
+        if (ent.Comp.Strain < WGPsionComponent.MaxStrain || ent.Comp.SawBreach || !TryComp<ActorComponent>(ent, out var actor))
+            return;
+
+        ent.Comp.SawBreach = true;
+        RaiseNetworkEvent(new WGPsionicBreachEvent(), actor.PlayerSession);
+    }
+
+    /// <summary>
+    /// Burns an Esper out for a full interval, starting now. The body recovers on its own. Neither their power level nor a
+    /// storyteller's Stilling is touched.
+    /// </summary>
+    public void BurnOut(Entity<WGPsionComponent> ent)
+    {
+        var psion = ent.Comp;
+        psion.BlackoutWindow = TimeSpan.Zero;
+        psion.BurnoutRemaining = BurnoutSeconds;
+        psion.Holds = 0;
+        psion.Progress = 0f;
+        EndStill(ent, false);
+        UpdateAlert(ent);
+        Dirty(ent);
+    }
+
+    /// <summary>
+    /// The price of going past what anybody can do. The worst burn there is, all at once. For somebody who had it already,
+    /// or was burnt out, a whole new burnout.
+    /// </summary>
+    public void Overreach(Entity<WGPsionComponent> ent)
+    {
+        _bodies.Nosebleed(ent, 0.6f);
+        _bodies.StaminaDamage(ent, _cfg.GetCVar(WGPsionicsCVars.OverdrawStamina));
+        if (ent.Comp.Strain >= WGPsionComponent.MaxStrain || ent.Comp.BurnoutRemaining > 0f)
+        {
+            BurnOut(ent);
+            _popup.PopupEntity(Loc.GetString("wg-psionics-burnout"), ent, ent, PopupType.LargeCaution);
+            return;
+        }
+
+        Burn(ent, WGPsionComponent.MaxStrain);
+        Breach(ent);
+        _popup.PopupEntity(Loc.GetString("wg-psionics-overreach"), ent, ent, PopupType.LargeCaution);
     }
 
     /// <summary>The silence a power makes as it lands, for everyone near, and a shimmer in the psion's colour where it touched.</summary>

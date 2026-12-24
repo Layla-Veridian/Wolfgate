@@ -66,6 +66,12 @@ public sealed partial class WGNullSystem
         WGPsionicsCVars.CompanyCap,
         WGPsionicsCVars.AffinityBonus,
         WGPsionicsCVars.PracticeRest,
+        WGPsionicsCVars.ScanRest,
+        WGPsionicsCVars.ScanAgain,
+        WGPsionicsCVars.TremorSeconds,
+        WGPsionicsCVars.TremorSlip,
+        WGPsionicsCVars.RingingSeconds,
+        WGPsionicsCVars.LastChance,
         WGPsionicsCVars.CoherencyCare,
         WGPsionicsCVars.CoherencyWork,
         WGPsionicsCVars.CoherencyCap,
@@ -80,6 +86,7 @@ public sealed partial class WGNullSystem
         WGPsionicsCVars.OfferLimit,
         WGPsionicsCVars.PracticeUses,
         WGPsionicsCVars.PracticeBurn,
+        WGPsionicsCVars.TradeLevel,
     };
 
     private static readonly (WGNullSwitch Switch, CVarDef<bool> CVar)[] Switches =

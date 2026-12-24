@@ -14,6 +14,9 @@ public sealed partial class WGPsionComponent : Component
 {
     public override bool SendOnlyToOwner => true;
 
+    /// <summary>The worst grade of resonance burn.</summary>
+    public const int MaxStrain = 3;
+
     /// <summary>Lit edges of the hex: states drawn from the field and kept coherent.</summary>
     [DataField, AutoNetworkedField]
     public int Holds;
@@ -57,15 +60,15 @@ public sealed partial class WGPsionComponent : Component
     [DataField, AutoNetworkedField]
     public int SecondaryDepth;
 
-    /// <summary>Mastery rank, which the depths follow. See <see cref="WGPsionicRanks"/>.</summary>
+    /// <summary>Power level, which the depths follow. See <see cref="WGPsionicRanks"/>. The ASF's own ranks are a separate thing.</summary>
     [DataField, AutoNetworkedField]
     public int Rank;
 
-    /// <summary>Experience earned towards the next rank.</summary>
+    /// <summary>Experience earned towards the next power level.</summary>
     [DataField, AutoNetworkedField]
     public float Experience;
 
-    /// <summary>Enough experience is banked: a shrine's trial will raise the rank.</summary>
+    /// <summary>Enough experience is banked: a shrine's trial will raise the power level.</summary>
     [DataField, AutoNetworkedField]
     public bool TrialReady;
 

@@ -96,7 +96,7 @@ wg-esper-control-floor-feels = { $count ->
         [one] Feels someone
        *[other] Feels { $count }
     }
-wg-esper-control-floor-tip = Every lab tile lights under an Esper, in their own colour. The sensor floor feels them from two tiles away and keeps count. It runs on them, so there's nothing to plug in.
+wg-esper-control-floor-tip = The sensor floor lights under an Esper, in their own colour. It feels them from two tiles away and keeps count. It runs on them, so there's nothing to plug in.
 wg-esper-control-on = On
 wg-esper-control-off = Off
 wg-esper-control-noise = Room noise
@@ -182,7 +182,7 @@ wg-esper-contained-popup = The lab seals shut!
 wg-esper-report-title = Lab report · { $name }
 wg-esper-report-no-reading = No reading. Have them stand on a plate.
 wg-esper-report-ordinary = Plate { $plate } · No response to the field.
-wg-esper-report-esper = Plate { $plate } · Field response · Rank { $rank }
+wg-esper-report-esper = Plate { $plate } · Field response · Power level { $rank }
 wg-esper-report-interference = Interference · { $level }
 wg-esper-report-chrome = Powered implants detected. Unable to draw.
 wg-esper-report-strain = Resonance burn · grade { $grade }/3
@@ -194,13 +194,13 @@ wg-esper-report-holds = Focus { $holds }/{ $capacity }{ $debt ->
 wg-esper-report-drawing = Drawing roughly one Focus every { $seconds } s.
 wg-esper-report-still = Be Still active. No Focus gained.
 wg-esper-report-moving = Not drawing.
-wg-esper-report-growth = Towards rank { $rank } · { $percent }%
+wg-esper-report-growth = Towards level { $rank } · { $percent }%
 wg-esper-report-pace = At this rate, allow { $rounds ->
         [one] another shift
        *[other] { $rounds } more shifts
     }.
-wg-esper-report-ready = Ready for the rank { $rank } shrine trial.
-wg-esper-report-last-rank = At full rank.
+wg-esper-report-ready = Ready for the level { $rank } shrine trial.
+wg-esper-report-last-rank = At the highest level.
 wg-esper-report-trial = { $result }
 wg-esper-report-cat = Subject declined to comment. Subject is a cat.
 wg-esper-report-cat-both = Two readings. One cat. We've counted twice.
