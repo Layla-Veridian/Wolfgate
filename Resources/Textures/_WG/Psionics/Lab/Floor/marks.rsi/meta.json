@@ -36,6 +36,18 @@
     },
     {
       "name": "cut_w"
+    },
+    {
+      "name": "cut_ne"
+    },
+    {
+      "name": "cut_nw"
+    },
+    {
+      "name": "cut_se"
+    },
+    {
+      "name": "cut_sw"
     }
   ]
 }

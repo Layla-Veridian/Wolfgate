@@ -74,7 +74,9 @@ in `Prototypes/_WG/Psionics/Lab/floor.yml` (`wgLivingTile`), so a new tile needs
   counts them.
 - **Perhaps** lights nothing until there are two of her. Then both do.
 - **Marks for mappers** (decals): `WGEsperLabTape`, `Scuffs`, `Paws`, `Tally`, `MugRing`, `GoldSeam`, and `CutN`, `CutS`,
-  `CutE`, `CutW` for ceramic cut to fit over an older deck: put them on the older tile, on the side the ceramic is on.
+  `CutE`, `CutW` for ceramic cut to fit over an older deck: put them on the older tile, on the side the ceramic is on. In a
+  corner use one of `CutNE`, `CutNW`, `CutSE`, `CutSW`, not two of the others. Use the tile `WGEsperLabOldDeck` under them: it
+  is dirty steel with its seams where the lab's are, and stock steel sits a pixel off.
 
 The tiles are lit from above like the walls: one bright pixel on a plate's near edge, none on its sides, and a groove's near
 lip catching the light. `Tools/_WG/Psionics/Lab/floors.py` draws them; the sensor grooves must stay under the masks in

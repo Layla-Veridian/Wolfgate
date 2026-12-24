@@ -317,33 +317,49 @@ def goldline():
     return im
 
 
-def cut(side):
-    """Where the new ceramic was cut to fit over the old deck: a ragged edge on one side, held down by two brackets."""
-    im = blank()
+def cut(sides):
+    """Where the new ceramic was cut to fit over the old deck: a ragged edge on one side, or on two that meet in a corner.
+
+    What is left is a piece of the plain ceramic tile, so its seams and lit edge carry on from the tiles around it.
+    """
+    im, plate = blank(), ceramic(0)
     depth = [5, 5, 6, 6, 6, 5, 5, 4, 4, 5, 6, 7, 7, 6, 6, 5, 5, 5, 6, 6, 5, 4, 4, 5, 5, 6, 7, 6, 6, 5, 5, 5]
-    for i in range(32):
-        d = depth[i]
-        for j in range(d + 1):
-            at = {"n": (i, j), "s": (i, 31 - j), "w": (j, i), "e": (31 - j, i)}[side]
-            im.putpixel(at, rgba(CLAY if j < d else (LIP if side == "n" else SEAM if side == "s" else SIDE)))
-        if side == "n":
+    left = {(x, y) for x in range(32) for y in range(32)
+            if "n" in sides and y <= depth[x] or "s" in sides and 31 - y <= depth[x]
+            or "w" in sides and x <= depth[y] or "e" in sides and 31 - x <= depth[y]}
+    for x, y in left:
+        colour = plate.getpixel((x, y))
+        if colour != rgba(SEAM):
+            if y < 31 and (x, y + 1) not in left:
+                colour = rgba(LIP)
+            elif y > 0 and (x, y - 1) not in left:
+                colour = rgba(SEAM)
+            elif 0 < x and (x - 1, y) not in left or x < 31 and (x + 1, y) not in left:
+                colour = rgba(SIDE)
+        im.putpixel((x, y), colour)
+        if y < 31 and (x, y + 1) not in left:
             # The plate stands above the old deck, so its near face shows.
-            im.putpixel((i, d + 1), rgba(SEAM))
-    for c in (7, 23):
-        for i in range(c, c + 3):
+            im.putpixel((x, y + 1), rgba(SEAM))
+    # One bracket to a plate, in the middle, where it hides no seam and two of them never cross.
+    for side in sides:
+        for i in (15, 16, 17):
             for j in range(1, 10):
-                at = {"n": (i, j), "s": (i, 31 - j), "w": (j, i), "e": (31 - j, i)}[side]
-                im.putpixel(at, rgba("798391"))
-        bolts = {"n": ((c + 1, 3), (c + 1, 8)), "s": ((c + 1, 28), (c + 1, 23)), "w": ((3, c + 1), (8, c + 1)), "e": ((28, c + 1), (23, c + 1))}[side]
-        for at in bolts:
+                im.putpixel({"n": (i, j), "s": (i, 31 - j), "w": (j, i), "e": (31 - j, i)}[side], rgba("798391"))
+        for at in {"n": ((16, 3), (16, 8)), "s": ((16, 28), (16, 23)), "w": ((3, 16), (8, 16)), "e": ((28, 16), (23, 16))}[side]:
             im.putpixel(at, rgba(DEEP))
-        if side in "ns":
-            y = 10 if side == "n" else 31
-            if y < 31:
-                box(im, c, y, c + 2, y, DEEP)
-        else:
-            x0, x1 = (1, 9) if side == "w" else (22, 30)
-            box(im, x0, c + 3, x1, c + 3, DEEP)
+        x0, x1, y = {"n": (15, 17, 10), "s": (15, 17, 31), "w": (1, 9, 18), "e": (22, 30, 18)}[side]
+        if y < 31:
+            box(im, x0, y, x1, y, DEEP)
+    return im
+
+
+def old_deck():
+    """The stock dirty steel, moved one pixel so its seams lie under the lab's: far and left instead of near and right."""
+    stock = Image.open("Resources/Textures/Tiles/steel_dirty.png").convert("RGBA")
+    im = blank()
+    for x in range(32):
+        for y in range(32):
+            im.putpixel(((x + 1) % 32, (y + 1) % 32), stock.getpixel((x, y)))
     return im
 
 
@@ -432,11 +448,12 @@ def main():
     tiles = LAB / "Tiles"
     for name, draw in (("ceramic", ceramic), ("service", service), ("sensitive", sensor), ("threshold", threshold)):
         strip(draw).save(tiles / f"{name}.png")
+    old_deck().save(tiles / "old_deck.png")
     rsi("Floor/cell.rsi", {"burnt": burnt(), "mended": mended(False), "mended-light": mended(True)})
     response({"ceramic": ceramic_light(), "service": service_light(), "threshold": threshold_light()})
     rsi("Floor/marks.rsi", {
         "tape": tape_cross(), "scuffs": scuffs(), "paws": paws(), "tally": tally(), "mug": mug_ring(), "gold": goldline(),
-        "cut_n": cut("n"), "cut_s": cut("s"), "cut_e": cut("e"), "cut_w": cut("w"),
+        **{f"cut_{sides}": cut(sides) for sides in ("n", "s", "e", "w", "ne", "nw", "se", "sw")},
     })
 
 

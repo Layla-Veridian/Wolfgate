@@ -127,7 +127,8 @@
     sprite: _WG/Psionics/Lab/Floor/marks.rsi
     state: gold
 
-# New ceramic cut to fit over an older deck, on the older tile. The letter is the side the ceramic is on.
+# New ceramic cut to fit over an older deck, on the older tile (WGEsperLabOldDeck lines up with it). The letters are the
+# sides the ceramic is on.
 - type: decal
   id: WGEsperLabCutN
   tags: [ station, markings ]
@@ -155,3 +156,31 @@
   sprite:
     sprite: _WG/Psionics/Lab/Floor/marks.rsi
     state: cut_w
+
+- type: decal
+  id: WGEsperLabCutNE
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: cut_ne
+
+- type: decal
+  id: WGEsperLabCutNW
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: cut_nw
+
+- type: decal
+  id: WGEsperLabCutSE
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: cut_se
+
+- type: decal
+  id: WGEsperLabCutSW
+  tags: [ station, markings ]
+  sprite:
+    sprite: _WG/Psionics/Lab/Floor/marks.rsi
+    state: cut_sw

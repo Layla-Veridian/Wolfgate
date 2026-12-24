@@ -316,20 +316,15 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
 
         void Mark(string decal, int x, int y) => _decals.TryAddDecal(decal, new EntityCoordinates(grid, x, y), out _);
 
-        var old = (ContentTileDefinition) _tiles["FloorSteelDirty"];
+        var old = (ContentTileDefinition) _tiles["WGEsperLabOldDeck"];
         var (left, bottom, right, top) = WGEsperLabRoomKit.OldDeck;
         for (var x = left; x <= right; x++)
         for (var y = bottom; y <= top; y++)
         {
             _map.SetTile(grid, comp, new Vector2i(x, y), _turf.GetVariantTile(old, _random.Next()));
-            if (x == left)
-                Mark("WGEsperLabCutW", x, y);
-            if (x == right)
-                Mark("WGEsperLabCutE", x, y);
-            if (y == bottom)
-                Mark("WGEsperLabCutS", x, y);
-            if (y == top)
-                Mark("WGEsperLabCutN", x, y);
+            var sides = (y == top ? "N" : y == bottom ? "S" : "") + (x == left ? "W" : x == right ? "E" : "");
+            if (sides != "")
+                Mark($"WGEsperLabCut{sides}", x, y);
         }
 
         foreach (var (decal, x, y) in WGEsperLabRoomKit.Marks)

@@ -735,6 +735,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Textures/_WG/Psionics/Lab/test_plate.rsi/`](../../../Resources/Textures/_WG/Psionics/Lab/test_plate.rsi/)
 - [`Resources/Textures/_WG/Psionics/Lab/Tiles/attributions.yml`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/attributions.yml)
 - [`Resources/Textures/_WG/Psionics/Lab/Tiles/ceramic.png`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/ceramic.png)
+- [`Resources/Textures/_WG/Psionics/Lab/Tiles/old_deck.png`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/old_deck.png)
 - [`Resources/Textures/_WG/Psionics/Lab/Tiles/sensitive.png`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/sensitive.png)
 - [`Resources/Textures/_WG/Psionics/Lab/Tiles/service.png`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/service.png)
 - [`Resources/Textures/_WG/Psionics/Lab/Tiles/threshold.png`](../../../Resources/Textures/_WG/Psionics/Lab/Tiles/threshold.png)

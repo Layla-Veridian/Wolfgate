@@ -36,6 +36,14 @@
   placementVariants: [4.0, 1.0, 1.0, 1.0]
   itemDrop: FloorTileItemSteel
 
+# The deck that was here before the lab: stock dirty steel, its seams moved to lie under the lab's. It never lights.
+- type: tile
+  id: WGEsperLabOldDeck
+  parent: BaseStationTile
+  name: tiles-dirty-steel-floor
+  sprite: /Textures/_WG/Psionics/Lab/Tiles/old_deck.png
+  itemDrop: FloorTileItemDirty
+
 - type: entity
   parent: WallSolid
   id: WGEsperLabWall
