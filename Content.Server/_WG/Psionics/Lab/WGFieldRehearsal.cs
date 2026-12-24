@@ -2,6 +2,7 @@
 using Content.Shared.Inventory;
 using Content.Shared.Paper;
 using Content.Shared._WG.Psionics.Lab;
+using Content.Shared.Access.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.Atmos;
 using Content.Shared.Movement.Components;
@@ -262,7 +263,7 @@ public sealed partial class WGFieldRehearsal : EntitySystem
         Put("WGEsperSuperpositionCradle", -5, 4);
         Put("WGEsperCalibrationPuck", -7, 3, false);
         Put("WGMeditationChamber", -9, 1);
-        Put("WGEsperPatientMonitor", -8, 1);
+        RemComp<AccessReaderComponent>(Put("WGEsperPatientMonitor", -8, 1)); // As at Lab Control: nobody here carries an ID.
         Put("WGEsperMindScanner", -9, -2);
         Put("WGEsperThermalBench", -7, -3);
         Put("WGEsperHeatSink", -6, -3, false);

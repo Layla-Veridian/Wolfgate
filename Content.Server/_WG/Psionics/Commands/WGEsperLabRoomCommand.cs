@@ -4,6 +4,7 @@ using Content.Server._WG.Psionics.Lab;
 using Content.Server.Administration;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._WG.Psionics;
+using Content.Shared.Access.Components;
 using Content.Shared.Administration;
 using Content.Shared.Atmos;
 using Content.Shared.Construction.Components;
@@ -146,6 +147,7 @@ public sealed partial class WGEsperLabRoomCommand : LocalizedEntityCommands
             var uid = Put(grid, prototype, x, y);
             if (EntityManager.HasComponent<AnchorableComponent>(uid))
                 _transform.AnchorEntity(uid);
+            EntityManager.RemoveComponent<AccessReaderComponent>(uid); // As at Lab Control: nobody here carries an ID.
         }
 
         return grid;

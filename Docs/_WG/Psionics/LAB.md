@@ -21,7 +21,7 @@ Null, and nothing here makes an Esper stronger by itself. Built on GPT Astra's R
 | Piece | ID | Power | Behaviour |
 |---|---|---|---|
 | Isolation chamber | `WGMeditationChamber` | 400 W | A bed for one with straps and a separate canopy, which is moved by hand. Canopy down: halves the patient's felt Drift, powered or not, carried or docked. Anchored and powered: also shuts out ambient noise and feeds them air. Nothing is cast into or out of a closed chamber, and nobody outside can touch the patient. Neutral blue interference pulse while isolating. |
-| Patient monitor | `WGEsperPatientMonitor` | 100 W | Watches one chamber within 6 tiles: Wolfmed's vital signs for whoever is strapped in, and a vague reading across the six disciplines once they have lain sealed in a powered bed for 6 s. |
+| Patient monitor | `WGEsperPatientMonitor` | 100 W | Watches one chamber within 6 tiles: Wolfmed's vital signs for whoever is strapped in, and a vague reading across the six disciplines once they have lain sealed in a powered bed for 6 s. Anyone may read it; "Talk them through it" takes ASF access (Kiki, 2026-12-24). |
 | Neural scanning chair | `WGEsperMindScanner` | 300 W | An Esper who sits and holds Be Still for 60 s gets a research disk (`WGEsperScanRecord`) worth 1,500 + 250 per Hold of capacity: 1,750 latent to 3,000 at depth 4. 10 min between records per Esper. Breaking Still, standing up or losing power restarts the session. The halo sweeps for anyone seated, so it reveals nothing. |
 | Noise survey fork | `WGEsperSurveyFork` | none | Anyone strikes it in hand: silent, quiet, murmuring or loud. Meter keeps the last reading. Belt slot. |
 | Kinetic balance | `WGEsperKineticBalance` | none | Spins in the gripper's colour while someone holds it with Grip. |
@@ -349,6 +349,7 @@ Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.
     rank and your growth. At rank 1, only the growth. Your colour, Keystones and other path stay.
 78. **Letting go with a Handler.** Lie in the chamber and close the canopy. The Handler presses "Talk them through it" on the
     patient monitor and stays near. Only the growth goes. If they walk off, nothing happens.
+    Outside the test rooms the Handler needs ASF access for it, as at Lab Control: try it with and without an ASF ID.
 79. **The plain window.** Type `cvar wg.psionics.mind false` and do 74 again: the same words in an ordinary window. `true` brings the
     scene back.
 80. **Reduced Motion.** Nothing drifts and every change is quick.

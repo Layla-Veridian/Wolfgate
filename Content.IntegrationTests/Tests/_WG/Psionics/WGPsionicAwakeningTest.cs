@@ -14,6 +14,7 @@ using Content.Shared._WG.Psionics.Progression;
 using Content.Shared.Buckle;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.Hands.EntitySystems;
 using Robust.Client.UserInterface;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
@@ -261,10 +262,18 @@ public sealed class WGPsionicAwakeningTest
             Assert.That(chambers.SetCanopy((bed, em.GetComponent<WGMeditationChamberComponent>(bed)), true, null));
         });
         await pair.RunTicksSync(second);
+        var awakening = pair.Client.System<WGAwakeningSystem>();
         await server.WaitPost(() => em.EventBus.RaiseLocalEvent(monitor, new WGPatientGuideMessage { Actor = handler }));
         await pair.RunTicksSync(20);
+        await pair.Client.WaitAssertion(() => Assert.That(awakening.Scene, Is.Null, "somebody without ASF access talked them through it."));
+        await server.WaitAssertion(() =>
+        {
+            var card = em.SpawnAttachedTo("WGAsfFieldResearcherIDCard", At(2f));
+            Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(handler, card));
+            em.EventBus.RaiseLocalEvent(monitor, new WGPatientGuideMessage { Actor = handler });
+        });
+        await pair.RunTicksSync(20);
 
-        var awakening = pair.Client.System<WGAwakeningSystem>();
         await pair.Client.WaitAssertion(() =>
         {
             Assert.That(awakening.Scene, Is.Not.Null, "the patient saw nothing.");

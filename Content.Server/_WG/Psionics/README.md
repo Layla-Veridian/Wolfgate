@@ -78,7 +78,7 @@ click opens one alone, with its stars and what to expect of it. The second disci
   `Resources/Prototypes/_WG/Psionics/Progression/awakening.yml`.
 - **The rules** are the server's (`WGPsionicShrineSystem.Paths.cs`). Questions are answered once per character, and what they
   leaned towards is saved. `wg.psionics.experience.affinity_bonus` is what following it is worth. Players aren't told.
-- **Letting a discipline go** costs a rank and the progress towards the next at a shrine, and only the progress with a Handler at the
+- **Letting a discipline go** costs a rank and the progress towards the next at a shrine, and only the progress with a Handler (ASF access) at the
   patient monitor of the chamber the psion is sealed in. Rank 1 is never lost. `wg_psion awaken <player>` starts someone over.
 - `WGAwakeningScene` holds what happens, `WGAwakeningOverlay` draws it and `WGAwakeningView` lays the words over it. Pain ends it.
   With `wg.psionics.mind` off, `WGPsionicChoiceWindow` asks the same in an ordinary window.

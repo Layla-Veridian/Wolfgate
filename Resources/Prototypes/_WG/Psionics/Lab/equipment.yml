@@ -147,6 +147,8 @@
   - type: MovedByPressure
   - type: Pullable
   - type: Anchorable
+  - type: AccessReader # Anyone may read it. Talking somebody through their paths takes this.
+    access: [ [ "WGAsf" ] ]
   - type: ActivatableUI
     key: enum.WGPatientMonitorUiKey.Key
   - type: ActivatableUIRequiresPower

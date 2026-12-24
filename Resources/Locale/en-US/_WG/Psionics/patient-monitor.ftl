@@ -51,5 +51,5 @@ wg-patient-scan-flat = Nothing stands out. Could be anyone.
 wg-patient-scan-read = Roughly this. Clearer when Still.
 
 wg-patient-guide = Talk them through it
-wg-patient-guide-hint = For somebody who carries a path, to choose one or let one go. With you there it costs them no rank.
+wg-patient-guide-hint = For somebody who carries a path, to choose one or let one go. With you there it costs them no rank. You'll need ASF access.
 wg-patient-guided = You talk. The rest is up to them.

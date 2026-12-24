@@ -7,10 +7,12 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Temperature.Components;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Lab;
+using Content.Shared.Access.Systems;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
@@ -62,6 +64,7 @@ public sealed partial class WGPatientMonitorComponent : Component
 /// </summary>
 public sealed partial class WGPatientMonitorSystem : EntitySystem
 {
+    [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private HealthAnalyzerSystem _analyzer = default!;
     [Dependency] private WGMeditationChamberSystem _chambers = default!;
     [Dependency] private WGFieldPerceptionSystem _fields = default!;
@@ -305,12 +308,18 @@ public sealed partial class WGPatientMonitorSystem : EntitySystem
         Send(ent);
     }
 
-    /// <summary>The Handler's half of choosing a path or letting one go. They hear the same whoever is in the bed.</summary>
+    /// <summary>The Handler's half of choosing a path or letting one go. It takes the monitor's access, and they hear the same whoever is in the bed.</summary>
     private void OnGuide(Entity<WGPatientMonitorComponent> ent, ref WGPatientGuideMessage args)
     {
         if (!_power.IsPowered(ent.Owner) || Bed(ent) is not { } bed || !InReach(ent, bed) || !bed.Comp.Closed
             || _chambers.Occupant(bed) is not { } patient || patient == args.Actor || _timing.CurTime < ent.Comp.NextGuide)
             return;
+
+        if (!_access.IsAllowed(args.Actor, ent))
+        {
+            _popup.PopupEntity(Loc.GetString("wg-esper-control-not-cleared"), ent, args.Actor, PopupType.SmallCaution);
+            return;
+        }
 
         ent.Comp.NextGuide = _timing.CurTime + GuideRest;
         if (_shrines.OfferGuided(patient, args.Actor))
