@@ -70,7 +70,7 @@ public sealed class WaterTemperatureTest
             Assert.That(fraction, Is.EqualTo(1f));
             maps.SetTile(grid, Vector2i.Zero, new Tile(tiles["FloorSteel"].TileId));
             Assert.That(spills.FloodWater(grid, Vector2i.Zero), Is.EqualTo(277.15f).Within(0.05f),
-                "A built floor with no known sea above it takes trench water.");
+                "A built floor with no known bed takes trench water.");
         });
         await pair.CleanReturnAsync();
     }
@@ -129,6 +129,15 @@ public sealed class WaterTemperatureTest
                     maps.SetTile(bed, grid, at, new Tile(tiles["FloorSteel"].TileId));
                     Assert.That(spills.FloodWater(bed, at), Is.EqualTo(kelvin).Within(0.05f),
                         $"A floor built under {sea} with the surface streamed out.");
+
+                    maps.SetTile(top, surface, at, new Tile(tiles["FloorSteel"].TileId));
+                    Assert.That(spills.FloodWater(bed, at), Is.EqualTo(kelvin).Within(0.05f),
+                        $"A deck on the surface over {sea} doesn't warm the bed.");
+                    var hull = maps.CreateGridEntity(em.GetComponent<MapComponent>(bed).MapId);
+                    maps.SetTile(hull, Vector2i.Zero, new Tile(tiles["FloorSteel"].TileId));
+                    server.System<SharedTransformSystem>().SetWorldPosition(hull, maps.GridTileToWorldPos(bed, grid, at) - new Vector2(0.5f, 0.5f));
+                    Assert.That(spills.FloodWater(hull, Vector2i.Zero), Is.EqualTo(kelvin).Within(0.05f), $"A flooded hull under {sea}.");
+                    em.DeleteEntity(hull);
                 }
 
                 Assert.That(spills.SurfaceWater(top), Is.EqualTo(298.15f).Within(0.05f));

@@ -1,6 +1,9 @@
 using Content.Server._WG.Planets;
+using Content.Server.Parallax;
 using Content.Shared._WG.Liquids;
 using Content.Shared.Maps;
+using Content.Shared.Parallax.Biomes;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 
 namespace Content.Server._WG.Liquids;
@@ -12,7 +15,7 @@ namespace Content.Server._WG.Liquids;
 public sealed partial class WGSeaSpillSystem
 {
     [Dependency] private WGPlanetClimateSystem _climate = default!;
-    [Dependency] private WGFloodSystem _floods = default!;
+    [Dependency] private BiomeSystem _biome = default!;
 
     /// <summary>Surface water on a map in kelvin: the recipe's sea, else the world's seasonal air, else 25 C.</summary>
     public float SurfaceWater(EntityUid? map)
@@ -38,19 +41,27 @@ public sealed partial class WGSeaSpillSystem
     {
         var map = Transform(uid).MapUid;
         return CompOrNull<WGOceanLayerComponent>(map)?.Submerged == true && TryComp<MapGridComponent>(uid, out var grid)
-            ? SeaWater(map, SeaDepth((uid, grid), cell))
+            ? SeaWater(map, SeaDepth((uid, grid), map!.Value, cell))
             : SurfaceWater(map);
     }
 
-    /// <summary>Metres of sea over a submerged cell: its natural bed's depth, else the open water above a built floor.</summary>
-    private float SeaDepth(Entity<MapGridComponent> grid, Vector2i cell)
+    /// <summary>Metres of sea over a submerged cell: its bed tile, or for a hull or built floor the natural bed at that spot.</summary>
+    private float SeaDepth(Entity<MapGridComponent> grid, EntityUid map, Vector2i cell)
     {
-        if (_map.TryGetTile(grid.Comp, cell, out var bed) && _turf.GetContentTileDefinition(bed).WGBedDepth is > 0f and var depth)
+        if (_map.TryGetTile(grid.Comp, cell, out var tile) && BedDepth(tile) is > 0f and var depth)
             return depth;
-        return _floods.TryGetSource(grid, cell, out var above)
-            ? _turf.GetContentTileDefinition(above).WGLiquidDepth
+        if (!TryComp<MapGridComponent>(map, out var bed))
+            return WGWaterTemperature.DeepDepth;
+        var at = _map.WorldToTile(map, bed, _map.GridTileToWorldPos(grid, grid.Comp, cell));
+        if (_map.TryGetTile(bed, at, out tile) && BedDepth(tile) is > 0f and var under)
+            return under;
+        return TryComp<BiomeComponent>(map, out var biome) &&
+            _biome.TryGetBiomeTile(at, biome.Layers, biome.Seed, (Entity<MapGridComponent>?) null, out var natural)
+            ? BedDepth(natural.Value)
             : WGWaterTemperature.DeepDepth;
     }
+
+    private float BedDepth(Tile tile) => _turf.GetContentTileDefinition(tile).WGBedDepth;
 
     /// <summary>Natural open water on a surface tile in kelvin: the sea on an ocean world, else a lake that follows the season.</summary>
     private float OpenWater(EntityUid? map, ContentTileDefinition def)

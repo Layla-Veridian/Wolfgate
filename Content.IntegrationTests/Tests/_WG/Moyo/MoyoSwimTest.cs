@@ -5,6 +5,7 @@ using Content.IntegrationTests.Pair;
 using Content.Server._WG.Liquids;
 using Content.Shared._WG.Liquids;
 using Content.Shared.Atmos;
+using Content.Shared.Buckle;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Gravity;
 using Content.Shared.Inventory;
@@ -84,16 +85,47 @@ public sealed class MoyoSwimTest
             Assert.That(water.SwimmingModifiers(human).Speed, Is.EqualTo(1f));
             Assert.That(water.SwimmingModifiers(moyo).Speed, Is.EqualTo(1.3f).Within(0.01f));
 
-            var at = em.GetComponent<TransformComponent>(moyo).Coordinates;
-            var suit = em.SpawnAtPosition("ClothingOuterHardsuitBasic", at);
-            var helmet = em.SpawnAtPosition("ClothingHeadHelmetHardsuitBasic", at);
-            Assert.That(inventory.TryEquip(moyo, suit, "outerClothing", force: true), "Could not put the suit on.");
-            Assert.That(inventory.TryEquip(moyo, helmet, "head", force: true), "Could not put the helmet on.");
+            Seal(em, inventory, moyo);
             thermal.Sample((moyo, em.GetComponent<WGSwimThermalComponent>(moyo)));
             Assert.That(water.SwimmingModifiers(moyo).Speed, Is.EqualTo(1f).Within(0.001f),
                 "A sealed suit keeps the cold water off the body.");
         });
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SealingASuitWhileStrappedInAChairDropsTheBonus()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var water = server.System<WGLiquidSystem>();
+        var (moyo, _) = await Swimmers(pair, 4f);
+
+        await server.WaitAssertion(() =>
+        {
+            var chair = em.SpawnAtPosition("Chair", em.GetComponent<TransformComponent>(moyo).Coordinates);
+            Assert.That(server.System<SharedBuckleSystem>().TryBuckle(moyo, moyo, chair), "Could not buckle the Moyo.");
+        });
+        await server.WaitRunTicks(pair.SecondsToTicks(1.2f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(water.Swimming(moyo), "A chair on the pool floor leaves the Moyo in the water.");
+            Assert.That(water.SwimmingModifiers(moyo).Speed, Is.EqualTo(1.3f).Within(0.01f));
+            Seal(em, server.System<InventorySystem>(), moyo);
+        });
+        await server.WaitRunTicks(pair.SecondsToTicks(1.2f));
+        await server.WaitAssertion(() => Assert.That(water.SwimmingModifiers(moyo).Speed, Is.EqualTo(1f).Within(0.001f)));
+        await pair.CleanReturnAsync();
+    }
+
+    private static void Seal(IEntityManager em, InventorySystem inventory, EntityUid moyo)
+    {
+        var at = em.GetComponent<TransformComponent>(moyo).Coordinates;
+        Assert.That(inventory.TryEquip(moyo, em.SpawnAtPosition("ClothingOuterHardsuitBasic", at), "outerClothing", force: true),
+            "Could not put the suit on.");
+        Assert.That(inventory.TryEquip(moyo, em.SpawnAtPosition("ClothingHeadHelmetHardsuitBasic", at), "head", force: true),
+            "Could not put the helmet on.");
     }
 
     /// <summary>A full one-metre pool at the given temperature with a Moyo and a human in it, a few ticks after.</summary>

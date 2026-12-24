@@ -50,14 +50,13 @@ public sealed partial class WGSwimThermalSystem : EntitySystem
         }
     }
 
-    /// <summary>Read the water at the body and apply it. Out of the water the last reading is kept. Public for tests.</summary>
+    /// <summary>Read the water at the body and apply it. A sealed suit gives 1; with no reading the last one is kept. Public for tests.</summary>
     public void Sample(Entity<WGSwimThermalComponent> ent)
     {
-        if (_liquids.Immersion(ent, out _) is not { } kelvin)
-            return;
+        // Checked first: a body strapped into a chair has no immersion reading, but a suit still seals it.
         if (_warmth.Sealed(ent))
             Apply(ent, 1f, 1f);
-        else
+        else if (_liquids.Immersion(ent, out _) is { } kelvin)
             Apply(ent, kelvin - Atmospherics.T0C);
     }
 

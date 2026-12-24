@@ -115,33 +115,25 @@ public sealed partial class WGFloodSystem
     {
         state.Reagent = "Water";
         state.Tint = FloodTint;
-        if (!TryGetSource(hull, cell, out var tile))
+        if (Transform(hull).MapUid is not { } map || !TryComp<WGOceanLayerComponent>(map, out var sea))
             return;
+        var source = sea.Submerged ? sea.Other : map;
+        if (!TryComp<MapGridComponent>(source, out var grid))
+            return;
+        var at = TileBelow((source, grid), _transform.GetWorldMatrix(hull), hull.Comp.TileSize, cell);
+        if (!_map.TryGetTile(grid, at, out var tile) || tile.IsEmpty)
+        {
+            if (!TryComp<BiomeComponent>(source, out var biome) ||
+                !_biome.TryGetBiomeTile(at, biome.Layers, biome.Seed, (Entity<MapGridComponent>?) null, out var natural))
+                return;
+            tile = natural.Value;
+        }
 
         var def = _turf.GetContentTileDefinition(tile);
         if (def.WGLiquidDepth <= 0 || def.Reagent is not { } reagent || reagent.Id == "Water")
             return;
         state.Reagent = reagent.Id;
         state.Tint = def.WGWaterColor;
-    }
-
-    /// <summary>The sea surface tile over or under a hull cell, from the terrain recipe where the surface is streamed out.</summary>
-    internal bool TryGetSource(Entity<MapGridComponent> hull, Vector2i cell, out Tile tile)
-    {
-        tile = default;
-        if (Transform(hull).MapUid is not { } map || !TryComp<WGOceanLayerComponent>(map, out var sea))
-            return false;
-        var source = sea.Submerged ? sea.Other : map;
-        if (!TryComp<MapGridComponent>(source, out var grid))
-            return false;
-        var at = TileBelow((source, grid), _transform.GetWorldMatrix(hull), hull.Comp.TileSize, cell);
-        if (_map.TryGetTile(grid, at, out tile) && !tile.IsEmpty)
-            return true;
-        if (!TryComp<BiomeComponent>(source, out var biome) ||
-            !_biome.TryGetBiomeTile(at, biome.Layers, biome.Seed, (Entity<MapGridComponent>?) null, out var natural))
-            return false;
-        tile = natural.Value;
-        return true;
     }
 
     /// <summary>Probe at most eight rows and columns per move. A grounded quarter of the deck supports the ship.</summary>
