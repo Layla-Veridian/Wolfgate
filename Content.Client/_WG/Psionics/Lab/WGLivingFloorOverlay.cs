@@ -13,7 +13,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.Psionics.Lab;
 
 /// <summary>
-/// Draws the lit cells of the lab's floor: the light in their grooves under everything that stands there, and the glow
+/// Draws the lit cells of the sensor floor: the light in their grooves under everything that stands there, and the glow
 /// it throws on the room.
 /// </summary>
 public sealed class WGLivingFloorOverlay : Overlay

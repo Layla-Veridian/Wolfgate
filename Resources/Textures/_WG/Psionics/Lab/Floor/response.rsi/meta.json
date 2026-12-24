@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Original Aphelion Esper lab art for Kiki and Wolfgate, made with OpenAI Codex (2026). Silence glyphs follow the edge assignments of Wolfgate PR 1089 by Layla-Veridian. Ceramic, service and threshold masks made with Claude (2026).",
+  "copyright": "Original Aphelion Esper lab art for Kiki and Wolfgate, made with OpenAI Codex (2026). Silence glyphs follow the edge assignments of Wolfgate PR 1089 by Layla-Veridian.",
   "size": {
     "x": 32,
     "y": 32
@@ -96,15 +96,6 @@
     },
     {
       "name": "glyph-z-c1"
-    },
-    {
-      "name": "ceramic"
-    },
-    {
-      "name": "service"
-    },
-    {
-      "name": "threshold"
     }
   ]
 }

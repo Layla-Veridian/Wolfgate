@@ -26,6 +26,9 @@ namespace Content.IntegrationTests.Tests._WG.Psionics;
 [TestOf(typeof(WGLivingFloorSystem))]
 public sealed class WGLivingFloorTest
 {
+    /// <summary>The lab's floors that aren't sensors.</summary>
+    private static readonly string[] OtherTiles = { "WGEsperLabCeramic", "WGEsperLabService", "WGEsperLabThreshold", "WGEsperLabOldDeck" };
+
     [Test]
     public async Task ItFeelsEspersAndNobodyElse()
     {
@@ -78,97 +81,96 @@ public sealed class WGLivingFloorTest
     }
 
     [Test]
-    public async Task EveryLabTileLightsUnderfoot()
+    public async Task OnlyTheHexagonTilesFeelAnybody()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var map = await pair.CreateTestMap();
         var prototypes = server.ResolveDependency<IPrototypeManager>();
         var tiles = server.ResolveDependency<ITileDefinitionManager>();
-        var kinds = prototypes.EnumeratePrototypes<WGLivingTilePrototype>().OrderBy(k => k.ID).ToList();
-        var people = new List<EntityUid>();
-        EntityUid plain = default, beside = default;
+        var plain = new List<(string Tile, EntityUid Person)>();
+        EntityUid esper = default;
         await server.WaitAssertion(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            Assert.That(kinds.Select(k => k.ID), Is.SupersetOf(new[]
-                { "WGEsperLabCeramic", "WGEsperLabSensitive", "WGEsperLabService", "WGEsperLabThreshold" }));
-            var maps = server.System<SharedMapSystem>();
-            for (var x = -2; x < kinds.Count * 6; x++)
-                maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
-
-            for (var i = 0; i < kinds.Count; i++)
+            foreach (var kind in prototypes.EnumeratePrototypes<WGLivingTilePrototype>())
             {
-                foreach (var state in kinds[i].States)
+                Assert.That(tiles.TryGetDefinition(kind.ID, out _), $"{kind.ID} is not a tile.");
+                foreach (var state in kind.States)
                 {
                     Assert.That(server.ResolveDependency<IResourceManager>()
-                        .ContentFileExists($"/Textures/_WG/Psionics/Lab/Floor/response.rsi/{state}.png"), $"{kinds[i].ID} has no {state}.");
+                        .ContentFileExists($"/Textures/_WG/Psionics/Lab/Floor/response.rsi/{state}.png"), $"{kind.ID} has no {state}.");
                 }
-
-                maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(i * 6, 0), new Tile(tiles[kinds[i].ID].TileId));
-                people.Add(Put(server, map, "MobHuman", i * 6, 0));
-                server.System<WGPsionicsSystem>().MakePsion(people[i], 1, "WGPsionicKinesis");
             }
 
-            plain = Put(server, map, "MobHuman", 0, 0);
-            beside = Put(server, map, "MobHuman", -1, 0);
-            server.System<WGPsionicsSystem>().MakePsion(beside, 1, "WGPsionicKinesis");
+            foreach (var tile in OtherTiles)
+            {
+                var x = (plain.Count + 1) * 6;
+                Set(server, map, x, tile);
+                plain.Add((tile, Esper(x)));
+            }
+
+            Set(server, map, 0, WGLivingFloor.Tile);
+            esper = Esper(0);
         });
         await pair.RunTicksSync(server.Timing.TickRate);
         await server.WaitAssertion(() =>
         {
-            for (var i = 0; i < kinds.Count; i++)
-                Assert.That(server.EntMan.HasComponent<WGFloorPresenceComponent>(people[i]), $"{kinds[i].ID} stayed dark.");
-            Assert.That(server.EntMan.HasComponent<WGFloorPresenceComponent>(plain), Is.False, "It lit under an ordinary person.");
-            Assert.That(server.EntMan.HasComponent<WGFloorPresenceComponent>(beside), Is.False, "Ceramic only answers underfoot.");
+            Assert.That(server.EntMan.HasComponent<WGFloorPresenceComponent>(esper), "The sensor floor stayed dark.");
+            foreach (var (tile, person) in plain)
+                Assert.That(server.EntMan.HasComponent<WGFloorPresenceComponent>(person), Is.False, $"{tile} lit up.");
         });
         await pair.CleanReturnAsync();
+        return;
+
+        EntityUid Esper(int x)
+        {
+            var uid = Put(server, map, "MobHuman", x, 0);
+            server.System<WGPsionicsSystem>().MakePsion(uid, 1, "WGPsionicKinesis");
+            return uid;
+        }
     }
 
     [Test]
-    public async Task TheClientLightsEachLabSurfaceAndLeavesOrdinaryDeckDark()
+    public async Task TheClientLightsTheHexagonsAndLeavesTheRestOfTheLabDark()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var client = pair.Client;
         var map = await pair.CreateTestMap();
-        var types = new[] { "WGEsperLabCeramic", "WGEsperLabService", "WGEsperLabThreshold", WGLivingFloor.Tile };
         EntityUid walker = default;
         await server.WaitAssertion(() =>
         {
             Lay(server, map);
-            var tiles = server.ResolveDependency<ITileDefinitionManager>();
-            for (var i = 0; i < types.Length; i++)
-            {
-                server.System<SharedMapSystem>().SetTile(map.Grid, map.Grid.Comp, new Vector2i(i - 8, 0),
-                    new Tile(tiles[types[i]].TileId));
-            }
-            walker = Put(server, map, "MobHuman", -8, 0);
+            // The room's other tiles lie right beside the sensors, where the pool would reach them if it could.
+            for (var i = 0; i < OtherTiles.Length; i++)
+                Set(server, map, -5 - i, OtherTiles[i]);
+            walker = Put(server, map, "MobHuman", -4, 0);
             server.PlayerMan.SetAttachedEntity(pair.Player!, walker);
             server.System<WGPsionicsSystem>().MakePsion(walker, 1, "WGPsionicHush");
         });
 
         var grid = server.EntMan.GetNetEntity(map.Grid.Owner);
         var light = client.System<Content.Client._WG.Psionics.Lab.WGLivingFloorSystem>();
-        for (var i = 0; i < types.Length; i++)
+        for (var x = -4; x >= -5; x--)
         {
-            var x = i - 8;
             await server.WaitPost(() => server.System<SharedTransformSystem>().SetCoordinates(walker, Tile(map, x, 0)));
             await pair.RunTicksSync(server.Timing.TickRate);
             await client.WaitAssertion(() =>
             {
                 light.FrameUpdate(0.2f);
-                var key = (client.EntMan.GetEntity(grid), new Vector2i(x, 0));
-                Assert.That(light.Cells.TryGetValue(key, out var cell) && cell.Level > 0f, types[i]);
-                Assert.That(light.Cells.ContainsKey((key.Item1, new Vector2i(-8, 1))), Is.False, "Light leaked onto ordinary deck.");
+                var here = client.EntMan.GetEntity(grid);
+                Assert.That(light.Cells.TryGetValue((here, new Vector2i(-4, 0)), out var cell) && cell.Level > 0f, "The sensors stayed dark.");
+                Assert.That(light.Cells.Keys.Where(k => k.At.X < -4), Is.Empty, "Light leaked onto the rest of the lab.");
             });
         }
+
         await server.WaitPost(() => server.System<SharedTransformSystem>().SetCoordinates(walker, Tile(map, -10, 0)));
         await pair.RunTicksSync(server.Timing.TickRate);
         await client.WaitAssertion(() =>
         {
             light.FrameUpdate(WGLivingFloor.Afterglow + 1f);
-            Assert.That(light.Cells, Is.Empty, "The light followed the Esper off the lab deck.");
+            Assert.That(light.Cells, Is.Empty, "The light followed the Esper off the sensors.");
         });
         await pair.CleanReturnAsync();
     }
@@ -298,6 +300,12 @@ public sealed class WGLivingFloorTest
     private static EntityCoordinates Tile(TestMapData map, int x, int y)
     {
         return new EntityCoordinates(map.Grid, x + 0.5f, y + 0.5f);
+    }
+
+    private static void Set(RobustIntegrationTest.ServerIntegrationInstance server, TestMapData map, int x, string tile)
+    {
+        server.System<SharedMapSystem>().SetTile(map.Grid, map.Grid.Comp, new Vector2i(x, 0),
+            new Tile(server.ResolveDependency<ITileDefinitionManager>()[tile].TileId));
     }
 
     private static EntityUid Put(RobustIntegrationTest.ServerIntegrationInstance server, TestMapData map, string prototype, int x, int y)

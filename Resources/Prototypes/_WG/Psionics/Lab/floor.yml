@@ -1,21 +1,9 @@
-# How the lab's floors light under Espers, what happens to the sensor floor, and the marks people leave on the rest.
-# To make another tile light, give its ID a wgLivingTile here and add its masks to response.rsi.
+# How the sensor floor lights under Espers, what happens to it, and the marks people leave on the rest of the lab.
+# Only the hexagon tiles light (Kiki, 2026-12-24). Another kind of sensor tile takes a wgLivingTile with its own ID and its
+# masks in response.rsi.
 - type: wgLivingTile
   id: WGEsperLabSensitive
-  pool: true
   states: [edge-1-c1, link-1-c1, ring-1-c1, heart-1-c1]
-
-- type: wgLivingTile
-  id: WGEsperLabCeramic
-  states: [ceramic]
-
-- type: wgLivingTile
-  id: WGEsperLabService
-  states: [service]
-
-- type: wgLivingTile
-  id: WGEsperLabThreshold
-  states: [threshold]
 
 - type: entity
   abstract: true

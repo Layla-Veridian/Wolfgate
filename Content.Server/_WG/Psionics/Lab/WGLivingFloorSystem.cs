@@ -15,7 +15,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Psionics.Lab;
 
 /// <summary>
-/// Decides whom the lab's floor feels. The light itself is the client's: this only marks the bodies that make it.
+/// Decides whom the lab's sensor floor feels. The light itself is the client's: this only marks the bodies that make it.
 /// The floor needs no power, since whoever stands on it brings their own.
 /// </summary>
 public sealed partial class WGLivingFloorSystem : EntitySystem
@@ -61,7 +61,7 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
         var psions = EntityQueryEnumerator<WGPsionComponent, TransformComponent>();
         while (psions.MoveNext(out var uid, out var psion, out var xform))
         {
-            if (Underfoot((uid, xform)) || OnFloor((uid, xform), WGLivingFloor.Near))
+            if (OnFloor((uid, xform), WGLivingFloor.Near))
                 Feel(uid, WGLivingFloor.Readable(psion.Colour), Strength((uid, psion), xform), psion.Still);
         }
 
@@ -127,21 +127,10 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
         return true;
     }
 
-    private int TileId => _tiles[WGLivingFloor.Tile].TileId;
-
-    private bool Sensitive(Entity<MapGridComponent> grid, Vector2i at, int tile)
+    private bool Sensitive(Entity<MapGridComponent> grid, Vector2i at)
     {
-        return _map.TryGetTileRef(grid, grid, at, out var found) && found.Tile.TypeId == tile;
-    }
-
-    /// <summary>Whether the tile something stands on is one that lights.</summary>
-    private bool Underfoot(Entity<TransformComponent> ent)
-    {
-        if (ent.Comp.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
-            return false;
-
-        return _map.TryGetTileRef(gridUid, grid, ent.Comp.Coordinates, out var tile)
-               && _prototypes.HasIndex<WGLivingTilePrototype>(_tiles[tile.Tile.TypeId].ID);
+        return _map.TryGetTileRef(grid, grid, at, out var found)
+               && _prototypes.HasIndex<WGLivingTilePrototype>(_tiles[found.Tile.TypeId].ID);
     }
 
     /// <summary>Whether something stands on the sensor floor, or within this many tiles of it.</summary>
@@ -150,12 +139,11 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
         if (ent.Comp.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
             return false;
 
-        var tile = TileId;
         var at = _map.TileIndicesFor(gridUid, grid, ent.Comp.Coordinates);
         for (var x = -near; x <= near; x++)
         for (var y = -near; y <= near; y++)
         {
-            if (Sensitive((gridUid, grid), at + new Vector2i(x, y), tile))
+            if (Sensitive((gridUid, grid), at + new Vector2i(x, y)))
                 return true;
         }
 
@@ -165,9 +153,8 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
     /// <summary>Every cell of the floor joined to this one.</summary>
     public HashSet<Vector2i> Cells(Entity<MapGridComponent> grid, Vector2i from)
     {
-        var tile = TileId;
         var found = new HashSet<Vector2i>();
-        if (!Sensitive(grid, from, tile))
+        if (!Sensitive(grid, from))
             return found;
 
         var next = new Queue<Vector2i>();
@@ -177,7 +164,7 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
         {
             foreach (var step in Steps)
             {
-                if (!found.Contains(at + step) && Sensitive(grid, at + step, tile))
+                if (!found.Contains(at + step) && Sensitive(grid, at + step))
                 {
                     found.Add(at + step);
                     next.Enqueue(at + step);
@@ -195,14 +182,13 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
         if (xform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
             return null;
 
-        var tile = TileId;
         var here = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
         Vector2i? best = null;
         for (var x = -range; x <= range; x++)
         for (var y = -range; y <= range; y++)
         {
             var off = new Vector2i(x, y);
-            if ((best is not { } b || off.LengthSquared < (b - here).LengthSquared) && Sensitive((gridUid, grid), here + off, tile))
+            if ((best is not { } b || off.LengthSquared < (b - here).LengthSquared) && Sensitive((gridUid, grid), here + off))
                 best = here + off;
         }
 
@@ -224,7 +210,7 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
             return null;
 
         var at = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
-        if (!Sensitive((gridUid, grid), at, TileId))
+        if (!Sensitive((gridUid, grid), at))
             return null;
 
         if (CellAt((gridUid, grid), at) is { } cell)

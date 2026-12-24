@@ -2,8 +2,7 @@
 
 Astra's R6 tiles, relit: light falls from above, so nothing is lit from one side. A plate has one bright pixel along its
 near edge, and a groove is dark with its near lip catching the light. The sensor floor's grooves lie exactly under the
-masks in Floor/response.rsi, so the light sits in them. The masks for the other three floors are drawn here, over the
-tiles they light. Run from the repository root.
+masks in Floor/response.rsi, so the light sits in them. Run from the repository root.
 """
 
 import json
@@ -363,77 +362,6 @@ def old_deck():
     return im
 
 
-# Light under the plates. The game adds these to the tile, so a grey is a strength.
-
-def grey(level):
-    return (level, level, level, 255)
-
-
-def leak(im, rows=range(32)):
-    """Light coming up round a plate: brightest in the seam, gone three pixels in."""
-    for y in rows:
-        for x in range(32):
-            # The far and left seams are this tile's own. The near and right ones are the neighbours'.
-            step = min(x, y, 31 - x, 31 - y)
-            if step < 4:
-                im.putpixel((x, y), grey((252, 172, 104, 56)[step]))
-
-
-def ceramic_light():
-    """The seams, and the same cell as the sensor floor's showing faintly through the glaze."""
-    im = blank()
-    leak(im)
-    for at in INSIDE:
-        im.putpixel(at, grey(92))
-    for at in LINE:
-        im.putpixel(at, grey(192))
-    return im
-
-
-def service_light():
-    """Whatever isn't grate."""
-    im = blank()
-    tile = service(0)
-    for y in range(4, 27):
-        for x in range(4, 29):
-            if tile.getpixel((x, y)) == rgba(GROOVE):
-                im.putpixel((x, y), grey(252 if 6 < x < 26 else 172))
-    for x in range(4, 29):
-        im.putpixel((x, 27), grey(136))
-        im.putpixel((x, 3), grey(104))
-    return im
-
-
-def threshold_light():
-    """The seams, and the gold in the band."""
-    im = blank()
-    leak(im, [*range(0, 12), *range(20, 32)])
-    tile = threshold(0)
-    for y in range(12, 20):
-        for x in range(32):
-            here = tile.getpixel((x, y))
-            if here == rgba(GOLD):
-                im.putpixel((x, y), grey(252))
-            elif here == rgba(PLUM_DARK):
-                im.putpixel((x, y), grey(172))
-    return im
-
-
-def response(states):
-    """Adds these to Astra's masks and leaves the rest of the sheet alone."""
-    folder = LAB / "Floor/response.rsi"
-    for state, im in states.items():
-        im.save(folder / f"{state}.png")
-    path = folder / "meta.json"
-    meta = json.loads(path.read_text(encoding="utf-8"))
-    note = "Ceramic, service and threshold masks made with Claude (2026)."
-    if note not in meta["copyright"]:
-        meta["copyright"] += " " + note
-    known = {s["name"] for s in meta["states"]}
-    meta["states"] += [{"name": s} for s in states if s not in known]
-    path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
-
-
 def rsi(name, states):
     folder = LAB / name
     folder.mkdir(parents=True, exist_ok=True)
@@ -450,7 +378,6 @@ def main():
         strip(draw).save(tiles / f"{name}.png")
     old_deck().save(tiles / "old_deck.png")
     rsi("Floor/cell.rsi", {"burnt": burnt(), "mended": mended(False), "mended-light": mended(True)})
-    response({"ceramic": ceramic_light(), "service": service_light(), "threshold": threshold_light()})
     rsi("Floor/marks.rsi", {
         "tape": tape_cross(), "scuffs": scuffs(), "paws": paws(), "tally": tally(), "mug": mug_ring(), "gold": goldline(),
         **{f"cut_{sides}": cut(sides) for sides in ("n", "s", "e", "w", "ne", "nw", "se", "sw")},

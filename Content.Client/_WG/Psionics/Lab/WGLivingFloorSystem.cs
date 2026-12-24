@@ -14,7 +14,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Lab;
 
 /// <summary>
-/// The light in the lab's floor. Every cell keeps its own brightness and colour: it wakes quickly under a body the
+/// The light in the lab's sensor floor. Every cell keeps its own brightness and colour: it wakes quickly under a body the
 /// floor feels and goes dark slowly behind it, so a walk leaves a trail.
 /// </summary>
 public sealed partial class WGLivingFloorSystem : EntitySystem
@@ -144,7 +144,7 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
             // Somebody Still breathes, and the breath travels outward.
             var breath = presence.Still && !_reduced ? 0.5f + 0.5f * MathF.Sin(seconds * MathF.Tau / 5f - distance * 1.1f) : 1f;
             var level = WGLivingFloor.Level(distance, presence.Strength, presence.Still) * (0.72f + 0.28f * breath);
-            if (level > 0.02f && Living(grid, cell) is { } tile && (tile.Pool || cell == middle))
+            if (level > 0.02f && Living(grid, cell) is { } tile)
                 Want((grid, cell), level, presence.Colour, distance, seconds, tile);
         }
     }
@@ -181,7 +181,7 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
         {
             var cell = middle + new Vector2i(x, y);
             var off = MathF.Abs((cell + new Vector2(0.5f, 0.5f) - ripple.At).Length() - radius);
-            if (off >= 0.8f || Living((ripple.Grid, grid), cell) is not { Pool: true } tile)
+            if (off >= 0.8f || Living((ripple.Grid, grid), cell) is not { } tile)
                 continue;
 
             var level = fade * (1f - off / 0.8f) * 0.85f;

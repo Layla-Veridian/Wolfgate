@@ -2,7 +2,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.Psionics.Lab;
 
-/// <summary>A floor tile that lights under an Esper. Its ID is the tile's, so a mapper can add one without code.</summary>
+/// <summary>A sensor tile, which lights in a pool round an Esper. Its ID is the tile's, so a new one needs no code.</summary>
 [Prototype("wgLivingTile")]
 public sealed partial class WGLivingTilePrototype : IPrototype
 {
@@ -14,10 +14,6 @@ public sealed partial class WGLivingTilePrototype : IPrototype
     /// </summary>
     [DataField(required: true)]
     public List<string> States = new();
-
-    /// <summary>Lights in a pool round somebody, rather than only underfoot. The sensor floor does.</summary>
-    [DataField]
-    public bool Pool;
 
     /// <summary>How strongly it lights what stands on it.</summary>
     [DataField]

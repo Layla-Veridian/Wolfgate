@@ -4,13 +4,12 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._WG.Psionics.Lab;
 
 /// <summary>
-/// The pool of light an Esper makes in the lab's sensor floor. The lab's other tiles light only underfoot, from the same
-/// numbers (<see cref="WGLivingTilePrototype"/>). It is the same size for everybody, so it gives away who is
-/// an Esper but never their rank, their Holds or what they owe.
+/// The pool of light an Esper makes in the lab's sensor floor (<see cref="WGLivingTilePrototype"/>). It is the same size
+/// for everybody, so it gives away who is an Esper but never how strong they are, their Holds or what they owe.
 /// </summary>
 public static class WGLivingFloor
 {
-    /// <summary>The sensor floor: the one that pools, burns out, is written in and is crossed after hours.</summary>
+    /// <summary>The lab's own sensor floor.</summary>
     public const string Tile = "WGEsperLabSensitive";
 
     /// <summary>Tiles from the feet to where the last cell goes dark, in silence.</summary>
@@ -62,7 +61,7 @@ public static class WGLivingFloor
 }
 
 /// <summary>
-/// The lab's floor feels this body. An Esper only has it while they stand on one of its tiles or beside the sensors, so it tells nobody
+/// The sensor floor feels this body. An Esper only has it while they stand on or beside the floor, so it tells nobody
 /// anything the floor isn't already showing.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
