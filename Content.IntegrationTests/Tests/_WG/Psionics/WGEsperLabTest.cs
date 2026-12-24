@@ -72,6 +72,57 @@ public sealed class WGEsperLabTest
     }
 
     [Test]
+    public async Task AFullFieldKeepsTheMagneticCoilAndDistantSupply()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var em = server.EntMan;
+        EntityUid user = default, coil = default, supply = default;
+        EntityCoordinates At(int x, int y) => new(map.Grid, x + 0.5f, y + 0.5f);
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            var tiles = server.System<SharedMapSystem>();
+            for (var x = -5; x <= 5; x++)
+            for (var y = -2; y <= 2; y++)
+                tiles.SetTile(map.Grid, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
+
+            user = em.SpawnAttachedTo("MobHuman", At(0, 0));
+            server.System<WGPsionicsSystem>().MakePsion(user, 1, "WGPsionicHush");
+            server.System<WGPsionicUndertowSystem>().ToggleLook(user);
+            for (var x = -2; x <= 2; x++)
+            for (var y = -2; y <= 2; y++)
+            {
+                if (x != 0 || y != 0)
+                    em.SpawnAttachedTo("WGEsperLabTerminal", At(x, y));
+            }
+
+            coil = em.SpawnAttachedTo("WGFieldCalibrationCoil", At(3, 0));
+            server.System<PowerReceiverSystem>().SetNeedsPower(coil, false);
+            supply = em.SpawnAttachedTo("SolarPanel", At(-5, 0));
+        });
+
+        await pair.RunTicksSync(server.Timing.TickRate);
+        await server.WaitAssertion(() =>
+        {
+            var generator = em.GetComponent<PowerSupplierComponent>(supply);
+            generator.Enabled = true;
+            generator.NetworkSupply.CurrentSupply = 120_000;
+            var contacts = server.System<WGFieldPerceptionSystem>().Read(user, map.MapUid,
+                server.System<SharedTransformSystem>().GetMapCoordinates(user),
+                em.GetComponent<WGPsionicLookingComponent>(user))!.Contacts;
+            Assert.That(contacts.Count, Is.EqualTo(WGPerception.ContactLimit));
+            Assert.That(contacts[0].Target, Is.EqualTo(em.GetNetEntity(coil)));
+            Assert.That(contacts[0].Strength, Is.EqualTo(2));
+            Assert.That(contacts[1].Target, Is.EqualTo(em.GetNetEntity(supply)));
+            Assert.That(contacts[1].Strength, Is.EqualTo(5));
+            Assert.That(contacts.Skip(2).All(m => m.Strength == 1));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task ChamberBlocksCastingAndOnlySilencesWhenPowered()
     {
         await using var pair = await PoolManager.GetServerClient();
