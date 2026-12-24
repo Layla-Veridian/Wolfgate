@@ -225,9 +225,9 @@ wg-awakening-released = There. Quiet again.
 wg-awakening-released-later = There will be room for another when you are deeper again.
 
 # What it costs, under the question. Only the one that is true where they are is shown.
-wg-awakening-price-rank = Here, alone, it costs you one rank, and what you had gathered towards the next. With a Handler, in the chamber, only what you had gathered.
-wg-awakening-price-growth = It costs what you had gathered towards your next rank. You are on your first, and that stays.
-wg-awakening-price-handler = Somebody is with you. It costs only what you had gathered towards your next rank.
+wg-awakening-price-rank = Here, alone, it costs you one level, and what you had gathered towards the next. With a Handler, in the chamber, only what you had gathered.
+wg-awakening-price-growth = It costs what you had gathered towards your next level. You are on your first, and that stays.
+wg-awakening-price-handler = Somebody is with you. It costs only what you had gathered towards your next level.
 
 ## 6. Being pulled out of it
 

@@ -68,6 +68,10 @@
 
   Synthetics and people with powered implants can't awaken.
 
+  ### Espers and the law
+
+  Being an Esper is no crime. Practising without a certificate from [Academy Arxum](lore:WGLoreArxum) is, and a judge may write you a ticket for it. It's in the [Common Writ](lore:WGCommonWrit).
+
   ## Growth
 
   Be Still, spend your own Focus and enjoy a little company. Talk to people. Emote. Each counts up to a limit per shift. Borrowed Focus earns nothing.

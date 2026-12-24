@@ -23,6 +23,8 @@ wg-law-artifact = Harbouring an Artifact
 wg-law-artifact-text = Keeping, powering or wiring into a vessel any unregistered object recovered beyond the anchors.
 wg-law-sedition = Sedition against the Anchors
 wg-law-sedition-text = Preaching the unmooring of the sector, or belonging to any congregation that does.
+wg-law-unsanctioned-practice = Unsanctioned Practice
+wg-law-unsanctioned-practice-text = Practising as an Esper without a certificate from Academy Arxum, or refusing to show it to a judge.
 
 wg-law-murder = Murder
 wg-law-murder-text = Unlawfully killing a person.

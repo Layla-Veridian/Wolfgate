@@ -18,6 +18,9 @@ public static class WGLivingFloor
     /// <summary>Seconds a cell takes to go dark behind somebody.</summary>
     public const float Afterglow = 3.5f;
 
+    /// <summary>What is left of the pool under an Esper the field can hardly pass through: little more than the cell underfoot.</summary>
+    public const float Faint = 0.3f;
+
     /// <summary>How far off the sensor floor, in tiles, somebody still wakes it.</summary>
     public const int Near = 2;
 

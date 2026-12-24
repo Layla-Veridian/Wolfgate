@@ -99,17 +99,23 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
         Dirty(uid, presence);
     }
 
-    /// <summary>How much of an Esper reaches the floor, 0 to 1: nothing from anyone the field can't pass through.</summary>
+    /// <summary>
+    /// How much of an Esper reaches the floor, 0 to 1. Everybody who has awakened lights it, faintly if the field can
+    /// hardly pass through them. A latent never does, so nobody is found out by crossing a room.
+    /// </summary>
     private float Strength(Entity<WGPsionComponent> ent, TransformComponent xform)
     {
         var psion = ent.Comp;
-        if (psion.PrimaryDepth <= 0 || psion.Chrome || psion.BurnoutRemaining > 0f || psion.StilledUntil > _timing.CurTime
-            || _mobs.IsDead(ent) || HasComp<WGPsionicSunkComponent>(ent) || _chamber.SealedIn(ent) != null
-            || psion.Interference >= WGEsperInterferenceLevel.Suppress || !SwitchedOn(ent, xform))
+        if (psion.Rank <= 0 || _mobs.IsDead(ent) || HasComp<WGPsionicSunkComponent>(ent) || _chamber.SealedIn(ent) != null
+            || !SwitchedOn(ent, xform))
             return 0f;
 
+        if (psion.Chrome || psion.BurnoutRemaining > 0f || psion.StilledUntil > _timing.CurTime
+            || psion.Interference >= WGEsperInterferenceLevel.Suppress)
+            return WGLivingFloor.Faint;
+
         var strength = WGLivingFloor.Quiet(_lab.Band(_noise.LoudnessFor(ent)));
-        return psion.Interference == WGEsperInterferenceLevel.Dampen ? strength * 0.6f : strength;
+        return psion.Interference == WGEsperInterferenceLevel.Dampen ? Math.Max(WGLivingFloor.Faint, strength * 0.6f) : strength;
     }
 
     /// <summary>Whether no console in reach has the floor turned off.</summary>

@@ -81,6 +81,57 @@ public sealed class WGLivingFloorTest
     }
 
     [Test]
+    public async Task EverybodyWhoHasAwakenedLightsIt()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var psionics = server.System<WGPsionicsSystem>();
+        var faint = new List<(string Why, EntityUid Person)>();
+        EntityUid unchosen = default, latent = default;
+        await server.WaitAssertion(() =>
+        {
+            Lay(server, map);
+            unchosen = Put(server, map, "MobHuman", -3, 0);
+            psionics.MakePsion(unchosen, 2);
+            psionics.SetDisciplines((unchosen, server.EntMan.GetComponent<WGPsionComponent>(unchosen)), null, null);
+            latent = Put(server, map, "MobHuman", -3, 3);
+            psionics.MakePsion(latent, 0, "WGPsionicKinesis");
+            faint.Add(("burnt out", Esper(0, 0)));
+            faint.Add(("Stilled", Esper(3, 0)));
+            faint.Add(("full of implants", Esper(3, 3)));
+            psionics.SetBurn((faint[0].Person, server.EntMan.GetComponent<WGPsionComponent>(faint[0].Person)), int.MaxValue);
+            server.EntMan.GetComponent<WGPsionComponent>(faint[1].Person).StilledUntil = server.Timing.CurTime + TimeSpan.FromMinutes(1);
+        });
+        for (var i = 0; i < 4; i++)
+        {
+            // Implants are counted from the body, so the flag is held here instead.
+            await server.WaitPost(() => server.EntMan.GetComponent<WGPsionComponent>(faint[2].Person).Chrome = true);
+            await pair.RunTicksSync(server.Timing.TickRate / 4);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.EntMan.HasComponent<WGFloorPresenceComponent>(latent), Is.False, "It gave a latent away.");
+            Assert.That(server.EntMan.GetComponent<WGFloorPresenceComponent>(unchosen).Strength, Is.EqualTo(1f), "It missed one with no path.");
+            foreach (var (why, person) in faint)
+            {
+                Assert.That(server.EntMan.TryGetComponent<WGFloorPresenceComponent>(person, out var presence), $"It went dark under one who is {why}.");
+                Assert.That(presence!.Strength, Is.EqualTo(WGLivingFloor.Faint), why);
+            }
+        });
+        await pair.CleanReturnAsync();
+        return;
+
+        EntityUid Esper(int x, int y)
+        {
+            var uid = Put(server, map, "MobHuman", x, y);
+            psionics.MakePsion(uid, 1, "WGPsionicKinesis");
+            return uid;
+        }
+    }
+
+    [Test]
     public async Task OnlyTheHexagonTilesFeelAnybody()
     {
         await using var pair = await PoolManager.GetServerClient();

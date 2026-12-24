@@ -129,7 +129,8 @@ Furniture, instruments and a room kit for the ASF's Esper lab, in `Lab/` (server
 - Room kit: four floors, two padded walls and a recessed window, with Astra's terminal, puck and strip light.
 - **Living floor** (no power). `WGEsperLabSensitive` lights under and round Espers, in their colour. The server
   (`WGLivingFloorSystem`) only marks the bodies the floor feels with `WGFloorPresenceComponent`; the pool, the trail and
-  the light on the room are the client's. The pool is the same size for everyone, and only the hexagon tiles have one. A blackout from Overdraw burns out
+  the light on the room are the client's. The pool is the same size for everyone, and only the hexagon tiles have one. Everybody who
+  has awakened lights it, down to one cell when burnt out or suppressed, and a latent never does. A blackout from Overdraw burns out
   the cell underfoot and one gold mends it. Null's Voice page can send a visitor or lay one of three
   inscriptions across intact rows of sensor cells. This uses the storyteller permission and a nearby floor.
   `wg_floor write|visit|burn` runs it by hand, and

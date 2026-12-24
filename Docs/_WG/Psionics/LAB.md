@@ -62,8 +62,9 @@ for the hex tiles and Astra's "The sensitive floor" (field notes).
 
 - **What it says.** That somebody is an Esper, where they are, and roughly how loud it is. Not their power level, Holds, debt or
   discipline: the pool is the same for everyone. A latent gives nothing, so nobody is found out by crossing a room.
-- **What stops it.** Powered implants, burnout, a Stilling, a closed isolation chamber, Suppress or Silence, being Sunk,
-  and the switch on Lab Control. Noise wears the pool away from its edge; Dampen shrinks it.
+- **Who lights it.** Everybody who has awakened, always (Kiki, 2026-12-24). Powered implants, burnout, a Stilling, Suppress
+  and Silence leave only the cell underfoot. Noise wears the pool away from its edge; Dampen shrinks it.
+- **What stops it.** A closed isolation chamber, being Sunk, death, and the switch on Lab Control.
 - **Two Espers.** Their pools cross in moving bands. A power sends a ring across the floor. An Esper Being Still has a wider
   pool that breathes. Reduced motion keeps the light and drops the bands, rings and breathing.
 - **Burnt cells.** Whoever blacks out from Overdraw burns out the cell under them, broken like the glass in the flash
@@ -311,8 +312,8 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 58. **Walking on it.** Cross the sensor floor. The hexes wake under you in your colour, the ones near you join up, and a trail
     fades behind you. Turn the lights off at Lab Control: you light the walls and yourself. Step onto the ceramic,
     the grate and the threshold: they stay dark. Have the Handler cross all of it: nothing.
-59. **What changes it.** Be Still (wider, breathing). Set Dampen, then Suppress. Make noise beside it. Cast something. Change your
-    colour, and try a very dark one: it should still show.
+59. **What changes it.** Be Still (wider, breathing). Set Dampen, then Suppress: one cell under you stays lit. `wg_psion burn
+    <you> out` does the same. Make noise beside it. Cast something. Change your colour, and try a very dark one: it should still show.
 60. **Two Espers.** Stand two tiles apart and look between you. Is it clear whose light is whose? Try Reduced motion.
 61. **Burning a cell.** Borrow until you black out while on the floor. The cell under you goes to mirror and stays dark. Use a
     gold bar on it, then walk over it. There is a burnt one in the far corner and a mended one in the middle already.
