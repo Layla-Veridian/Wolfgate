@@ -57,6 +57,7 @@ Each edit replaces a single versioned JSON file using `WGSafeFile`. The host's p
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Srom/WGSromReviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Srom/WGSromReviewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Srom/WGSromTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Srom/WGSromTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Srom/WGSromVisitorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Srom/WGSromVisitorTest.cs)
 

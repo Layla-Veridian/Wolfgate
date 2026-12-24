@@ -58,11 +58,11 @@ public sealed partial class WGSromSystem
         var other = Comp<ActorComponent>(to).PlayerSession;
         _dialog.OpenDialog(session, Loc.GetString("wg-srom-think"),
             Loc.GetString("wg-srom-thought-prompt", ("name", Identity.Name(to, EntityManager, from)), ("limit", ThoughtLength)),
-            (string text) =>
+            (LongString text) => // A plain string prompt stops at 100 characters.
             {
                 if (session.AttachedEntity != from)
                     return;
-                if (other.AttachedEntity != to || !SendThought(from, to, sender, listener, text))
+                if (other.AttachedEntity != to || !SendThought(from, to, sender, listener, text.String))
                     _popup.PopupEntity(Loc.GetString("wg-srom-thought-faded"), from, from);
             });
     }

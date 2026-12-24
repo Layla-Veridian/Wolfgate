@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Content.Server._WG.Photography;
 using Content.Server._WG.TitleScreen;
 using Content.Server.Database;
 using Content.Server.Preferences.Managers;
@@ -45,7 +46,7 @@ public sealed partial class WGSromSystem
         var user = ev.Player.UserId;
         if (!Enabled || !IsSpecies(body, "Skrell") ||
             !_preferences.TryGetCachedPreferences(user, out var prefs) ||
-            !prefs.TryIndexOfCharacter(ev.Profile, out var slot))
+            !PhotoAlbumSystem.TryFindSlot(prefs, ev.Profile, out var slot))
             return;
 
         var owner = EnsureComp<WGSromOwnerComponent>(body);
