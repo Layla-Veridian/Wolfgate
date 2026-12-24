@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
@@ -12,6 +13,8 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.ContentPack;
+using Robust.Shared.Prototypes;
 using Robust.UnitTesting;
 using Robust.UnitTesting.Pool;
 
@@ -69,6 +72,54 @@ public sealed class WGLivingFloorTest
         {
             Assert.That(server.EntMan.HasComponent<WGFloorPresenceComponent>(strong), Is.False, "They carried it off the floor.");
             Assert.That(server.EntMan.HasComponent<WGFloorPresenceComponent>(weak), "It didn't come back on.");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task EveryLabTileLightsUnderfoot()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var prototypes = server.ResolveDependency<IPrototypeManager>();
+        var tiles = server.ResolveDependency<ITileDefinitionManager>();
+        var kinds = prototypes.EnumeratePrototypes<WGLivingTilePrototype>().OrderBy(k => k.ID).ToList();
+        var people = new List<EntityUid>();
+        EntityUid plain = default, beside = default;
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            Assert.That(kinds.Select(k => k.ID), Is.SupersetOf(new[]
+                { "WGEsperLabCeramic", "WGEsperLabSensitive", "WGEsperLabService", "WGEsperLabThreshold" }));
+            var maps = server.System<SharedMapSystem>();
+            for (var x = -2; x < kinds.Count * 6; x++)
+                maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
+
+            for (var i = 0; i < kinds.Count; i++)
+            {
+                foreach (var state in kinds[i].States)
+                {
+                    Assert.That(server.ResolveDependency<IResourceManager>()
+                        .ContentFileExists($"/Textures/_WG/Psionics/Lab/Floor/response.rsi/{state}.png"), $"{kinds[i].ID} has no {state}.");
+                }
+
+                maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(i * 6, 0), new Tile(tiles[kinds[i].ID].TileId));
+                people.Add(Put(server, map, "MobHuman", i * 6, 0));
+                server.System<WGPsionicsSystem>().MakePsion(people[i], 1, "WGPsionicKinesis");
+            }
+
+            plain = Put(server, map, "MobHuman", 0, 0);
+            beside = Put(server, map, "MobHuman", -1, 0);
+            server.System<WGPsionicsSystem>().MakePsion(beside, 1, "WGPsionicKinesis");
+        });
+        await pair.RunTicksSync(server.Timing.TickRate);
+        await server.WaitAssertion(() =>
+        {
+            for (var i = 0; i < kinds.Count; i++)
+                Assert.That(server.EntMan.HasComponent<WGFloorPresenceComponent>(people[i]), $"{kinds[i].ID} stayed dark.");
+            Assert.That(server.EntMan.HasComponent<WGFloorPresenceComponent>(plain), Is.False, "It lit under an ordinary person.");
+            Assert.That(server.EntMan.HasComponent<WGFloorPresenceComponent>(beside), Is.False, "Ceramic only answers underfoot.");
         });
         await pair.CleanReturnAsync();
     }

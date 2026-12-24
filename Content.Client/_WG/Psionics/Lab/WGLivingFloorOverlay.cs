@@ -1,5 +1,7 @@
+using System.Linq;
 using System.Numerics;
 using Content.Client.Light;
+using Content.Shared._WG.Psionics.Lab;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Enums;
@@ -11,7 +13,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.Psionics.Lab;
 
 /// <summary>
-/// Draws the lit cells of the sensor floor: the light in their grooves under everything that stands there, and the glow
+/// Draws the lit cells of the lab's floor: the light in their grooves under everything that stands there, and the glow
 /// it throws on the room.
 /// </summary>
 public sealed class WGLivingFloorOverlay : Overlay
@@ -19,16 +21,18 @@ public sealed class WGLivingFloorOverlay : Overlay
     private static readonly ProtoId<ShaderPrototype> AdditiveShader = "WGAdditiveUnshaded";
     private static readonly ResPath Art = new("/Textures/_WG/Psionics/Lab/Floor/response.rsi");
 
-    /// <summary>How strongly a cell lights what stands on it.</summary>
-    private const float Shed = 0.6f;
+    /// <summary>How strongly writing alone lights what stands on it.</summary>
+    private const float InkShed = 0.6f;
 
     private readonly IOverlayManager _overlays;
     private readonly SharedTransformSystem _transform;
     private readonly WGLivingFloorSystem _floor;
     private readonly ShaderInstance _additive;
 
-    /// <summary>Astra's four masks, from the faintest answer to the one underfoot.</summary>
-    private readonly Texture[] _steps;
+    private readonly RSI _rsi;
+
+    /// <summary>Each kind of floor's masks, from the faintest answer to the one underfoot.</summary>
+    private readonly Dictionary<WGLivingTilePrototype, Texture[]> _steps = new();
     private readonly Texture[] _letters = new Texture[26];
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowEntities | OverlaySpace.BeforeLighting;
@@ -40,13 +44,21 @@ public sealed class WGLivingFloorOverlay : Overlay
         _transform = entities.System<SharedTransformSystem>();
         _floor = floor;
         _additive = prototypes.Index(AdditiveShader).Instance();
-        var rsi = resources.GetResource<RSIResource>(Art).RSI;
-        Texture State(string name) => rsi.TryGetState(name, out var state) ? state.Frame0 : Texture.Transparent;
-        _steps = new[] { State("edge-1-c1"), State("link-1-c1"), State("ring-1-c1"), State("heart-1-c1") };
+        _rsi = resources.GetResource<RSIResource>(Art).RSI;
         for (var i = 0; i < _letters.Length; i++)
             _letters[i] = State($"glyph-{(char) ('a' + i)}-c1");
         // Between the light target copy and its blur, like tile emission.
         ZIndex = TileEmissionOverlay.ContentZIndex;
+    }
+
+    private Texture State(string name) => _rsi.TryGetState(name, out var state) ? state.Frame0 : Texture.Transparent;
+
+    private Texture[] Steps(WGLivingTilePrototype tile)
+    {
+        if (!_steps.TryGetValue(tile, out var steps))
+            _steps[tile] = steps = tile.States.Select(State).ToArray();
+
+        return steps;
     }
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
@@ -73,15 +85,17 @@ public sealed class WGLivingFloorOverlay : Overlay
 
             handle.SetTransform(matrix);
             var box = Box2.FromDimensions(at, Vector2.One);
-            if (light.Level > 0f)
+            if (light.Level > 0f && light.Tile is { States.Count: > 0 } tile)
             {
                 // Two neighbouring masks at a time, so a cell opens up smoothly as somebody comes closer.
-                var step = Math.Clamp(light.Level * 1.15f, 0f, 1f) * (_steps.Length - 1);
-                var low = Math.Min((int) step, _steps.Length - 2);
+                var steps = Steps(tile);
+                var step = Math.Clamp(light.Level * 1.15f, 0f, 1f) * (steps.Length - 1);
+                var low = Math.Min((int) step, steps.Length - 1);
                 var part = step - low;
                 var strength = (0.35f + 0.65f * light.Level) * Math.Min(1f, light.Level * 6f) * (1f - light.Ink);
-                handle.DrawTextureRect(_steps[low], box, Scale(light.Colour, strength * (1f - part)));
-                handle.DrawTextureRect(_steps[low + 1], box, Scale(light.Colour, strength * part));
+                handle.DrawTextureRect(steps[low], box, Scale(light.Colour, strength * (1f - part)));
+                if (part > 0f)
+                    handle.DrawTextureRect(steps[low + 1], box, Scale(light.Colour, strength * part));
             }
 
             if (light.Ink > 0f && light.Letter is >= 'a' and <= 'z')
@@ -118,7 +132,7 @@ public sealed class WGLivingFloorOverlay : Overlay
                     handle.SetTransform(Matrix3x2.Multiply(matrix, invMatrix));
                     var ink = light.Ink * 0.7f;
                     var colour = ink > light.Level ? light.InkColour : light.Colour;
-                    handle.DrawRect(Box2.FromDimensions(at, Vector2.One), Scale(colour, Math.Max(ink, light.Level) * Shed));
+                    handle.DrawRect(Box2.FromDimensions(at, Vector2.One), Scale(colour, Math.Max(ink, light.Level) * (light.Tile?.Shed ?? InkShed)));
                 }
 
                 handle.UseShader(null);

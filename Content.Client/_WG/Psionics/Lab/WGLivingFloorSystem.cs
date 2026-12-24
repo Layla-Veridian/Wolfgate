@@ -14,7 +14,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Lab;
 
 /// <summary>
-/// The light in the lab's sensor floor. Every cell keeps its own brightness and colour: it wakes quickly under a body the
+/// The light in the lab's floor. Every cell keeps its own brightness and colour: it wakes quickly under a body the
 /// floor feels and goes dark slowly behind it, so a walk leaves a trail.
 /// </summary>
 public sealed partial class WGLivingFloorSystem : EntitySystem
@@ -122,10 +122,13 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
         }
     }
 
-    private bool Answers(Entity<MapGridComponent> grid, Vector2i at)
+    /// <summary>The kind of floor in a cell, if it is one that lights and isn't burnt out.</summary>
+    private WGLivingTilePrototype? Living(Entity<MapGridComponent> grid, Vector2i at)
     {
-        return _map.TryGetTileRef(grid, grid, at, out var found) && found.Tile.TypeId == _tiles[WGLivingFloor.Tile].TileId
-               && !_burnt.Contains((grid, at));
+        return _map.TryGetTileRef(grid, grid, at, out var found) && !found.Tile.IsEmpty && !_burnt.Contains((grid, at))
+               && _prototypes.TryIndex<WGLivingTilePrototype>(_tiles[found.Tile.TypeId].ID, out var tile)
+            ? tile
+            : null;
     }
 
     /// <summary>The light one body wants, added to what is wanted already.</summary>
@@ -141,16 +144,17 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
             // Somebody Still breathes, and the breath travels outward.
             var breath = presence.Still && !_reduced ? 0.5f + 0.5f * MathF.Sin(seconds * MathF.Tau / 5f - distance * 1.1f) : 1f;
             var level = WGLivingFloor.Level(distance, presence.Strength, presence.Still) * (0.72f + 0.28f * breath);
-            if (level > 0.02f && Answers(grid, cell))
-                Want((grid, cell), level, presence.Colour, distance, seconds);
+            if (level > 0.02f && Living(grid, cell) is { } tile && (tile.Pool || cell == middle))
+                Want((grid, cell), level, presence.Colour, distance, seconds, tile);
         }
     }
 
-    private void Want((EntityUid, Vector2i) key, float level, Color colour, float distance, float seconds)
+    private void Want((EntityUid, Vector2i) key, float level, Color colour, float distance, float seconds,
+        WGLivingTilePrototype tile)
     {
         if (!_wanted.TryGetValue(key, out var before))
         {
-            _wanted[key] = new WGFloorLight { Level = level, Colour = colour, Distance = distance };
+            _wanted[key] = new WGFloorLight { Level = level, Colour = colour, Distance = distance, Tile = tile };
             return;
         }
 
@@ -177,13 +181,13 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
         {
             var cell = middle + new Vector2i(x, y);
             var off = MathF.Abs((cell + new Vector2(0.5f, 0.5f) - ripple.At).Length() - radius);
-            if (off >= 0.8f || !Answers((ripple.Grid, grid), cell))
+            if (off >= 0.8f || Living((ripple.Grid, grid), cell) is not { Pool: true } tile)
                 continue;
 
             var level = fade * (1f - off / 0.8f) * 0.85f;
             var key = (ripple.Grid, cell);
             if (!_wanted.TryGetValue(key, out var before) || before.Level < level)
-                _wanted[key] = new WGFloorLight { Level = level, Colour = ripple.Colour };
+                _wanted[key] = new WGFloorLight { Level = level, Colour = ripple.Colour, Tile = tile };
         }
     }
 
@@ -193,6 +197,7 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
         foreach (var (key, want) in _wanted)
         {
             var light = Cells.GetValueOrDefault(key);
+            light.Tile = want.Tile;
             if (light.Level <= 0f)
                 light.Colour = want.Colour;
             // A brighter light takes the cell over quickly; a dying trail keeps its own colour.
@@ -290,6 +295,9 @@ public record struct WGFloorLight
 {
     public float Level;
     public Color Colour;
+
+    /// <summary>The kind of floor it is in, or null where there is only writing.</summary>
+    public WGLivingTilePrototype? Tile;
 
     /// <summary>How far from the body that lights it, for the bands between two pools.</summary>
     public float Distance;

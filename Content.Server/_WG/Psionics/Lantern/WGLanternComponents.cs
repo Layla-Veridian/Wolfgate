@@ -68,6 +68,14 @@ public sealed partial class WGLanternAnchorComponent : Component
     [DataField]
     public float MaxSpeed = 1f;
 
+    /// <summary>What each held seal feels like to an Esper, in watts. The anchor itself draws nothing.</summary>
+    [DataField]
+    public float SealWatts = 100_000f;
+
+    /// <summary>What it feels like once it holds a well, in watts.</summary>
+    [DataField]
+    public float HoldingWatts = 1_000_000f;
+
     /// <summary>Whether it needs a powered research server on its grid that knows <see cref="Technology"/>.</summary>
     [DataField]
     public bool NeedsResearch = true;

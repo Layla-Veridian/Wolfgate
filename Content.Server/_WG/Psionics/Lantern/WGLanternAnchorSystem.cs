@@ -1,4 +1,5 @@
 using Content.Server._WG.Lattice;
+using Content.Server._WG.Psionics.Perception;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._WG.Lattice;
 using Content.Shared._WG.Psionics;
@@ -34,6 +35,7 @@ public sealed partial class WGLanternAnchorSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private SharedResearchSystem _research = default!;
+    [Dependency] private WGFieldSignatureSystem _signature = default!;
     [Dependency] private WGLatticeSystem _lattice = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -227,6 +229,7 @@ public sealed partial class WGLanternAnchorSystem : EntitySystem
         well.Active = holding;
         well.Strength = Pick(comp.Strengths, held - comp.Wake);
         well.Ward = Ward(comp);
+        _signature.SetSource(ent, holding ? comp.HoldingWatts : held * comp.SealWatts);
 
         if (holding != was)
         {

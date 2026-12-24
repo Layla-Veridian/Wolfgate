@@ -11,9 +11,16 @@ wg-field-resonance = Resonance
 wg-field-resonance-desc = Feel for power and damage. Try it on a sealed cradle or a troublesome winding.
 wg-field-no-reading = Try a wall or a machine.
 wg-field-diagnosis = About { $remaining }% intact. { $supply }
-wg-field-supply-on = It's live.
+wg-field-supply-on = It's live, and { $strength }. About { POWERWATTS($watts) }.
+wg-field-supply-idle = It's live, but hardly doing a thing.
 wg-field-supply-off = Power's out.
 wg-field-supply-unknown = No power connection.
+wg-field-strength-1 = faint
+wg-field-strength-2 = light
+wg-field-strength-3 = steady
+wg-field-strength-4 = strong
+wg-field-strength-5 = heavy
+wg-field-strength-6 = immense
 
 wg-field-title = ESPER  /  FIELD
 wg-plot-title = FIELD PLOT

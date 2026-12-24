@@ -9,18 +9,20 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._WG.Psionics.Lab;
 
 /// <summary>
-/// Decides whom the lab's sensor floor feels. The light itself is the client's: this only marks the bodies that make it.
+/// Decides whom the lab's floor feels. The light itself is the client's: this only marks the bodies that make it.
 /// The floor needs no power, since whoever stands on it brings their own.
 /// </summary>
 public sealed partial class WGLivingFloorSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private MapSystem _map = default!;
     [Dependency] private MobStateSystem _mobs = default!;
@@ -59,7 +61,7 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
         var psions = EntityQueryEnumerator<WGPsionComponent, TransformComponent>();
         while (psions.MoveNext(out var uid, out var psion, out var xform))
         {
-            if (OnFloor((uid, xform), WGLivingFloor.Near))
+            if (Underfoot((uid, xform)) || OnFloor((uid, xform), WGLivingFloor.Near))
                 Feel(uid, WGLivingFloor.Readable(psion.Colour), Strength((uid, psion), xform), psion.Still);
         }
 
@@ -130,6 +132,16 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
     private bool Sensitive(Entity<MapGridComponent> grid, Vector2i at, int tile)
     {
         return _map.TryGetTileRef(grid, grid, at, out var found) && found.Tile.TypeId == tile;
+    }
+
+    /// <summary>Whether the tile something stands on is one that lights.</summary>
+    private bool Underfoot(Entity<TransformComponent> ent)
+    {
+        if (ent.Comp.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
+            return false;
+
+        return _map.TryGetTileRef(gridUid, grid, ent.Comp.Coordinates, out var tile)
+               && _prototypes.HasIndex<WGLivingTilePrototype>(_tiles[tile.Tile.TypeId].ID);
     }
 
     /// <summary>Whether something stands on the sensor floor, or within this many tiles of it.</summary>

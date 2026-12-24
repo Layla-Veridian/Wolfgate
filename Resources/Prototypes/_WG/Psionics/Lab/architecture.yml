@@ -1,5 +1,5 @@
-# The ASF Esper lab's room kit, R6, by OpenAI Codex (Astra) for Kiki. The sensor floor lights under Espers
-# (WGLivingFloorSystem); what can happen to it is in floor.yml. Floors drop ordinary steel tiles.
+# The ASF Esper lab's room kit, R6, by OpenAI Codex (Astra) for Kiki. All four floors light under Espers
+# (WGLivingFloorSystem, and the wgLivingTile entries in floor.yml). Floors drop ordinary steel tiles.
 - type: tile
   id: WGEsperLabCeramic
   parent: BaseStationTile

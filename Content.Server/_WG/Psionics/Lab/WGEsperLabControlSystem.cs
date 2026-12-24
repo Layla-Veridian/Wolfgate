@@ -564,7 +564,7 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
             CoilOn = coils.Any(c => _power.IsPowered(c)),
             HasFloor = _floor.Nearest(ent, (int) comp.Range) != null,
             FloorOn = comp.Floor,
-            FloorFeels = Find<WGFloorPresenceComponent>(ent).Count,
+            FloorFeels = Find<WGFloorPresenceComponent>(ent).Count(f => _floor.OnFloor((f, Transform(f)), WGLivingFloor.Near)),
             Contained = comp.Before != null,
             Band = _lab.Band(_noise.LoudnessAt(_transform.GetMapCoordinates(ent))),
             Subject = GetNetEntity(comp.Subject),

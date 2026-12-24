@@ -158,6 +158,8 @@
           2: { state: recording-c1 }
           3: { state: interrupted-c1 }
   - type: WGEsperTestPlate
+  - type: WGFieldSource
+    watts: 5
   - type: StaticPrice
     price: 120
 
@@ -204,6 +206,8 @@
           Emergency: { color: "#FF9A4A", visible: true }
           Off: { visible: false }
   - type: WGEsperLabLamp
+  - type: WGFieldSource
+    watts: 60
 
 # Perhaps.
 - type: entity

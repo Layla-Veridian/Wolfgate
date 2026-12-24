@@ -29,9 +29,12 @@ public enum WGFieldBand : byte
     All = Heat | Power | Magnetic | Damage | Critical | Vibration,
 }
 
-/// <summary>Only visible public fixtures. Their client transforms follow moving ships.</summary>
+/// <summary>
+/// Only visible public fixtures. Their client transforms follow moving ships. <paramref name="Strength"/> is its
+/// <see cref="WGFieldSignature"/> step, 0 when nothing passes through it.
+/// </summary>
 [Serializable, NetSerializable]
-public readonly record struct WGFieldContact(NetEntity Target, WGFieldBand Bands);
+public readonly record struct WGFieldContact(NetEntity Target, WGFieldBand Bands, byte Strength);
 
 /// <summary>A short-lived observation sent only to the active observer.</summary>
 [Serializable, NetSerializable]
@@ -76,14 +79,17 @@ public static class WGPerception
         };
     }
 
-    /// <summary>Each source family contributes once. More machines on the same circuit cannot flood the meter.</summary>
-    public static int Background(int airborne, int? radiation, bool radio, WGFieldBand bands)
+    /// <summary>
+    /// Each source family contributes once. More machines on the same circuit cannot flood the meter; only the
+    /// strongest of them counts.
+    /// </summary>
+    public static int Background(int airborne, int? radiation, bool radio, WGFieldBand bands, byte strength = 3)
     {
         var value = Math.Clamp(airborne, 0, 100) + Math.Clamp(radiation ?? 0, 0, 4) * 10;
         if (radio)
             value += 12;
-        if ((bands & (WGFieldBand.Power | WGFieldBand.Magnetic)) != 0)
-            value += 8;
+        var circuit = (bands & WGFieldBand.Power) != 0 ? 2 + 2 * Math.Min(strength, WGFieldSignature.Steps) : 0;
+        value += (bands & WGFieldBand.Magnetic) != 0 ? Math.Max(circuit, 8) : circuit;
         if ((bands & WGFieldBand.Heat) != 0)
             value += 10;
         if ((bands & WGFieldBand.Vibration) != 0)

@@ -48,6 +48,7 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
     [Dependency] private AtmosphereSystem _air = default!;
     [Dependency] private DestructibleSystem _destruction = default!;
     [Dependency] private PainSystem _pain = default!;
+    [Dependency] private WGFieldSignatureSystem _signature = default!;
     [Dependency] private WGMeditationChamberSystem _chambers = default!;
     [Dependency] private WGNoiseSystem _noise = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -59,7 +60,7 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
 
     private const LookupFlags Fixtures = LookupFlags.Static | LookupFlags.Sundries;
     private readonly HashSet<EntityUid> _near = new();
-    private readonly List<(EntityUid Target, WGFieldBand Bands, float Distance)> _candidates = new();
+    private readonly List<(EntityUid Target, WGFieldBand Bands, byte Strength, float Distance)> _candidates = new();
 
     public override void Initialize()
     {
@@ -133,26 +134,56 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
             WGPerception.Condition(damage.TotalDamage.Float(), limit.Float());
     }
 
-    /// <summary>A diagnostic cast reads only a visible fixture with a real break point.</summary>
+    /// <summary>A diagnostic cast reads a visible fixture that can break, or that has power to speak of.</summary>
     public bool Diagnose(EntityUid user, EntityUid target)
     {
         if (!Transform(target).Anchored || HasComp<MobStateComponent>(target)
-            || !_examine.InRangeUnOccluded(user, target, WGPerception.Radius)
-            || !TryComp<DamageableComponent>(target, out var damage)
-            || !TryComp<DestructibleComponent>(target, out var destructible))
+            || !_examine.InRangeUnOccluded(user, target, WGPerception.Radius))
             return false;
 
-        var limit = _destruction.DestroyedAt(target, destructible);
-        if (limit <= 0 || limit == FixedPoint2.MaxValue)
-            return false;
+        var supply = _signature.Supply(target, out var watts);
+        var state = Loc.GetString(supply switch
+        {
+            WGFieldSupply.Live when watts > 0f => "wg-field-supply-on",
+            WGFieldSupply.Live => "wg-field-supply-idle",
+            WGFieldSupply.Dead => "wg-field-supply-off",
+            _ => "wg-field-supply-unknown",
+        }, ("strength", WGFieldSignature.Words(WGFieldSignature.Step(watts))), ("watts", Rough(watts)));
 
-        var remaining = Math.Clamp(1f - damage.TotalDamage.Float() / limit.Float(), 0f, 1f);
-        var state = TryComp<ApcPowerReceiverComponent>(target, out var receiver)
-            ? Loc.GetString(receiver.Powered ? "wg-field-supply-on" : "wg-field-supply-off")
-            : Loc.GetString("wg-field-supply-unknown");
-        _popup.PopupEntity(Loc.GetString("wg-field-diagnosis", ("remaining", MathF.Round(100 * remaining)),
-            ("supply", state)), target, user);
+        if (Remaining(target) is { } remaining)
+        {
+            state = Loc.GetString("wg-field-diagnosis", ("remaining", MathF.Round(100 * remaining)), ("supply", state));
+        }
+        else if (supply == WGFieldSupply.None)
+        {
+            return false;
+        }
+
+        _popup.PopupEntity(state, target, user);
         return true;
+    }
+
+    /// <summary>How much of something is left before it breaks, or null if nothing says when it would.</summary>
+    private float? Remaining(EntityUid uid)
+    {
+        if (!TryComp<DamageableComponent>(uid, out var damage) || !TryComp<DestructibleComponent>(uid, out var destructible))
+            return null;
+
+        var limit = _destruction.DestroyedAt(uid, destructible);
+        if (limit <= 0 || limit == FixedPoint2.MaxValue)
+            return null;
+
+        return Math.Clamp(1f - damage.TotalDamage.Float() / limit.Float(), 0f, 1f);
+    }
+
+    /// <summary>Two figures are as close as a hand on the casing gets.</summary>
+    private static float Rough(float watts)
+    {
+        if (watts <= 0f)
+            return 0f;
+
+        var unit = MathF.Pow(10f, MathF.Floor(MathF.Log10(watts)) - 1f);
+        return MathF.Round(watts / unit) * unit;
     }
 
     /// <summary>One private sample per active Look pulse, independent of whether the panel is open.</summary>
@@ -198,7 +229,8 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
                 continue;
 
             var bands = Condition(other);
-            var live = TryComp<ApcPowerReceiverComponent>(other, out var receiver) && receiver.Powered;
+            var strength = _signature.Strength(other);
+            var live = strength > 0;
             if (live)
                 bands |= WGFieldBand.Power;
             if (TryComp<TemperatureComponent>(other, out var temp) && temp.CurrentTemperature >= Atmospherics.T0C + 50f
@@ -212,20 +244,25 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
                 bands |= WGFieldBand.Vibration;
 
             if (bands != WGFieldBand.None)
-                _candidates.Add((other, bands, distance));
+                _candidates.Add((other, bands, strength, distance));
         }
 
         _candidates.Sort(static (a, b) =>
         {
-            var severity = (b.Bands & WGFieldBand.Critical).CompareTo(a.Bands & WGFieldBand.Critical);
-            return severity != 0 ? severity : a.Distance.CompareTo(b.Distance);
+            // In a crowded engine room the reactor has to come before the sixteen nearest lamps.
+            var order = (b.Bands & WGFieldBand.Critical).CompareTo(a.Bands & WGFieldBand.Critical);
+            if (order == 0)
+                order = (b.Bands & WGFieldBand.Magnetic).CompareTo(a.Bands & WGFieldBand.Magnetic);
+            if (order == 0)
+                order = b.Strength.CompareTo(a.Strength);
+            return order != 0 ? order : a.Distance.CompareTo(b.Distance);
         });
-        foreach (var (target, bands, _) in _candidates)
+        foreach (var (target, bands, strength, _) in _candidates)
         {
             if (!_examine.InRangeUnOccluded(uid, target, WGPerception.Radius))
                 continue;
 
-            sample.Contacts.Add(new WGFieldContact(GetNetEntity(target), bands));
+            sample.Contacts.Add(new WGFieldContact(GetNetEntity(target), bands, strength));
             if (sample.Contacts.Count >= WGPerception.ContactLimit)
                 break;
         }
@@ -236,10 +273,16 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
     private WGFieldSample Finish(EntityUid uid, WGFieldSample sample, WGPsionicLookingComponent look, EntityUid map)
     {
         var bands = WGFieldBand.None;
+        byte strength = 0;
         foreach (var contact in sample.Contacts)
+        {
             bands |= contact.Bands;
+            strength = Math.Max(strength, contact.Strength);
+        }
+
         var jammed = WGEsperInterference.Floor(CompOrNull<WGPsionComponent>(uid)?.Interference ?? WGEsperInterferenceLevel.Off);
-        sample.Background = Math.Max(jammed, WGPerception.Background(sample.Airborne, sample.Radiation, sample.Radio, bands));
+        sample.Background = Math.Max(jammed, WGPerception.Background(sample.Airborne, sample.Radiation, sample.Radio, bands,
+            strength));
         sample.Interference = WGPerception.Personal(sample.Background, sample.Pain);
         look.Background = sample.Background;
         look.SampleMap = map;

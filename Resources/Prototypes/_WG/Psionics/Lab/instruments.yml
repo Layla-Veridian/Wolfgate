@@ -245,6 +245,8 @@
   parent: BaseStructure
   components:
   - type: WGRelayMonitor
+  - type: WGFieldSource # No wiring, so nothing else says what it draws.
+    watts: 40
   - type: ActivatableUI
     key: enum.WGRelayUiKey.Trace
   - type: UserInterface
