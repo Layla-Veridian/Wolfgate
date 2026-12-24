@@ -100,6 +100,30 @@ public sealed partial class WGLanternAnchorComponent : Component
     public WGLanternMode Shown;
 }
 
+/// <summary>The one place the Lantern anchor can be built, set down by a mapper and hidden until it is researched.</summary>
+[RegisterComponent]
+public sealed partial class WGLanternSiteComponent : Component
+{
+    /// <summary>The bare footing it lays once the research is done; everything else is built from that.</summary>
+    [DataField]
+    public EntProtoId Plan = "WGAsfLanternAnchorPlan";
+
+    /// <summary>Whether it waits for a research server on its grid to know <see cref="Technology"/>.</summary>
+    [DataField]
+    public bool NeedsResearch = true;
+
+    [DataField]
+    public ProtoId<TechnologyPrototype> Technology = "WGAsfLanternAnchor";
+
+    /// <summary>The discipline it opens on research servers aboard, so the anchor is only on offer where it can stand.</summary>
+    [DataField]
+    public ProtoId<TechDisciplinePrototype> Discipline = "WGAsfLantern";
+
+    /// <summary>A server is only offered it if it already studies this.</summary>
+    [DataField]
+    public ProtoId<TechDisciplinePrototype> Beside = "WGAsf";
+}
+
 /// <summary>What is stopping a finished Lantern anchor from holding, besides too few Espers.</summary>
 [Flags]
 public enum WGLanternFault : byte

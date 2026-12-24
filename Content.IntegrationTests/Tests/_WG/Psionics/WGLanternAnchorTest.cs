@@ -5,18 +5,22 @@ using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Lantern;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Construction;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Research.Systems;
 using Content.Shared._WG.Lattice;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Lantern;
+using Content.Shared.Construction.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Gravity;
 using Content.Shared.Maps;
+using Content.Shared.Research.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Psionics;
 
@@ -232,5 +236,83 @@ public sealed class WGLanternAnchorTest
             entities.DeleteEntity(rd);
         });
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ItStandsOnlyWhereTheMapperPutItAndOnlyOnceResearched()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var research = server.System<ResearchSystem>();
+        var map = await pair.CreateTestMap();
+        var second = (int) server.Timing.TickRate;
+        EntityUid rd = default;
+
+        await server.WaitAssertion(() =>
+        {
+            entities.SpawnAttachedTo("WGAsfLanternAnchorSite", map.GridCoords);
+            rd = entities.SpawnAttachedTo("WGAsfResearchServer", map.GridCoords);
+            Assert.That(entities.GetComponent<TechnologyDatabaseComponent>(rd).SupportedDisciplines, Does.Not.Contain("WGAsfLantern"),
+                "The Lantern anchor is offered where there is nowhere to build it.");
+        });
+        await pair.RunTicksSync(second * 2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.GetComponent<TechnologyDatabaseComponent>(rd).SupportedDisciplines, Does.Contain("WGAsfLantern"));
+            Assert.That(Stages(), Is.Empty, "The footing showed before anybody researched it.");
+            research.AddTechnology(rd, "WGAsfLanternAnchor");
+        });
+
+        await pair.RunTicksSync(second * 2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Stages(), Is.EqualTo(new[] { "WGAsfLanternAnchorPlan" }));
+            var plan = Anchor();
+            Assert.That(entities.GetComponent<WGLanternAnchorComponent>(plan).Seals, Has.Count.EqualTo(6), "It doesn't show where they'll stand.");
+            Assert.That(server.System<ConstructionSystem>().ChangeNode(plan, null, "foundation"));
+        });
+
+        await pair.RunTicksSync(second * 2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Stages(), Is.EqualTo(new[] { "WGAsfLanternAnchorFoundation" }), "It laid a second footing under the first.");
+            entities.DeleteEntity(Anchor());
+        });
+
+        await pair.RunTicksSync(second * 2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Stages(), Is.EqualTo(new[] { "WGAsfLanternAnchorPlan" }), "Once it was destroyed, nobody could build it again.");
+
+            // Nothing makes one that could be set down elsewhere, and nothing lets one be moved.
+            foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
+            {
+                if (proto.TryComp<FlatpackComponent>(out var flat, entities.ComponentFactory) && flat.Entity is { } packed)
+                    Assert.That(packed.Id, Does.Not.StartWith("WGAsfLanternAnchor"), $"{proto.ID} carries it anywhere.");
+                if (proto.TryComp<WGLanternAnchorComponent>(out _, entities.ComponentFactory))
+                    Assert.That(proto.TryComp<AnchorableComponent>(out _, entities.ComponentFactory), Is.False, $"{proto.ID} can be unbolted.");
+            }
+        });
+        await pair.CleanReturnAsync();
+        return;
+
+        EntityUid Anchor()
+        {
+            var query = entities.EntityQueryEnumerator<WGLanternAnchorComponent>();
+            return query.MoveNext(out var uid, out _) ? uid : default;
+        }
+
+        List<string> Stages()
+        {
+            var stages = new List<string>();
+            var query = entities.EntityQueryEnumerator<WGLanternAnchorComponent, MetaDataComponent>();
+            while (query.MoveNext(out _, out _, out var meta))
+            {
+                stages.Add(meta.EntityPrototype?.ID ?? "nothing");
+            }
+
+            return stages;
+        }
     }
 }

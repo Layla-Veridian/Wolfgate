@@ -136,6 +136,15 @@ public sealed partial class FancyTechnologyInfoPanel : Control
             var recipe = _proto.Index(recipeId);
             UnlocksContainer.AddChild(new MiniRecipeCardControl(proto, recipe, _proto, sprite, lathe));
         }
+
+        // WOLFGATE(Psionics) START: a technology that unlocks something other than a recipe says what
+        foreach (var unlock in proto.GenericUnlocks)
+        {
+            var label = new RichTextLabel { Margin = new Thickness(8) };
+            label.SetMessage(Loc.GetString(unlock.UnlockDescription));
+            UnlocksContainer.AddChild(label);
+        }
+        // WOLFGATE END
     }
 
     protected override void ExitedTree()

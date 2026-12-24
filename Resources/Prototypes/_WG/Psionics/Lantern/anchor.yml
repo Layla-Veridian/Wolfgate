@@ -1,5 +1,18 @@
 # The Lantern anchor: the ASF's own Lattice anchor, researched at Lantern Post, raised in four stages and held by Espers
 # Still on its six seals instead of by power. It is the station's lifeboat when the anchors fall (Psionics README).
+# It stands in one place only: on the WGAsfLanternAnchorSite a mapper sets down, hidden until the research is done.
+
+# Only offered on a research server that shares a grid with a site.
+- type: techDiscipline
+  id: WGAsfLantern
+  name: wg-asf-research-discipline-lantern
+  color: "#C8FAFF"
+  icon:
+    sprite: _WG/Asf/Interface/research_disciplines.rsi
+    state: asf
+  tierPrerequisites:
+    1: 0
+  uiName: Lantern Post
 
 - type: technology
   id: WGAsfLanternAnchor
@@ -7,42 +20,49 @@
   icon:
     sprite: _WG/Psionics/Lantern/lantern_anchor.rsi
     state: icon
-  discipline: WGAsf
-  tier: 3
+  discipline: WGAsfLantern
+  tier: 1
   cost: 60000
-  recipeUnlocks:
-  - WGAsfFlatpackLanternAnchor
+  genericUnlocks:
+  - unlockDescription: wg-asf-research-lantern-anchor-unlock
   technologyPrerequisites:
   - WGAsfEsperWetsuits
   - UniversalMaterialResearchT3
   position: -2, -23
 
-- type: latheRecipe
-  id: WGAsfFlatpackLanternAnchor
-  result: WGAsfFlatpackLanternAnchor
-  categories:
-  - Tools
-  completetime: 60
-  materials:
-    Steel: 5000
-    Plasteel: 3000
-    Gold: 1000
-    WGExoticMatter: 1000
-
+# Mappers: the footing's west tile, in the middle of Lantern Post, with room for all six seals. Players never see this.
 - type: entity
-  parent: BaseFlatpack
-  id: WGAsfFlatpackLanternAnchor
+  parent: MarkerBase
+  id: WGAsfLanternAnchorSite
   components:
+  - type: Transform
+    noRot: true
   - type: Sprite
+    noRot: true
     layers:
-    - state: base
-    - state: overlay
-      color: "#A66BE0"
-    - state: icon-default
-  - type: Flatpack
-    entity: WGAsfLanternAnchorFoundation
-  - type: StaticPrice
-    price: 30000
+    - sprite: _WG/Psionics/Lantern/lantern_anchor.rsi
+      state: asleep
+      offset: 0.5,1
+      color: "#FFFFFFB0"
+    - sprite: _WG/Psionics/Lantern/lantern_seal.rsi
+      state: idle
+      offset: -1,2.5
+    - sprite: _WG/Psionics/Lantern/lantern_seal.rsi
+      state: idle
+      offset: 2,2.5
+    - sprite: _WG/Psionics/Lantern/lantern_seal.rsi
+      state: idle
+      offset: 3,0
+    - sprite: _WG/Psionics/Lantern/lantern_seal.rsi
+      state: idle
+      offset: 2,-2.5
+    - sprite: _WG/Psionics/Lantern/lantern_seal.rsi
+      state: idle
+      offset: -1,-2.5
+    - sprite: _WG/Psionics/Lantern/lantern_seal.rsi
+      state: idle
+      offset: -2,0
+  - type: WGLanternSite
 
 - type: entity
   abstract: true
@@ -70,9 +90,6 @@
     noRot: true
     offset: 0.5,1
     drawdepth: OverMobs
-  - type: Anchorable
-    delay: 8
-  - type: Pullable
   - type: Damageable
     damageContainer: StructuralInorganic
     damageModifierSet: StructuralMetallicStrong
@@ -97,6 +114,32 @@
         acts: [ "Destruction" ]
   - type: Construction
     graph: WGAsfLanternAnchor
+  - type: WGLanternAnchor
+
+# What the site lays once it is researched: the footing drawn in light, with nothing standing on it yet.
+- type: entity
+  id: WGAsfLanternAnchorPlan
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _WG/Psionics/Lantern/lantern_anchor.rsi
+    noRot: true
+    offset: 0.5,1
+    drawdepth: FloorObjects
+    layers:
+    - state: foundation
+      shader: unshaded
+      color: "#8CE6FD66"
+  - type: Construction
+    graph: WGAsfLanternAnchor
+    node: plan
   - type: WGLanternAnchor
 
 - type: entity
@@ -216,11 +259,48 @@
 
 - type: constructionGraph
   id: WGAsfLanternAnchor
-  start: foundation
+  start: plan
   graph:
+  - node: plan
+    entity: WGAsfLanternAnchorPlan
+    edges:
+    - to: foundation
+      steps:
+      - material: Steel
+        amount: 50
+        doAfter: 4
+      - material: Plasteel
+        amount: 30
+        doAfter: 4
+      - material: Gold
+        amount: 10
+        doAfter: 2
+      - material: WGExoticMatter
+        amount: 10
+        doAfter: 4
+      - tool: Welding
+        doAfter: 8
+
   - node: foundation
     entity: WGAsfLanternAnchorFoundation
     edges:
+    - to: plan
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 50
+      - !type:SpawnPrototype
+        prototype: SheetPlasteel1
+        amount: 30
+      - !type:SpawnPrototype
+        prototype: IngotGold1
+        amount: 10
+      - !type:SpawnPrototype
+        prototype: WGMaterialExoticMatter1
+        amount: 10
+      steps:
+      - tool: Prying
+        doAfter: 10
     - to: frame
       conditions:
       - !type:EntityAnchored {}
