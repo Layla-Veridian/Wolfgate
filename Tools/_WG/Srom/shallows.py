@@ -49,6 +49,14 @@ def star(d, x, y, c, r=2):
     d.point((x, y), WHITE)
 
 
+def petal(d, x, y, u, v, w, fill, outline=None):
+    """A leaf shape from base to tip, as wide lying flat as it is standing up."""
+    n = hypot(u-x, v-y) or 1
+    a, b = (v-y)/n*w, (x-u)/n*w
+    m, k = (x+u)/2, (y+v)/2
+    d.polygon([(x, y), (round(m+a), round(k+b)), (u, v), (round(m-a), round(k-b))], fill, outline)
+
+
 def waves(d, x, y, r, i, color=ICE):
     for n in range(3):
         w = r-2*n+int(sin((i+n)*pi/4)*2)
@@ -61,15 +69,17 @@ def water(name, palette):
     out = Image.new("RGBA", (256, 32))
     for i in range(8):
         rng = Random(901+i)
+        # The swell is flat at the edges, so each variant can carry its own and still join up.
+        p, q, tide = i*2.4, i*1.7, (1, -.7)[i % 2]
         im, d = canvas(32)
         for y in range(32):
             for x in range(32):
                 a, b = x*pi/16, y*pi/16
-                v = (sin(a+sin(3*b))+cos(3*b+sin(a))+.4*sin(6*b+a))*sin(a/2)*sin(b/2)
+                v = tide*(sin(a+p+sin(3*b+q))+cos(3*b+q+sin(a+p))+.4*sin(6*b+a+q))*sin(a/2)*sin(b/2)
                 d.point((x,y), palette[max(0, min(3, round(1.28+v*.89)))])
         for j in range(23):
             x, y = rng.randrange(32), rng.randrange(32)
-            d.line((x, y, x+rng.randrange(5), y), rng.choice(palette[1:5]))
+            d.line((x, y, min(31, x+rng.randrange(5)), y), rng.choice(palette[1:5]))
         for j in range(6):
             x,y = rng.randrange(32),rng.randrange(32)
             d.point((x,y), rng.choice(palette[4:]))
@@ -141,6 +151,7 @@ def willow(i):
             x=72+side*(13+j*6)
             p=[(x,107-j),(x-side*10,102-j),(72,97),(72,86)]
             d.line(p,NAVY,4)
+            d.line([(a,b-1) for a,b in p],PLUM,2)
             d.line([(a,b-2) for a,b in p],"#93558c")
     trunk=[(58,103),(68,87),(65,72),(49,58),(28,52),(48,53),(58,56),(46,39),
            (63,54),(72,65),(77,51),(76,33),(82,44),(101,29),(84,51),(82,62),
@@ -148,7 +159,7 @@ def willow(i):
     d.polygon(trunk,PLUM,NAVY)
     d.line([(59,102),(70,87),(67,71),(51,57)],"#bb669c",2)
     d.line([(69,100),(73,87),(71,75),(79,56),(78,39)],"#704074",2)
-    d.line([(76,92),(79,77),(92,65),(107,53)],"#ffabbe")
+    d.line([(76,96),(73,84),(77,71),(93,63),(106,53)],"#ffabbe")
     for cx,cy,w in [(100,34,25),(57,33,24),(82,20,23),(34,45,29),(110,50,27),(69,43,18)]:
         for q in range(65):
             x=cx+rng.randint(-w,w)
@@ -167,8 +178,10 @@ def willow(i):
             if (k+cx)%3==0:
                 d.point((u,y+h+3),WHITE)
     for j in range(12):
-        x,y=rng.randint(15,130),rng.randint(50,96)
-        d.line((x,y+i,x+1,y+i-1),"#ffbec9")
+        x,y,k=rng.randint(15,130),rng.randint(50,96),(i+j*3)%8
+        # Each petal lands and is gone before it falls again, never all at once.
+        if k<6:
+            d.line((x,y+k,x+1,y+k-1),"#ffbec9")
     waves(d,72,114,56,i)
     for j in range(13):
         x=rng.randrange(46,96)+round(3*sway)
@@ -186,10 +199,8 @@ def lotus(i):
     for x,y,r in [(32,34,17),(47,40,7),(13,29,6)]:
         for a in (-1.1,1.1,-.62,.62,0,-1.35,1.35):
             u,v=x+round(r*sin(a)), y-round((r+sin(i*pi/4))*cos(a))
-            m,n=(x+u)//2,(y+v)//2
-            w=max(2,r//4)
-            d.polygon([(x,y),(m-w,n+1),(u,v),(m+w,n-1)],"#f781be", "#ffc3d5")
-            d.line((x,y,u,v),WHITE)
+            petal(d,x,y,u,v,max(1.5,r/5),"#f781be","#ffc3d5")
+            d.line(((x+u)//2,(y+v)//2,u,v),WHITE)
         d.ellipse((x-3,y-2,x+3,y+1),GOLD)
     waves(d,32,49,28,i)
     return im
@@ -227,7 +238,8 @@ def reef(i):
     glow(im,48,48,47,"#6ca7ff",106)
     for a in range(3):
         for j in range(6):
-            d.arc((9+a*4,27+a*2,87-a*4,69-a*2), 60*j+i*2+a*12, 60*j+i*2+a*12+35,
+            turn = 60*j+a*12+round(7*sin((i+a)*pi/4))
+            d.arc((9+a*4,27+a*2,87-a*4,69-a*2), turn, turn+35,
                   ["#418dbe","#61cbc8","#31518a"][a])
     for k in range(5):
         u=(i+k*2)*pi/4
@@ -260,7 +272,7 @@ def icons():
         if name=="lotus":
             d.ellipse((2,19,29,27),"#27888e",ICE)
             for x,y in [(3,14),(28,14),(7,8),(24,8),(16,4)]:
-                d.polygon([(16,23),(x,y),((16+x)//2+3,13)],"#fc77b1",WHITE)
+                petal(d,16,23,x,y,2.5,"#fc77b1",WHITE)
             d.ellipse((12,19,20,23),GOLD,WHITE)
         if name=="lantern":
             d.polygon([(6,10),(16,3),(26,10),(22,25),(16,29),(10,25)],"#f58b54",GOLD)
@@ -283,10 +295,10 @@ def ray(i):
     for side in (-1,1):
         def p(x,y):
             return 24+side*x,y
-        pts=[p(0,10),p(5,12),p(10,16),p(17,17),p(22,14+sway),p(19,22+sway),p(9,26),p(5,31),p(0,28)]
+        pts=[p(0,10),p(5,12),p(10,16),p(17,17),p(22,14+sway),p(17,22+sway//2),p(9,26),p(5,31),p(0,28)]
         d.polygon(pts,"#1470ac",WHITE)
         d.line([p(5,13),p(11,17),p(19,18+sway)],ICE,2)
-        d.line([p(8,24),p(15,22+sway)],"#48c9ff",2)
+        d.line([p(8,23),p(14,21+sway//2)],"#48c9ff",2)
         for x,y in [(5,18),(10,20),(6,24),(3,28)]:
             d.point(p(x,y),WHITE)
         d.line([p(3,12),p(6,7)],ICE,2)
