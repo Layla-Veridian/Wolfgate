@@ -16,7 +16,7 @@ def canvas(n):
     return im, ImageDraw.Draw(im)
 
 
-def rsi(folder, *states, speed=.16):
+def rsi(folder, *states, speed=.16, credit="Original artwork by Dot for Wolfgate."):
     base = ROOT / (folder + ".rsi")
     base.mkdir(exist_ok=True)
     items = []
@@ -29,7 +29,7 @@ def rsi(folder, *states, speed=.16):
         img.save(base / (fn.__name__ + ".png"), optimize=True)
         items.append(dict(name=fn.__name__, delays=[[speed]*8]))
     meta = dict(version=1, license="CC-BY-SA-3.0",
-                copyright="Original artwork by Dot for Wolfgate. Tools/_WG/Srom/shallows.py",
+                copyright=credit + " Tools/_WG/Srom/shallows.py",
                 size=dict(x=n, y=n), states=items)
     (base / "meta.json").write_text(json.dumps(meta, indent=2)+"\n", encoding="utf8")
 
@@ -344,33 +344,60 @@ def moth(i):
     return im
 
 
+NACRE = ["#4c5cab", "#6c86d2", "#7fb4e8", "#a5d8f6", "#c9d3fa", "#e6d0f4", "#f8e3ee", "#fdfbff"]
+
+
+def nacre(d, i, y=29):
+    """The pearl itself. It never moves or changes size, only the light slides around inside it."""
+    d.ellipse((21, y-11, 43, y+11), NAVY)
+    for v in range(-10, 11):
+        for u in range(-10, 11):
+            if hypot(u, v) > 10.3:
+                continue
+            turn = sin(u*.34-v*.22+i*pi/4)*.55+sin(v*.5+i*pi/4)*.3
+            band = 7.4-hypot(u+3.2, v+3.8)*.52+turn
+            c = NACRE[max(0, min(7, round(band)))]
+            # Light coming back up off the water, inside the lower edge.
+            if hypot(u, v) > 8.3 and v > 3:
+                c = "#7ff0ee" if u < 2 else "#ffc7e5"
+            d.point((32+u, y+v), c)
+    star(d, 28, y-5, WHITE, 2+(i in (1, 2, 3)))
+
+
+def mirror(d, i, quiet):
+    """Its reflection, whole on quiet water and pulled apart into slivers by the tide."""
+    rows = ["#3f4a86", "#5563a8", "#6a7dc4", "#7c98d8", "#8db4e6", "#a3cdf0", "#b6d9f4", "#a9bfe8", "#7f8fca"]
+    for j, c in enumerate(rows):
+        w = round(9*(1-((j-4)/4.7)**2)**.5)
+        y = 45+j
+        if quiet:
+            d.line((32-w, y, 32+w, y), c)
+            if j in (5, 6):
+                d.line((27, y, 30, y), "#eefaff")
+            continue
+        slip = round(3.4*sin(i*pi/4+j*1.25))
+        gap = round(3*sin(i*pi/4+j*2.1))
+        if (i+j*3) % 8 < 2:
+            continue
+        d.line((32+slip-w, y, 31+slip+gap-2, y), c)
+        d.line((32+slip+gap+2, y, 32+slip+w, y), c)
+
+
 def abyss(i, quiet):
     im,d = canvas(64)
-    t = i*pi/4
-    y = 29 if quiet else 28+round(2*sin(t))
-    glow(im,32,30,31,"#41cffd",175+int(25*cos(t)))
+    glow(im,32,29,29,"#41cffd",170+int(14*sin(i*pi/4)))
     if quiet:
-        d.ellipse((8,33,56,49),(11,27,63,176),(97,216,245,74))
-        d.line((17,42,47,42),"#387895")
+        # One unbroken ring where the ripples were.
+        d.ellipse((9,38,55,59),(11,27,63,150),(97,216,245,90))
+        d.line((24,42,40,42),"#387895")
     else:
-        waves(d,32,40,24,i)
-        d.arc((14,32,50,46),180,333,"#3cadd4")
-    for j,width in enumerate((7,5,4,2)):
-        x = 32 if quiet else 32+int(2*sin(t+j))
-        d.line((x-width,41+j*2,x+width,41+j*2),["#80eeef","#58becf","#5476ba","#505590"][j])
-    # Bands of nacre, the lower one catching the reflected light of the sea.
-    for dx,dy,r,c in [(0,0,11,NAVY),(0,0,10,"#7188ce"),(0,0,9,"#65d7ef"),
-                      (0,-1,8,"#588ace"),(1,-2,7,"#be93e8"),(-1,-3,6,"#a5e2fa"),(-2,-4,4,"#edfbfd")]:
-        d.ellipse((32+dx-r,y+dy-r,32+dx+r,y+dy+r),c)
-    d.arc((23,y-9,41,y+9),182,314,WHITE)
-    d.arc((25,y-7,39,y+7),14,123,"#ffc7e5",2)
-    d.arc((24,y-8,40,y+8),88,166,"#62fff3")
-    star(d,29,y-5,WHITE,3)
-    d.point((37,y+2),WHITE)
-    if not quiet:
-        for x,a in ((17,0),(46,4),(42,2)):
-            step = (i+a)%8
-            d.ellipse((x,31-3*step,x+2,33-3*step),outline=(*[174,249,255],230-24*step))
+        # Two rings opening outward, half a tide apart.
+        for k in (0, 4):
+            step = (i+k) % 8
+            w = 13+step*2
+            d.arc((32-w,48-w*2//5,32+w,48+w*2//5),0,360,(97,216,245,220-27*step))
+    mirror(d,i,quiet)
+    nacre(d,i)
     return im
 
 
@@ -384,50 +411,101 @@ def still(i):
 
 def pads(i):
     im,d = canvas(64)
-    glow(im,32,29,31,"#92cafe",165)
-    for x,y,w in [(17,36,12),(47,36,10),(30,42,16)]:
-        d.ellipse((x-w,y-5,x+w,y+7),NAVY)
-        d.pieslice((x-w,y-6,x+w,y+5),22,351,"#16556b","#56d4bd")
-        d.line((x-w+3,y+1,x,y-2),"#429a9c")
-    waves(d,32,47,24,i)
+    glow(im,32,29,31,"#92cafe",150)
+    # One broad leaf with a turned-up rim. The garden lotus sits on a raft of small ones.
+    d.ellipse((9,41,55,57),NAVY)
+    d.ellipse((10,40,54,55),"#16556b","#56d4bd")
+    d.ellipse((14,42,50,52),"#1d6877")
+    for x,y in [(15,46),(22,51),(42,51),(49,46)]:
+        d.line((32,46,x,y),"#429a9c")
+    d.polygon([(49,55),(43,49),(54,52)],(0,0,0,0))
+    waves(d,32,57,22,i)
     return im
 
 
-def tips(i):
-    for a in (0,-.46,.46,-.92,.92,-1.36,1.36,-.66,.66):
-        yield 32+round(22*sin(a)), 38-round((21+sin(i*pi/4))*cos(a))
+def leaf(x, y, u, v, w, bend=0):
+    """The outline of a broad curved petal, base to tip up one side and back down the other."""
+    n = hypot(u-x, v-y)
+    a, b = (v-y)/n, (x-u)/n
+    side = []
+    for sign in (1, -1):
+        edge = []
+        for k in range(9):
+            t = k/8
+            out = bend*4*t*(1-t)+sign*w*(sin(pi*t**.9)*(1-t)**.18 if 0 < t < 1 else 0)
+            edge.append((round(x+(u-x)*t+a*out), round(y+(v-y)*t+b*out)))
+        side.append(edge)
+    return side
+
+
+def bloom(i):
+    """Back petals, then sides, then the cup in front of the heart. Shared so every layer opens together."""
+    o = sin(i*pi/4)
+    for side in (-1, 1):
+        yield 0, leaf(32+side*3, 42, 32+side*(13+o*.6), 11-o*.6, 5, side)
+    yield 0, leaf(32, 42, 32, 5-o, 5.5)
+    for side in (-1, 1):
+        yield 1, leaf(32+side*4, 43, 32+side*(22+o*.7), 21-o*.6, 5, side*3)
+    for side in (-1, 1):
+        yield 2, leaf(32+side*3, 45, 32+side*(26+o*.5), 36-o*.4, 4, side*3)
+
+
+def cup(i):
+    o = sin(i*pi/4)
+    for side in (-1, 1):
+        yield leaf(32+side, 48, 32+side*(14+o*.5), 34-o*.4, 4.5, side*3)
 
 
 def petals(i):
     im,d = canvas(64)
-    for x,y in tips(i):
-        u,v = (32+x)//2,(39+y)//2
-        d.polygon([(32,39),(u-5,v+1),(x,y),(u+5,v-2)],"#c8c8c8","#ffffff")
-        d.polygon([(32,38),(x,y),(u+4,v-2)],"#ffffff")
+    for row, (one, two) in bloom(i):
+        fill, edge = [("#b4b4b4","#747474"),("#d2d2d2","#868686"),("#ececec","#9a9a9a")][row]
+        d.polygon(one+two[::-1], fill, edge)
+        d.line([((a+c)//2,(b+e)//2) for (a,b),(c,e) in list(zip(one,two))[3:7]], "#ffffff")
+    for one, two in cup(i):
+        d.polygon(one+two[::-1], "#ffffff", "#a4a4a4")
     return im
 
 
 def heart(i):
     im,d = canvas(64)
-    glow(im,32,32,19,"#ffffff",180)
-    d.ellipse((26,28,38,37),WHITE)
+    glow(im,32,33,12,"#ffffff",105)
+    d.ellipse((26,28,38,39),WHITE)
+    # Hide the part of the heart that sits down inside the cup.
+    for one, two in cup(i):
+        d.polygon(one+two[::-1], (0,0,0,0), (0,0,0,0))
     return im
 
 
 def dew(i):
+    """Never tinted, so it has to draw the flower by itself when the petals are as dark as the sea."""
     im,d = canvas(64)
-    for x,y in tips(i):
-        d.line((x,y,(x+32)//2,(y+38)//2),(255,252,237,175))
-        d.point((x,y-1),WHITE)
-    d.ellipse((26,28,38,37),outline=WHITE)
-    d.arc((28,29,36,35),192,292,WHITE)
-    star(d,45,16,ICE,1+(i//2)%2)
-    star(d,16,25,WHITE,1)
+    # Neutral light on the outer edge only, where no nearer petal covers it.
+    cover = Image.new("L", (64, 64))
+    shade = ImageDraw.Draw(cover)
+    layers = [q for _, q in bloom(i)]+list(cup(i))
+    for n, (one, two) in enumerate(layers):
+        shade.polygon(one+two[::-1], n+1, n+1)
+    for n, (one, two) in enumerate(layers):
+        line = Image.new("L", (64, 64))
+        ink = ImageDraw.Draw(line)
+        ink.line(one[5:], 255)
+        ink.line(two[5:], 255)
+        for x in range(64):
+            for y in range(64):
+                if line.getpixel((x, y)) and cover.getpixel((x, y)) == n+1:
+                    im.putpixel((x, y), (223, 244, 252, 165))
+        d.point(one[-1], WHITE)
+    d.arc((26,28,38,39),180,360,WHITE)
+    d.line((29,31,30,31),WHITE)
+    star(d,52,12,ICE,1+(i//2)%2)
+    star(d,11,22,WHITE,1+(i//2+1)%2)
     return im
 
 
 def keepsakes():
-    rsi("keepsakes", pearl, still, pads, petals, heart, dew, speed=.24)
+    rsi("keepsakes", pearl, still, pads, petals, heart, dew, speed=.24,
+        credit="Original artwork by Dot for Wolfgate, redrawn by Claude.")
 
 
 if __name__ == "__main__":
