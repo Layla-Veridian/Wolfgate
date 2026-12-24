@@ -7,6 +7,7 @@ using Content.Server._WG.Psionics.Lab;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Lab;
+using Content.Shared._WG.Psionics.Null;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Robust.Shared.GameObjects;
@@ -125,6 +126,54 @@ public sealed class WGLivingFloorTest
     }
 
     [Test]
+    public async Task TheClientLightsEachLabSurfaceAndLeavesOrdinaryDeckDark()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var map = await pair.CreateTestMap();
+        var types = new[] { "WGEsperLabCeramic", "WGEsperLabService", "WGEsperLabThreshold", WGLivingFloor.Tile };
+        EntityUid walker = default;
+        await server.WaitAssertion(() =>
+        {
+            Lay(server, map);
+            var tiles = server.ResolveDependency<ITileDefinitionManager>();
+            for (var i = 0; i < types.Length; i++)
+            {
+                server.System<SharedMapSystem>().SetTile(map.Grid, map.Grid.Comp, new Vector2i(i - 8, 0),
+                    new Tile(tiles[types[i]].TileId));
+            }
+            walker = Put(server, map, "MobHuman", -8, 0);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, walker);
+            server.System<WGPsionicsSystem>().MakePsion(walker, 1, "WGPsionicHush");
+        });
+
+        var grid = server.EntMan.GetNetEntity(map.Grid.Owner);
+        var light = client.System<Content.Client._WG.Psionics.Lab.WGLivingFloorSystem>();
+        for (var i = 0; i < types.Length; i++)
+        {
+            var x = i - 8;
+            await server.WaitPost(() => server.System<SharedTransformSystem>().SetCoordinates(walker, Tile(map, x, 0)));
+            await pair.RunTicksSync(server.Timing.TickRate);
+            await client.WaitAssertion(() =>
+            {
+                light.FrameUpdate(0.2f);
+                var key = (client.EntMan.GetEntity(grid), new Vector2i(x, 0));
+                Assert.That(light.Cells.TryGetValue(key, out var cell) && cell.Level > 0f, types[i]);
+                Assert.That(light.Cells.ContainsKey((key.Item1, new Vector2i(-8, 1))), Is.False, "Light leaked onto ordinary deck.");
+            });
+        }
+        await server.WaitPost(() => server.System<SharedTransformSystem>().SetCoordinates(walker, Tile(map, -10, 0)));
+        await pair.RunTicksSync(server.Timing.TickRate);
+        await client.WaitAssertion(() =>
+        {
+            light.FrameUpdate(WGLivingFloor.Afterglow + 1f);
+            Assert.That(light.Cells, Is.Empty, "The light followed the Esper off the lab deck.");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task ABlackoutBurnsTheCellAndGoldMendsIt()
     {
         await using var pair = await PoolManager.GetServerClient();
@@ -191,6 +240,20 @@ public sealed class WGLivingFloorTest
     }
 
     [Test]
+    public void TheWholeMessageFitsInTheEastBay()
+    {
+        var cells = (from x in Enumerable.Range(3, 7) from y in Enumerable.Range(-4, 9) select new Vector2i(x, y)).ToHashSet();
+        cells.Remove(new Vector2i(9, -4));
+        var phrase = "THAT WAS ENOUGH";
+        var letters = WGLivingFloorSystem.LayWords(cells, phrase);
+        Assert.That(new string(letters.Select(letter => letter.Letter).ToArray()), Is.EqualTo("thatwasenough"));
+        Assert.That(letters.Select(letter => letter.At.Y).Distinct().Count(), Is.EqualTo(3));
+        Assert.That(letters.All(letter => cells.Contains(letter.At)));
+        cells.RemoveWhere(cell => cell.X == 6);
+        Assert.That(WGLivingFloorSystem.LayWords(cells, phrase), Is.Empty);
+    }
+
+    [Test]
     public async Task ItOnlyWritesWhatFits()
     {
         await using var pair = await PoolManager.GetServerClient();
@@ -202,6 +265,9 @@ public sealed class WGLivingFloorTest
             Lay(server, map);
             var grid = Grid(server, map);
             Assert.That(floor.Cells(grid, Vector2i.Zero), Has.Count.EqualTo(9 * 7));
+            Assert.That(floor.Project(grid, Vector2i.Zero, WGNullFloorAct.See));
+            Assert.That(floor.Project(grid, Vector2i.Zero, WGNullFloorAct.Enough));
+            Assert.That(floor.Project(grid, Vector2i.Zero, (WGNullFloorAct) 255), Is.False);
             Assert.That(floor.Write(grid, Vector2i.Zero, "Still", Color.White), "Five letters should fit in nine cells.");
             Assert.That(floor.Write(grid, Vector2i.Zero, "one of you is missing", Color.White), Is.False);
             Assert.That(floor.Write(grid, Vector2i.Zero, "?!", Color.White), Is.False);

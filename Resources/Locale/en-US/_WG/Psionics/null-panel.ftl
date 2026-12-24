@@ -99,6 +99,13 @@ wg-null-panel-presence-hush = A hush
 wg-null-panel-presence-weight = A weight
 wg-null-panel-presence-placeholder = Optional line for everyone
 wg-null-panel-presence-send = Send to everyone
+wg-null-panel-heading-floor = Sensor floor
+wg-null-panel-floor-hint = The nearest sensor floor within 14 tiles. The words appear in Silence code.
+wg-null-panel-floor-still = STILL
+wg-null-panel-floor-see = I SEE YOU
+wg-null-panel-floor-enough = THAT WAS ENOUGH
+wg-null-panel-floor-visit = Send a visitor
+
 wg-null-panel-heading-scout = The fleet's scout
 wg-null-panel-scout-hint =
     Only Espers see the scout. The field is stronger near it.

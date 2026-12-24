@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Lab;
+using Content.Shared._WG.Psionics.Null;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
@@ -32,6 +33,67 @@ public sealed partial class WGLivingFloorSystem
     private static readonly Vector2i[] Steps = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
     private TimeSpan _nextVisit;
+
+    /// <summary>Null's local projections use one row per word, so the full phrase fits in the test bay.</summary>
+    public bool Project(Entity<MapGridComponent> grid, Vector2i near, WGNullFloorAct act)
+    {
+        if (act == WGNullFloorAct.Visit)
+            return Visit(grid, near) != null;
+
+        var phrase = act switch
+        {
+            WGNullFloorAct.Still => Loc.GetString("wg-null-panel-floor-still"),
+            WGNullFloorAct.See => Loc.GetString("wg-null-panel-floor-see"),
+            WGNullFloorAct.Enough => Loc.GetString("wg-null-panel-floor-enough"),
+            _ => string.Empty,
+        };
+
+        var cells = Cells(grid, near);
+        cells.RemoveWhere(c => CellAt(grid, c) is { Comp.Mended: false });
+        var letters = LayWords(cells, phrase);
+        if (letters.Count == 0)
+            return false;
+
+        var ev = new WGFloorWritingEvent(GetNetEntity(grid), letters, WGPsionics.FleetBlue, 6f);
+        RaiseNetworkEvent(ev, Filter.Pvs(_map.GridTileToLocal(grid, grid, letters[0].At), entityMan: EntityManager));
+        return true;
+    }
+
+    /// <summary>Fit the complete inscription around the middle without crossing gaps or dead cells.</summary>
+    internal static List<WGFloorLetter> LayWords(HashSet<Vector2i> cells, string phrase)
+    {
+        var letters = new List<WGFloorLetter>();
+        var words = phrase.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0 || words.Any(word => !word.All(char.IsAsciiLetter)))
+            return letters;
+
+        var middle = Middle(cells);
+        var distance = float.MaxValue;
+        Vector2i? centre = null;
+        var offsets = new List<WGFloorLetter>();
+        for (var row = 0; row < words.Length; row++)
+        {
+            var word = words[row];
+            for (var i = 0; i < word.Length; i++)
+                offsets.Add(new WGFloorLetter(new Vector2i(i - word.Length / 2, words.Length / 2 - row), word[i]));
+        }
+
+        foreach (var cell in cells)
+        {
+            var d = Vector2.DistanceSquared(cell, middle);
+            if (d >= distance || !offsets.All(letter => cells.Contains(cell + letter.At)))
+                continue;
+            centre = cell;
+            distance = d;
+        }
+
+        if (centre is { } at)
+        {
+            foreach (var letter in offsets)
+                letters.Add(new WGFloorLetter(at + letter.At, letter.Letter));
+        }
+        return letters;
+    }
 
     private void UpdateVisitors()
     {

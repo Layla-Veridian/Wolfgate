@@ -122,7 +122,9 @@ Furniture, instruments and a room kit for the ASF's Esper lab, in `Lab/` (server
 - **Living floor** (no power). `WGEsperLabSensitive` lights under and round Espers, in their colour. The server
   (`WGLivingFloorSystem`) only marks the bodies the floor feels with `WGFloorPresenceComponent`; the pool, the trail and
   the light on the room are the client's. The pool is the same size for every rank. A blackout from Overdraw burns out
-  the cell underfoot and one gold mends it. `wg_floor write|visit|burn` runs it by hand, and
+  the cell underfoot and one gold mends it. Null's Voice page can send a visitor or lay one of three
+  inscriptions across intact rows of sensor cells. This uses the storyteller permission and a nearby floor.
+  `wg_floor write|visit|burn` runs it by hand, and
   `wg.psionics.floor_visit_chance` is how often it lights under nobody (0 for never).
 
 For a two-client check, compare an Esper with a bystander. Close the Esper panel during Look, then disable Look and
@@ -185,6 +187,10 @@ straight in from the Lift, and the Crush only gets heavier with each beat that l
 it, in the colour and with no name; how long a Crush has left is still only the victim's to know. A Grip or a Lift lasts
 as long as its component, so somebody walking in sees it too. With Reduced Motion each is one held picture. The rest
 of the room still goes silent as a power lands: its own sound is what is left in the silence (`WGPsionicTellSystem.Left`).
+The existing public hex can carry a discipline mark. Hush closes, Null breaks the ring, Stasis holds six
+points, Fold pairs two openings and Echo sends a second ring. Only an existing shimmer carries a mark.
+The message contains a shape only, with no caster or power ID. Reduced Motion holds the geometry still.
+
 A new Kinesis power needs a moment, a clip in `WGPsionicKinesisClip`, and `shimmer: false`, as the pictures replace the
 hexes.
 
@@ -198,7 +204,8 @@ The ASF's own Lattice anchor, for the middle of Lantern Post's garden, in `Lante
 - Four stages, one sprite each: foundation; 15 steel and 10 plasteel, weld: frame; 10 MV cable and 6 exotic matter,
   screw: resonator; 5 plasteel and 5 gold, pulse with a multitool: the anchor. Each step reverses and refunds.
 - Every stage projects six seals round it (faint marks until it is finished). An Esper standing Still on a seal holds
-  it, in their colour; a seal stays held five seconds after they leave, so a relief can step in.
+  it in their colour. A replacement has five seconds to take over. Taking a new seal on that anchor
+  immediately releases the same Esper's old claim. Three different Espers must contribute to wake it.
 - Three held seals wake it; four, five and six spin its ring and widen it. It holds a local well of 0.3, 0.35, 0.4
   and 0.5 and wards 60, 90, 120 and 150 m against corruption. Through the Unstringing it holds on like a mobile
   relay (`WGLatticeAnchorComponent.Haven`), its grid's bulbs are spared, and its crystal burns faster as a relay's

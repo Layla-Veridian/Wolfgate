@@ -208,6 +208,23 @@ public sealed class WGNullPresenceMessage(WGNullPresence strength, string line) 
     public readonly string Line = line;
 }
 
+/// <summary>The four effects the storyteller can request on the nearest sensor floor.</summary>
+[Serializable, NetSerializable]
+public enum WGNullFloorAct : byte
+{
+    Still,
+    See,
+    Enough,
+    Visit,
+}
+
+/// <summary>Requests a local floor effect. The server picks the floor and supplies the words.</summary>
+[Serializable, NetSerializable]
+public sealed class WGNullFloorMessage(WGNullFloorAct act) : EuiMessageBase
+{
+    public readonly WGNullFloorAct Act = act;
+}
+
 /// <summary>Orders the fleet's scout about.</summary>
 [Serializable, NetSerializable]
 public sealed class WGNullScoutMessage(WGNullScoutOrder order) : EuiMessageBase

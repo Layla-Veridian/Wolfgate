@@ -48,6 +48,7 @@ public sealed partial class WGLanternAnchorSystem : EntitySystem
     private static readonly Color Fracture = Color.FromHex("#F28156");
 
     private readonly HashSet<Entity<WGPsionComponent>> _near = new();
+    private readonly Dictionary<EntityUid, EntityUid> _occupied = new();
     private float _accumulator;
 
     public override void Initialize()
@@ -187,6 +188,23 @@ public sealed partial class WGLanternAnchorSystem : EntitySystem
         bool enabled, TimeSpan now, float seconds)
     {
         var comp = ent.Comp;
+        // Resolve the occupied seals first. A change of station must cancel the old grace in either direction.
+        _occupied.Clear();
+        if (enabled)
+        {
+            foreach (var id in comp.Seals)
+            {
+                if (!TryComp<WGLanternSealComponent>(id, out var cell) ||
+                    Holder(id, comp.SealRange, cell.Holder) is not { } psion)
+                    continue;
+
+                _occupied.Add(psion.Owner, id);
+                cell.Holder = psion.Owner;
+                cell.HeldUntil = now + TimeSpan.FromSeconds(comp.Grace);
+                cell.Colour = psion.Comp.Colour;
+            }
+        }
+
         var held = 0;
         for (var i = 0; i < comp.Seals.Count; i++)
         {
@@ -194,13 +212,14 @@ public sealed partial class WGLanternAnchorSystem : EntitySystem
             if (!TryComp<WGLanternSealComponent>(sealUid, out var seal))
                 continue;
 
-            if (enabled && Holder(sealUid, comp.SealRange) is { } psion)
+            if (seal.Holder is { } previous &&
+                (_occupied.TryGetValue(previous, out var current) ? current != sealUid : seal.HeldUntil <= now))
             {
-                seal.HeldUntil = now + TimeSpan.FromSeconds(comp.Grace);
-                seal.Colour = psion.Comp.Colour;
+                seal.Holder = null;
+                seal.HeldUntil = default;
             }
 
-            var on = seal.HeldUntil > now;
+            var on = seal.Holder != null;
             if (on)
                 held++;
 
@@ -266,17 +285,24 @@ public sealed partial class WGLanternAnchorSystem : EntitySystem
     }
 
     /// <summary>A living Esper standing Still on the seal, if there is one.</summary>
-    private Entity<WGPsionComponent>? Holder(EntityUid seal, float range)
+    private Entity<WGPsionComponent>? Holder(EntityUid seal, float range, EntityUid? previous)
     {
         _near.Clear();
-        _lookup.GetEntitiesInRange(Transform(seal).Coordinates, range, _near);
+        var xform = Transform(seal);
+        _lookup.GetEntitiesInRange(xform.Coordinates, range, _near);
+        Entity<WGPsionComponent>? relief = null;
         foreach (var psion in _near)
         {
-            if (psion.Comp.Still && _mobState.IsAlive(psion))
+            if (!psion.Comp.Still || _occupied.ContainsKey(psion.Owner) ||
+                Transform(psion).GridUid != xform.GridUid || !_mobState.IsAlive(psion))
+                continue;
+
+            if (psion.Owner == previous)
                 return psion;
+            relief ??= psion;
         }
 
-        return null;
+        return relief;
     }
 
     /// <summary>What stops it holding: a lost research link, an empty crystal, or a damaged, loose or moving frame.</summary>

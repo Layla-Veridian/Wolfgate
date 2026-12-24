@@ -76,7 +76,7 @@ public sealed partial class WGPsionicMindSystem
             case WGMindSpotKind.Power when spot.Glyph is { } glyph:
                 return Tell(glyph, psion);
             case WGMindSpotKind.Contact:
-                return (Feel(spot), Loc.GetString("wg-mind-contact", ("name", Name(spot.Entity)), ("bands", Bands(spot.Bands)), ("tiles", Tiles(spot))));
+                return (Feel(spot), Loc.GetString("wg-mind-contact", ("name", Name(spot.Entity)), ("bands", Bands(spot)), ("tiles", Tiles(spot))));
             case WGMindSpotKind.Person:
                 var state = CompOrNull<MobStateComponent>(spot.Entity)?.CurrentState ?? MobState.Alive;
                 return (Loc.GetString(state switch
@@ -243,9 +243,13 @@ public sealed partial class WGPsionicMindSystem
         (WGFieldBand.Vibration, "vibration"), (WGFieldBand.Damage, "damage"), (WGFieldBand.Critical, "critical"),
     };
 
-    private string Bands(WGFieldBand bands)
+    private string Bands(WGMindSpot spot)
     {
-        return string.Join(", ", BandWords.Where(word => (bands & word.Band) != 0).Select(word => Loc.GetString($"wg-mind-band-{word.Key}")));
+        return string.Join(", ", BandWords.Where(word => (spot.Bands & word.Band) != 0)
+            .Select(word => word.Band == WGFieldBand.Power && spot.Strength > 0
+                ? Loc.GetString("wg-mind-load", ("level", Loc.GetString($"wg-field-strength-{spot.Strength}")),
+                    ("step", spot.Strength), ("max", WGFieldSignature.Steps))
+                : Loc.GetString($"wg-mind-band-{word.Key}")));
     }
 
     private string Name(EntityUid uid) => TryComp(uid, out MetaDataComponent? meta) ? meta.EntityName : string.Empty;

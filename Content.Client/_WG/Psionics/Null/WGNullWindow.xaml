@@ -114,6 +114,15 @@
                     </BoxContainer>
 
                     <PanelContainer StyleClasses="LowDivider" Margin="0 6" />
+                    <Label Text="{Loc wg-null-panel-heading-floor}" StyleClasses="LabelHeading" />
+                    <Label Text="{Loc wg-null-panel-floor-hint}" StyleClasses="LabelSubText" />
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                        <Button Name="FloorStill" Text="{Loc wg-null-panel-floor-still}" />
+                        <Button Name="FloorSee" Text="{Loc wg-null-panel-floor-see}" />
+                        <Button Name="FloorEnough" Text="{Loc wg-null-panel-floor-enough}" />
+                        <Button Name="FloorVisit" Text="{Loc wg-null-panel-floor-visit}" />
+                    </BoxContainer>
+                    <PanelContainer StyleClasses="LowDivider" Margin="0 6" />
                     <Label Text="{Loc wg-null-panel-heading-scout}" StyleClasses="LabelHeading" />
                     <Label Text="{Loc wg-null-panel-scout-hint}" StyleClasses="LabelSubText" />
                     <Label Name="ScoutLabel" />

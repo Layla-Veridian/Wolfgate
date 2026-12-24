@@ -44,6 +44,7 @@ public sealed class WGMindSpot
     public EntityUid Entity;
     public WGMindGlyph? Glyph;
     public WGFieldBand Bands;
+    public byte Strength;
     public Color Colour = Color.White;
 
     /// <summary>How fast its light beats.</summary>

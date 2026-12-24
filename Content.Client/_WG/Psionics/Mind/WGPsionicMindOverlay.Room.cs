@@ -68,6 +68,17 @@ public sealed partial class WGPsionicMindOverlay
     {
         foreach (var spot in _system.Spots)
         {
+            if (spot.Kind == WGMindSpotKind.Contact && spot.Strength > 0 &&
+                _system.Hot is { } focus && focus.Same(spot))
+            {
+                // A small, steady reading below the shape, outside its silhouette.
+                for (var i = 0; i < WGFieldSignature.Steps; i++)
+                {
+                    var x = spot.At.X + (i - (WGFieldSignature.Steps - 1) * 0.5f) * 4f;
+                    _brush.Faint(x - 1f, spot.At.Y + 17f, _outside, room * (i < spot.Strength ? 1f : 0.28f), 2);
+                }
+            }
+
             if (spot.Kind is not (WGMindSpotKind.Esper or WGMindSpotKind.Mind))
                 continue;
 

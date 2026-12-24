@@ -95,7 +95,7 @@ public sealed class WGFieldSignatureTest
         var server = pair.Server;
         var map = await pair.CreateTestMap();
         var em = server.EntMan;
-        EntityUid user = default, big = default;
+        EntityUid user = default, big = default, coil = default;
         await server.WaitPost(() =>
         {
             for (var x = -1; x <= 6; x++)
@@ -105,6 +105,8 @@ public sealed class WGFieldSignatureTest
             user = em.SpawnAttachedTo("MobHuman", At(0));
             for (var i = 0; i < WGPerception.ContactLimit + 4; i++)
                 em.SpawnAttachedTo("WGSignatureTestLoad", At(1));
+            coil = em.SpawnAttachedTo("WGFieldCalibrationCoil", At(3));
+            server.System<PowerReceiverSystem>().SetNeedsPower(coil, false);
             big = em.SpawnAttachedTo("WGSignatureTestLoad", At(5));
             em.GetComponent<ApcPowerReceiverComponent>(big).Load = 400_000f;
         });
@@ -117,8 +119,9 @@ public sealed class WGFieldSignatureTest
                 server.System<SharedTransformSystem>().GetMapCoordinates(user), em.GetComponent<WGPsionicLookingComponent>(user));
             Assert.That(sample, Is.Not.Null);
             Assert.That(sample!.Contacts, Has.Count.EqualTo(WGPerception.ContactLimit));
-            Assert.That(sample.Contacts[0].Target, Is.EqualTo(em.GetNetEntity(big)), "Lamps hid the reactor.");
-            Assert.That(sample.Contacts[0].Strength, Is.EqualTo(5));
+            Assert.That(sample.Contacts[0].Target, Is.EqualTo(em.GetNetEntity(coil)), "The coil an Esper is asked to find was crowded out.");
+            Assert.That(sample.Contacts[1].Target, Is.EqualTo(em.GetNetEntity(big)), "Lamps hid the reactor.");
+            Assert.That(sample.Contacts[1].Strength, Is.EqualTo(5));
             Assert.That(server.System<WGFieldPerceptionSystem>().Diagnose(user, big), "Resonance can't read a machine with no break point.");
             Assert.That(sample.Contacts.All(c => (c.Bands & WGFieldBand.Power) != 0 && c.Strength > 0));
         });

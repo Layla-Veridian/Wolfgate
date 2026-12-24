@@ -124,6 +124,10 @@ public sealed partial class WGLanternSealComponent : Component
     [ViewVariables]
     public TimeSpan HeldUntil;
 
+    /// <summary>The last Esper on this seal. Their grace ends if they take another seal on this anchor.</summary>
+    [ViewVariables]
+    public EntityUid? Holder;
+
     [ViewVariables]
     public Color Colour;
 }

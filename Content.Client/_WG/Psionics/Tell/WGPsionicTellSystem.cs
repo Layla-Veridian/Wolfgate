@@ -85,7 +85,7 @@ public sealed partial class WGPsionicTellSystem : EntitySystem
     {
         var coords = GetCoordinates(ev.At);
         if (coords.IsValid(EntityManager))
-            _shimmer.Add(_transform.ToMapCoordinates(coords), ev.Colour, ev.Radius, ev.Seconds);
+            _shimmer.Add(_transform.ToMapCoordinates(coords), ev.Colour, ev.Radius, ev.Seconds, ev.Shape);
     }
 
     /// <summary>Cuts a hole in everything this player hears: down to <paramref name="floor"/> of the mix for this long.</summary>

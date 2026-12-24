@@ -215,7 +215,21 @@ public sealed partial class WGPsionicsSystem
         Tell(_transform.GetMapCoordinates(user), radius, capstone ? CapstoneTellSeconds : SpendTellSeconds, colour,
             capstone ? WGPsionicTellKind.Capstone : WGPsionicTellKind.Spend);
         if (power.Shimmer && at.IsValid(EntityManager))
-            Shimmer(at, colour, capstone ? 2f : 0.8f);
+            Shimmer(at, colour, capstone ? 2f : 0.8f, shape: ShimmerShape(power));
+    }
+
+    /// <summary>Modes and safe substitutes inherit the same mark as the rest of their discipline.</summary>
+    public static WGShimmerShape ShimmerShape(WGPsionicPowerPrototype power)
+    {
+        return power.Discipline?.Id switch
+        {
+            "WGPsionicHush" => WGShimmerShape.Hush,
+            "WGPsionicNull" => WGShimmerShape.Null,
+            "WGPsionicStasis" => WGShimmerShape.Stasis,
+            "WGPsionicFold" => WGShimmerShape.Fold,
+            "WGPsionicEcho" => WGShimmerShape.Echo,
+            _ => WGShimmerShape.Hex,
+        };
     }
 
     /// <summary>A hole in the sound of this size and length, for everyone within it.</summary>
@@ -229,9 +243,11 @@ public sealed partial class WGPsionicsSystem
     }
 
     /// <summary>The hex shimmer on whatever a power touched, for everyone who can see the place.</summary>
-    public void Shimmer(EntityCoordinates at, Color colour, float radius = 0.8f, float seconds = 0.6f)
+    public void Shimmer(EntityCoordinates at, Color colour, float radius = 0.8f, float seconds = 0.6f,
+        WGShimmerShape shape = WGShimmerShape.Hex)
     {
-        RaiseNetworkEvent(new WGPsionicShimmerEvent(GetNetCoordinates(at), colour, radius, seconds), Filter.Pvs(at, entityMan: EntityManager));
+        var ev = new WGPsionicShimmerEvent(GetNetCoordinates(at), colour, radius, seconds, shape);
+        RaiseNetworkEvent(ev, Filter.Pvs(at, entityMan: EntityManager));
     }
 
     /// <summary>How loud it is for a psion, after anything in the module that makes a quiet or a din round them.</summary>

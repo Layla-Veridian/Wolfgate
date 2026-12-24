@@ -83,6 +83,8 @@ public sealed partial class WGPsionicLookSystem
         return (band & WGFieldBand.Vibration) != 0 ? Color.FromHex("#C299FF") : Color.FromHex("#74C8FF");
     }
 
+    private readonly WGLoadGlyph _loadGlyph = new();
+
     private void DrawFields(DrawingHandleWorld handle, Box2Rotated bounds, MapId map)
     {
         if (Sample is not { } sample || _player.LocalEntity is not { } user || Transform(user).MapID != map)
@@ -105,7 +107,11 @@ public sealed partial class WGPsionicLookSystem
             if ((band & WGFieldBand.Critical) != 0)
                 handle.DrawCircle(point, 0.29f, colour, false);
             if ((band & WGFieldBand.Power) != 0)
-                handle.DrawCircle(point, 0.06f, Tint(WGFieldBand.Power));
+            {
+                var blue = Tint(WGFieldBand.Power);
+                handle.DrawCircle(point, 0.035f + 0.009f * mark.Strength, blue);
+                _loadGlyph.Draw(handle, point, right * 0.235f, up * 0.235f, mark.Strength, blue);
+            }
             var pin = point + up * .46f;
             handle.DrawCircle(pin, .14f, Color.FromHex("#151424"));
             handle.DrawCircle(pin, .135f, colour, false);
@@ -127,6 +133,48 @@ public sealed partial class WGPsionicLookSystem
                 handle.DrawCircle(point,.47f,Color.FromHex("#FFE2B0"),false);
             }
         }
+    }
+}
+
+/// <summary>One bright edge per power step. Batch the lit and dim edges in at most two draws per contact.</summary>
+internal sealed class WGLoadGlyph
+{
+    private const int Sides = WGFieldSignature.Steps;
+    private readonly Vector2[] _vertices = new Vector2[6 * Sides];
+    private readonly Vector2[] _corners = new Vector2[Sides];
+
+    public WGLoadGlyph()
+    {
+        for (var i = 0; i < Sides; i++)
+        {
+            var angle = (i + 1) * MathF.Tau / Sides;
+            _corners[i] = new Vector2(MathF.Sin(angle), MathF.Cos(angle));
+        }
+    }
+
+    public void Draw(DrawingHandleBase handle, Vector2 centre, Vector2 right, Vector2 up, byte strength, Color colour)
+    {
+        var start = up;
+        for (var i = 0; i < Sides; i++)
+        {
+            var end = up * _corners[i].Y + right * _corners[i].X;
+            var inset = (end - start) * 0.12f;
+            var halfWidth = (end + start) * (i < strength ? 0.062f : 0.026f);
+            var a = centre + start + inset;
+            var b = centre + end - inset;
+            var j = i * 6;
+            _vertices[j] = _vertices[j + 3] = a + halfWidth;
+            _vertices[j + 1] = a - halfWidth;
+            _vertices[j + 2] = _vertices[j + 4] = b - halfWidth;
+            _vertices[j + 5] = b + halfWidth;
+            start = end;
+        }
+
+        var count = Math.Min(strength, WGFieldSignature.Steps) * 6;
+        if (count > 0)
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _vertices.AsSpan(0, count), Color.InterpolateBetween(colour, Color.White, 0.52f));
+        if (count < _vertices.Length)
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _vertices.AsSpan(count), colour.WithAlpha(0.24f));
     }
 }
 

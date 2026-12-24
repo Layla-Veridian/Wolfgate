@@ -52,6 +52,8 @@ wg-mind-contact = { CAPITALIZE($name) }: { $bands }. { $tiles ->
     *[other] { $tiles } tiles
 } away.
 wg-mind-band-power = power
+wg-mind-load = power { $step }/{ $max } ({ $level })
+wg-plot-load = Power { $step }/{ $max }  ·  { $bearing }
 wg-mind-band-heat = heat
 wg-mind-band-magnetic = magnetism
 wg-mind-band-vibration = vibration

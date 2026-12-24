@@ -2,6 +2,10 @@ using System.Linq;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Lab;
 using Content.Server._WG.Psionics.Perception;
+using Content.Server._WG.Psionics.Undertow;
+using Content.Server.Power.Components;
+using Content.Shared._WG.Psionics.Perception;
+using Content.Shared._WG.Psionics.Undertow;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Power.EntitySystems;
@@ -20,6 +24,53 @@ namespace Content.IntegrationTests.Tests._WG.Psionics;
 [TestFixture]
 public sealed class WGEsperLabTest
 {
+    [Test]
+    public async Task SenseFollowsTheLoadOnAnOrdinaryDeck()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var em = server.EntMan;
+        var powers = server.System<WGPsionicsSystem>();
+        var fields = server.System<WGFieldPerceptionSystem>();
+        var xforms = server.System<SharedTransformSystem>();
+        EntityUid user = default, emitter = default, battery = default;
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            for (var x = -3; x <= 3; x++)
+            for (var y = -1; y <= 1; y++)
+                server.System<SharedMapSystem>().SetTile(map.Grid, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
+            user = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            powers.MakePsion(user, 1, "WGPsionicHush");
+            emitter = em.SpawnAttachedTo("Emitter", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
+            battery = em.SpawnAttachedTo("SMESBasic", new EntityCoordinates(map.Grid, -1.5f, 0.5f));
+            server.System<WGPsionicUndertowSystem>().ToggleLook(user);
+        });
+        await pair.RunTicksSync(server.Timing.TickRate);
+        await server.WaitAssertion(() =>
+        {
+            var look = em.GetComponent<WGPsionicLookingComponent>(user);
+            WGFieldSample Scan() => fields.Read(user, map.MapUid, xforms.GetMapCoordinates(user), look)!;
+            var load = em.GetComponent<PowerConsumerComponent>(emitter).NetworkLoad;
+            var store = em.GetComponent<PowerNetworkBatteryComponent>(battery);
+            store.Enabled = true;
+            store.CurrentReceiving = 120_000;
+            load.Enabled = true;
+            load.ReceivingPower = 2_000;
+            var first = Scan();
+            WGFieldContact Find(WGFieldSample sample, EntityUid id) => sample.Contacts.Single(m => m.Target == em.GetNetEntity(id));
+            Assert.That(Find(first, emitter).Strength, Is.EqualTo(3));
+            Assert.That(Find(first, battery).Strength, Is.EqualTo(5));
+            Assert.That(first.Contacts.All(c => (c.Bands & WGFieldBand.Magnetic) == 0));
+            load.ReceivingPower = 20_000;
+            Assert.That(Find(Scan(), emitter).Strength, Is.EqualTo(4));
+            load.ReceivingPower = 0;
+            Assert.That(Scan().Contacts.Any(c => c.Target == em.GetNetEntity(emitter) && c.Strength > 0), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ChamberBlocksCastingAndOnlySilencesWhenPowered()
     {

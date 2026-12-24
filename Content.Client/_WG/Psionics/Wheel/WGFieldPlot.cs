@@ -18,10 +18,11 @@ internal sealed partial class WGFieldPlot : Control
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IResourceCache _cache = default!;
     private readonly Font _font;
+    private readonly WGLoadGlyph _loadGlyph = new();
     private readonly WGPsionicLookSystem _look;
     private readonly List<WGFieldContact> _valid = new();
     private readonly List<WGFieldContact> _shown = new();
-    private readonly List<(Vector2 Point, NetEntity Target)> _hits = new();
+    private readonly List<(Vector2 Point, WGFieldContact Contact)> _hits = new(WGPerception.ContactLimit);
     public bool NorthUp;
     public string NameText = string.Empty;
     public string BearingText = string.Empty;
@@ -74,6 +75,8 @@ internal sealed partial class WGFieldPlot : Control
         NameText = _look.ContactName(selected);
         _look.Locate(selected,out _,out var delta);
         BearingText = Loc.GetString("wg-plot-selected",("range",delta.Length().ToString("0.0")),("angle",Bearing(delta).ToString("000.0")));
+        if (selected.Strength > 0)
+            BearingText = Loc.GetString("wg-plot-load", ("step", selected.Strength), ("max", WGFieldSignature.Steps), ("bearing", BearingText));
     }
 
     public void Step(int delta)
@@ -97,7 +100,7 @@ internal sealed partial class WGFieldPlot : Control
             if (d>=best)
                 continue;
             best=d;
-            _look.Trace=hit.Target;
+            _look.Trace=hit.Contact.Target;
             args.Handle();
         }
         Refresh();
@@ -164,6 +167,12 @@ internal sealed partial class WGFieldPlot : Control
             Caption(h,centre,Loc.GetString(_look.Looking?"wg-field-wait":"wg-plot-off"),Paper);
             return;
         }
+        // Project each contact once, including when both range labels have to hunt for a free spot.
+        foreach (var mark in sample.Contacts)
+        {
+            if (_look.Locate(mark, out _, out var relative))
+                _hits.Add((centre + Project(relative) * (radius / WGPerception.Radius), mark));
+        }
         for (var i=1;i<3;i++)
         {
             for(var j=0;j<8;j++)
@@ -171,9 +180,9 @@ internal sealed partial class WGFieldPlot : Control
                 var q=.42f+j*MathF.PI/4;
                 var at=centre+new Vector2(MathF.Sin(q),-MathF.Cos(q))*(radius*i/3-6*s);
                 var occupied=false;
-                foreach(var entry in sample.Contacts)
+                foreach (var hit in _hits)
                 {
-                    if(_look.Locate(entry,out _,out var rel) && Vector2.Distance(at,centre+Project(rel)*(radius/WGPerception.Radius))<29*s)
+                    if (Vector2.Distance(at, hit.Point) < 29 * s)
                     {
                         occupied=true;
                         break;
@@ -216,24 +225,26 @@ internal sealed partial class WGFieldPlot : Control
         var up=NorthUp?new Vector2(MathF.Sin(heading*MathF.PI/180),-MathF.Cos(heading*MathF.PI/180)):-Vector2.UnitY;
         for(var i=-4;i<=4;i++)
             h.DrawLine(centre+up*6*s,centre-up*4*s+new Vector2(up.Y,-up.X)*(s*i),sig);
-        foreach(var mark in sample.Contacts)
+        foreach (var (p, mark) in _hits)
         {
-            if(!_look.Locate(mark,out _,out var rel))continue;
-            var p=centre+Project(rel)*(radius/WGPerception.Radius);
             var band=Bands(mark);
             var col=WGPsionicLookSystem.Tint(band);
-            _hits.Add((p,mark.Target));
             var phase=_look.Reduced?.3f:motion*.4f%1f;
             var selected=mark.Target==_look.Trace;
             if(selected)
                 h.DrawLine(centre,p,col.WithAlpha(.55f));
-            h.DrawCircle(p,(14+phase*10)*s,col.WithAlpha(.6f*(1-phase)),false);
+            h.DrawCircle(p,(17+phase*7)*s,col.WithAlpha(.4f*(1-phase)),false);
             h.DrawCircle(p,18*s,col.WithAlpha(.082f));
             h.DrawCircle(p,14*s,col.WithAlpha(.16f));
             h.DrawCircle(p,11.5f*s,col);
             h.DrawCircle(p,10*s,Glass);
             WGFieldGlyph.Draw(h,p,new Vector2(6.8f*s),band,col);
             WGFieldGlyph.Draw(h,p+new Vector2(.8f,0),new Vector2(6.8f*s),band,col);
+            if ((band & WGFieldBand.Power) != 0)
+            {
+                var blue = WGPsionicLookSystem.Tint(WGFieldBand.Power);
+                _loadGlyph.Draw(h, p, Vector2.UnitX * (15 * s), -Vector2.UnitY * (15 * s), mark.Strength, blue);
+            }
             if((band&WGFieldBand.Critical)!=0)
                 h.DrawCircle(p,12*s,col,false);
             if(selected)
@@ -241,7 +252,7 @@ internal sealed partial class WGFieldPlot : Control
                 for(var sign=-1;sign<=1;sign+=2)
                 for(var side=-1;side<=1;side+=2)
                 {
-                    var corner=p+new Vector2(sign,side)*15*s;
+                    var corner=p+new Vector2(sign,side)*17*s;
                     h.DrawLine(corner,corner-Vector2.UnitX*sign*7*s,Paper);
                     h.DrawLine(corner,corner-Vector2.UnitY*side*7*s,Paper);
                 }

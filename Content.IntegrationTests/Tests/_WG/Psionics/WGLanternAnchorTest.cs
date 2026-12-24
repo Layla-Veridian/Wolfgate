@@ -136,6 +136,45 @@ public sealed class WGLanternAnchorTest
     }
 
     [Test]
+    public async Task ChangingSealsCannotProvideYourOwnRelief()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var (_, anchor) = await Rig(pair, false);
+        var psionics = server.System<WGPsionicsSystem>();
+        var transforms = server.System<SharedTransformSystem>();
+        List<Entity<WGPsionComponent>> espers = default!;
+        await server.WaitAssertion(() => espers = Hold(pair, anchor, 2));
+        var second = (int) server.Timing.TickRate;
+        await pair.RunTicksSync(second);
+        await server.WaitAssertion(() => BeStill(pair, espers));
+        await pair.RunTicksSync(second);
+        foreach (var next in new[] { 5, 0 })
+        {
+            await server.WaitAssertion(() =>
+            {
+                var lantern = entities.GetComponent<WGLanternAnchorComponent>(anchor);
+                var at = entities.GetComponent<TransformComponent>(lantern.Seals[next]).Coordinates;
+                psionics.EndStill(espers[0]);
+                transforms.SetCoordinates(espers[0], at);
+            });
+            await pair.RunTicksSync(second);
+            await server.WaitAssertion(() => Assert.That(psionics.BeginStill(espers[0])));
+            await pair.RunTicksSync(second);
+            await server.WaitAssertion(() =>
+            {
+                var lantern = entities.GetComponent<WGLanternAnchorComponent>(anchor);
+                Assert.That(lantern.Held, Is.EqualTo(2));
+                Assert.That(entities.GetComponent<WGLanternSealComponent>(lantern.Seals[next]).Holder, Is.EqualTo(espers[0].Owner));
+                Assert.That(entities.GetComponent<WGLatticeAnchorComponent>(anchor).Active, Is.False);
+                Assert.That(lantern.Fuel, Is.EqualTo(600f));
+            });
+        }
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task EachFaultDropsIt()
     {
         await using var pair = await PoolManager.GetServerClient();

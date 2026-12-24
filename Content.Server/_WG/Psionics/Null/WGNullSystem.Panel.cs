@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.Psionics.Lab;
 using Content.Server._WG.Psionics.Scout;
 using Content.Server.Administration.Managers;
 using Content.Shared._WG.Psionics;
@@ -23,6 +24,7 @@ public sealed partial class WGNullSystem
 {
     [Dependency] private IAdminManager _admin = default!;
     [Dependency] private WGPsionicScoutSystem _scout = default!;
+    [Dependency] private WGLivingFloorSystem _floor = default!;
 
     /// <summary>Panels that are open, kept up to date while they are.</summary>
     public readonly HashSet<WGNullEui> Panels = new();
@@ -238,6 +240,17 @@ public sealed partial class WGNullSystem
             case WGNullPresenceMessage presence:
                 Presence(presence.Strength, presence.Line, by);
                 return (Loc.GetString("wg-null-panel-sent"), false);
+
+            case WGNullFloorMessage floor:
+                if (admin.AttachedEntity is not { } actor || _floor.Nearest(actor, 14) is not { } near)
+                    return (Loc.GetString("cmd-wg_floor-no-floor"), true);
+
+                if (!_floor.Project(near.Grid, near.At, floor.Act))
+                    return (Loc.GetString("cmd-wg_floor-no-room"), true);
+
+                _adminLog.Add(LogType.WGPsionics, LogImpact.Medium,
+                    $"{by} sent {floor.Act} to the sensor floor at {near.At} on {ToPrettyString(near.Grid.Owner)}");
+                return (Loc.GetString("cmd-wg_floor-done"), false);
 
             case WGNullScoutMessage scout:
                 return OrderScout(admin, scout.Order, by);

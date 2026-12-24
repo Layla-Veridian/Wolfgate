@@ -26,6 +26,33 @@ public sealed class WGPsionicsCoreTest
     private const string Hush = "WGPsionicHush";
 
     [Test]
+    public async Task PublicCastMarksRespectThePowerCatalogue()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var prototypes = pair.Server.ProtoMan;
+            foreach (var (id, shape) in new[]
+                     {
+                         ("WGPsionicHush", WGShimmerShape.Hush), ("WGPsionicSnuff", WGShimmerShape.Null),
+                         ("WGPsionicDeadCalm", WGShimmerShape.Null), ("WGPsionicReturn", WGShimmerShape.Stasis),
+                         ("WGPsionicRecall", WGShimmerShape.Fold), ("WGPsionicDread", WGShimmerShape.Echo),
+                         ("WGPsionicResonance", WGShimmerShape.Hex),
+                     })
+            {
+                var power = prototypes.Index<WGPsionicPowerPrototype>(id);
+                Assert.That(power.Shimmer, Is.True, id);
+                Assert.That(power.Tell, Is.Not.EqualTo(WGPsionicTell.None), id);
+                Assert.That(WGPsionicsSystem.ShimmerShape(power), Is.EqualTo(shape), id);
+            }
+            foreach (var id in new[] { "WGPsionicUnobserved", "WGPsionicEntangle", "WGPsionicReach", "WGPsionicLook" })
+                Assert.That(prototypes.Index<WGPsionicPowerPrototype>(id).Tell, Is.EqualTo(WGPsionicTell.None), id);
+            Assert.That(prototypes.Index<WGPsionicPowerPrototype>("WGPsionicGrip").Shimmer, Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task APsionDrawsWhileStillAndLosesHoldsToNoise()
     {
         await using var pair = await PoolManager.GetServerClient();

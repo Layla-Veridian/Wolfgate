@@ -7,6 +7,8 @@
   ## Getting your bearings
 
   - Press **Esper** on your hotbar and shut your eyes. **Sense** comes on by itself. Point at what glows, or at anyone nearby. Try **iron** near a coil.
+- In the lab your colour follows your feet. The sensor tiles hold it a little longer. Watch what happens when another Esper steps close.
+- Try **Sense** in engineering. Point at a machine and count the bright marks, up to six. More marks mean more power flowing through it. **Resonance** gives a closer reading.
 - Scroll down to sink. First the **room**, then **yourself**, then **what's underneath**. Scroll up or right-click to come back. Walking brings you up to the room. Escape or a good knock opens your eyes.
 - Your powers sit round you in shells, deeper ones further out. Click one to use it. Hold it to a **Reflex** below and it answers a key from Controls, eyes shut or open.
 - Hold [keybind="WGOpenPsionicWheel"] and point to a power, or tap to leave the wheel open. Point at clear floor for the lot.

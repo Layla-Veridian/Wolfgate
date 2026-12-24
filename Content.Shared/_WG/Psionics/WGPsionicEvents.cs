@@ -62,10 +62,24 @@ public sealed class WGPsionicTellEvent(NetCoordinates at, float radius, float se
     public readonly WGPsionicTellKind Kind = kind;
 }
 
+/// <summary>The pattern within the public hex. No caster, target or power identifier travels with it.</summary>
+[Serializable, NetSerializable]
+public enum WGShimmerShape : byte
+{
+    Hex,
+    Hush,
+    Null,
+    Stasis,
+    Fold,
+    Echo,
+}
+
 /// <summary>A short shimmer in a psion's colour on whatever a power touched. Drawn by every client that sees the place.</summary>
 [Serializable, NetSerializable]
-public sealed class WGPsionicShimmerEvent(NetCoordinates at, Color colour, float radius, float seconds) : EntityEventArgs
+public sealed class WGPsionicShimmerEvent(NetCoordinates at, Color colour, float radius, float seconds,
+    WGShimmerShape shape = WGShimmerShape.Hex) : EntityEventArgs
 {
+    public readonly WGShimmerShape Shape = shape;
     public readonly NetCoordinates At = at;
     public readonly Color Colour = colour;
     public readonly float Radius = radius;

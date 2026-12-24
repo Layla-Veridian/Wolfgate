@@ -89,7 +89,8 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     private readonly WGMindCurtain _curtain = new();
     private readonly WGPsionicWheelView _view = new();
     private readonly Dictionary<string, (EntityUid Id, BaseActionComponent Comp)> _actionsByPrototype = new();
-    private readonly Dictionary<EntityUid, float> _ringing = new();
+    private Dictionary<EntityUid, float> _ringing = new(WGPerception.ContactLimit);
+    private Dictionary<EntityUid, float> _lastRinging = new(WGPerception.ContactLimit);
     private readonly System.Random _random = new();
     private WGPsionicMindOverlay _overlay = default!;
     private WGPsionicMindView? _words;
@@ -251,6 +252,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
         Spots.Clear();
         People.Clear();
         _ringing.Clear();
+        _lastRinging.Clear();
     }
 
     private void OnDamage(Entity<WGPsionComponent> ent, ref DamageChangedEvent args)
@@ -695,6 +697,9 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     private void RefreshSpots(WGPsionComponent psion, EntityUid owner)
     {
         Spots.Clear();
+        // Only the last frame can contribute to the pulse, even on a long walk through a station.
+        (_lastRinging, _ringing) = (_ringing, _lastRinging);
+        _ringing.Clear();
         var map = Transform(owner).MapID;
         if (State.Place == WGMindPlace.Room)
         {
@@ -715,9 +720,15 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
                     var far = (at - _middle).Length();
                     var behind = State.Ripple - far;
                     var wave = State.Calm ? 0.34f : behind is > -3f and < 200f && State.Ripple > 0f ? MathF.Exp(-Math.Max(0f, behind) / 60f) : 0f;
-                    var was = _ringing.GetValueOrDefault(uid, 0.72f);
-                    _ringing[uid] = was + (0.72f + wave * 0.6f - was) * 0.25f;
-                    Spots.Add(new WGMindSpot { Kind = WGMindSpotKind.Contact, At = at, Entity = uid, Bands = mark.Bands });
+                    var level = mark.Strength == 0 || (mark.Bands & WGFieldBand.Critical) != 0
+                        ? 0.72f
+                        : 0.45f + 0.57f * mark.Strength / WGFieldSignature.Steps;
+                    var was = _lastRinging.GetValueOrDefault(uid, level);
+                    _ringing[uid] = was + (level + wave * 0.6f - was) * 0.25f;
+                    Spots.Add(new WGMindSpot
+                    {
+                        Kind = WGMindSpotKind.Contact, At = at, Entity = uid, Bands = mark.Bands, Strength = mark.Strength,
+                    });
                 }
             }
 
