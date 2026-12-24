@@ -12,6 +12,9 @@
     verbText: wg-asf-cloak-hood-toggle
     clothingPrototypes:
       head: WGAsfClothingHeadHoodLantern
+  - type: ContainerContainer
+    containers:
+      toggleable-clothing: !type:Container {}
 
 - type: entity
   parent: ClothingHeadBase
@@ -43,6 +46,9 @@
     verbText: wg-asf-cloak-hood-toggle
     clothingPrototypes:
       head: WGAsfClothingHeadHoodRelay
+  - type: ContainerContainer
+    containers:
+      toggleable-clothing: !type:Container {}
 
 - type: entity
   parent: ClothingHeadBase
@@ -72,6 +78,9 @@
     verbText: wg-asf-cloak-hood-toggle
     clothingPrototypes:
       head: WGAsfClothingHeadHoodBreakwater
+  - type: ContainerContainer
+    containers:
+      toggleable-clothing: !type:Container {}
 
 - type: entity
   parent: ClothingHeadBase
@@ -101,6 +110,9 @@
     verbText: wg-asf-cloak-hood-toggle
     clothingPrototypes:
       head: WGAsfClothingHeadHoodLumia
+  - type: ContainerContainer
+    containers:
+      toggleable-clothing: !type:Container {}
 
 - type: entity
   parent: ClothingHeadBase
@@ -130,6 +142,9 @@
     verbText: wg-asf-cloak-hood-toggle
     clothingPrototypes:
       head: WGAsfClothingHeadHoodLanternOpen
+  - type: ContainerContainer
+    containers:
+      toggleable-clothing: !type:Container {}
 
 - type: entity
   parent: ClothingHeadBase

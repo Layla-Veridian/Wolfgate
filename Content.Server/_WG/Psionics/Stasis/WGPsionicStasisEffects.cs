@@ -70,7 +70,7 @@ public sealed partial class WGPsionicHold : WGPsionicEffect
 
         var stasis = args.EntMan.System<WGPsionicStasisSystem>();
         if (stasis.IsDying(target))
-            stasis.Hold(target, args.Colour, TimeSpan.FromSeconds(DyingSeconds), args.User, true, Metabolism);
+            stasis.Hold(target, args.Colour, TimeSpan.FromSeconds(DyingSeconds * MathF.Max(1f, args.Scale)), args.User, true, Metabolism);
         else
             stasis.Hold(target, args.Colour, args.Seconds(Seconds), args.User);
 

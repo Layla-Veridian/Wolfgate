@@ -134,6 +134,10 @@ public sealed partial class WGPsionicPowerPrototype : IPrototype
     [DataField]
     public bool Hostile;
 
+    /// <summary>It is a kindness to somebody dying, whatever it is to anyone else.</summary>
+    [DataField]
+    public bool HelpsDying;
+
     /// <summary>Lasts only <c>wg.psionics.chrome_factor</c> as long on someone with powered implants.</summary>
     [DataField]
     public bool ChromeResists;

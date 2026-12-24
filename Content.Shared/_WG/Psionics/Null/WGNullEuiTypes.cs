@@ -54,6 +54,8 @@ public enum WGNullAct : byte
     RevokeKeystone,
     /// <summary>Takes the Undercurrent page away (Number above 0) or gives it back.</summary>
     BarUndercurrent,
+    /// <summary>Appoints them Astral (Number above 0) or ends it.</summary>
+    SetAstral,
     Headache,
     Nosebleed,
     /// <summary>Her voice, with Text as the line or one of her own.</summary>
@@ -111,6 +113,7 @@ public sealed class WGNullPlayerEntry
     public bool TrialReady;
     public bool Chrome;
     public bool UndercurrentBarred;
+    public bool Astral;
     public List<string> Keystones = new();
 
     /// <summary>Time spent in company this round, which is what Null's offer goes by.</summary>

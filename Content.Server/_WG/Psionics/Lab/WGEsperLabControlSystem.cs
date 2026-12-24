@@ -38,6 +38,7 @@ namespace Content.Server._WG.Psionics.Lab;
 /// </summary>
 public sealed partial class WGEsperLabControlSystem : EntitySystem
 {
+    [Dependency] private WGCoherencySystem _coherency = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -428,7 +429,7 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
         ent.Comp.Difficulty = Math.Clamp(args.Difficulty, 1, 3);
         if (args.Kind is { } kind && Enum.IsDefined(kind))
         {
-            if (StartTrial(ent, kind, out var refusal))
+            if (StartTrial(ent, kind, out var refusal, args.Actor))
                 _adminLog.Add(LogType.WGPsionics, LogImpact.Low, $"{ToPrettyString(args.Actor):player} started a {kind} trial on {ToPrettyString(ent.Comp.Subject!.Value):target}");
             else
                 _popup.PopupEntity(refusal, ent, args.Actor, PopupType.SmallCaution);

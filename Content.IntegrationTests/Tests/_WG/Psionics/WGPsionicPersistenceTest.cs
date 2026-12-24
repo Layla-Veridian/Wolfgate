@@ -5,6 +5,7 @@ using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Persistence;
 using Content.Server.Database;
 using Content.Shared._WG.Psionics;
+using Content.Shared.Alert;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
@@ -50,6 +51,8 @@ public sealed class WGPsionicPersistenceTest
             Keystones = "WGPsionicLance",
             UndercurrentBarred = true,
             Affinity = Hush,
+            Practice = "WGPsionicSeverance=2",
+            Astral = true,
         };
         Assert.That(await db.SavePsionAsync(row), "a record for a real character wasn't written.");
 
@@ -65,6 +68,8 @@ public sealed class WGPsionicPersistenceTest
             Assert.That(read.Keystones, Is.EqualTo("WGPsionicLance"));
             Assert.That(read.UndercurrentBarred);
             Assert.That(read.Affinity, Is.EqualTo(Hush));
+            Assert.That(read.Practice, Is.EqualTo("WGPsionicSeverance=2"));
+            Assert.That(read.Astral);
         });
 
         row.Rank = 4;
@@ -118,6 +123,8 @@ public sealed class WGPsionicPersistenceTest
                 Keystones = "WGNoSuchKeystone, ",
                 UndercurrentBarred = true,
                 Affinity = Stasis,
+                Practice = "WGPsionicStillwater=2,WGPsionicGate=1",
+                Astral = true,
             });
 
             Assert.Multiple(() =>
@@ -133,6 +140,10 @@ public sealed class WGPsionicPersistenceTest
                 Assert.That(ent.Comp.UndercurrentBarred);
                 Assert.That(ent.Comp.Affinity?.Id, Is.EqualTo(Stasis));
                 Assert.That(ent.Comp.Keystones, Is.Empty, "a Keystone that no longer exists was granted.");
+                Assert.That(ent.Comp.Practice, Has.Count.EqualTo(1), "a power they don't have is still being trained.");
+                Assert.That(ent.Comp.Practice["WGPsionicStillwater"], Is.EqualTo(2));
+                Assert.That(ent.Comp.Astral);
+                Assert.That(server.System<AlertsSystem>().IsShowingAlert(mob, "WGPsionicAstral"), "an Astral isn't shown it.");
                 Assert.That(ent.Comp.Unsaved, Is.False, "a psion just read from their record is waiting to be written.");
             });
 
@@ -147,6 +158,8 @@ public sealed class WGPsionicPersistenceTest
                 Assert.That(back.Affinity, Is.EqualTo(Stasis));
                 Assert.That(Color.FromHex(back.Colour), Is.EqualTo(Color.FromHex("#FF8800FF")));
                 Assert.That(back.UndercurrentBarred);
+                Assert.That(back.Practice, Is.EqualTo("WGPsionicStillwater=2"));
+                Assert.That(back.Astral);
             });
 
             // A record naming a discipline that is gone still makes a psion, without it.

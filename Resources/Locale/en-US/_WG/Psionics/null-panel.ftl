@@ -57,6 +57,8 @@ wg-null-panel-holds = Focus
 wg-null-panel-attention = Attention
 wg-null-panel-experience = Experience
 wg-null-panel-keystone = Keystone
+wg-null-panel-astral = Astral
+wg-null-panel-astral-tooltip = Appoints them Astral. They see it on their HUD. It gives no power.
 wg-null-panel-bar = No Undercurrent
 wg-null-panel-bar-tooltip = Hides this Esper's Undercurrent page.
 
@@ -172,3 +174,12 @@ wg-null-var-wg-psionics-experience-stillness-cap = Stillness XP cap per round
 wg-null-var-wg-psionics-experience-use-cap = Careful use XP cap per round
 wg-null-var-wg-psionics-experience-company-cap = Company XP cap per round
 wg-null-var-wg-psionics-experience-affinity-bonus = Extra XP on the path they lean towards (don't tell them)
+wg-null-var-wg-psionics-practice-uses = Uses before a new power stops burning (0 = never burns)
+wg-null-var-wg-psionics-practice-rest-seconds = Wait before the same new power teaches again (s)
+wg-null-var-wg-psionics-practice-burn = Highest strain a new power can cause (0–2)
+wg-null-var-wg-psionics-coherency-care = Coherency from finished care
+wg-null-var-wg-psionics-coherency-work = Coherency from shared work
+wg-null-var-wg-psionics-coherency-cap = Coherency cap per pair per round
+wg-null-var-wg-psionics-coherency-rest-seconds = Wait before the same pair can gain again (s)
+wg-null-var-wg-psionics-coherency-bonus = Bonus at full Coherency (0–1)
+wg-null-var-wg-psionics-coherency-range = How near a partner helps recovery (tiles)

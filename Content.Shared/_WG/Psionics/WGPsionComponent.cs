@@ -128,6 +128,14 @@ public sealed partial class WGPsionComponent : Component
     [DataField, AutoNetworkedField]
     public bool UndercurrentBarred;
 
+    /// <summary>Powers still new to them, and how many more uses each needs before it stops burning.</summary>
+    [DataField, AutoNetworkedField]
+    public Dictionary<ProtoId<WGPsionicPowerPrototype>, int> Practice = new();
+
+    /// <summary>The ASF has appointed them Astral. An admin gives it and takes it back, and it changes nothing they can do.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Astral;
+
     // Server only from here.
 
     [DataField]
@@ -186,6 +194,9 @@ public sealed partial class WGPsionComponent : Component
     /// </summary>
     [DataField]
     public ProtoId<WGPsionicDisciplinePrototype>? Affinity;
+
+    /// <summary>When using each new power next teaches anything.</summary>
+    public readonly Dictionary<string, TimeSpan> PracticeNext = new();
 
     /// <summary>Something that is kept between rounds has changed since it was last saved.</summary>
     [DataField]

@@ -1,7 +1,10 @@
+using Content.Server._WG.Psionics.Persistence;
+using Content.Server._WG.Psionics.Progression;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Research.Disk;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Lab;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Examine;
 using Content.Shared.Popups;
@@ -22,6 +25,13 @@ public sealed partial class WGMindScannerSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private WGCoherencySystem _coherency = default!;
+
+    /// <summary>How near the chair somebody has to stay to have seen a session through.</summary>
+    private const float AttendRange = 3f;
 
     private float _accumulator;
 
@@ -40,6 +50,28 @@ public sealed partial class WGMindScannerSystem : EntitySystem
     public static int Points(WGMindScannerComponent scanner, int primaryDepth)
     {
         return scanner.BasePoints + scanner.PointsPerHold * WGPsionicHolds.Capacity(primaryDepth);
+    }
+
+    /// <summary>The one person who saw a session through: whoever is awake and nearest the chair.</summary>
+    private EntityUid? Attending(EntityUid subject)
+    {
+        EntityUid? nearest = null;
+        var best = float.MaxValue;
+        var here = _transform.GetMapCoordinates(subject);
+        foreach (var person in _lookup.GetEntitiesInRange<WGPsionicCharacterComponent>(here, AttendRange))
+        {
+            if (person.Owner == subject || !_blocker.CanConsciouslyPerformAction(person))
+                continue;
+
+            var far = (_transform.GetMapCoordinates(person).Position - here.Position).LengthSquared();
+            if (far >= best)
+                continue;
+
+            best = far;
+            nearest = person;
+        }
+
+        return nearest;
     }
 
     public override void Update(float frameTime)
@@ -104,7 +136,9 @@ public sealed partial class WGMindScannerSystem : EntitySystem
             record.Next = now + scanner.Cooldown;
             var disk = SpawnAttachedTo(scanner.Record, Transform(uid).Coordinates);
             if (TryComp<ResearchDiskComponent>(disk, out var points))
-                points.Points = Points(scanner, psion.PrimaryDepth);
+                points.Points = (int) MathF.Round(Points(scanner, psion.PrimaryDepth) * _coherency.Near(subject));
+            if (Attending(subject) is { } attending)
+                _coherency.Care(attending, subject);
             _popup.PopupEntity(Loc.GetString("wg-esper-scanner-done"), subject, subject);
         }
     }

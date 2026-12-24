@@ -35,6 +35,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private WGCoherencySystem _coherency = default!;
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedStunSystem _stun = default!;
@@ -48,6 +49,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     [Dependency] private WGPsionicProgressionSystem _progression = default!;
 
     private static readonly ProtoId<AlertCategoryPrototype> HoldsCategory = "WGPsionicHolds";
+    private static readonly ProtoId<AlertPrototype> AstralAlert = "WGPsionicAstral";
 
     /// <summary>How often each psion's Holds are worked out.</summary>
     private const float TickSeconds = 0.5f;
@@ -110,6 +112,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         ent.Comp.EsperAction = null;
         ent.Comp.Actions.Clear();
         _alerts.ClearAlertCategory(ent, HoldsCategory);
+        _alerts.ClearAlert(ent, AstralAlert);
         RemCompDeferred<WGPsionicDrawingComponent>(ent);
         var ev = new WGPsionRemovedEvent(ent);
         RaiseLocalEvent(ent, ref ev, true);
@@ -257,6 +260,23 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         ent.Comp.Unsaved = true;
         RefreshPowers(ent);
         Dirty(ent);
+    }
+
+    /// <summary>Appoints somebody Astral, or ends it. Only a storyteller does either.</summary>
+    public void SetAstral(Entity<WGPsionComponent> ent, bool astral)
+    {
+        if (ent.Comp.Astral == astral)
+            return;
+
+        ent.Comp.Astral = astral;
+        ent.Comp.Unsaved = true;
+        if (astral)
+            _alerts.ShowAlert(ent, AstralAlert);
+        else
+            _alerts.ClearAlert(ent, AstralAlert);
+
+        Dirty(ent);
+        _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{ToPrettyString(ent):player} {(astral ? "was appointed" : "is no longer")} Astral");
     }
 
     /// <summary>Takes psionics away from someone for good: whatever saved them as a psion forgets them too.</summary>
@@ -541,6 +561,8 @@ public sealed partial class WGPsionicsSystem : EntitySystem
             return false;
 
         var sheltered = _fields.Isolated(ent.Owner);
+        // Somebody who knows them is near.
+        seconds *= _coherency.Near(ent);
         if (psion.BurnoutRemaining > 0f)
         {
             var before = MathF.Ceiling(psion.BurnoutRemaining);
@@ -549,6 +571,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
             {
                 psion.Strain = 0;
                 _popup.PopupEntity(Loc.GetString("wg-psionics-burnout-clear"), ent, ent);
+                Eased(ent);
             }
             return before != MathF.Ceiling(psion.BurnoutRemaining);
         }
@@ -562,9 +585,16 @@ public sealed partial class WGPsionicsSystem : EntitySystem
 
         psion.RestSeconds = 0f;
         psion.Strain--;
+        Eased(ent);
         if (psion.Strain == 0)
             _popup.PopupEntity(Loc.GetString("wg-psionics-strain-clear"), ent, ent);
         return true;
+    }
+
+    private void Eased(EntityUid uid)
+    {
+        var ev = new WGPsionEasedEvent(uid);
+        RaiseLocalEvent(ref ev);
     }
 
     public static bool Stilled(WGPsionComponent psion, TimeSpan now)
@@ -716,3 +746,7 @@ public readonly record struct WGPsionForgottenEvent(EntityUid Psion);
 /// <summary>Raised on a psion, and broadcast, when they were just hurt. Powers that need concentration break on it.</summary>
 [ByRefEvent]
 public readonly record struct WGPsionHurtEvent(EntityUid Psion, EntityUid? Origin);
+
+/// <summary>Broadcast when a grade of somebody's strain, or their burnout, has healed.</summary>
+[ByRefEvent]
+public readonly record struct WGPsionEasedEvent(EntityUid Psion);

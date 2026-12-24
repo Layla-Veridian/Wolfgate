@@ -195,6 +195,42 @@ public sealed class WGPsionicsCVars
     public static readonly CVarDef<float> AffinityBonus =
         CVarDef.Create("wg.psionics.experience.affinity_bonus", 0.1f, CVar.SERVERONLY);
 
+    /// <summary>How many uses a newly learned power burns for before it is trained. 0 for none.</summary>
+    public static readonly CVarDef<int> PracticeUses =
+        CVarDef.Create("wg.psionics.practice.uses", 3, CVar.SERVERONLY);
+
+    /// <summary>Seconds before another use of the same power teaches anything.</summary>
+    public static readonly CVarDef<float> PracticeRest =
+        CVarDef.Create("wg.psionics.practice.rest_seconds", 120f, CVar.SERVERONLY);
+
+    /// <summary>The grade of strain that using new powers can bring somebody to. Never the third.</summary>
+    public static readonly CVarDef<int> PracticeBurn =
+        CVarDef.Create("wg.psionics.practice.burn", 2, CVar.SERVERONLY);
+
+    /// <summary>Coherency from one piece of care that was seen through, out of 100.</summary>
+    public static readonly CVarDef<float> CoherencyCare =
+        CVarDef.Create("wg.psionics.coherency.care", 2f, CVar.SERVERONLY);
+
+    /// <summary>Coherency from one piece of shared work.</summary>
+    public static readonly CVarDef<float> CoherencyWork =
+        CVarDef.Create("wg.psionics.coherency.work", 1f, CVar.SERVERONLY);
+
+    /// <summary>The most Coherency one pair gains in a round.</summary>
+    public static readonly CVarDef<float> CoherencyCap =
+        CVarDef.Create("wg.psionics.coherency.cap", 12f, CVar.SERVERONLY);
+
+    /// <summary>Seconds before the same pair can gain more.</summary>
+    public static readonly CVarDef<float> CoherencyRest =
+        CVarDef.Create("wg.psionics.coherency.rest_seconds", 60f, CVar.SERVERONLY);
+
+    /// <summary>How much better a pair with full Coherency does together, as a share.</summary>
+    public static readonly CVarDef<float> CoherencyBonus =
+        CVarDef.Create("wg.psionics.coherency.bonus", 0.2f, CVar.SERVERONLY);
+
+    /// <summary>How near a partner has to be for somebody to recover sooner.</summary>
+    public static readonly CVarDef<float> CoherencyRange =
+        CVarDef.Create("wg.psionics.coherency.range", 6f, CVar.SERVERONLY);
+
     /// <summary>How many shrines drift in each sector that has a Lattice. None are set adrift at 0.</summary>
     public static readonly CVarDef<int> ShrineCount =
         CVarDef.Create("wg.psionics.shrine.count", 3, CVar.SERVERONLY);

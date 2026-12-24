@@ -3706,6 +3706,10 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("affinity");
 
+                    b.Property<bool>("Astral")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("astral");
+
                     b.Property<string>("Colour")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -3720,6 +3724,11 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .IsRequired()
                         .HasColumnType("TEXT")
                         .HasColumnName("keystones");
+
+                    b.Property<string>("Practice")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("practice");
 
                     b.Property<string>("PrimaryDiscipline")
                         .HasMaxLength(64)
@@ -3743,6 +3752,29 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasName("PK_wolfgate_psion");
 
                     b.ToTable("wolfgate_psion", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgatePsionBond", b =>
+                {
+                    b.Property<int>("FirstId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("first_id");
+
+                    b.Property<int>("SecondId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("second_id");
+
+                    b.Property<float>("Strength")
+                        .HasColumnType("REAL")
+                        .HasColumnName("strength");
+
+                    b.HasKey("FirstId", "SecondId")
+                        .HasName("PK_wolfgate_psion_bond");
+
+                    b.HasIndex("SecondId")
+                        .HasDatabaseName("IX_wolfgate_psion_bond_second_id");
+
+                    b.ToTable("wolfgate_psion_bond", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.WolfgateShipCommandPreset", b =>
@@ -4616,6 +4648,27 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasConstraintName("FK_wolfgate_psion_profile_profile_id");
 
                     b.Navigation("Profile");
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgatePsionBond", b =>
+                {
+                    b.HasOne("Content.Server.Database.Profile", "First")
+                        .WithMany()
+                        .HasForeignKey("FirstId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_wolfgate_psion_bond_profile_first_id");
+
+                    b.HasOne("Content.Server.Database.Profile", "Second")
+                        .WithMany()
+                        .HasForeignKey("SecondId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_wolfgate_psion_bond_profile_second_id");
+
+                    b.Navigation("First");
+
+                    b.Navigation("Second");
                 });
 
             modelBuilder.Entity("PlayerRound", b =>

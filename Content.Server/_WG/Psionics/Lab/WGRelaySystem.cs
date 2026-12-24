@@ -1,3 +1,4 @@
+using Content.Server._WG.Psionics.Progression;
 using System.Numerics;
 using Content.Server.Chat.Managers;
 using Robust.Shared.Player;
@@ -64,6 +65,7 @@ public sealed partial class WGRelayNodeComponent : Component
 /// <summary>Voluntary paired readings and the cooperative magnetic winding exercise.</summary>
 public sealed partial class WGRelaySystem : EntitySystem
 {
+    [Dependency] private WGCoherencySystem _coherency = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _map = default!;
@@ -267,7 +269,11 @@ public sealed partial class WGRelaySystem : EntitySystem
         else
             Reading(user, mat.Result);
         if (mat.Operator is { } other && other != user && Nearby(other, ent, 4f))
+        {
             Reading(other, mat.Result);
+            _coherency.Care(other, user);
+        }
+
         mat.Operator = null;
     }
 
@@ -300,7 +306,11 @@ public sealed partial class WGRelaySystem : EntitySystem
         var reply = Loc.GetString("wg-relay-solved", ("seconds", Math.Round((_time.CurTime - started).TotalSeconds, 1)));
         Reading(args.Psion, reply);
         if (fault.Operator is { } handler && handler != args.Psion && Nearby(handler, target, 12f))
+        {
             Tell(handler, reply);
+            _coherency.Care(handler, args.Psion);
+        }
+
         Clear((target, fault));
     }
 

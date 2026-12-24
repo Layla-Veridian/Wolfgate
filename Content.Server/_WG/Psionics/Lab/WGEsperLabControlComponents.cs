@@ -46,6 +46,9 @@ public sealed class WGEsperTrial
 {
     public WGEsperTrialKind Kind;
     public EntityUid Subject;
+
+    /// <summary>Whoever began it at the console.</summary>
+    public EntityUid? Operator;
     public string Name = string.Empty;
     public int Difficulty;
     public int Round = 1;

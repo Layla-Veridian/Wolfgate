@@ -13,6 +13,12 @@ public partial interface IServerDbManager
 
     /// <summary>Forgets a character's psionics.</summary>
     Task DeletePsionAsync(int profileId, CancellationToken cancel = default);
+
+    /// <summary>Every bond a character has with another.</summary>
+    Task<List<WolfgatePsionBond>> GetPsionBondsAsync(int profileId, CancellationToken cancel = default);
+
+    /// <summary>Writes a bond over what was saved. False when either character no longer exists.</summary>
+    Task<bool> SavePsionBondAsync(WolfgatePsionBond bond, CancellationToken cancel = default);
 }
 
 public sealed partial class ServerDbManager
@@ -33,5 +39,17 @@ public sealed partial class ServerDbManager
     {
         DbWriteOpsMetric.Inc();
         return RunDbCommand(() => _db.DeletePsionAsync(profileId, cancel));
+    }
+
+    public Task<List<WolfgatePsionBond>> GetPsionBondsAsync(int profileId, CancellationToken cancel = default)
+    {
+        DbReadOpsMetric.Inc();
+        return RunDbCommand(() => _db.GetPsionBondsAsync(profileId, cancel));
+    }
+
+    public Task<bool> SavePsionBondAsync(WolfgatePsionBond bond, CancellationToken cancel = default)
+    {
+        DbWriteOpsMetric.Inc();
+        return RunDbCommand(() => _db.SavePsionBondAsync(bond, cancel));
     }
 }

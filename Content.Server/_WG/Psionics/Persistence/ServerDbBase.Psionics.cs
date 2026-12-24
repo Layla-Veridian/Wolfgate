@@ -37,6 +37,37 @@ public abstract partial class ServerDbBase
         row.Colour = psion.Colour;
         row.Keystones = psion.Keystones;
         row.UndercurrentBarred = psion.UndercurrentBarred;
+        row.Practice = psion.Practice;
+        row.Astral = psion.Astral;
+        await ctx.SaveChangesAsync(cancel);
+        return true;
+    }
+
+    public async Task<List<WolfgatePsionBond>> GetPsionBondsAsync(int profileId, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+        return await db.DbContext.WolfgatePsionBond.AsNoTracking()
+            .Where(b => b.FirstId == profileId || b.SecondId == profileId)
+            .ToListAsync(cancel);
+    }
+
+    /// <summary>Writes a bond over what was saved. False when either character no longer exists.</summary>
+    public async Task<bool> SavePsionBondAsync(WolfgatePsionBond bond, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+        var ctx = db.DbContext;
+
+        var row = await ctx.WolfgatePsionBond.SingleOrDefaultAsync(b => b.FirstId == bond.FirstId && b.SecondId == bond.SecondId, cancel);
+        if (row == null)
+        {
+            if (await ctx.Profile.CountAsync(p => p.Id == bond.FirstId || p.Id == bond.SecondId, cancel) != 2)
+                return false;
+
+            row = new WolfgatePsionBond { FirstId = bond.FirstId, SecondId = bond.SecondId };
+            ctx.WolfgatePsionBond.Add(row);
+        }
+
+        row.Strength = bond.Strength;
         await ctx.SaveChangesAsync(cancel);
         return true;
     }

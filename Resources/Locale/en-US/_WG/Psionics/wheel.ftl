@@ -21,6 +21,10 @@ wg-psionics-wheel-short = short on Focus
 wg-psionics-wheel-jammed = suppressed here
 wg-psionics-wheel-borrow = borrow { $borrowed } at the cost of blood
 wg-psionics-wheel-cooldown = ready in { $seconds } s
+wg-psionics-wheel-practice = still burns, { $left ->
+        [one] one more use
+       *[other] { $left } more uses
+    }
 wg-psionics-wheel-joined = { $first } · { $second }
 
 wg-psionics-wheel-rank-latent = Latent

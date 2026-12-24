@@ -54,7 +54,7 @@ public sealed partial class WGEsperLabControlSystem
     }
 
     /// <summary>Starts a trial on the chosen subject, or says why it can't.</summary>
-    public bool StartTrial(Entity<WGEsperLabControlComponent> ent, WGEsperTrialKind kind, out string refusal)
+    public bool StartTrial(Entity<WGEsperLabControlComponent> ent, WGEsperTrialKind kind, out string refusal, EntityUid? by = null)
     {
         refusal = string.Empty;
         if (ent.Comp.Subject is not { } subject || TerminatingOrDeleted(subject))
@@ -82,6 +82,7 @@ public sealed partial class WGEsperLabControlSystem
         {
             Kind = kind,
             Subject = subject,
+            Operator = by,
             Name = Identity.Name(subject, EntityManager),
             Difficulty = ent.Comp.Difficulty,
             Rounds = kind switch
@@ -158,6 +159,8 @@ public sealed partial class WGEsperLabControlSystem
         Note(ent, Loc.GetString("wg-esper-log-result", ("name", trial.Name), ("result", line)));
         if (!TerminatingOrDeleted(trial.Subject))
             _popup.PopupEntity(result, trial.Subject, trial.Subject, PopupType.Medium);
+        if (trial.Operator is { } by && by != trial.Subject)
+            _coherency.Care(by, trial.Subject);
     }
 
     private void RunTrial(Entity<WGEsperLabControlComponent> ent, float seconds, TimeSpan now)

@@ -96,7 +96,7 @@ wg-esper-control-floor-feels = { $count ->
         [one] Feels someone
        *[other] Feels { $count }
     }
-wg-esper-control-floor-tip = Lights under Espers, in their own colour. It runs on them, so there's nothing to plug in.
+wg-esper-control-floor-tip = Every lab tile lights under an Esper, in their own colour. The sensor floor feels them from two tiles away and keeps count. It runs on them, so there's nothing to plug in.
 wg-esper-control-on = On
 wg-esper-control-off = Off
 wg-esper-control-noise = Room noise

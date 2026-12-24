@@ -295,6 +295,8 @@
     - state: strip-1-c1
       shader: unshaded
       color: "#E1D8FF"
+  - type: Physics
+    canCollide: false
   - type: Fixtures
     fixtures: {}
   - type: PointLight

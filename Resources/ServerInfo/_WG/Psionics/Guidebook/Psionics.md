@@ -22,7 +22,11 @@
 
   **Overdraw** lets you borrow up to two Focus for your next power. Red edges are what you owe. Pay those off before you get any more. The ring around them is strain. Be Still somewhere quiet to let it fade. Borrow again while strained and you risk brain damage.
 
+  A power you've only just learned burns on the way through and leaves you strained, until you've used it a few times. Leave a couple of minutes between tries, or it won't sink in. It can't hurt you by itself.
+
   Borrow both and you'll black out. Twice in ten minutes and you're burnt out. Give it time. An isolation chamber helps, if it has power: strap in and bring the canopy down.
+
+  Some people are easier to rest beside than others. Look after each other, take the tests together, and see who it turns out to be.
 
   Spend Focus and there's a little gap in the sound around you. Anyone nearby can pick up on it. Occasionally the quiet lasts a little longer than you'd like.
 

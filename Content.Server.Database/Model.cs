@@ -84,6 +84,7 @@ namespace Content.Server.Database
         public DbSet<WolfgateShipCommandPreset> WolfgateShipCommandPreset { get; set; } = null!; // WOLFGATE(ShipCommand): players' ship presets
         public DbSet<WolfgateNanoChatNumber> WolfgateNanoChatNumber { get; set; } = null!; // WOLFGATE(NanoChat): each character's number
         public DbSet<WolfgatePsion> WolfgatePsion { get; set; } = null!; // WOLFGATE(Psionics): each saved character's psionics
+        public DbSet<WolfgatePsionBond> WolfgatePsionBond { get; set; } = null!; // WOLFGATE(Psionics): Coherency between two characters
         public DbSet<WolfgatePainting> WolfgatePainting { get; set; } = null!; // WOLFGATE(Paintings): the art catalogue
         public DbSet<WolfgateCharacterFaction> WolfgateCharacterFaction { get; set; } = null!; // WOLFGATE(FactionLock): per-character faction lock
         public DbSet<WolfgateAdminObserver> WolfgateAdminObserver { get; set; } = null!; // WOLFGATE(AdminObserver): admins' observer settings
@@ -708,11 +709,26 @@ namespace Content.Server.Database
                 .IsUnique();
             // WOLFGATE END
 
-            // WOLFGATE(Psionics) START: a character's psionics, gone with them
+            // WOLFGATE(Psionics) START: a character's psionics and bonds, gone with them
             modelBuilder.Entity<WolfgatePsion>()
                 .HasOne(p => p.Profile)
                 .WithMany()
                 .HasForeignKey(p => p.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgatePsionBond>()
+                .HasKey(b => new { b.FirstId, b.SecondId });
+
+            modelBuilder.Entity<WolfgatePsionBond>()
+                .HasOne(b => b.First)
+                .WithMany()
+                .HasForeignKey(b => b.FirstId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgatePsionBond>()
+                .HasOne(b => b.Second)
+                .WithMany()
+                .HasForeignKey(b => b.SecondId)
                 .OnDelete(DeleteBehavior.Cascade);
             // WOLFGATE END
 
@@ -2762,6 +2778,26 @@ namespace Content.Server.Database
         public string Keystones { get; set; } = "";
 
         public bool UndercurrentBarred { get; set; }
+
+        /// <summary>Powers still being trained and the uses each needs, as "ID=2,ID=3".</summary>
+        [Required]
+        public string Practice { get; set; } = "";
+
+        /// <summary>An admin has appointed them Astral.</summary>
+        public bool Astral { get; set; }
+    }
+
+    /// <summary>Coherency between two characters, kept once with the lower profile first.</summary>
+    public class WolfgatePsionBond
+    {
+        public int FirstId { get; set; }
+        public Profile First { get; set; } = null!;
+
+        public int SecondId { get; set; }
+        public Profile Second { get; set; } = null!;
+
+        /// <summary>From 0 to 100.</summary>
+        public float Strength { get; set; }
     }
     // WOLFGATE END
 

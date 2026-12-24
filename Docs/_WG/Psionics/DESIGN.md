@@ -937,7 +937,8 @@ the edge of their sight on the side that faces it, brighter the nearer it is. No
   learns by playing. One wrong answer and it will not speak to them again for five minutes.
 
 Passing raises the rank at once. Ranks 1 and 3 leave a discipline to choose, which any shrine will hear, then or
-later; a discipline nobody has chosen has no depth, and a choice is not undone.
+later; a discipline nobody has chosen has no depth. Since 2026-12-23 a discipline can be let go again, for a rank at a
+shrine or for the progress alone with a Handler (`LAB.md`, The awakening).
 
 ### The Undercurrent's toggles
 
@@ -990,7 +991,16 @@ earlier one differ, the code follows this one. The module README lists every fil
 - **What is kept.** Rank, both disciplines, experience, colour, Keystones and whether the Undercurrent is barred are
   saved for each character (table `wolfgate_psion`, migration `WolfgatePsions`) every thirty seconds while they
   change, when the psion's body goes and at round end. Holds, debt and Null's attention are not kept. Removing a psion
-  removes the record. `wg.psionics.persistence` turns it off.
+  removes the record. `wg.psionics.persistence` turns it off. Since 2026-12-24 it also keeps what an awakening leaned
+  towards, which powers are still being trained and whether an admin has made them Astral.
+- **A new power burns until it is trained** (Kiki, 2026-12-22). Each paid use of a power gained by a trial or a choice puts
+  one grade of strain on them, never past the second, so it can't black anybody out. One use every two minutes counts, and
+  three train it. Borrowed uses teach nothing. Espers an admin makes and characters from before this are trained.
+- **Coherency belongs to two characters** (Kiki, 2026-12-22) and is kept between them (table `wolfgate_psion_bond`). It
+  grows from care seen through (a scan, a trial, a talk through their paths, a hurt healing in the bed with a Handler at the
+  monitor, a floor study) and at half that from a power used for the other. Standing near each other earns nothing. A pair
+  gains at most 12 of 100 in a round. At the top both recover, scan and hold the dying a fifth better together, never more.
+  Only the two of them are told, in words.
 - **Null's eyes are drawn by a shader**, two hexagonal irises in fleet blue, so nothing depends on the painting until
   its artist and licence are known.
 - **The noise grenade is shown as a depth charge** until a name is chosen.

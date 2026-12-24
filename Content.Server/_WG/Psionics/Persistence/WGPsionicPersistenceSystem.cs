@@ -5,6 +5,7 @@ using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Progression;
 using Content.Shared.GameTicking;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
@@ -96,6 +97,7 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
                 Apply(mob, row);
 
             character.Loaded = true;
+            Loaded(mob, profileId);
         }
         catch (Exception e)
         {
@@ -189,6 +191,13 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
         var character = EnsureComp<WGPsionicCharacterComponent>(mob);
         character.ProfileId = profileId;
         character.Loaded = true;
+        Loaded(mob, profileId);
+    }
+
+    private void Loaded(EntityUid mob, int profileId)
+    {
+        var ev = new WGPsionicCharacterLoadedEvent(mob, profileId);
+        RaiseLocalEvent(ref ev);
     }
 
     /// <summary>The record a psion would be saved as.</summary>
@@ -205,6 +214,8 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
             Colour = psion.Colour.ToHex(),
             Keystones = string.Join(',', psion.Keystones.Select(k => k.Id)),
             UndercurrentBarred = psion.UndercurrentBarred,
+            Practice = WGPsionicPractice.Write(psion.Practice),
+            Astral = psion.Astral,
         };
     }
 
@@ -229,6 +240,14 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
                 _psionics.GrantKeystone(ent, keystone);
         }
 
+        ent.Comp.Practice.Clear();
+        foreach (var (id, left) in WGPsionicPractice.Read(row.Practice))
+        {
+            if (ent.Comp.Powers.Contains(id))
+                ent.Comp.Practice[id] = left;
+        }
+
+        _psionics.SetAstral(ent, row.Astral);
         _progression.Grant(ent, 0f);
         ent.Comp.Unsaved = false;
         Dirty(ent);
@@ -280,3 +299,7 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
 /// <summary>Raised on a body that a saved record has just made the psion it was.</summary>
 [ByRefEvent]
 public readonly record struct WGPsionRememberedEvent(EntityUid Psion);
+
+/// <summary>Broadcast once a body's saved character is known and its record has been read, whether or not there was one.</summary>
+[ByRefEvent]
+public readonly record struct WGPsionicCharacterLoadedEvent(EntityUid Mob, int ProfileId);

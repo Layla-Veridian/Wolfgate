@@ -56,6 +56,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     [Dependency] private WGMeditationChamberSystem _chambers = default!;
     [Dependency] private WGPsionicChatHooks _chat = default!;
     [Dependency] private WGPsionicDeepSystem _deep = default!;
+    [Dependency] private WGPsionicPracticeSystem _practice = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
 
     public static readonly EntProtoId RelicShrine = "WGPsionicShrineRelic";
@@ -411,6 +412,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     public void RankUp(Entity<WGPsionComponent> ent)
     {
         var rank = Math.Min(ent.Comp.Rank + 1, WGPsionicRanks.Max);
+        var known = ent.Comp.Powers.ToArray();
         _psionics.MakePsion(ent.Owner, rank, ent.Comp.Primary, ent.Comp.Secondary);
         ent.Comp.Experience = 0f;
         Dirty(ent);
@@ -419,6 +421,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
         _psionics.Tell(_transform.GetMapCoordinates(ent.Owner), RankTellRadius, RankTellSeconds, colour, WGPsionicTellKind.Capstone);
         _psionics.Shimmer(Transform(ent.Owner).Coordinates, colour, 2f, RankTellSeconds);
         _chat.Private(ent, Loc.GetString("wg-psionics-rank-up", ("rank", rank)));
+        _practice.Learn(ent, known);
         if (TryComp<ActorComponent>(ent, out var actor))
         {
             RaiseNetworkEvent(

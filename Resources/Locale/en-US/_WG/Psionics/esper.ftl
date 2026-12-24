@@ -78,6 +78,7 @@ wg-field-cost = { $cost } ◆
 wg-field-wheel = Wheel
 wg-field-assign = Assign
 wg-field-rank = Rank { $rank }  ·  { $experience } XP
+wg-field-rank-astral = Rank { $rank }  ·  Astral  ·  { $experience } XP
 wg-field-depth = { $first } { $a }  ·  { $second } { $b }
 wg-field-ready = There it is again.. Be Still and follow the pull.
 wg-field-max = As deep as it goes. For now~

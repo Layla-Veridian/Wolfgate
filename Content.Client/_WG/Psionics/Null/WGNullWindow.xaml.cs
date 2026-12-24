@@ -80,6 +80,7 @@ public sealed partial class WGNullWindow : DefaultWindow
         ExperienceButton.OnPressed += _ => ActNumber(WGNullAct.GrantExperience, ExperienceEdit);
         KeystoneGrantButton.OnPressed += _ => ActKeystone(WGNullAct.GrantKeystone);
         KeystoneRevokeButton.OnPressed += _ => ActKeystone(WGNullAct.RevokeKeystone);
+        AstralCheck.OnToggled += args => Act(WGNullAct.SetAstral, args.Pressed ? 1f : 0f);
         BarCheck.OnToggled += args => Act(WGNullAct.BarUndercurrent, args.Pressed ? 1f : 0f);
 
         HeadacheButton.OnPressed += _ => Act(WGNullAct.Headache);
@@ -324,6 +325,7 @@ public sealed partial class WGNullWindow : DefaultWindow
                 button.Disabled = !psion;
         }
 
+        AstralCheck.Disabled = !psion;
         BarCheck.Disabled = !psion;
         RankButton.Disabled = player == null;
         OfferButton.Disabled = player == null || psion;
@@ -383,6 +385,7 @@ public sealed partial class WGNullWindow : DefaultWindow
         HoldsEdit.Text = player.Holds.ToString(CultureInfo.InvariantCulture);
         AttentionEdit.Text = MathF.Round(player.Attention).ToString(CultureInfo.InvariantCulture);
         ExperienceEdit.Text = "25";
+        AstralCheck.Pressed = player.Astral;
         BarCheck.Pressed = player.UndercurrentBarred;
     }
 

@@ -125,3 +125,12 @@
   name: alerts-wg-psionic-holds-name
   description: alerts-wg-psionic-holds-desc
   clickEvent: !type:WGPsionicHoldsAlertEvent
+
+# An appointment an admin makes in Null's panel. It has no power behind it.
+- type: alert
+  id: WGPsionicAstral
+  icons:
+  - sprite: /Textures/_WG/Psionics/Handler/astral_pin.rsi
+    state: icon
+  name: alerts-wg-psionic-astral-name
+  description: alerts-wg-psionic-astral-desc

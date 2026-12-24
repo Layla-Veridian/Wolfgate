@@ -27,12 +27,13 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
     [Dependency] private WGPsionicChatHooks _chat = default!;
     [Dependency] private WGPsionicDeepSystem _deep = default!;
     [Dependency] private WGPsionicShrineSystem _shrines = default!;
+    [Dependency] private WGCoherencySystem _coherency = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
 
     /// <summary>The longest the console will leave someone in the Deep.</summary>
     private const float MaxDeepSeconds = 300f;
 
-    private static readonly string[] Verbs = { "info", "make", "remove", "holds", "keystone", "experience", "attention", "null", "deep", "awaken" };
+    private static readonly string[] Verbs = { "info", "make", "remove", "holds", "keystone", "experience", "attention", "null", "deep", "awaken", "astral", "coherency" };
     private static readonly string[] Answers = { "headache", "nosebleed", "whisper", "eyes", "silence", "still", "release" };
 
     public override string Command => "wg_psion";
@@ -71,6 +72,12 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
             return;
         }
 
+        if (verb == "coherency")
+        {
+            Coherency(shell, mob, args);
+            return;
+        }
+
         if (!EntityManager.TryGetComponent<WGPsionComponent>(mob, out var psion))
         {
             shell.WriteError(Loc.GetString("cmd-wg_psion-not-psion", ("name", args[1])));
@@ -105,6 +112,11 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
                 _null.SetAttention(ent, attention);
                 Info(shell, ent);
                 break;
+            case "astral":
+                var astral = args.Length < 3 || !args[2].Equals("off", StringComparison.OrdinalIgnoreCase);
+                _psionics.SetAstral(ent, astral);
+                shell.WriteLine(Loc.GetString(astral ? "cmd-wg_psion-astral-on" : "cmd-wg_psion-astral-off", ("name", args[1])));
+                break;
             case "null" when args.Length >= 3:
                 Answer(shell, ent, args[2].ToLowerInvariant());
                 break;
@@ -135,6 +147,31 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
         Info(shell, _psionics.MakePsion(mob, rank, primary, secondary));
         if (fresh)
             _chat.Private(mob, Loc.GetString("wg-psionics-ways-woken"));
+    }
+
+    /// <summary>Shows the Coherency between two players' characters, or sets it.</summary>
+    private void Coherency(IConsoleShell shell, EntityUid mob, string[] args)
+    {
+        if (args.Length < 3 || args.Length >= 4 && !float.TryParse(args[3], out _))
+        {
+            shell.WriteLine(Help);
+            return;
+        }
+
+        if (!_players.TryGetSessionByUsername(args[2], out var session) || session.AttachedEntity is not { } other)
+        {
+            shell.WriteError(Loc.GetString("cmd-wg_psion-no-player", ("name", args[2])));
+            return;
+        }
+
+        if (args.Length >= 4 && !_coherency.Set(mob, other, float.Parse(args[3])))
+        {
+            shell.WriteError(Loc.GetString("cmd-wg_psion-coherency-failed"));
+            return;
+        }
+
+        shell.WriteLine(Loc.GetString("cmd-wg_psion-coherency", ("one", args[1]), ("other", args[2]),
+            ("strength", MathF.Round(_coherency.Strength(mob, other), 1))));
     }
 
     /// <summary>Sends anyone, psion or not, to the Deep for a while. With no time, brings them back now.</summary>
@@ -234,6 +271,9 @@ public sealed partial class WGPsionCommand : LocalizedEntityCommands
             ("experience", 3) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-experience")),
             ("attention", 3) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-attention")),
             ("null", 3) => CompletionResult.FromOptions(Answers),
+            ("astral", 3) => CompletionResult.FromOptions(new[] { "on", "off" }),
+            ("coherency", 3) => CompletionResult.FromHintOptions(CompletionHelper.SessionNames(players: _players), Loc.GetString("cmd-wg_psion-hint-player")),
+            ("coherency", 4) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-coherency")),
             ("deep", 3) => CompletionResult.FromHint(Loc.GetString("cmd-wg_psion-hint-deep")),
             _ => CompletionResult.Empty,
         };

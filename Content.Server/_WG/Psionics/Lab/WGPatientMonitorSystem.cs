@@ -66,6 +66,7 @@ public sealed partial class WGPatientMonitorSystem : EntitySystem
     [Dependency] private WGMeditationChamberSystem _chambers = default!;
     [Dependency] private WGFieldPerceptionSystem _fields = default!;
     [Dependency] private WGPsionicShrineSystem _shrines = default!;
+    [Dependency] private WGCoherencySystem _coherency = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private PopupSystem _popup = default!;
@@ -99,6 +100,7 @@ public sealed partial class WGPatientMonitorSystem : EntitySystem
         SubscribeLocalEvent<WGPatientMonitorComponent, WGPatientCanopyMessage>(OnCanopy);
         SubscribeLocalEvent<WGPatientMonitorComponent, WGPatientLinkMessage>(OnLink);
         SubscribeLocalEvent<WGPatientMonitorComponent, WGPatientGuideMessage>(OnGuide);
+        SubscribeLocalEvent<WGPsionEasedEvent>(OnEased);
     }
 
     public override void Update(float frameTime)
@@ -311,8 +313,26 @@ public sealed partial class WGPatientMonitorSystem : EntitySystem
             return;
 
         ent.Comp.NextGuide = _timing.CurTime + GuideRest;
-        _shrines.OfferGuided(patient, args.Actor);
+        if (_shrines.OfferGuided(patient, args.Actor))
+            _coherency.Care(args.Actor, patient);
+
         _popup.PopupEntity(Loc.GetString("wg-patient-guided"), ent, args.Actor);
+    }
+
+    /// <summary>A hurt has let go in the bed, with somebody watching over it at the monitor.</summary>
+    private void OnEased(ref WGPsionEasedEvent args)
+    {
+        var query = EntityQueryEnumerator<WGPatientMonitorComponent>();
+        while (query.MoveNext(out var uid, out var monitor))
+        {
+            if (monitor.Subject != args.Psion)
+                continue;
+
+            foreach (var actor in _ui.GetActors(uid, WGPatientMonitorUiKey.Key))
+            {
+                _coherency.Care(actor, args.Psion);
+            }
+        }
     }
 
     private void Relink(Entity<WGPatientMonitorComponent> ent, EntityUid user)

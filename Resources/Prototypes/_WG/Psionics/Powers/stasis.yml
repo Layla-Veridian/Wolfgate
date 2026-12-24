@@ -85,6 +85,7 @@
   order: 2
   action: WGActionPsionicHold
   hostile: true
+  helpsDying: true
   chromeResists: true
   syntheticImmune: true
   icon:

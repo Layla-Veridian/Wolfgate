@@ -352,7 +352,7 @@ public sealed partial class WGEsperWindow : DefaultWindow
             _body.Text = _reading.Text = string.Empty;
         }
 
-        _rank.Text = Loc.GetString("wg-field-rank", ("rank", psion.Rank), ("experience", psion.Experience.ToString("0.#")));
+        _rank.Text = Loc.GetString(psion.Astral ? "wg-field-rank-astral" : "wg-field-rank", ("rank", psion.Rank), ("experience", psion.Experience.ToString("0.#")));
         _disciplines.Text = Loc.GetString("wg-field-depth", ("first", Discipline(psion.Primary)), ("a", psion.PrimaryDepth),
             ("second", Discipline(psion.Secondary)), ("b", psion.SecondaryDepth));
         _growth.Text = Loc.GetString(psion.Rank >= WGPsionicRanks.Max ? "wg-field-max" :

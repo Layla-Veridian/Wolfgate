@@ -99,6 +99,9 @@ public sealed partial class WGPsionicsSystem
 
             if (power.ChromeResists && _bodies.HasChrome(aimed))
                 scale = _cfg.GetCVar(WGPsionicsCVars.ChromeFactor);
+
+            if (_coherency.Supports(user, power, aimed))
+                scale *= _coherency.Factor(user, aimed);
         }
         else if (coords is { } spot && power.NeedsSight && !_examine.InRangeUnOccluded(user, spot, SightRange))
         {

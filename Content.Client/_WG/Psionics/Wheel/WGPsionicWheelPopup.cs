@@ -208,7 +208,10 @@ public sealed partial class WGPsionicWheelPopup : Popup
                 _description.Measure(room);
                 tallest = Math.Max(tallest, _description.DesiredSize.Y);
                 widest = Math.Max(widest, Width(_name, Loc.GetString(power.Name)));
-                widest = Math.Max(widest, Width(_cost, Loc.GetString("wg-psionics-wheel-joined", ("first", Price(power)), ("second", longest))));
+                var price = Practice(power) is { } practice
+                    ? Loc.GetString("wg-psionics-wheel-joined", ("first", Price(power)), ("second", practice))
+                    : Price(power);
+                widest = Math.Max(widest, Width(_cost, Loc.GetString("wg-psionics-wheel-joined", ("first", price), ("second", longest))));
             }
 
             // The strip changes while the wheel is open, by a word at a time.
@@ -294,6 +297,9 @@ public sealed partial class WGPsionicWheelPopup : Popup
         else if (pay == WGPsionicWheelPay.Borrowed)
             text = Loc.GetString("wg-psionics-wheel-joined", ("first", text), ("second", Loc.GetString("wg-psionics-wheel-borrow", ("borrowed", borrowed))));
 
+        if (Practice(power) is { } practice)
+            text = Loc.GetString("wg-psionics-wheel-joined", ("first", text), ("second", practice));
+
         if (cell.ActionComp?.Cooldown is { } cooldown && cooldown.End > _view.Now)
         {
             var seconds = (int) Math.Ceiling((cooldown.End - _view.Now).TotalSeconds);
@@ -301,6 +307,14 @@ public sealed partial class WGPsionicWheelPopup : Popup
         }
 
         return text;
+    }
+
+    /// <summary>What a power still being trained says next to its price.</summary>
+    private string? Practice(WGPsionicPowerPrototype power)
+    {
+        return _view.Psion?.Practice.TryGetValue(power.ID, out var left) == true
+            ? Loc.GetString("wg-psionics-wheel-practice", ("left", left))
+            : null;
     }
 
     private string Price(WGPsionicPowerPrototype power)

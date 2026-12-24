@@ -19,9 +19,11 @@ it learns from other forks' code but never calls it.
 - **Becoming a psion** has five ways in, all of which start a latent: the Still Mind trait, the quiescent lobe (a
   rare find in medical salvage, set into the head by surgery), an artifact effect, an offer from Null to people who
   roleplay and carry no augments, and a storyteller. A latent grows by stillness, careful use and company, is pulled to a shrine when a rank is ready, and
-  passes a trial there. Rank, disciplines, experience, colour and Keystones are saved with the character.
+  passes a trial there. A new power burns until it is trained (`WGPsionicPracticeSystem`). Coherency grows between an Esper and
+  whoever looks after them (`WGCoherencySystem`). Rank, disciplines, experience, colour, Keystones, training and Astral are
+  saved with the character, and Coherency with the pair.
 - **Admins and event staff** make and change psions with `wg_psion` (`info`, `make`, `remove`, `awaken`, `holds`, `keystone`,
-  `experience`, `attention`, `null`, and `deep` to send anyone to the Deep for a while), run Null from her panel
+  `experience`, `attention`, `astral`, `coherency`, `null`, and `deep` to send anyone to the Deep for a while), run Null from her panel
   (`wg_nullpanel`: announcements in words or silence code, her presence across the server, the ship-scale switch,
   Keystone gates, the scout) and move the fleet's scout with `wg_scout`. Everything hostile is logged under the
   `WGPsionics` admin log type.
@@ -52,10 +54,12 @@ Colour still follows the character. The server grants all actions and validates 
 - The existing Look pass sends one short-lived sample to its observer every half second. It reads local air, the
   observer's radiation receiver and adjusted pain. It considers anchored fixtures within six tiles, keeps at most
   sixteen visible contacts and prioritises critical damage. The radar and overlay consume the same contacts.
-- Mechanical vibration means a firing thruster on the same grid. A live APC receiver supplies the power indication.
+- Mechanical vibration means a firing thruster on the same grid. Every powered fixture has a strength from 1 to
+  6, a step for each tenfold in the watts it is using or making now (`WGFieldSignatureSystem`). `WGFieldSource` is for energy that isn't
+  electrical. The plot, the room and the closed-eye view show it as six edges.
   `WGMagneticSignature` is optional and dormant outside Look. Heat means a measured temperature of at least 50 °C.
   Damage starts at 25% of the first break or destruction threshold and becomes critical at 75%. Resonance gives
-  a closer reading, refusing unknown thresholds before payment.
+  a closer reading: roughly how many watts, and how much is left of anything with a known breaking point.
 - A valid Common transmission emits one anonymous pulse per send. No channel data, speech or coordinates go to the
   client. Null's panel gets an expiring aggregate while the player is looking. Pain contributes only to the
   player's personal meter. These meters are diagnostic and do not affect Holds. Field samples never raise `WGNoiseEvent`. Remade hearing and Null's attention rules are unchanged.

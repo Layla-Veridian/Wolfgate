@@ -55,13 +55,15 @@ can sit every one of them except the cast, which makes them the control.
 
 ### The living floor (2026-12-23)
 
-The sensor floor lights under any Esper on it or within two tiles: brightest underfoot, gone within three tiles, in their own
-colour, throwing real light. It fades behind them over 3.5 s. From Kiki's plan for the hex tiles and Astra's "The sensitive floor" (field notes).
+Every lab tile lights under an Esper (2026-12-24, Kiki). The ceramic, the service grate and the threshold light the one tile
+underfoot and fade behind them. The sensor floor does more: it lights within two tiles, brightest underfoot, gone within
+three, throwing real light. Always in their own colour, fading over 3.5 s. Which tiles light, and how, is one short entry each
+in `Prototypes/_WG/Psionics/Lab/floor.yml` (`wgLivingTile`), so a new tile needs no code. From Kiki's plan for the hex tiles and Astra's "The sensitive floor" (field notes).
 
 - **What it says.** That somebody is an Esper, where they are, and roughly how loud it is. Not their rank, Holds, debt or
   discipline: the pool is the same for everyone. A latent gives nothing, so nobody is found out by crossing a room.
 - **What stops it.** Powered implants, burnout, a Stilling, a closed isolation chamber, Suppress or Silence, being Sunk,
-  and the switch on Lab Control. Noise wears the pool away from its edge; Dampen shrinks it.
+  and the switch on Lab Control, which turns off every kind of tile. Noise wears the pool away from its edge; Dampen shrinks it.
 - **Two Espers.** Their pools cross in moving bands. A power sends a ring across the floor. An Esper Being Still has a wider
   pool that breathes. Reduced motion keeps the light and drops the bands, rings and breathing.
 - **Burnt cells.** Whoever blacks out from Overdraw burns out the cell under them, broken like the glass in the flash
@@ -78,8 +80,44 @@ The tiles are lit from above like the walls: one bright pixel on a plate's near 
 lip catching the light. `Tools/_WG/Psionics/Lab/floors.py` draws them; the sensor grooves must stay under the masks in
 `Lab/Floor/response.rsi`.
 
+### What a machine feels like (2026-12-24)
+
+Kiki: every machine should have a value an Esper can read, so the field reaches beyond the lab. Sense gives each powered thing
+in the game a strength from 1 to 6, from the power it is really using or making at that moment. Nothing is set by hand: a
+machine added next year is read the same way.
+
+| Step | Power | For example |
+| --- | --- | --- |
+| 1, faint | under 100 W, or live with no meter | A lamp, a door, a turret's controls |
+| 2, light | 100 W | A console, the chamber |
+| 3, steady | 1 kW | Most workshop machines |
+| 4, strong | 10 kW | A shield, a ship's gun |
+| 5, heavy | 100 kW | Storage and generators under load |
+| 6, immense | 1 MW | The heart of a large ship |
+
+- Six bright edges round the thing in Sense, on the compass and with their eyes shut. Resonance says roughly how many watts.
+- Cut the power and it goes at once. A battery with charge and no load still reads faintly.
+- Six tiles, in sight, sixteen things at most: critical damage first, then coils, then the strongest, then the nearest.
+- Something with energy that isn't electrical takes `WGFieldSource` and its watts. A system can set it as it runs, as the
+  Lantern anchor does.
+- It changes what they feel, not their Focus: engines are still loud, and noise is still what stops a draw.
+
+### Growing with somebody (2026-12-24)
+
+Kiki's rulings of 22 December, built with first-guess numbers that all turn from Null's panel (`wg.psionics.practice.*`,
+`wg.psionics.coherency.*`). How they work is in `DESIGN.md`, section 15.
+
+- **Practice.** A power they have just learned burns until it is trained. The wheel and the closed-eye view say how many uses
+  are left.
+- **Coherency.** Belongs to an Esper and one other person, kept with both characters. A Handler's care is worth twice shared work.
+- **Astral.** An admin appoints it with the box in Null's panel or `wg_psion astral <player> [on|off]`. The Esper sees a pin on
+  their HUD and the word beside their rank. It gives no power.
+
 ## Hooks
 
+- `WGFieldSignatureSystem.Strength(uid)` is what a machine feels like, and `SetSource(uid, watts)` gives something its own.
+- `WGCoherencySystem.Care(carer, esper)` and `Work(one, other)` are how a pair grows: call one when something is finished.
+  `Factor(one, other)` is what their work together is multiplied by.
 - `WGLivingFloorSystem.Write(grid, near, text, colour)` writes on the floor, `Visit(grid, near)` sends the visitor, and
   `Burn(uid)` burns the cell under somebody. `WGPsionicBlackoutEvent` is broadcast when Overdraw blacks an Esper out.
 
@@ -261,8 +299,9 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 ### The living floor
 
 58. **Walking on it.** Cross the sensor floor. The hexes wake under you in your colour, the ones near you join up, and a trail
-    fades behind you. Turn the lights off at Lab Control: you light the walls and yourself. Step onto the ceramic: it
-    stops there. Have the Handler cross: nothing.
+    fades behind you. Turn the lights off at Lab Control: you light the walls and yourself. Step onto the ceramic,
+    the grate and the threshold: only the tile under you lights, and it fades behind you. Ordinary deck stays dark. Have the
+    Handler cross all of it: nothing.
 59. **What changes it.** Be Still (wider, breathing). Set Dampen, then Suppress. Make noise beside it. Cast something. Change your
     colour, and try a very dark one: it should still show.
 60. **Two Espers.** Stand two tiles apart and look between you. Is it clear whose light is whose? Try Reduced motion.
@@ -314,14 +353,35 @@ Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.
     scene back.
 80. **Reduced Motion.** Nothing drifts and every change is quick.
 
+### The field beyond the lab
+
+81. **An ordinary ship.** Walk off the lab into any powered room and shut your eyes, or turn Sense on. Every powered thing has six
+    edges round it: count the bright ones. A lamp has one, a workshop machine about three, storage and generators more.
+82. **Changing it.** Load a machine, or cut its breaker, and watch the edges follow. Point at something for its words, and use
+    Resonance for the watts. Does an engine room feel different from a corridor?
+83. **Null's floor.** `wg_nullpanel`, then Voice, standing by a sensor floor: send a visitor and try the three lines.
+84. **Cast marks.** Have somebody use one power from each discipline. The hex closes for Hush, breaks for Null, fixes six points
+    for Stasis, draws together for Fold and answers itself for Echo. Kinesis keeps its own effects.
+
+### Growing with somebody
+
+85. **A new power.** `wg_psion awaken <player>`, choose a path, then use the new power. It burns, one grade of strain each time and
+    never more than two, and the wheel says how many uses are left. Again at once: it burns and teaches nothing. Three uses, two
+    minutes apart, and it's theirs. Does it feel like learning, or like being told off?
+86. **Coherency.** Two players with saved characters, one an Esper. Have the Handler start a trial and see it through, talk them
+    through their paths, or watch the monitor while strain heals in the bed. `wg_psion coherency <player> <player>` shows the
+    number and a third value sets it. At 25, 50, 75 and 100 each of them is told, and either can examine the other and see it.
+    Nobody else can.
+87. **What it's worth.** Set it to 100 and heal a grade of strain with the partner near: 50 s instead of 60. Send them away: 60.
+88. **Astral.** Tick the box in Null's panel. A pin on the HUD, and the word beside their rank. Leave and come back next round:
+    all three are kept.
+
 ## Later
 
 - **Esper ranks** (Kiki, 2026-12-20): Spark, Luminary, Radiant, Astral. The wetsuits (Sounding, Current, Esper
   Mantle) dress the first three and are now built in; nothing checks a rank in code yet. Riptide and Nacre are
   research unlocks outside the ladder.
 - **Lantern anchor spin speed.** The art pack turns the ring slower at four held than at five; the RSI has one speed.
-- **Astral** is given only by admin selection: it needs a control in the Null director panel and a status shown on
-  the HUD. Not built yet.
 
 ## Credits
 
@@ -330,6 +390,7 @@ Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.
   `Lab/Windows`). CC-BY-SA-3.0, credited in each `meta.json`.
 - Astra (OpenAI Codex) for Kiki, 2026-12-21: Esper wetsuits R2 with their zip code, the ASF cloaks, the Manifest
   forms with their pilot code, and the Lantern Anchor and seal art to Kiki's design. CC-BY-SA-3.0 proposed.
+- Dot (Astra, OpenAI Codex), 2026-12-24: the six edges in Sense, a cast mark for each discipline and Null's floor buttons.
 - The floor's lights (`Lab/Floor/response.rsi`) and tiles are Astra's. Claude relit the tiles and drew the cells and marks
   (`floors.py`), 2026-12-23. CC-BY-SA-3.0.
 - The awakening is Claude's (Anthropic) after Kiki's brief and rulings, 2026-12-23. Its two sounds are made by

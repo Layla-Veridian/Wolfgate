@@ -134,6 +134,8 @@ public sealed partial class WGPsionicMindSystem
             : cost <= 0 ? "wg-psionics-wheel-cost-free" : "wg-psionics-wheel-cost", ("cost", cost));
         if (borrowed > 0)
             price = Loc.GetString("wg-psionics-wheel-joined", ("first", price), ("second", Loc.GetString("wg-psionics-wheel-borrow", ("borrowed", borrowed))));
+        if (psion.Practice.TryGetValue(power.ID, out var left))
+            price = Loc.GetString("wg-psionics-wheel-joined", ("first", price), ("second", Loc.GetString("wg-psionics-wheel-practice", ("left", left))));
         var feeling = Loc.TryGetString($"wg-mind-power-{power.ID}", out var line) ? line : name;
         return (feeling, Loc.GetString("wg-mind-power", ("name", name), ("price", price), ("description", Loc.GetString(power.Description))));
     }

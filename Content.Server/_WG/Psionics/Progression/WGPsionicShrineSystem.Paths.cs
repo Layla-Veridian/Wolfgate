@@ -156,6 +156,7 @@ public sealed partial class WGPsionicShrineSystem
         }
 
         var id = new ProtoId<WGPsionicDisciplinePrototype>(discipline);
+        var known = psion.Powers.ToArray();
         if (secondary)
             _psionics.SetDisciplines((uid, psion), psion.Primary, id);
         else
@@ -164,6 +165,7 @@ public sealed partial class WGPsionicShrineSystem
         _psionics.Shimmer(Transform(uid).Coordinates, psion.Colour, 1.4f, 1f);
         _chat.Private(uid, Loc.GetString(secondary ? "wg-awakening-chat-second" : "wg-awakening-chat-first",
             ("path", Loc.GetString(chosen.Name))));
+        _practice.Learn((uid, psion), known);
         _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{ToPrettyString(uid):player} chose the discipline {discipline}");
         return true;
     }
@@ -187,6 +189,7 @@ public sealed partial class WGPsionicShrineSystem
         _psionics.SetDisciplines(ent, secondary ? psion.Primary : null, secondary ? null : psion.Secondary);
         _psionics.MakePsion(uid, price == WGPsionicPathPrice.Rank ? psion.Rank - 1 : psion.Rank);
         psion.Experience = 0f;
+        _practice.Forget(ent);
         Dirty(ent);
 
         _psionics.Shimmer(Transform(uid).Coordinates, psion.Colour, 1.4f, 1f);

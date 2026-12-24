@@ -65,12 +65,21 @@ public sealed partial class WGNullSystem
         WGPsionicsCVars.UseCap,
         WGPsionicsCVars.CompanyCap,
         WGPsionicsCVars.AffinityBonus,
+        WGPsionicsCVars.PracticeRest,
+        WGPsionicsCVars.CoherencyCare,
+        WGPsionicsCVars.CoherencyWork,
+        WGPsionicsCVars.CoherencyCap,
+        WGPsionicsCVars.CoherencyRest,
+        WGPsionicsCVars.CoherencyBonus,
+        WGPsionicsCVars.CoherencyRange,
     };
 
     private static readonly CVarDef<int>[] WholeVariables =
     {
         WGPsionicsCVars.OverdrawMax,
         WGPsionicsCVars.OfferLimit,
+        WGPsionicsCVars.PracticeUses,
+        WGPsionicsCVars.PracticeBurn,
     };
 
     private static readonly (WGNullSwitch Switch, CVarDef<bool> CVar)[] Switches =
@@ -173,6 +182,7 @@ public sealed partial class WGNullSystem
                 entry.Needed = _progression.Needed(psion);
                 entry.TrialReady = psion.TrialReady;
                 entry.UndercurrentBarred = psion.UndercurrentBarred;
+                entry.Astral = psion.Astral;
                 entry.Keystones = psion.Keystones.Select(k => k.Id).ToList();
             }
 
@@ -390,6 +400,9 @@ public sealed partial class WGNullSystem
                 break;
             case WGNullAct.BarUndercurrent:
                 _psionics.SetUndercurrentBarred(ent, msg.Number > 0f);
+                break;
+            case WGNullAct.SetAstral:
+                _psionics.SetAstral(ent, msg.Number > 0f);
                 break;
             case WGNullAct.Still:
                 Still(ent, TimeSpan.FromMinutes(Math.Clamp(msg.Number, 0.1f, 120f)));
