@@ -52,7 +52,8 @@
                             <OptionButton Name="KeystoneSelect" MinWidth="170" />
                             <Button Name="KeystoneGrantButton" Text="{Loc wg-null-panel-grant}" />
                             <Button Name="KeystoneRevokeButton" Text="{Loc wg-null-panel-revoke}" />
-                            <Control HorizontalExpand="True" />
+                        </BoxContainer>
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="16">
                             <CheckBox Name="AstralCheck" Text="{Loc wg-null-panel-astral}" ToolTip="{Loc wg-null-panel-astral-tooltip}" />
                             <CheckBox Name="BarCheck" Text="{Loc wg-null-panel-bar}" ToolTip="{Loc wg-null-panel-bar-tooltip}" />
                         </BoxContainer>

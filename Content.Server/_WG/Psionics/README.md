@@ -334,12 +334,15 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Null/WGNullSystem.Voice.cs`](Null/WGNullSystem.Voice.cs)
 - [`Content.Server/_WG/Psionics/Perception/WGEsperBenchSystem.cs`](Perception/WGEsperBenchSystem.cs)
 - [`Content.Server/_WG/Psionics/Perception/WGFieldPerceptionSystem.cs`](Perception/WGFieldPerceptionSystem.cs)
+- [`Content.Server/_WG/Psionics/Perception/WGFieldSignatureSystem.cs`](Perception/WGFieldSignatureSystem.cs)
 - [`Content.Server/_WG/Psionics/Persistence/ServerDbBase.Psionics.cs`](Persistence/ServerDbBase.Psionics.cs)
 - [`Content.Server/_WG/Psionics/Persistence/ServerDbManager.Psionics.cs`](Persistence/ServerDbManager.Psionics.cs)
 - [`Content.Server/_WG/Psionics/Persistence/WGPsionicCharacterComponent.cs`](Persistence/WGPsionicCharacterComponent.cs)
 - [`Content.Server/_WG/Psionics/Persistence/WGPsionicPersistenceCVars.cs`](Persistence/WGPsionicPersistenceCVars.cs)
 - [`Content.Server/_WG/Psionics/Persistence/WGPsionicPersistenceSystem.cs`](Persistence/WGPsionicPersistenceSystem.cs)
+- [`Content.Server/_WG/Psionics/Progression/WGCoherencySystem.cs`](Progression/WGCoherencySystem.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicCompanySystem.cs`](Progression/WGPsionicCompanySystem.cs)
+- [`Content.Server/_WG/Psionics/Progression/WGPsionicPracticeSystem.cs`](Progression/WGPsionicPracticeSystem.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicProgressionSystem.cs`](Progression/WGPsionicProgressionSystem.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineComponent.cs`](Progression/WGPsionicShrineComponent.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineSystem.cs`](Progression/WGPsionicShrineSystem.cs)
@@ -385,6 +388,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Shared/_WG/Psionics/Lab/WGEsperLabControlVisualsComponents.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabControlVisualsComponents.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGEsperLabVisuals.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGEsperLabVisuals.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGLivingFloor.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGLivingFloor.cs)
+- [`Content.Shared/_WG/Psionics/Lab/WGLivingTilePrototype.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGLivingTilePrototype.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGMeditationChamberComponent.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGMeditationChamberComponent.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGPatientMonitorUi.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGPatientMonitorUi.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGPatientReading.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGPatientReading.cs)
@@ -395,8 +399,11 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Shared/_WG/Psionics/Null/WGNullEuiTypes.cs`](../../../Content.Shared/_WG/Psionics/Null/WGNullEuiTypes.cs)
 - [`Content.Shared/_WG/Psionics/Null/WGNullEvents.cs`](../../../Content.Shared/_WG/Psionics/Null/WGNullEvents.cs)
 - [`Content.Shared/_WG/Psionics/Null/WGSilenceCode.cs`](../../../Content.Shared/_WG/Psionics/Null/WGSilenceCode.cs)
+- [`Content.Shared/_WG/Psionics/Perception/WGFieldSignature.cs`](../../../Content.Shared/_WG/Psionics/Perception/WGFieldSignature.cs)
 - [`Content.Shared/_WG/Psionics/Perception/WGPerception.cs`](../../../Content.Shared/_WG/Psionics/Perception/WGPerception.cs)
+- [`Content.Shared/_WG/Psionics/Progression/WGCoherency.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGCoherency.cs)
 - [`Content.Shared/_WG/Psionics/Progression/WGPsionicAwakening.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicAwakening.cs)
+- [`Content.Shared/_WG/Psionics/Progression/WGPsionicPractice.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicPractice.cs)
 - [`Content.Shared/_WG/Psionics/Progression/WGPsionicRelicPuzzle.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicRelicPuzzle.cs)
 - [`Content.Shared/_WG/Psionics/Progression/WGPsionicTrialTypes.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicTrialTypes.cs)
 - [`Content.Shared/_WG/Psionics/Scout/WGPsionicScoutComponent.cs`](../../../Content.Shared/_WG/Psionics/Scout/WGPsionicScoutComponent.cs)
@@ -521,11 +528,13 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGCoherencyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGCoherencyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabControlTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabControlTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperWetsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperWetsuitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGFieldRehearsalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGFieldRehearsalTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGFieldSignatureTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGFieldSignatureTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGLanternAnchorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGLanternAnchorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGLivingFloorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGLivingFloorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGManifestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGManifestTest.cs)
@@ -543,6 +552,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMachinesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMachinesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMindTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMindTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPersistenceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPersistenceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPracticeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPracticeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicsCoreTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicsCoreTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicScoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicScoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicShrineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicShrineTest.cs)
@@ -555,9 +565,11 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Unit tests
 
+- [`Content.Tests/_WG/Psionics/WGFieldSignatureTest.cs`](../../../Content.Tests/_WG/Psionics/WGFieldSignatureTest.cs)
 - [`Content.Tests/_WG/Psionics/WGLivingFloorTest.cs`](../../../Content.Tests/_WG/Psionics/WGLivingFloorTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPatientReadingTest.cs`](../../../Content.Tests/_WG/Psionics/WGPatientReadingTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPerceptionTest.cs`](../../../Content.Tests/_WG/Psionics/WGPerceptionTest.cs)
+- [`Content.Tests/_WG/Psionics/WGPsionicGrowthTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicGrowthTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicHoldsTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicHoldsTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicMindTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicMindTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicRelicPuzzleTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicRelicPuzzleTest.cs)
@@ -850,7 +862,8 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
   - the scout would change the field under other tests
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - each saved character's psionics
-  - a character's psionics, gone with them
+  - Coherency between two characters
+  - a character's psionics and bonds, gone with them
   - the psion a character stays from round to round
 - [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs): emoting in company counts towards a psion's growth and Null's regard
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): one anonymous pulse per accepted Common transmission

@@ -110,7 +110,7 @@ public sealed partial class WGPsionicLookSystem
             {
                 var blue = Tint(WGFieldBand.Power);
                 handle.DrawCircle(point, 0.035f + 0.009f * mark.Strength, blue);
-                _loadGlyph.Draw(handle, point, right * 0.235f, up * 0.235f, mark.Strength, blue);
+                _loadGlyph.Draw(handle, point, right * 0.27f, up * 0.27f, mark.Strength, blue, true);
             }
             var pin = point + up * .46f;
             handle.DrawCircle(pin, .14f, Color.FromHex("#151424"));
@@ -140,6 +140,7 @@ public sealed partial class WGPsionicLookSystem
 internal sealed class WGLoadGlyph
 {
     private const int Sides = WGFieldSignature.Steps;
+    private static readonly Color Backing = Color.FromHex("#151424").WithAlpha(0.8f);
     private readonly Vector2[] _vertices = new Vector2[6 * Sides];
     private readonly Vector2[] _corners = new Vector2[Sides];
 
@@ -152,14 +153,31 @@ internal sealed class WGLoadGlyph
         }
     }
 
-    public void Draw(DrawingHandleBase handle, Vector2 centre, Vector2 right, Vector2 up, byte strength, Color colour)
+    /// <summary>Draws the six edges, on a dark backing where what is behind them may be as light as they are.</summary>
+    public void Draw(DrawingHandleBase handle, Vector2 centre, Vector2 right, Vector2 up, byte strength, Color colour, bool backed = false)
+    {
+        if (backed)
+        {
+            Lay(centre, right, up, 0, 0.13f, 0.06f);
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _vertices, Backing);
+        }
+
+        Lay(centre, right, up, strength, 0.026f, 0.12f);
+        var count = Math.Min(strength, WGFieldSignature.Steps) * 6;
+        if (count > 0)
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _vertices.AsSpan(0, count), Color.InterpolateBetween(colour, Color.White, 0.52f));
+        if (count < _vertices.Length)
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _vertices.AsSpan(count), colour.WithAlpha(backed ? 0.45f : 0.24f));
+    }
+
+    private void Lay(Vector2 centre, Vector2 right, Vector2 up, byte strength, float width, float gap)
     {
         var start = up;
         for (var i = 0; i < Sides; i++)
         {
             var end = up * _corners[i].Y + right * _corners[i].X;
-            var inset = (end - start) * 0.12f;
-            var halfWidth = (end + start) * (i < strength ? 0.062f : 0.026f);
+            var inset = (end - start) * gap;
+            var halfWidth = (end + start) * (i < strength ? 0.062f : width);
             var a = centre + start + inset;
             var b = centre + end - inset;
             var j = i * 6;
@@ -169,12 +187,6 @@ internal sealed class WGLoadGlyph
             _vertices[j + 5] = b + halfWidth;
             start = end;
         }
-
-        var count = Math.Min(strength, WGFieldSignature.Steps) * 6;
-        if (count > 0)
-            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _vertices.AsSpan(0, count), Color.InterpolateBetween(colour, Color.White, 0.52f));
-        if (count < _vertices.Length)
-            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _vertices.AsSpan(count), colour.WithAlpha(0.24f));
     }
 }
 
