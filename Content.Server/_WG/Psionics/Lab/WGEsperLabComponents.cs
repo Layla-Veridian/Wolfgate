@@ -1,4 +1,6 @@
+using Content.Shared._WG.JobCards;
 using Content.Shared._WG.Psionics.Lab;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Psionics.Lab;
 
@@ -42,6 +44,10 @@ public sealed partial class WGMindScannerComponent : Component
     public EntityUid? Subject;
     public float Progress;
     public bool Warned;
+
+    /// <summary>The ID card it takes to start another session before the Esper has rested.</summary>
+    [DataField]
+    public ProtoId<WGJobCardPrototype> Attendant = "WGAsfHandler";
 
     /// <summary>A Handler has started another session for whoever is in the chair, before they had rested.</summary>
     public bool Again;

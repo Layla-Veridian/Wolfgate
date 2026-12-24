@@ -20,7 +20,8 @@ namespace Content.Server._WG.Psionics.Commands;
 
 /// <summary>
 /// Builds a furnished Esper lab on a map of its own, for testing: air, gravity, power, the control console and its
-/// machines. Anyone named is brought there, and the first of them is made a full Esper with both Celestial Keystones.
+/// machines. Anyone named is brought there. The first of them is made a full Esper with both Celestial Keystones, and the
+/// others get a Handler's ID card.
 /// </summary>
 [AdminCommand(AdminFlags.Fun)]
 public sealed partial class WGEsperLabRoomCommand : LocalizedEntityCommands
@@ -73,6 +74,8 @@ public sealed partial class WGEsperLabRoomCommand : LocalizedEntityCommands
             Straighten(mob, grid);
             if (first)
                 Prepare(mob);
+            else
+                _control.Badge(mob);
             first = false;
         }
 

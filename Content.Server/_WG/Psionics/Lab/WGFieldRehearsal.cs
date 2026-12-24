@@ -155,6 +155,7 @@ public sealed partial class WGFieldRehearsal : EntitySystem
             {
                 Wear("WGEsperHandlerRelay", "neck");
                 Wear("WGEsperMantle", "outerClothing");
+                _control.Badge(uid);
                 _hands.TryPickupAnyHand(uid, SpawnAtPosition("WGEsperFieldMeter", at));
                 _hands.TryPickupAnyHand(uid, SpawnAtPosition("WGEsperTestMat", at));
                 if (_cfg.GetCVar(WGPsionicsCVars.LabReview))

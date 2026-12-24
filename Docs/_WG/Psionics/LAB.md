@@ -418,7 +418,8 @@ Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.
 - **Esper ranks** (Kiki, 2026-12-20 and 24): Spark, Luminary, Radiant, Astral. They are the ASF's certificates, issued by Academy
   Arxum and kept with the character, whatever somebody's power level is. The wetsuits (Sounding, Current, Esper Mantle) dress the
   first three and are built in; the certificates aren't yet. Riptide and Nacre are research unlocks outside the ladder.
-- **ASF jobs.** A Handler becomes a job of its own once the ASF's roles are rebuilt. Until then ASF access stands for one.
+- **ASF jobs.** A Handler is a job in Concord now, picked as an ID card (JobCards module). Starting another scan early asks for that card.
+  Lab Control and the patient monitor still take any ASF access.
 - **Lantern anchor spin speed.** The art pack turns the ring slower at four held than at five; the RSI has one speed.
 
 ## Credits

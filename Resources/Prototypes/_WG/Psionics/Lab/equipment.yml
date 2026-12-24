@@ -216,8 +216,6 @@
     powerLoad: 300
   - type: ExtensionCableReceiver
   - type: WGMindScanner
-  - type: AccessReader # Anyone may sit. Starting another scan before they have rested takes this.
-    access: [ [ "WGAsf" ] ]
   - type: StaticPrice
     price: 750
 

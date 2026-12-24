@@ -61,8 +61,8 @@ public sealed partial class WGWatchSystem : EntitySystem
         });
     }
 
-    private static bool Eligible(string? job) => job is "WGAsfEnvoy" or "WGAsfColonist"
-        or "WGAsfFieldResearcher" or "WGAsfEnforcer";
+    private static bool Eligible(string? job) => job is "WGAsfEnvoy" or "WGAsfConcord" or "WGAsfFieldResearcher"
+        or "WGAsfColonist" or "WGAsfEnforcer";
 
     private void Spawned(PlayerSpawnCompleteEvent ev)
     {

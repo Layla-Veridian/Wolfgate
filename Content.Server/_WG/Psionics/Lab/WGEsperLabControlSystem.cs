@@ -7,6 +7,7 @@ using Content.Server.Decals;
 using Content.Server.GameTicking;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
+using Content.Shared._WG.JobCards;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Lab;
 using Content.Shared.Access.Components;
@@ -14,8 +15,10 @@ using Content.Shared.Access.Systems;
 using Content.Shared.Database;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Inventory;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Paper;
@@ -46,6 +49,7 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
     [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private MapSystem _map = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private MobStateSystem _mobs = default!;
@@ -55,12 +59,14 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDoorSystem _doors = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private TileSystem _turf = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private WGEsperInterferenceSystem _interference = default!;
     [Dependency] private WGEsperLabSystem _lab = default!;
+    [Dependency] private WGJobCardSystem _cards = default!;
     [Dependency] private WGLivingFloorSystem _floor = default!;
     [Dependency] private WGNoiseSystem _noise = default!;
     [Dependency] private WGPsionicProgressionSystem _progression = default!;
@@ -306,6 +312,17 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
 
         LiveIn(grid);
         return placed;
+    }
+
+    /// <summary>Gives whoever plays the Handler in a test room a Handler's ID card, worn if there's room and held if not.</summary>
+    public void Badge(EntityUid mob)
+    {
+        if (_cards.HasCard(mob, "WGAsfHandler"))
+            return;
+
+        var pda = SpawnAtPosition("WGAsfHandlerPDA", Transform(mob).Coordinates);
+        if (!_inventory.TryEquip(mob, pda, "id", silent: true))
+            _hands.PickupOrDrop(mob, pda);
     }
 
     /// <summary>The marks of the people who were here before: old deck showing through, tape, scuffs, a count of days.</summary>

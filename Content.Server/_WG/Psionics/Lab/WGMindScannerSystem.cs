@@ -2,9 +2,9 @@ using Content.Server._WG.Psionics.Persistence;
 using Content.Server._WG.Psionics.Progression;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Research.Disk;
+using Content.Shared._WG.JobCards;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Lab;
-using Content.Shared.Access.Systems;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Examine;
@@ -30,7 +30,7 @@ public sealed partial class WGMindScannerSystem : EntitySystem
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private WGJobCardSystem _cards = default!;
     [Dependency] private WGCoherencySystem _coherency = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
 
@@ -63,10 +63,12 @@ public sealed partial class WGMindScannerSystem : EntitySystem
             return;
 
         var user = args.User;
+        var handler = _cards.HasCard(user, ent.Comp.Attendant);
         args.Verbs.Add(new AlternativeVerb
         {
             Text = Loc.GetString("wg-esper-scanner-verb-again"),
-            Message = Loc.GetString("wg-esper-scanner-verb-again-message"),
+            Message = Loc.GetString(handler ? "wg-esper-scanner-verb-again-message" : "wg-esper-scanner-handler-only"),
+            Disabled = !handler,
             Act = () => Again(ent, user),
         });
     }
@@ -85,8 +87,8 @@ public sealed partial class WGMindScannerSystem : EntitySystem
         if (ent.Comp.Subject is not { } subject || subject == user || !_power.IsPowered(ent))
             return false;
 
-        if (!_access.IsAllowed(user, ent))
-            return Refuse(ent, user, Loc.GetString("wg-esper-control-not-cleared"));
+        if (!_cards.HasCard(user, ent.Comp.Attendant))
+            return Refuse(ent, user, Loc.GetString("wg-esper-scanner-handler-only"));
 
         var now = _timing.CurTime;
         if (!TryComp<WGMindScannedComponent>(subject, out var record) || record.Last is not { } last || now >= last + Rest)

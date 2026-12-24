@@ -269,8 +269,14 @@ public sealed class WGEsperLabTest
         await pair.RunTicksSync(tick);
         await server.WaitAssertion(() =>
         {
-            Assert.That(Again(), Is.False, "somebody without ASF access ran the scanner.");
-            Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(handler, entities.SpawnAttachedTo("WGAsfFieldResearcherIDCard", new EntityCoordinates(map.Grid, 0.5f, 0.5f))));
+            var at = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+            var hands = server.System<SharedHandsSystem>();
+            Assert.That(Again(), Is.False, "somebody with no ID card ran the scanner.");
+            var card = entities.SpawnAttachedTo("WGAsfMedicIDCard", at);
+            Assert.That(hands.TryPickupAnyHand(handler, card));
+            Assert.That(Again(), Is.False, "a Medic ran the scanner on their ASF access alone.");
+            entities.DeleteEntity(card);
+            Assert.That(hands.TryPickupAnyHand(handler, entities.SpawnAttachedTo("WGAsfHandlerIDCard", at)));
             Assert.That(Again(), Is.False, "an Esper who was never scanned has nothing to be rushed through.");
             Assert.That(psionics.BeginStill((user, psion)));
         });
