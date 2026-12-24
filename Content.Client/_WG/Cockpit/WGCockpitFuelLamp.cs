@@ -65,6 +65,8 @@ public sealed partial class WGCockpitFuelLamp : Control
     protected override void Draw(DrawingHandleScreen handle)
     {
         base.Draw(handle);
+        if (PixelWidth < 1 || PixelHeight < 1)
+            return;
         var skin = WGInstrumentTheme.Skin;
         if (_fontSkin != skin.Id)
         {
@@ -78,8 +80,7 @@ public sealed partial class WGCockpitFuelLamp : Control
         var lens = Lens(skin, reading);
         var inner = WGConsoleAnnunciator.Face(handle, PixelSizeBox, UIScale, lens, lit);
         var color = lit ? WGInstrumentTheme.Digital ? lens : skin.Ink : skin.TextMuted;
-        var legend = new UIBox2(inner.TopLeft + new Vector2(3 * UIScale),
-            inner.BottomRight - new Vector2(3 * UIScale));
+        var legend = WGCockpitInstrumentSizing.LampLegend(inner, UIScale);
         var split = legend.Top + legend.Height * 0.44f;
         Text(handle, _small, _fuel, new UIBox2(legend.Left, legend.Top, legend.Right, split), color);
         Text(handle, _large, _low, new UIBox2(legend.Left, split, legend.Right, legend.Bottom), color);

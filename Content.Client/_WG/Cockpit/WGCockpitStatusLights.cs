@@ -70,6 +70,8 @@ public sealed class WGCockpitStatusLamp : Control
     protected override void Draw(DrawingHandleScreen handle)
     {
         base.Draw(handle);
+        if (PixelWidth < 1 || PixelHeight < 1)
+            return;
         var skin = WGInstrumentTheme.Skin;
         if (_fontSkin != skin.Id)
         {
@@ -141,7 +143,7 @@ public sealed class WGCockpitStatusLamp : Control
     {
         var skin = WGInstrumentTheme.Skin;
         handle.DrawRect(PixelSizeBox, skin.Ink);
-        var bounds = new UIBox2(Vector2.One * UIScale, PixelSize - Vector2.One * UIScale);
+        var bounds = WGGaugeScale.Inset(PixelSizeBox, UIScale);
         handle.DrawRect(bounds, Color.InterpolateBetween(skin.Glass, color, lit ? 0.06f : 0));
         var cut = 4 * UIScale;
         var trace = lit ? color.WithAlpha(0.42f) : skin.EdgeSoft;
