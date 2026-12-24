@@ -12,6 +12,7 @@ namespace Content.Server._WG.Liquids;
 public sealed partial class WGSeaSpillSystem
 {
     [Dependency] private WGPlanetClimateSystem _climate = default!;
+    [Dependency] private WGFloodSystem _floods = default!;
 
     /// <summary>Surface water on a map in kelvin: the recipe's sea, else the world's seasonal air, else 25 C.</summary>
     public float SurfaceWater(EntityUid? map)
@@ -32,27 +33,23 @@ public sealed partial class WGSeaSpillSystem
             : surface;
     }
 
-    /// <summary>
-    /// Floodwater in a compartment, in kelvin: on the seabed, the sea at the depth of the open water above it; on the
-    /// surface, the surface water.
-    /// </summary>
-    public float FloodWater(EntityUid grid, Vector2i cell)
+    /// <summary>Floodwater in a hull or compartment, in kelvin: the sea at its depth on the seabed, else the surface water.</summary>
+    public float FloodWater(EntityUid uid, Vector2i cell)
     {
-        var xf = Transform(grid);
-        if (xf.MapUid is not { } map)
-            return WGWaterTemperature.Default;
-        if (!TryComp<WGOceanLayerComponent>(map, out var ocean) || !ocean.Submerged)
-            return SurfaceWater(map);
+        var map = Transform(uid).MapUid;
+        return CompOrNull<WGOceanLayerComponent>(map)?.Submerged == true && TryComp<MapGridComponent>(uid, out var grid)
+            ? SeaWater(map, SeaDepth((uid, grid), cell))
+            : SurfaceWater(map);
+    }
 
-        var depth = WGWaterTemperature.DeepDepth;
-        if (TryComp<MapGridComponent>(grid, out var mapGrid) && TryComp<MapGridComponent>(ocean.Other, out var above))
-        {
-            var world = _map.GridTileToWorld(grid, mapGrid, cell);
-            var index = _map.WorldToTile(ocean.Other, above, world.Position);
-            if (_map.TryGetTileRef(ocean.Other, above, index, out var tile) && !tile.Tile.IsEmpty)
-                depth = _turf.GetContentTileDefinition(tile.Tile).WGLiquidDepth;
-        }
-        return SeaWater(map, depth);
+    /// <summary>Metres of sea over a submerged cell: its natural bed's depth, else the open water above a built floor.</summary>
+    private float SeaDepth(Entity<MapGridComponent> grid, Vector2i cell)
+    {
+        if (_map.TryGetTile(grid.Comp, cell, out var bed) && _turf.GetContentTileDefinition(bed).WGBedDepth is > 0f and var depth)
+            return depth;
+        return _floods.TryGetSource(grid, cell, out var above)
+            ? _turf.GetContentTileDefinition(above).WGLiquidDepth
+            : WGWaterTemperature.DeepDepth;
     }
 
     /// <summary>Natural open water on a surface tile in kelvin: the sea on an ocean world, else a lake that follows the season.</summary>

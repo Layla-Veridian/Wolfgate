@@ -37,9 +37,10 @@ prevents this direct exposure. Finite baths use the solution temperature.
 Open water follows its world (`WGSeaSpillSystem.Temperature`): a sea or lake is the world's base air plus its season,
 kept between 1 and 35 °C, unless the surface recipe sets `seaTemperature`. The sea cools with depth in a straight line
 to `deepSeaTemperature` (default 4 °C) at eight metres, so on Neris sand and reef are about 25 °C, a channel bed 17 °C and
-a trench 4 °C. Swimmers at the surface feel the surface. Thrascias's polar lakes stay at 2 °C or colder. Floodwater, and
-what a bilge pump draws, is the sea it came from: on the seabed the sea at the depth of the open water above it.
-Water off a world stays 25 °C.
+a trench 4 °C. Swimmers at the surface feel the surface. Thrascias's polar lakes stay at 2 °C or colder. Lakes are 0.45 m
+deep, too shallow to swim in, so their temperature only warms or cools a wader. Floodwater, and what a bilge pump draws,
+is the sea it came from: on the seabed, the sea at the depth of the natural bed, or under a built floor the depth of the
+open water above it, read from the surface recipe when that chunk isn't loaded. Water off a world stays 25 °C.
 
 Print pool tiles at the cutter machine, lay them edge to edge, then use an open bucket. A filled vessel pours
 and an empty one draws. The Homestead guide covers filling and rescue.
@@ -485,6 +486,7 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.Shared/_WG/Liquids/WGSurfaceChemistryPrototype.cs`](../../../Content.Shared/_WG/Liquids/WGSurfaceChemistryPrototype.cs)
 - [`Content.Shared/_WG/Liquids/WGSwimming.cs`](../../../Content.Shared/_WG/Liquids/WGSwimming.cs)
 - [`Content.Shared/_WG/Liquids/WGSwimThermal.cs`](../../../Content.Shared/_WG/Liquids/WGSwimThermal.cs)
+- [`Content.Shared/_WG/Liquids/WGWaterTemperature.cs`](../../../Content.Shared/_WG/Liquids/WGWaterTemperature.cs)
 
 ### Client
 

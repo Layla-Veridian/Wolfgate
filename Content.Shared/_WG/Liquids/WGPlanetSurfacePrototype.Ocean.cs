@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._DV.Planet;
+using Content.Shared._WG.Liquids;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.Planets;
@@ -26,9 +27,9 @@ public sealed partial class WGPlanetSurfacePrototype
     [DataField]
     public float? SeaTemperature;
 
-    /// <summary>Sea temperature in kelvin at <see cref="Content.Shared._WG.Liquids.WGWaterTemperature.DeepDepth"/> and below. 4 C is where water is densest.</summary>
+    /// <summary>Sea temperature in kelvin at <see cref="WGWaterTemperature.DeepDepth"/> and below.</summary>
     [DataField]
-    public float DeepSeaTemperature = 277.15f;
+    public float DeepSeaTemperature = WGWaterTemperature.Deep;
 
     /// <summary>Additional island centres in tiles relative to the landing site, in site placement order.</summary>
     [DataField]

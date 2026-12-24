@@ -474,7 +474,8 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
 - **Cold water swimming** (`WGSwimThermal` on the mob, from the Liquids module; Kiki, 2026-12-23). In deep water a
   Moyo's swimming speed and effort follow the water's temperature: 1.3 and 0.5 at 4 °C or colder, 1.2 and 0.65 at
   12 °C, 1 from 22 to 26 °C (Neris's surface sea, 25 °C), 0.85 and 1.25 at 32 °C, 0.7 and 1.5 at
-  38 °C or warmer. On Neris that is about 1.1 diving over a channel and 1.3 in a trench. It stacks with fins and the cap at land speed, and a sealed suit keeps it at 1. Examining oneself
+  38 °C or warmer. On Neris that is about 1.1 diving over a channel and 1.3 in a trench. Lakes are too shallow to swim in,
+  so they give nothing. It stacks with fins and the cap at land speed, and a sealed suit keeps it at 1. Examining oneself
   while swimming says when the water helps or hinders. Shelf-Born keeps the same curve.
 - **Open Core** (`WGMoyoCoreChargeSystem`, `WGMoyoCoreChargeComponent`, action `WGActionMoyoCharge`, a toggle). While
   on, once a second, whatever the active hand holds that has a battery (a cell, or a device with a cell slot or a

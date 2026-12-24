@@ -40,7 +40,7 @@ public sealed partial class WGOceanLayerComponent : Component
     public float? SeaTemperature;
 
     /// <summary>Sea temperature in kelvin at trench depth and below.</summary>
-    public float DeepTemperature = WGWaterTemperature.Coldest + 3f;
+    public float DeepTemperature = WGWaterTemperature.Deep;
 
     /// <summary>Named encounter grids on both layers.</summary>
     public readonly Dictionary<string, EntityUid> Sites = new();

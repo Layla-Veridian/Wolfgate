@@ -252,7 +252,7 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         return true;
     }
 
-    /// <summary>Soaks the body in the open while it rains or snows; otherwise dries it, faster under cover or by a fire.</summary>
+    /// <summary>Whether a pressure suit with a pressure helmet keeps water off the body.</summary>
     public bool Sealed(EntityUid body) =>
         _inventory.TryGetSlotEntity(body, "outerClothing", out var suit) && HasComp<PressureProtectionComponent>(suit) &&
         _inventory.TryGetSlotEntity(body, "head", out var helmet) && HasComp<PressureProtectionComponent>(helmet);
@@ -282,6 +282,7 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
             Dirty(body, comp);
     }
 
+    /// <summary>Soaks the body in the open while it rains or snows; otherwise dries it, faster under cover or by a fire.</summary>
     private bool UpdateWetness(EntityUid body, WGWarmthComponent comp, TransformComponent xform, bool open,
         float wetting, float seconds)
     {

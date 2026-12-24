@@ -346,9 +346,7 @@ public sealed partial class WGSeaSpillSystem : EntitySystem
         if (_water.OpenSea(xf))
         {
             fraction = 1f;
-            var bed = _turf.TryGetTileRef(xf.Coordinates, out var floor)
-                ? _turf.GetContentTileDefinition(floor.Value).WGBedDepth : WGWaterTemperature.DeepDepth;
-            return SeaWater(xf.MapUid, bed);
+            return FloodWater(grid, xf.LocalPosition.Floored());
         }
         if (!HasComp<WGLiquidSurfaceComponent>(grid) && !HasComp<BiomeComponent>(grid) &&
             !_water.IsWet(uid))
