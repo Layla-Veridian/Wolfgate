@@ -31,10 +31,15 @@
     sprite: _WG/Psionics/Echo/angler.rsi
     layers:
     - state: body
-    - state: eye
+    - state: glow # its eye, its lure and the rims of its fins, tinted by the client in the psion's colour
       map: [ "enum.WGPsionicAnglerLayers.Eye" ]
       shader: unshaded
     noRot: true
+  - type: PointLight # what the lure sheds, for those who can see the Angler at all
+    radius: 2.6
+    energy: 1.6
+    softness: 1
+    castShadows: false
   - type: Clickable
   - type: InteractionOutline
   - type: Eye

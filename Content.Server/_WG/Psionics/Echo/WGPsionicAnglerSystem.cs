@@ -30,6 +30,7 @@ public sealed partial class WGPsionicAnglerSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
+    [Dependency] private SharedPointLightSystem _light = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private EyeSystem _eye = default!;
@@ -93,6 +94,7 @@ public sealed partial class WGPsionicAnglerSystem : EntitySystem
         angler.Until = now + life;
         angler.OfferUntil = now + offer;
         Dirty(uid, angler);
+        _light.SetColor(uid, colour);
 
         _undertow.SetInUndertow(uid, true);
         _eye.RefreshVisibilityMask(uid);

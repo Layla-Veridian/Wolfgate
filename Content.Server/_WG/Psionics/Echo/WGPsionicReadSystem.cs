@@ -80,7 +80,8 @@ public sealed partial class WGPsionicReadSystem : EntitySystem
         _lookup.GetEntitiesInRange(_transform.GetMapCoordinates(psion, xform), Range, _near);
         foreach (var mob in _near)
         {
-            if (mob.Owner == psion || mob.Owner == marked || _mobState.IsDead(mob, mob.Comp))
+            // An Angler isn't a mind, and a light would only cover it.
+            if (mob.Owner == psion || mob.Owner == marked || _mobState.IsDead(mob, mob.Comp) || HasComp<WGPsionicAnglerComponent>(mob))
                 continue;
 
             minds.Add(new WGPsionicMindLight(netMap, _transform.GetWorldPosition(mob), StateOf(mob, now), false));

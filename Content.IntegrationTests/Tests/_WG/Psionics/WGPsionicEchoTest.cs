@@ -189,6 +189,7 @@ public sealed class WGPsionicEchoTest
                 "Summon was refused.");
             Assert.That(anglers.AnglerOf(mob), Is.Not.Null, "no Angler came.");
             angler = anglers.AnglerOf(mob)!.Value;
+            Assert.That(server.System<WGPsionicReadSystem>().Minds(mob), Is.Empty, "the light of a mind covered the Angler.");
 
             psionics.SetHolds(ent, 6);
             Assert.That(psionics.TryCast(ent, "WGPsionicSummon", null, new EntityCoordinates(grid, new Vector2(4.5f, 0.5f))),
