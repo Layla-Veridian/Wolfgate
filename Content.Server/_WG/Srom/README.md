@@ -27,7 +27,7 @@ Build `Content.IntegrationTests` in Debug. From the root on Windows run `./Tools
 
 Each edit replaces a single versioned JSON file using `WGSafeFile`. The host's palette, form and up to 48 placements are stored. Only a remembered lotus adds two RGB values. No visitor name, account, message, map or entity is stored. Version 1 gardens load without conversion until the next edit writes version 2. Older builds cannot read version 2. The loader rejects unknown states, invalid colours, out-of-bounds or duplicate positions and files over 8 KiB.
 
-`WGSromSystem` uses normal sleep and `SharedMindSystem.Visit` on temporary avatars. Waking, harm, forced sleep, loss of the visit, separation, disconnect or disabling the feature ends the visit. Only visits still owned by this system are undone. The original body, character profile and gear stay in the world. Avatars have no hands, equipment or Esper powers. The dream uses local speech in Tau Ceti Basic.
+`WGSromSystem` uses normal sleep and `SharedMindSystem.Visit` on temporary avatars. Waking, harm, forced sleep, loss of the visit, separation, disconnect or disabling the feature ends the visit. Being stunned, cuffed, dragged, carried or shut in ends it too. `WGSromSystem.Leaving` holds these ways out. They are the rules of the Shared Dream (`RaceSkrell` module): `/ghost` inside the dream only wakes, `aghost` or an admin takeover ends the dream first, and a deleted body never leaves its player in the avatar. No dream opens in the Coda, and one that gets there ends. The Lattice counts the sleeping body as aboard. Only visits still owned by this system are undone. The original body, character profile and gear stay in the world. Avatars have no hands, equipment or Esper powers. The dream uses local speech in Tau Ceti Basic.
 
 `WGSromSystem.Pool` bounds the disposable map and checks placement. `WGSromSystem.Keepsakes` handles the offer, choice and placement. `WGSromSystem.Thought` handles waking messages. `WGSromVisuals` and `WGSromKeepsakeVisuals` render the temporary forms and gifts. The limit is 12 simultaneous dreams. To regenerate original sprite sheets run `python Tools/_WG/Srom/shallows.py` with Pillow installed.
 
@@ -41,6 +41,7 @@ Each edit replaces a single versioned JSON file using `WGSafeFile`. The host's p
 - [`Content.Server/_WG/Srom/WGSromRehearsal.cs`](WGSromRehearsal.cs)
 - [`Content.Server/_WG/Srom/WGSromSystem.cs`](WGSromSystem.cs)
 - [`Content.Server/_WG/Srom/WGSromSystem.Keepsakes.cs`](WGSromSystem.Keepsakes.cs)
+- [`Content.Server/_WG/Srom/WGSromSystem.Leaving.cs`](WGSromSystem.Leaving.cs)
 - [`Content.Server/_WG/Srom/WGSromSystem.Pool.cs`](WGSromSystem.Pool.cs)
 - [`Content.Server/_WG/Srom/WGSromSystem.Sanctuary.cs`](WGSromSystem.Sanctuary.cs)
 - [`Content.Server/_WG/Srom/WGSromSystem.Thought.cs`](WGSromSystem.Thought.cs)
@@ -57,6 +58,7 @@ Each edit replaces a single versioned JSON file using `WGSafeFile`. The host's p
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Srom/WGSromLeavingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Srom/WGSromLeavingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Srom/WGSromReviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Srom/WGSromReviewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Srom/WGSromTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Srom/WGSromTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Srom/WGSromVisitorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Srom/WGSromVisitorTest.cs)
@@ -97,6 +99,6 @@ Each edit replaces a single versioned JSON file using `WGSafeFile`. The host's p
 
 ## Non-modular edits
 
-None.
+- [`Content.Server/Administration/Commands/AGhostCommand.cs`](../../Administration/Commands/AGhostCommand.cs): out of the Srom first, for the same reason
 
 <!-- WOLFGATE-GENERATED END -->

@@ -4,8 +4,6 @@ using Content.Server._WG.Synthetics;
 using Content.Shared._WG.Srom;
 using Content.Shared.Actions;
 using Content.Shared.Bed.Sleep;
-using Content.Shared.Damage;
-using Content.Shared.Damage.Events;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
 using Content.Shared.Interaction;
@@ -54,7 +52,7 @@ public sealed partial class WGSromSystem : EntitySystem
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(Identify);
         SubscribeLocalEvent<WGSromKeepsakeComponent, GetVerbsEvent<Verb>>(GiftVerbs);
         SubscribeLocalEvent<GetVerbsEvent<Verb>>(Verbs);
-        SubscribeLocalEvent<HumanoidAppearanceComponent, DamageChangedEvent>(Hurt);
+        InitializeLeaving();
         SubscribeLocalEvent<WGSromAvatarComponent, WGSromWakeEvent>(Wake);
         SubscribeLocalEvent<WGSromAvatarComponent, WGSromChangeEvent>(Change);
         SubscribeLocalEvent<WGSromAvatarComponent, WGSromShapeEvent>(Shape);
@@ -154,6 +152,12 @@ public sealed partial class WGSromSystem : EntitySystem
             !_minds.TryGetMind(host, out var mind, out _) || _pools.Count >= 12)
             return false;
 
+        if (_depth.IsInCoda(host))
+        {
+            _popup.PopupEntity(Loc.GetString("wg-shared-dream-coda"), host, host);
+            return false;
+        }
+
         var pool = new Pool(new Sleeper(host, mind), _time.CurTime + TimeSpan.FromSeconds(4));
         if (guest is { } other)
         {
@@ -171,8 +175,12 @@ public sealed partial class WGSromSystem : EntitySystem
         }
         _pools.Add(pool);
         _offers.Remove(host);
+        EnsureComp<WGSromSleeperComponent>(host);
         if (guest is { } visitor)
+        {
             _offers.Remove(visitor);
+            EnsureComp<WGSromSleeperComponent>(visitor);
+        }
         return true;
     }
 
@@ -180,12 +188,6 @@ public sealed partial class WGSromSystem : EntitySystem
 
     private Pool? FindAvatar(EntityUid avatar) =>
         _pools.Find(p => p.Host.Avatar == avatar || p.Guest?.Avatar == avatar);
-
-    private void Hurt(Entity<HumanoidAppearanceComponent> ent, ref DamageChangedEvent args)
-    {
-        if (_pools.Count > 0 && args.DamageIncreased && FindBody(ent.Owner) is { } pool)
-            pool.Interrupted = true;
-    }
 
     private bool Valid(Sleeper sleeper) =>
         !TerminatingOrDeleted(sleeper.Body) && HasComp<SleepingComponent>(sleeper.Body) &&
@@ -209,7 +211,7 @@ public sealed partial class WGSromSystem : EntitySystem
         for (var i = _pools.Count - 1; i >= 0; i--)
         {
             var pool = _pools[i];
-            if (!Enabled || pool.Interrupted || !Valid(pool.Host) || !IsSpecies(pool.Host.Body, "Skrell") ||
+            if (!Enabled || pool.Interrupted || !Valid(pool.Host) || _depth.IsInCoda(pool.Host.Body) || !IsSpecies(pool.Host.Body, "Skrell") ||
                 pool.Guest is { } guest && (!Valid(guest) || !Together(pool.Host.Body, guest.Body)))
             {
                 Close(pool);
@@ -246,6 +248,7 @@ public sealed partial class WGSromSystem : EntitySystem
         }
         _actions.AddAction(avatar, "WGActionSromWake");
         _minds.Visit(sleeper.Mind, avatar);
+        SetAway(sleeper.Body, false);
         var still = pool.Guest != null && IsSpecies(pool.Guest.Body, "WGMoyo");
         _popup.PopupEntity(Loc.GetString(still ? "wg-srom-still" : "wg-srom-arrive"), avatar, avatar, PopupType.Large);
     }
@@ -301,6 +304,11 @@ public sealed partial class WGSromSystem : EntitySystem
                 _minds.UnVisit(sleeper.Mind, mind);
             if (!TerminatingOrDeleted(avatar))
                 QueueDel(avatar);
+        }
+        if (!TerminatingOrDeleted(sleeper.Body))
+        {
+            RemComp<WGSromSleeperComponent>(sleeper.Body);
+            SetAway(sleeper.Body, !HasComp<ActorComponent>(sleeper.Body));
         }
         if (!TerminatingOrDeleted(sleeper.Body) && HasComp<SleepingComponent>(sleeper.Body) &&
             _mobs.IsAlive(sleeper.Body) && _minds.TryGetMind(sleeper.Body, out var owner, out _) && owner == sleeper.Mind)
