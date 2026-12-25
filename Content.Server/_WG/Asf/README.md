@@ -85,8 +85,8 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
     researched. Its plans (`WGAsfBlueprintSurveyArray`) lie on each piece of Fallowstone (CodaSites), and only
     `WGAsfLathe` takes them.
   - The machines print as flatpacks, so anyone can be handed or sold one; only the ASF can make them. What each does
-    is in the Lattice module (`WGCodaGearSystem`), tested by `WGCodaGearTest`. Their sprites are existing ones
-    recoloured, standing in until they are drawn.
+    is in the Lattice module (`WGCodaGearSystem`), tested by `WGCodaGearTest`. The pendant is drawn for the
+    ASF; the other sprites are existing ones recoloured, standing in until they are drawn.
   - `WGAsfBountyFallowstone` pays 40 ARG for one record of Fallowstone (LostWorlds), what three of any other earn.
 - Lantern Post clears drones within 1.5 km and keeps world-gen debris out of 800 m, like Hokkaido and Camelot.
 - Access (`faction.yml`): every role has `WGAsf` (private rooms), all but the Colonist have `WGAsfBridge`, the
@@ -96,6 +96,13 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
 - Each role has a purple PDA with its own trim and an ID card whose symbol copies its job icon.
 - Official clothing: `WGAsfClothingUniformService`, `WGAsfClothingHeadBeret`, `WGAsfClothingOuterGreatcoat`.
   `Entities/clothing_wardrobe.yml` adds 19 more pieces, including the backpack, satchel and duffel the drobe sells.
+- Cloaks (`Entities/cloaks.yml`): Lantern, Lantern open, Relay, Breakwater and Lumia, each with a hood its wearer
+  raises from the cloak (`WGAsfClothingNeckCloak*`, `WGAsfClothingHeadHood*`). Sold at the drobe and in the neck
+  loadouts. The outer loadouts offer the same lab coats contractors get, armoured ones aside.
+- Lab room kit (`Lab/architecture.yml`, `lab.ftl`), for the mapper: ceramic, service, sensor and threshold floors, an
+  older deck, a padded bulkhead, a smoked panel wall and a recessed window (`WGEsperLab*`). Its decals are tape, scuffs,
+  paw prints, a tally, a mug ring and the cut edges that lay the ceramic over the older deck. All of it is scenery:
+  nothing lights or reacts. Not on Lantern Post yet.
 - Coilguns (`Entities/weapons.yml`): the Type-3 coil rifle (`WGAsfWeaponRifleCoil`) and Type-2 coil pistol
   (`WGAsfWeaponPistolCoil`), white frames after the Star Trek Type-3B phaser rifle. They are ballistic, but they fire
   caseless 4mm ferrite slugs from a coil barrel: nothing is ejected (`deleteOnSpawn`) and there is no bolt
@@ -196,6 +203,7 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Resources/Prototypes/_WG/Asf/coda_survey.yml`](../../../Resources/Prototypes/_WG/Asf/coda_survey.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/armory.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/armory.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/banners.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/banners.yml)
+- [`Resources/Prototypes/_WG/Asf/Entities/cloaks.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/cloaks.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/clothing.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/clothing.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/clothing_wardrobe.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/clothing_wardrobe.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/devices.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/devices.yml)
@@ -209,6 +217,7 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Resources/Prototypes/_WG/Asf/fleet.yml`](../../../Resources/Prototypes/_WG/Asf/fleet.yml)
 - [`Resources/Prototypes/_WG/Asf/grants.yml`](../../../Resources/Prototypes/_WG/Asf/grants.yml)
 - [`Resources/Prototypes/_WG/Asf/guidebook.yml`](../../../Resources/Prototypes/_WG/Asf/guidebook.yml)
+- [`Resources/Prototypes/_WG/Asf/Lab/architecture.yml`](../../../Resources/Prototypes/_WG/Asf/Lab/architecture.yml)
 - [`Resources/Prototypes/_WG/Asf/lantern.yml`](../../../Resources/Prototypes/_WG/Asf/lantern.yml)
 - [`Resources/Prototypes/_WG/Asf/LongWatch/pip.yml`](../../../Resources/Prototypes/_WG/Asf/LongWatch/pip.yml)
 - [`Resources/Prototypes/_WG/Asf/research.yml`](../../../Resources/Prototypes/_WG/Asf/research.yml)
@@ -217,10 +226,12 @@ showing. The social partial handles light sources, idle taps and paired greeting
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Asf/cloaks.ftl`](../../../Resources/Locale/en-US/_WG/Asf/cloaks.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/coda_survey.ftl`](../../../Resources/Locale/en-US/_WG/Asf/coda_survey.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/disk_chute.ftl`](../../../Resources/Locale/en-US/_WG/Asf/disk_chute.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/faction.ftl`](../../../Resources/Locale/en-US/_WG/Asf/faction.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/grants.ftl`](../../../Resources/Locale/en-US/_WG/Asf/grants.ftl)
+- [`Resources/Locale/en-US/_WG/Asf/lab.ftl`](../../../Resources/Locale/en-US/_WG/Asf/lab.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/modsuit.ftl`](../../../Resources/Locale/en-US/_WG/Asf/modsuit.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/pip.ftl`](../../../Resources/Locale/en-US/_WG/Asf/pip.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/roles.ftl`](../../../Resources/Locale/en-US/_WG/Asf/roles.ftl)
@@ -243,11 +254,21 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Resources/Textures/_WG/Asf/Clothing/Head/conductor_cap.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/conductor_cap.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/eva.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/eva.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/hat.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hat.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Head/hood_breakwater.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hood_breakwater.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Head/hood_lantern.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hood_lantern.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Head/hood_lantern_open.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hood_lantern_open.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Head/hood_lumia.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hood_lumia.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Head/hood_relay.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hood_relay.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/modsuit.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/modsuit.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/modsuit_aegis.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/modsuit_aegis.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/cape.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/cape.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/capelet.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/capelet.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Neck/cloak_breakwater.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/cloak_breakwater.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Neck/cloak_lantern.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/cloak_lantern.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Neck/cloak_lumia.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/cloak_lumia.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Neck/cloak_relay.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/cloak_relay.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/envoy_shroud.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/envoy_shroud.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Neck/lantern_pendant.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/lantern_pendant.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/researcher_shroud.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/researcher_shroud.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/OuterClothing/eva.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/OuterClothing/eva.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/OuterClothing/explorer_labcoat.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/OuterClothing/explorer_labcoat.rsi/)
@@ -272,6 +293,16 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Resources/Textures/_WG/Asf/Effects/ship_beams.rsi/`](../../../Resources/Textures/_WG/Asf/Effects/ship_beams.rsi/)
 - [`Resources/Textures/_WG/Asf/Interface/job_icons.rsi/`](../../../Resources/Textures/_WG/Asf/Interface/job_icons.rsi/)
 - [`Resources/Textures/_WG/Asf/Interface/research_disciplines.rsi/`](../../../Resources/Textures/_WG/Asf/Interface/research_disciplines.rsi/)
+- [`Resources/Textures/_WG/Asf/Lab/Floor/marks.rsi/`](../../../Resources/Textures/_WG/Asf/Lab/Floor/marks.rsi/)
+- [`Resources/Textures/_WG/Asf/Lab/Tiles/attributions.yml`](../../../Resources/Textures/_WG/Asf/Lab/Tiles/attributions.yml)
+- [`Resources/Textures/_WG/Asf/Lab/Tiles/ceramic.png`](../../../Resources/Textures/_WG/Asf/Lab/Tiles/ceramic.png)
+- [`Resources/Textures/_WG/Asf/Lab/Tiles/old_deck.png`](../../../Resources/Textures/_WG/Asf/Lab/Tiles/old_deck.png)
+- [`Resources/Textures/_WG/Asf/Lab/Tiles/sensitive.png`](../../../Resources/Textures/_WG/Asf/Lab/Tiles/sensitive.png)
+- [`Resources/Textures/_WG/Asf/Lab/Tiles/service.png`](../../../Resources/Textures/_WG/Asf/Lab/Tiles/service.png)
+- [`Resources/Textures/_WG/Asf/Lab/Tiles/threshold.png`](../../../Resources/Textures/_WG/Asf/Lab/Tiles/threshold.png)
+- [`Resources/Textures/_WG/Asf/Lab/Walls/bulkhead.rsi/`](../../../Resources/Textures/_WG/Asf/Lab/Walls/bulkhead.rsi/)
+- [`Resources/Textures/_WG/Asf/Lab/Walls/observation.rsi/`](../../../Resources/Textures/_WG/Asf/Lab/Walls/observation.rsi/)
+- [`Resources/Textures/_WG/Asf/Lab/Windows/recessed.rsi/`](../../../Resources/Textures/_WG/Asf/Lab/Windows/recessed.rsi/)
 - [`Resources/Textures/_WG/Asf/LongWatch/moth.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/moth.rsi/)
 - [`Resources/Textures/_WG/Asf/LongWatch/pip_flight.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/pip_flight.rsi/)
 - [`Resources/Textures/_WG/Asf/Objects/Devices/pda.rsi/`](../../../Resources/Textures/_WG/Asf/Objects/Devices/pda.rsi/)
