@@ -99,6 +99,12 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
 - Cloaks (`Entities/cloaks.yml`): Lantern, Lantern open, Relay, Breakwater and Lumia, each with a hood its wearer
   raises from the cloak (`WGAsfClothingNeckCloak*`, `WGAsfClothingHeadHood*`). Sold at the drobe and in the neck
   loadouts. The outer loadouts offer the same lab coats contractors get, armoured ones aside.
+- The Long Watch (`LongWatch/tailoring.yml`, `long_watch.ftl`), by Claude and Dot for Kiki: a uniform and a dress for each
+  job, told apart by the shoulders (brass watch, teal science, ivory relief, lavender crew), three Luna lab coats, the
+  Envoy's First Light coat, a parka, cap, scarf, gloves, boots, belt, lantern pack and the Lamplighter vacuum suit. The
+  lantern guard plate is a light bulletproof vest and only in the Enforcer's loadout; the drobe sells the
+  rest. Each keeps the stats of the item it inherits. The set's phasers and gadgets are not in the game: they do nothing
+  yet.
 - Lab room kit (`Lab/architecture.yml`, `lab.ftl`), for the mapper: ceramic, service, sensor and threshold floors, an
   older deck, a padded bulkhead, a smoked panel wall and a recessed window (`WGEsperLab*`). Its decals are tape, scuffs,
   paw prints, a tally, a mug ring and the cut edges that lay the ceramic over the older deck. All of it is scenery:
@@ -220,6 +226,7 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Resources/Prototypes/_WG/Asf/Lab/architecture.yml`](../../../Resources/Prototypes/_WG/Asf/Lab/architecture.yml)
 - [`Resources/Prototypes/_WG/Asf/lantern.yml`](../../../Resources/Prototypes/_WG/Asf/lantern.yml)
 - [`Resources/Prototypes/_WG/Asf/LongWatch/pip.yml`](../../../Resources/Prototypes/_WG/Asf/LongWatch/pip.yml)
+- [`Resources/Prototypes/_WG/Asf/LongWatch/tailoring.yml`](../../../Resources/Prototypes/_WG/Asf/LongWatch/tailoring.yml)
 - [`Resources/Prototypes/_WG/Asf/research.yml`](../../../Resources/Prototypes/_WG/Asf/research.yml)
 - [`Resources/Prototypes/_WG/Asf/Roles/jobs.yml`](../../../Resources/Prototypes/_WG/Asf/Roles/jobs.yml)
 - [`Resources/Prototypes/_WG/Asf/Roles/loadouts.yml`](../../../Resources/Prototypes/_WG/Asf/Roles/loadouts.yml)
@@ -232,6 +239,7 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Resources/Locale/en-US/_WG/Asf/faction.ftl`](../../../Resources/Locale/en-US/_WG/Asf/faction.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/grants.ftl`](../../../Resources/Locale/en-US/_WG/Asf/grants.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/lab.ftl`](../../../Resources/Locale/en-US/_WG/Asf/lab.ftl)
+- [`Resources/Locale/en-US/_WG/Asf/long_watch.ftl`](../../../Resources/Locale/en-US/_WG/Asf/long_watch.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/modsuit.ftl`](../../../Resources/Locale/en-US/_WG/Asf/modsuit.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/pip.ftl`](../../../Resources/Locale/en-US/_WG/Asf/pip.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/roles.ftl`](../../../Resources/Locale/en-US/_WG/Asf/roles.ftl)
@@ -303,8 +311,30 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Resources/Textures/_WG/Asf/Lab/Walls/bulkhead.rsi/`](../../../Resources/Textures/_WG/Asf/Lab/Walls/bulkhead.rsi/)
 - [`Resources/Textures/_WG/Asf/Lab/Walls/observation.rsi/`](../../../Resources/Textures/_WG/Asf/Lab/Walls/observation.rsi/)
 - [`Resources/Textures/_WG/Asf/Lab/Windows/recessed.rsi/`](../../../Resources/Textures/_WG/Asf/Lab/Windows/recessed.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/belt.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/belt.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/boots.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/boots.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/cap.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/cap.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/dress_crew.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/dress_crew.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/dress_relief.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/dress_relief.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/dress_science.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/dress_science.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/dress_watch.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/dress_watch.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/envoy_coat.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/envoy_coat.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/gloves.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/gloves.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/guard_plate.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/guard_plate.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/lamplighter_helmet.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/lamplighter_helmet.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/lamplighter_suit.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/lamplighter_suit.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/lantern_pack.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/lantern_pack.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/luna_dawn.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/luna_dawn.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/luna_dusk.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/luna_dusk.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/luna_tide.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/luna_tide.rsi/)
 - [`Resources/Textures/_WG/Asf/LongWatch/moth.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/moth.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/parka.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/parka.rsi/)
 - [`Resources/Textures/_WG/Asf/LongWatch/pip_flight.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/pip_flight.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/scarf.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/scarf.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/uniform_crew.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/uniform_crew.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/uniform_relief.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/uniform_relief.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/uniform_science.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/uniform_science.rsi/)
+- [`Resources/Textures/_WG/Asf/LongWatch/uniform_watch.rsi/`](../../../Resources/Textures/_WG/Asf/LongWatch/uniform_watch.rsi/)
 - [`Resources/Textures/_WG/Asf/Objects/Devices/pda.rsi/`](../../../Resources/Textures/_WG/Asf/Objects/Devices/pda.rsi/)
 - [`Resources/Textures/_WG/Asf/Objects/grant_ticket.rsi/`](../../../Resources/Textures/_WG/Asf/Objects/grant_ticket.rsi/)
 - [`Resources/Textures/_WG/Asf/Objects/Misc/id_cards.rsi/`](../../../Resources/Textures/_WG/Asf/Objects/Misc/id_cards.rsi/)
