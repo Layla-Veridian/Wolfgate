@@ -92,8 +92,17 @@ A shrine floats on the Undertow. It is on the psion visibility layer, so nobody 
 with Sense on, eyes open or shut (`WGPsionicShrineViewSystem`). The sea and the lanterns are the viewer's own: with every power
 level the sea is calmer and another lantern burns, and the next one flickers while a trial or a choice waits. The water bears up
 whoever is looking and nobody else (`WGPsionicAfloatComponent`), and a shrine is solid only to them, so ships go straight through.
-`WGPsionicShrineSystem` sets them adrift, tells every psion with something to find where the nearest one lies, and lets one who
-stands beside it without looking hear the water. The art comes from `Tools/_WG/Psionics/gen_shrine_afloat.py`.
+`WGPsionicShrineSystem` sets them adrift, and lets somebody with something to find who stands beside one without looking hear the
+water. The art comes from `Tools/_WG/Psionics/gen_shrine_afloat.py`.
+
+**The way there.** Every psion is told where the nearest one on their map is (`WGPsionComponent.ShrineAt`), and whether something
+waits for them there (`Pulled`). With Sense on, or while Still if something waits, `WGPsionicLanternSystem` has lanterns drift
+off that way, and `ShuttleNavControl.Shrine.cs` puts a light on any radar they look at. Nobody else is sent any of it.
+
+**The scout underneath.** Each time a psion comes to a shrine with Sense on there is a small chance
+(`wg.psionics.shrine.scout_chance`) that the sector's own scout goes by under it (`WGPsionicShrineSystem.Shadow.cs`,
+`WGPsionicScoutSystem.TryPassUnder`). A storyteller can send it with `wg_scout under` or from Null's panel. A client draws the
+scout before the water whenever it is near a shrine, and the water shows its shadow.
 
 ### Bench tests
 
@@ -491,9 +500,11 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicProgressionSystem.cs`](Progression/WGPsionicProgressionSystem.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineSystem.cs`](Progression/WGPsionicShrineSystem.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineSystem.Paths.cs`](Progression/WGPsionicShrineSystem.Paths.cs)
+- [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineSystem.Shadow.cs`](Progression/WGPsionicShrineSystem.Shadow.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineSystem.Water.cs`](Progression/WGPsionicShrineSystem.Water.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicTrialEuis.cs`](Progression/WGPsionicTrialEuis.cs)
 - [`Content.Server/_WG/Psionics/Scout/WGPsionicScoutSystem.cs`](Scout/WGPsionicScoutSystem.cs)
+- [`Content.Server/_WG/Psionics/Scout/WGPsionicScoutSystem.Shrines.cs`](Scout/WGPsionicScoutSystem.Shrines.cs)
 - [`Content.Server/_WG/Psionics/Scout/WGScoutCommand.cs`](Scout/WGScoutCommand.cs)
 - [`Content.Server/_WG/Psionics/Stasis/WGPsionicKeepSystem.cs`](Stasis/WGPsionicKeepSystem.cs)
 - [`Content.Server/_WG/Psionics/Stasis/WGPsionicKeptComponent.cs`](Stasis/WGPsionicKeptComponent.cs)
@@ -677,10 +688,11 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Client/_WG/Psionics/Null/WGNullWindow.xaml`](../../../Content.Client/_WG/Psionics/Null/WGNullWindow.xaml)
 - [`Content.Client/_WG/Psionics/Null/WGNullWindow.xaml.cs`](../../../Content.Client/_WG/Psionics/Null/WGNullWindow.xaml.cs)
 - [`Content.Client/_WG/Psionics/Progression/IWGPsionicPaths.cs`](../../../Content.Client/_WG/Psionics/Progression/IWGPsionicPaths.cs)
+- [`Content.Client/_WG/Psionics/Progression/ShuttleNavControl.Shrine.cs`](../../../Content.Client/_WG/Psionics/Progression/ShuttleNavControl.Shrine.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicChoiceWindow.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicChoiceWindow.cs)
+- [`Content.Client/_WG/Psionics/Progression/WGPsionicLanternOverlay.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicLanternOverlay.cs)
+- [`Content.Client/_WG/Psionics/Progression/WGPsionicLanternSystem.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicLanternSystem.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicPhantomWindow.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicPhantomWindow.cs)
-- [`Content.Client/_WG/Psionics/Progression/WGPsionicPullOverlay.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicPullOverlay.cs)
-- [`Content.Client/_WG/Psionics/Progression/WGPsionicPullSystem.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicPullSystem.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicRelicWindow.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicRelicWindow.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicShrineOverlay.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicShrineOverlay.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicShrineViewSystem.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicShrineViewSystem.cs)
@@ -747,6 +759,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKinesisMomentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKinesisMomentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKinesisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKinesisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicLanceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicLanceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicLanternTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicLanternTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicLastWordsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicLastWordsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicLullTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicLullTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMachinesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMachinesTest.cs)
@@ -994,6 +1007,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Textures/_WG/Psionics/Shaders/awakening.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/awakening.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/bleed.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/bleed.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/breach.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/breach.swsl)
+- [`Resources/Textures/_WG/Psionics/Shaders/lantern_water.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/lantern_water.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/mind.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/mind.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/mind_body.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/mind_body.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/mind_felt.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/mind_felt.swsl)
@@ -1121,6 +1135,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs`](../../../Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs): what the Espers' register says about them
 - [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs): opens the psionic wheel
 - [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): opens the psionic wheel
+- [`Content.Client/Shuttles/UI/ShuttleNavControl.xaml.cs`](../../../Content.Client/Shuttles/UI/ShuttleNavControl.xaml.cs): the nearest shrine, for an Esper with Sense on.
 - [`Content.Client/UserInterface/Systems/Alerts/Controls/AlertControl.cs`](../../../Content.Client/UserInterface/Systems/Alerts/Controls/AlertControl.cs): Keep the owner's strain visible even with the wheel closed.
 - [`Content.Client/UserInterface/Systems/EscapeMenu/EscapeContextUIController.cs`](../../../Content.Client/UserInterface/Systems/EscapeMenu/EscapeContextUIController.cs): Escape opens an Esper's eyes before it opens the game menu.
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs)

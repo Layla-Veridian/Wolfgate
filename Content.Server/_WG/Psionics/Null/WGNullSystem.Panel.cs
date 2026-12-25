@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._WG.Psionics.Lab;
+using Content.Server._WG.Psionics.Progression;
 using Content.Server._WG.Psionics.Scout;
 using Content.Server.Administration.Managers;
 using Content.Shared._WG.Psionics;
@@ -24,6 +25,7 @@ public sealed partial class WGNullSystem
 {
     [Dependency] private IAdminManager _admin = default!;
     [Dependency] private WGPsionicScoutSystem _scout = default!;
+    [Dependency] private WGPsionicShrineSystem _shrines = default!;
     [Dependency] private WGLivingFloorSystem _floor = default!;
 
     /// <summary>Panels that are open, kept up to date while they are.</summary>
@@ -78,6 +80,7 @@ public sealed partial class WGNullSystem
         WGPsionicsCVars.CoherencyRest,
         WGPsionicsCVars.CoherencyBonus,
         WGPsionicsCVars.CoherencyRange,
+        WGPsionicsCVars.ShrineScoutChance,
     };
 
     private static readonly CVarDef<int>[] WholeVariables =
@@ -318,6 +321,12 @@ public sealed partial class WGNullSystem
             case WGNullScoutOrder.Summon:
                 _scout.Summon(here);
                 _scout.SendTo(here.MapId, here.Position);
+                break;
+            case WGNullScoutOrder.Under:
+                if (_shrines.NearestTo(here) is not { } shrine)
+                    return (Loc.GetString("wg-null-panel-scout-no-shrine"), true);
+
+                _scout.SendUnder(_transform.GetMapCoordinates(shrine));
                 break;
             case WGNullScoutOrder.Release when _scout.Scout(here.MapId) != null:
                 _scout.Release(here.MapId);

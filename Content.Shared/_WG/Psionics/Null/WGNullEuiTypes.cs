@@ -82,6 +82,9 @@ public enum WGNullScoutOrder : byte
     /// <summary>Lets it wander again.</summary>
     Release,
     Dismiss,
+
+    /// <summary>Has it go by underneath the shrine nearest the storyteller, and on its way.</summary>
+    Under,
 }
 
 /// <summary>One player as the panel lists them.</summary>

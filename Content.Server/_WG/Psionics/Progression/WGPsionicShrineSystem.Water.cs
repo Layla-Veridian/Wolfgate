@@ -14,7 +14,7 @@ public sealed partial class WGPsionicShrineSystem
 
     private const float WaterInterval = 0.2f;
 
-    private readonly List<(MapCoordinates At, float Water)> _waters = new();
+    private readonly List<(EntityUid Shrine, MapCoordinates At, float Water)> _waters = new();
     private readonly List<EntityUid> _dropped = new();
     private float _waterTimer;
 
@@ -27,10 +27,10 @@ public sealed partial class WGPsionicShrineSystem
         _waterTimer = 0f;
         _waters.Clear();
         var shrines = EntityQueryEnumerator<WGPsionicShrineComponent, TransformComponent>();
-        while (shrines.MoveNext(out _, out var shrine, out var xform))
+        while (shrines.MoveNext(out var uid, out var shrine, out var xform))
         {
             if (xform.MapID != MapId.Nullspace)
-                _waters.Add((_transform.GetMapCoordinates(xform), shrine.Water));
+                _waters.Add((uid, _transform.GetMapCoordinates(xform), shrine.Water));
         }
 
         var looking = EntityQueryEnumerator<WGPsionicLookingComponent, TransformComponent>();
@@ -62,7 +62,7 @@ public sealed partial class WGPsionicShrineSystem
             return false;
 
         var here = _transform.GetMapCoordinates(xform);
-        foreach (var (at, water) in _waters)
+        foreach (var (_, at, water) in _waters)
         {
             if (at.MapId == here.MapId && (at.Position - here.Position).LengthSquared() <= water * water)
                 return true;

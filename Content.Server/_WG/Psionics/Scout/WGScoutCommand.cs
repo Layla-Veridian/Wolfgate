@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._WG.Psionics.Progression;
 using Content.Server.Administration;
 using Content.Shared.Administration;
 using Robust.Shared.Console;
@@ -6,13 +7,14 @@ using Robust.Shared.Map;
 
 namespace Content.Server._WG.Psionics.Scout;
 
-/// <summary>Holds the fleet's scout from the console: summon, dismiss, send, release and find it.</summary>
+/// <summary>Holds the fleet's scout from the console: summon, dismiss, send, pass it under a shrine, release and find it.</summary>
 [AdminCommand(AdminFlags.Fun)]
 [AdminCommand(AdminFlags.Event)]
 public sealed partial class WGScoutCommand : LocalizedEntityCommands
 {
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGPsionicScoutSystem _scout = default!;
+    [Dependency] private WGPsionicShrineSystem _shrines = default!;
 
     public override string Command => "wg_scout";
 
@@ -50,6 +52,17 @@ public sealed partial class WGScoutCommand : LocalizedEntityCommands
 
                 _scout.SendTo(map, point);
                 shell.WriteLine(Loc.GetString("cmd-wg_scout-sent", ("x", (int) point.X), ("y", (int) point.Y)));
+                return;
+            case "under":
+                if (_shrines.NearestTo(new MapCoordinates(point, map)) is not { } shrine)
+                {
+                    shell.WriteError(Loc.GetString("cmd-wg_scout-no-shrine", ("map", map.ToString())));
+                    return;
+                }
+
+                var place = _transform.GetMapCoordinates(shrine);
+                _scout.SendUnder(place);
+                shell.WriteLine(Loc.GetString("cmd-wg_scout-under", ("x", (int) place.X), ("y", (int) place.Y), ("map", map.ToString())));
                 return;
             case "release":
                 if (!Exists(shell, map))

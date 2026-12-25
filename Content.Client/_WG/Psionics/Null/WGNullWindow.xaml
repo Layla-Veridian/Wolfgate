@@ -130,6 +130,7 @@
                     <Label Name="ScoutLabel" />
                     <BoxContainer Orientation="Horizontal" SeparationOverride="4">
                         <Button Name="ScoutSummonButton" Text="{Loc wg-null-panel-scout-summon}" />
+                        <Button Name="ScoutUnderButton" Text="{Loc wg-null-panel-scout-under}" ToolTip="{Loc wg-null-panel-scout-under-tooltip}" />
                         <Button Name="ScoutReleaseButton" Text="{Loc wg-null-panel-scout-release}" />
                         <Button Name="ScoutDismissButton" Text="{Loc wg-null-panel-scout-dismiss}" StyleClasses="Caution" />
                     </BoxContainer>

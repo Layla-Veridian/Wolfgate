@@ -84,7 +84,9 @@
 
   Be Still, spend your own Focus and enjoy a little company. Talk to people. Emote. Each counts up to a limit per shift. Borrowed Focus earns nothing.
 
-  When you're ready, Be Still and look for a thread of light at the edge of your screen. Follow it to a shrine. Pack for a long trip.
+  When you're ready, turn **Sense** on. Little lanterns drift off towards the nearest shrine. Follow them. Pack for a long trip.
+
+  Flying there? Look at the ship's radar with **Sense** on. The light with rings going out from it is the shrine, and only you can see it. Shut your eyes and point at a lantern to learn how far it is.
 
   Shrines float in empty space, and only an Esper with **Sense** on can see one. The water round it will hold you. Use it, or press it with your eyes shut.
 

@@ -59,6 +59,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGPsionicEchoSystem _echo = default!;
     [Dependency] private WGPsionicLookSystem _look = default!;
+    [Dependency] private WGPsionicLanternSystem _lanterns = default!;
     [Dependency] private WGPsionicShrineViewSystem _shrines = default!;
     [Dependency] private WGPsionicWheelSystem _wheel = default!;
     [Dependency] private WGAwakeningSystem _awakening = default!;
@@ -756,6 +757,14 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
                     Spots.Add(new WGMindSpot { Kind = WGMindSpotKind.Shrine, At = ToMind(_transform.GetWorldPosition(uid)) + ShrineRise, Entity = uid, Half = new Vector2(24f, 34f) });
             }
 
+            var stands = _transform.GetWorldPosition(owner);
+            for (var i = 0; i < _lanterns.Lanterns.Count; i++)
+            {
+                var lantern = _lanterns.Lanterns[i];
+                if (lantern.Shown * _lanterns.Shown > 0.3f)
+                    Spots.Add(new WGMindSpot { Kind = WGMindSpotKind.Lantern, At = ToMind(stands + lantern.From) - new Vector2(0f, 4f), Index = i, Half = new Vector2(10f, 11f) });
+            }
+
             var count = 0;
             foreach (var mind in _echo.Minds)
             {
@@ -817,19 +826,19 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
             Spots.Add(new WGMindSpot { Kind = WGMindSpotKind.Cat, At = cat, Half = new Vector2(10f, 8f) });
     }
 
-    /// <summary>Where the pull of a shrine shows: on the side it is really on while the Esper is still, and waiting below while they are not.</summary>
+    /// <summary>Where the pull of the nearest shrine shows: on the side it is really on, or waiting below while a trial does and there is none on this map.</summary>
     internal Vector2? Shrine
     {
         get
         {
-            if (LocalPsion is not { } psion || !psion.Pulled && !psion.TrialReady)
+            if (LocalPsion is not { } psion || psion.ShrineAt == null && !psion.TrialReady)
                 return null;
 
             var reach = new Vector2(Math.Min(_half.X - 34f, _half.Y * 1.25f), _half.Y * 0.6f);
-            if (psion is not { Pulled: true, Still: true })
+            if (psion.ShrineAt is not { } at)
                 return _middle + new Vector2(reach.X, _half.Y * 0.42f);
 
-            var towards = ToMind(psion.PullAt) - _middle;
+            var towards = ToMind(at) - _middle;
             return towards.LengthSquared() < 1f ? _middle + new Vector2(reach.X, 0f) : _middle + Vector2.Normalize(towards) * reach;
         }
     }

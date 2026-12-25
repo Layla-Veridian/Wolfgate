@@ -121,6 +121,7 @@ public sealed partial class WGNullWindow : DefaultWindow
         FloorEnough.OnPressed += _ => OnFloor?.Invoke(WGNullFloorAct.Enough);
         FloorVisit.OnPressed += _ => OnFloor?.Invoke(WGNullFloorAct.Visit);
         ScoutSummonButton.OnPressed += _ => OnScout?.Invoke(WGNullScoutOrder.Summon);
+        ScoutUnderButton.OnPressed += _ => OnScout?.Invoke(WGNullScoutOrder.Under);
         ScoutReleaseButton.OnPressed += _ => OnScout?.Invoke(WGNullScoutOrder.Release);
         ScoutDismissButton.OnPressed += _ => OnScout?.Invoke(WGNullScoutOrder.Dismiss);
 

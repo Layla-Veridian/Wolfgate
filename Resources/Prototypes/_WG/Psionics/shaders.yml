@@ -54,3 +54,9 @@
   id: WGPsionicShrineWater
   kind: source
   path: "/Textures/_WG/Psionics/Shaders/shrine_water.swsl"
+
+# The rings and the light round the lanterns that show an Esper the way to a shrine (WGPsionicLanternOverlay).
+- type: shader
+  id: WGPsionicLanternWater
+  kind: source
+  path: "/Textures/_WG/Psionics/Shaders/lantern_water.swsl"

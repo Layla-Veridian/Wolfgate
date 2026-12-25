@@ -65,6 +65,10 @@ public sealed partial class WGPsionicMindOverlay
         if (_system.Shrine is not { } shrine)
             return;
 
+        // Fainter while nothing waits for them there.
+        if (!psion.Pulled && !psion.TrialReady)
+            strength *= 0.6f;
+
         var offset = shrine - _middle;
         for (var i = 0; i < 34; i++)
         {

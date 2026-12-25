@@ -150,8 +150,21 @@ wg-mind-felt-WGEsperLabBlastDoorClosed = A door with its mind made up.
 wg-mind-felt-WGEsperInterference = It is not making a sound, very loudly.
 
 wg-mind-shrine = A shrine is calling.
-wg-mind-shrine-plain = Be Still, and follow the pull. Your next trial is there.
-wg-mind-shrine-still = It is this way. The brighter it gets, the nearer you are.
+wg-mind-shrine-quiet = Somewhere out there, a shrine.
+wg-mind-shrine-waiting = Something waits for you { $metres } m { $way }. Follow the lanterns.
+wg-mind-shrine-way = The nearest is { $metres } m { $way }. The lanterns know the way.
+wg-mind-shrine-nowhere = None on this world. They float out in space.
+wg-mind-way = { $way ->
+    [north] to the north
+    [northeast] to the north-east
+    [east] to the east
+    [southeast] to the south-east
+    [south] to the south
+    [southwest] to the south-west
+    [west] to the west
+   *[northwest] to the north-west
+}
+wg-mind-lantern = A lantern, going somewhere without you.
 wg-mind-shrine-here = A shrine, riding the swell.
 wg-mind-shrine-away = { $tiles ->
     [one] One tile

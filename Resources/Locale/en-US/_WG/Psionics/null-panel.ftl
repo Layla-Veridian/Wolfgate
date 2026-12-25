@@ -118,7 +118,10 @@ wg-null-panel-scout-at = { $x }, { $y } · { $distance } tiles away · { $held -
         [true] holding position
        *[false] wandering
     }.
+wg-null-panel-scout-no-shrine = No shrine on this map.
 wg-null-panel-scout-summon = Bring it here
+wg-null-panel-scout-under = Under a shrine
+wg-null-panel-scout-under-tooltip = It passes beneath the shrine nearest you, then wanders. Takes about half a minute.
 wg-null-panel-scout-release = Let it wander
 wg-null-panel-scout-dismiss = Send it away
 
@@ -190,3 +193,4 @@ wg-null-var-wg-psionics-coherency-cap = Coherency cap per pair per round
 wg-null-var-wg-psionics-coherency-rest-seconds = Wait before the same pair can gain again (s)
 wg-null-var-wg-psionics-coherency-bonus = Bonus at full Coherency (0–1)
 wg-null-var-wg-psionics-coherency-range = How near a partner helps recovery (tiles)
+wg-null-var-wg-psionics-shrine-scout-chance = Chance the scout passes under a shrine, each visit (0–1)

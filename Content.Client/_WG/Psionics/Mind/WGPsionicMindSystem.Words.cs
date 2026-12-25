@@ -105,12 +105,27 @@ public sealed partial class WGPsionicMindSystem
                 return (Loc.GetString("wg-mind-shrine-here"),
                     Touches(spot.Entity) ? Loc.GetString("wg-mind-shrine-touch") : Loc.GetString("wg-mind-shrine-away", ("tiles", Tiles(spot))));
             case WGMindSpotKind.Shrine:
-                return (Loc.GetString("wg-mind-shrine"), Loc.GetString(psion.Still ? "wg-mind-shrine-still" : "wg-mind-shrine-plain"));
+                return (Loc.GetString(psion.TrialReady || psion.Pulled ? "wg-mind-shrine" : "wg-mind-shrine-quiet"), TheWay(psion));
+            case WGMindSpotKind.Lantern:
+                return (Loc.GetString("wg-mind-lantern"), TheWay(psion));
             case WGMindSpotKind.Hue:
                 return (Loc.GetString($"wg-mind-hue-{Hues[spot.Index].Key}"), Loc.GetString("wg-mind-hue"));
             default:
                 return Rest(psion);
         }
+    }
+
+    /// <summary>How far off the nearest shrine is, and which way.</summary>
+    private string TheWay(WGPsionComponent psion)
+    {
+        if (psion.ShrineAt is not { } at || _owner is not { } owner)
+            return Loc.GetString("wg-mind-shrine-nowhere");
+
+        var to = at - _transform.GetWorldPosition(owner);
+        var away = to.Length();
+        return Loc.GetString(psion.Pulled ? "wg-mind-shrine-waiting" : "wg-mind-shrine-way",
+            ("metres", (int) (away < 100f ? MathF.Round(away) : MathF.Round(away / 10f) * 10f)),
+            ("way", Loc.GetString("wg-mind-way", ("way", to.GetDir().ToString().ToLowerInvariant()))));
     }
 
     private (string, string) Tell(WGMindGlyph glyph, WGPsionComponent psion)

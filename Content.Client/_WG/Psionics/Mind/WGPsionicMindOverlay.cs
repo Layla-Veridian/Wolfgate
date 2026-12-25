@@ -40,6 +40,7 @@ public sealed partial class WGPsionicMindOverlay : Overlay
 
     private readonly WGPsionicMindSystem _system;
     private readonly WGPsionicLookSystem _look;
+    private readonly WGPsionicLanternSystem _lanterns;
     private readonly WGPsionicShrineViewSystem _shrines;
     private readonly SpriteSystem _sprite;
     private readonly SharedTransformSystem _transform;
@@ -71,6 +72,7 @@ public sealed partial class WGPsionicMindOverlay : Overlay
         IoCManager.InjectDependencies(this);
         _system = system;
         _look = _entMan.System<WGPsionicLookSystem>();
+        _lanterns = _entMan.System<WGPsionicLanternSystem>();
         _shrines = _entMan.System<WGPsionicShrineViewSystem>();
         _sprite = _entMan.System<SpriteSystem>();
         _transform = _entMan.System<SharedTransformSystem>();
@@ -174,7 +176,9 @@ public sealed partial class WGPsionicMindOverlay : Overlay
 
         if (room > 0.2f)
         {
-            _shrines.DrawInMind(handle, eye, args.MapId, args.WorldBounds, WGMindState.Ease((room - 0.2f) / 0.4f));
+            var seen = WGMindState.Ease((room - 0.2f) / 0.4f);
+            _shrines.DrawInMind(handle, eye, args.MapId, args.WorldBounds, seen);
+            _lanterns.DrawInMind(handle, eye.Rotation, seen);
             DrawFelt(handle, eye, args.MapId, pixel, room);
         }
 

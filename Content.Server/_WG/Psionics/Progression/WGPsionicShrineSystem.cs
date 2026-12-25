@@ -28,9 +28,9 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Psionics.Progression;
 
 /// <summary>
-/// The shrines: adrift on the Undertow in every sector with a Lattice, where only someone looking into it finds them. A
-/// psion with a trial waiting feels one pulling while they are still, stands its trial there, and comes away a rank
-/// deeper. Ranks 1 and 3 bring the choice of a discipline, made at a shrine too.
+/// The shrines: adrift on the Undertow in every sector with a Lattice, where only someone looking into it finds them. Each
+/// psion knows the way to the nearest. One with a trial waiting stands it there, and comes away a rank deeper. Ranks 1 and 3
+/// bring the choice of a discipline, made at a shrine too.
 /// </summary>
 public sealed partial class WGPsionicShrineSystem : EntitySystem
 {
@@ -107,6 +107,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     {
         base.Update(frameTime);
         UpdateWater(frameTime);
+        UpdateShadows(frameTime);
 
         _seedTimer += frameTime;
         if (_seedTimer >= SeedInterval)
@@ -128,6 +129,8 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
         _seeded.Clear();
         _heard.Clear();
         _open.Clear();
+        _visits.Clear();
+        _shadows.Clear();
     }
 
     private void OnPsionRemoved(ref WGPsionRemovedEvent args)
@@ -198,7 +201,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
         return SpawnAtPosition(trial == WGPsionicTrial.Relic ? RelicShrine : PhantomShrine, _transform.ToCoordinates(at));
     }
 
-    /// <summary>Tells every psion with something to find which way the nearest shrine lies.</summary>
+    /// <summary>Tells every psion where the nearest shrine on their map is, and whether something waits for them there.</summary>
     private void UpdatePulls()
     {
         _shrines.Clear();
@@ -212,35 +215,31 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
         var psions = EntityQueryEnumerator<WGPsionComponent, TransformComponent>();
         while (psions.MoveNext(out var uid, out var psion, out var xform))
         {
-            var pulled = false;
-            var at = Vector2.Zero;
-            if (CallingOf(psion) != Calling.Nothing)
+            var here = _transform.GetMapCoordinates(xform);
+            Vector2? at = null;
+            var nearest = float.MaxValue;
+            foreach (var shrine in _shrines)
             {
-                var here = _transform.GetMapCoordinates(xform);
-                var nearest = float.MaxValue;
-                foreach (var shrine in _shrines)
-                {
-                    if (shrine.MapId != here.MapId)
-                        continue;
+                if (shrine.MapId != here.MapId)
+                    continue;
 
-                    var distance = (shrine.Position - here.Position).LengthSquared();
-                    if (distance >= nearest)
-                        continue;
+                var distance = (shrine.Position - here.Position).LengthSquared();
+                if (distance >= nearest)
+                    continue;
 
-                    nearest = distance;
-                    at = shrine.Position;
-                    pulled = true;
-                }
-
-                if (nearest <= HearRange * HearRange)
-                    Hear(uid);
+                nearest = distance;
+                at = shrine.Position;
             }
 
-            if (psion.Pulled == pulled && (!pulled || (psion.PullAt - at).LengthSquared() < 1f))
+            var pulled = at != null && CallingOf(psion) != Calling.Nothing;
+            if (pulled && nearest <= HearRange * HearRange)
+                Hear(uid);
+
+            if (psion.Pulled == pulled && psion.ShrineAt == at)
                 continue;
 
             psion.Pulled = pulled;
-            psion.PullAt = at;
+            psion.ShrineAt = at;
             Dirty(uid, psion);
         }
     }

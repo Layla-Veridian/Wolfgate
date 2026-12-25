@@ -4,9 +4,11 @@ using System.Numerics;
 using Content.Client._WG.Psionics.Progression;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Progression;
+using Content.Server._WG.Psionics.Scout;
 using Content.Server._WG.Psionics.Undertow;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Progression;
+using Content.Shared._WG.Psionics.Scout;
 using Content.Shared.Gravity;
 using Robust.Client.UserInterface;
 using Robust.Shared;
@@ -16,8 +18,8 @@ using Robust.Shared.Map;
 namespace Content.IntegrationTests.Tests._WG.Psionics;
 
 /// <summary>
-/// A shrine takes a ready psion deeper, asks what they are, turns away a wrong answer and pulls from afar. Nobody else is
-/// told it is there, and it holds up only whoever looks for it.
+/// A shrine takes a ready psion deeper, asks what they are and turns away a wrong answer. Every psion knows the way to the
+/// nearest, nobody else is told it is there, it holds up only whoever looks for it, and the scout may go by underneath.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(WGPsionicShrineSystem))]
@@ -70,11 +72,14 @@ public sealed class WGPsionicShrineTest
             Assert.That(server.System<WGPsionicUndertowSystem>().ToggleLook(mob));
         });
 
-        // The hand they lay on it with their eyes shut.
-        await pair.RunTicksSync(10);
+        // The light on their radar, then the hand they lay on it with their eyes shut.
+        await pair.RunTicksSync(pair.SecondsToTicks(5f));
         await client.WaitAssertion(() =>
         {
             Assert.That(Sent(), "a psion was never sent the shrine beside them.");
+            var map = client.EntMan.GetComponent<TransformComponent>(client.AttachedEntity!.Value).MapUid!.Value;
+            Assert.That(client.System<WGPsionicLanternSystem>().TryGetLight(map, out var light, out _), "somebody with Sense on has no light to steer by.");
+            Assert.That((light - client.System<SharedTransformSystem>().GetWorldPosition(client.EntMan.GetEntity(net))).Length(), Is.LessThan(0.1f), "the light is not where the shrine is.");
             client.EntMan.EntityNetManager!.SendSystemNetworkMessage(new WGPsionicShrineTouchEvent(net));
         });
         await pair.RunTicksSync(10);
@@ -173,7 +178,7 @@ public sealed class WGPsionicShrineTest
     }
 
     [Test]
-    public async Task AWrongAnswerTurnsAPsionAwayAndAShrinePullsFromAfar()
+    public async Task AWrongAnswerTurnsAPsionAwayAndEveryPsionKnowsTheWay()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -183,6 +188,7 @@ public sealed class WGPsionicShrineTest
         var shrines = server.System<WGPsionicShrineSystem>();
         var xforms = server.System<SharedTransformSystem>();
         EntityUid mob = default;
+        EntityUid idle = default;
         EntityUid near = default;
         EntityUid far = default;
 
@@ -191,6 +197,8 @@ public sealed class WGPsionicShrineTest
             mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(600f, 600f), map.MapId));
             near = entMan.Spawn(WGPsionicShrineSystem.PhantomShrine, new MapCoordinates(new Vector2(602f, 600f), map.MapId));
             far = entMan.Spawn(WGPsionicShrineSystem.RelicShrine, new MapCoordinates(new Vector2(600f, 1400f), map.MapId));
+            idle = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(600f, 610f), map.MapId));
+            psionics.MakePsion(idle);
             var ent = psionics.MakePsion(mob);
             Assert.That(ent.Comp.Pulled, Is.False);
 
@@ -208,8 +216,12 @@ public sealed class WGPsionicShrineTest
         await server.WaitAssertion(() =>
         {
             var psion = entMan.GetComponent<WGPsionComponent>(mob);
-            Assert.That(psion.Pulled, "a psion with a trial waiting felt no shrine.");
-            Assert.That((psion.PullAt - xforms.GetWorldPosition(near)).Length(), Is.LessThan(1f), "the pull is not towards the nearest shrine.");
+            Assert.That(psion.Pulled, "nothing waited at a shrine for a psion with a trial.");
+            Assert.That(psion.ShrineAt, Is.EqualTo(xforms.GetWorldPosition(near)), "a psion was not told of the nearest shrine.");
+
+            var other = entMan.GetComponent<WGPsionComponent>(idle);
+            Assert.That(other.Pulled, Is.False, "something waited at a shrine for a psion with nothing behind them.");
+            Assert.That(other.ShrineAt, Is.EqualTo(xforms.GetWorldPosition(near)), "a psion with nothing waiting was not told the way.");
             entMan.DeleteEntity(near);
         });
 
@@ -218,15 +230,76 @@ public sealed class WGPsionicShrineTest
         {
             var psion = entMan.GetComponent<WGPsionComponent>(mob);
             Assert.That(psion.Pulled);
-            Assert.That((psion.PullAt - xforms.GetWorldPosition(far)).Length(), Is.LessThan(1f), "the pull did not move on to the next shrine.");
+            Assert.That(psion.ShrineAt, Is.EqualTo(xforms.GetWorldPosition(far)), "the way did not lead on to the next shrine.");
             entMan.DeleteEntity(far);
         });
 
         await pair.RunTicksSync(pair.SecondsToTicks(5f));
         await server.WaitAssertion(() =>
         {
-            Assert.That(entMan.GetComponent<WGPsionComponent>(mob).Pulled, Is.False, "the pull outlasted the last shrine.");
+            var psion = entMan.GetComponent<WGPsionComponent>(mob);
+            Assert.That(psion.Pulled, Is.False, "the pull outlasted the last shrine.");
+            Assert.That(psion.ShrineAt, Is.Null, "the way led to a shrine that is gone.");
             entMan.DeleteEntity(mob);
+            entMan.DeleteEntity(idle);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TheScoutGoesByUnderneathForSomebodyWhoIsLooking()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var undertow = server.System<WGPsionicUndertowSystem>();
+        var scouts = server.System<WGPsionicScoutSystem>();
+        EntityUid mob = default;
+        EntityUid scout = default;
+        var auto = false;
+
+        await server.WaitAssertion(() =>
+        {
+            auto = server.CfgMan.GetCVar(WGPsionicScoutCVars.Auto);
+            server.CfgMan.SetCVar(WGPsionicScoutCVars.Auto, false);
+            server.CfgMan.SetCVar(WGPsionicsCVars.ShrineScoutChance, 0f);
+            entMan.Spawn(WGPsionicShrineSystem.RelicShrine, new MapCoordinates(new Vector2(900f, 900f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(902.5f, 900f), map.MapId));
+            psionics.MakePsion(mob);
+            scout = scouts.Summon(new MapCoordinates(new Vector2(3000f, 3000f), map.MapId));
+            Assert.That(undertow.ToggleLook(mob));
+        });
+
+        await pair.RunTicksSync(pair.SecondsToTicks(17f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<WGPsionicScoutComponent>(scout).Passing, Is.False, "the scout came with no chance of it.");
+
+            // They leave, and another comes, with every chance of it.
+            entMan.DeleteEntity(mob);
+            server.CfgMan.SetCVar(WGPsionicsCVars.ShrineScoutChance, 1f);
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(902.5f, 900f), map.MapId));
+            psionics.MakePsion(mob);
+        });
+
+        await pair.RunTicksSync(pair.SecondsToTicks(17f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<WGPsionicScoutComponent>(scout).Passing, Is.False, "the scout came for somebody who wasn't looking.");
+            Assert.That(undertow.ToggleLook(mob));
+        });
+
+        await pair.RunTicksSync(pair.SecondsToTicks(17f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<WGPsionicScoutComponent>(scout).Passing, "the scout never came.");
+            entMan.DeleteEntity(mob);
+            scouts.Dismiss(map.MapId);
+            server.CfgMan.SetCVar(WGPsionicsCVars.ShrineScoutChance, WGPsionicsCVars.ShrineScoutChance.DefaultValue);
+            server.CfgMan.SetCVar(WGPsionicScoutCVars.Auto, auto);
         });
 
         await pair.CleanReturnAsync();

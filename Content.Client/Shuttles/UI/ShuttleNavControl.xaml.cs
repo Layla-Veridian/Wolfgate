@@ -717,6 +717,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         DrawWgLatticeHex(handle, worldToView, xform.MapUid); // WOLFGATE(Lattice): the hex field's beams and the anchors' wards.
         DrawWgWaypoints(handle, worldToView, xform.MapUid); // WOLFGATE(Waypoints): the crew's marked positions.
         DrawWgQuickSignals(handle, worldToView, xform.MapUid); // WOLFGATE(QuickSignals): locating signals this player received.
+        DrawWgShrineLight(handle, worldToView, xform.MapUid); // WOLFGATE(Psionics): the nearest shrine, for an Esper with Sense on.
 
         // Frontier Corvax: north line drawing
         if (WatchFace == null) // WOLFGATE(AsfWatch): north is engraved on the dial.

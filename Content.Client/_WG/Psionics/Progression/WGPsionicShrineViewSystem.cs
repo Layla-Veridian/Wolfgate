@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client._WG.Psionics.Undertow;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Progression;
+using Content.Shared._WG.Psionics.Scout;
 using Content.Shared.CCVar;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -33,13 +34,24 @@ public sealed class WGShrineView
 
     public required ShaderInstance Water;
 
+    /// <summary>How far off the middle of the fleet's scout is, in tiles.</summary>
+    public float ScoutAway = float.MaxValue;
+
+    /// <summary>How much of its shadow the water shows, 0 to 1.</summary>
+    public float Shade => Math.Clamp((ShadowFrom - ScoutAway) / (ShadowFrom - ShadowBy), 0f, 1f);
+
+    /// <summary>It starts to show from this far off, and shows all it will from this near, before any of it is under the water.</summary>
+    private const float ShadowFrom = 30f;
+    private const float ShadowBy = 24f;
+
     /// <summary>What the lanterns throw on whoever stands there. It is this client's own, so nobody else is lit by it.</summary>
     public EntityUid Glow;
 }
 
 /// <summary>
 /// The shrines, seen with Sense only: each rides a sea of its own that is calmer the further the Esper has come, with
-/// six lanterns on it and as many lit as their power level. The next one flickers when a trial is waiting.
+/// six lanterns on it and as many lit as their power level. The next one flickers when a trial is waiting. When the fleet's
+/// scout goes by underneath, its shadow shows through the water and the sea is not quite so calm.
 /// </summary>
 public sealed partial class WGPsionicShrineViewSystem : EntitySystem
 {
@@ -68,6 +80,11 @@ public sealed partial class WGPsionicShrineViewSystem : EntitySystem
     private const float SeatReach = 2.45f;
     public const float Slant = 0.62f;
 
+    /// <summary>How rough the sea gets as the scout goes by underneath, however calm it was, and how near it comes for that, in tiles.</summary>
+    private const float Stirred = 0.38f;
+    private const float StirFrom = 20f;
+    private const float StirBy = 6f;
+
     private const float GlowRadius = 6.5f;
     private static readonly Color GlowWhite = Color.FromHex("#E4EEF2");
 
@@ -82,6 +99,9 @@ public sealed partial class WGPsionicShrineViewSystem : EntitySystem
     private bool _still;
 
     public IReadOnlyDictionary<EntityUid, WGShrineView> Views => _views;
+
+    /// <summary>The fleet's scout while it is near a shrine in sight: it is drawn under the water, not over it.</summary>
+    public EntityUid? Scout { get; private set; }
 
     /// <summary>The sea's own clock, which stands still with reduced motion.</summary>
     public float Clock => _still ? 0f : (float) (_timing.RealTime.TotalSeconds % 3600);
@@ -156,6 +176,7 @@ public sealed partial class WGPsionicShrineViewSystem : EntitySystem
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
+        FindScout();
         if (_views.Count == 0)
             return;
 
@@ -181,7 +202,8 @@ public sealed partial class WGPsionicShrineViewSystem : EntitySystem
                 }
             }
 
-            view.Rough += (Seas[level] - view.Rough) * Math.Min(1f, frameTime / SettleSeconds * 2f);
+            var sea = Math.Max(Seas[level], Stirred * Math.Clamp((StirFrom - view.ScoutAway) / (StirFrom - StirBy), 0f, 1f));
+            view.Rough += (sea - view.Rough) * Math.Min(1f, frameTime / SettleSeconds * 2f);
             for (var i = 0; i < view.Lit.Length; i++)
             {
                 var target = i < level ? 1f : i == level && waiting ? 0.35f + 0.3f * MathF.Sin(time * 2.2f) : 0f;
@@ -208,6 +230,52 @@ public sealed partial class WGPsionicShrineViewSystem : EntitySystem
                 _sprite.LayerSetAnimationTime(uid, half, high * Tilts + tilt + 0.5f);
             }
         }
+    }
+
+    /// <summary>Works out how near the fleet's scout is to each shrine in sight, and who draws it.</summary>
+    private void FindScout()
+    {
+        EntityUid? found = null;
+        foreach (var view in _views.Values)
+        {
+            view.ScoutAway = float.MaxValue;
+        }
+
+        var scouts = EntityQueryEnumerator<WGPsionicScoutComponent, TransformComponent>();
+        while (_views.Count > 0 && scouts.MoveNext(out var uid, out _, out var xform))
+        {
+            foreach (var (shrine, view) in _views)
+            {
+                if (view.Shown <= 0f || Transform(shrine).MapID != xform.MapID)
+                    continue;
+
+                view.ScoutAway = Math.Min(view.ScoutAway, (_transform.GetWorldPosition(shrine) - _transform.GetWorldPosition(xform)).Length());
+                if (view.Shade > 0f)
+                    found = uid;
+            }
+        }
+
+        if (found == Scout)
+            return;
+
+        if (Scout is { } before && Exists(before))
+            _sprite.SetVisible(before, true);
+        if (found is { } now)
+            _sprite.SetVisible(now, false);
+        Scout = found;
+    }
+
+    /// <summary>Where the scout is from a shrine and the way it is going, in tiles across the screen, y down.</summary>
+    public Vector4 Under(EntityUid shrine, Angle eye)
+    {
+        if (Scout is not { } scout)
+            return new Vector4(0f, 0f, 1f, 0f);
+
+        // Its sprite faces south at no rotation.
+        var (at, facing) = _transform.GetWorldPositionRotation(scout);
+        var from = eye.RotateVec(at - _transform.GetWorldPosition(shrine));
+        var way = eye.RotateVec((facing - Angle.FromDegrees(90)).ToVec());
+        return new Vector4(from.X, -from.Y, way.X, -way.Y);
     }
 
     /// <summary>The light of the lanterns that burn, and a little of the shrine's own.</summary>

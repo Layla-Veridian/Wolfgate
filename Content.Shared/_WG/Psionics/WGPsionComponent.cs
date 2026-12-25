@@ -72,12 +72,13 @@ public sealed partial class WGPsionComponent : Component
     [DataField, AutoNetworkedField]
     public bool TrialReady;
 
-    /// <summary>There is a shrine to be found from here, at <see cref="PullAt"/> in the world. Felt only while still.</summary>
+    /// <summary>Where the nearest shrine on their map floats, in the world. Null if there is none.</summary>
+    [DataField, AutoNetworkedField]
+    public Vector2? ShrineAt;
+
+    /// <summary>Something waits for them at <see cref="ShrineAt"/>: a trial, or a discipline still to choose.</summary>
     [DataField, AutoNetworkedField]
     public bool Pulled;
-
-    [DataField, AutoNetworkedField]
-    public Vector2 PullAt;
 
     /// <summary>The psion's own colour, on everything their powers touch.</summary>
     [DataField, AutoNetworkedField]

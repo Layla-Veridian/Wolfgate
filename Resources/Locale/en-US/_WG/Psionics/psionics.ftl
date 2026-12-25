@@ -102,7 +102,7 @@ wg-psionics-hushed-end = Your voice comes back.
 
 # Growing
 wg-psionics-trial-ready-popup = Somewhere far off, something is very quiet.
-wg-psionics-trial-ready = [color=#8fb8d8][italic]Somewhere, a long way off.. there it is again.[/italic][/color]
+wg-psionics-trial-ready = [color=#8fb8d8][italic]Somewhere, a long way off.. there it is again. Turn Sense on, and follow the lanterns.[/italic][/color]
 
 # Disciplines
 wg-psionics-discipline-hush = Hush

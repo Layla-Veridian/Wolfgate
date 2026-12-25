@@ -12,7 +12,10 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._WG.Psionics.Progression;
 
-/// <summary>The water under a shrine, what it mirrors, and the lanterns on it. The shrine itself is an ordinary sprite.</summary>
+/// <summary>
+/// The water under a shrine, what it mirrors, what goes by underneath, and the lanterns on it. The shrine itself is an
+/// ordinary sprite.
+/// </summary>
 public sealed partial class WGPsionicShrineOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
@@ -29,6 +32,7 @@ public sealed partial class WGPsionicShrineOverlay : Overlay
 
     private readonly WGPsionicShrineViewSystem _system;
     private readonly SharedTransformSystem _transform;
+    private readonly SpriteSystem _sprite;
     private readonly ShaderInstance _unshaded;
     private readonly Texture _mirror;
     private readonly Texture _dark;
@@ -44,6 +48,7 @@ public sealed partial class WGPsionicShrineOverlay : Overlay
         IoCManager.InjectDependencies(this);
         _system = system;
         _transform = _entMan.System<SharedTransformSystem>();
+        _sprite = _entMan.System<SpriteSystem>();
         _unshaded = _proto.Index(Unshaded).Instance();
         _mirror = _cache.GetResource<TextureResource>(Mirror).Texture;
         var lantern = _cache.GetResource<RSIResource>(Lantern).RSI;
@@ -54,8 +59,24 @@ public sealed partial class WGPsionicShrineOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (args.Viewport.Eye is { } eye)
-            DrawAll(args.WorldHandle, args.MapId, args.WorldBounds, eye.Rotation, 1f);
+        if (args.Viewport.Eye is not { } eye)
+            return;
+
+        DrawScout(args.WorldHandle, args.MapId, eye.Rotation);
+        DrawAll(args.WorldHandle, args.MapId, args.WorldBounds, eye.Rotation, 1f);
+    }
+
+    /// <summary>The scout as it always looks, but before the water, so it goes on past the water's edge.</summary>
+    private void DrawScout(DrawingHandleWorld handle, MapId map, Angle eye)
+    {
+        if (_system.Scout is not { } scout || !_entMan.TryGetComponent(scout, out SpriteComponent? sprite)
+            || !_entMan.TryGetComponent(scout, out TransformComponent? xform) || xform.MapID != map)
+            return;
+
+        var (at, facing) = _transform.GetWorldPositionRotation(xform);
+        _sprite.RenderSprite((scout, sprite), handle, eye, facing, at);
+        handle.SetTransform(Matrix3x2.Identity);
+        handle.UseShader(null);
     }
 
     /// <summary>Draws the water of every shrine in sight, whoever's picture it is for.</summary>
@@ -91,6 +112,8 @@ public sealed partial class WGPsionicShrineOverlay : Overlay
         water.SetParameter("lit", view.Lit);
         water.SetParameter("feet", _feet);
         water.SetParameter("stir", _stir);
+        water.SetParameter("shade", view.Shade);
+        water.SetParameter("under", _system.Under(shrine, eye));
 
         // It lies across the screen whichever way the camera is turned, as the shrine does.
         handle.SetTransform(Matrix3x2.CreateRotation((float) -eye.Theta) * Matrix3x2.CreateTranslation(at));

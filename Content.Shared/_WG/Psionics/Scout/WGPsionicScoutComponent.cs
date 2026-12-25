@@ -14,6 +14,10 @@ public sealed partial class WGPsionicScoutComponent : Component
     [ViewVariables]
     public bool Held;
 
+    /// <summary>On its way by underneath a shrine, and not to be turned from it.</summary>
+    [ViewVariables]
+    public bool Passing;
+
     /// <summary>The way it is facing and moving.</summary>
     [ViewVariables]
     public Angle Heading;

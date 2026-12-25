@@ -7,7 +7,9 @@ using Content.Server._WG.Psionics.Undertow;
 using Content.Server.GameTicking;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Scout;
+using Content.Shared._WG.Psionics.Undertow;
 using Content.Shared.GameTicking;
+using Robust.Server.GameStates;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -17,7 +19,8 @@ namespace Content.Server._WG.Psionics.Scout;
 
 /// <summary>
 /// The fleet's scout: at most one on each sector map, on the Undertow's layer. It wanders round the Lattice's centre,
-/// keeps clear of the ADS, strengthens the field near it and presses on psions who come close. A storyteller can hold it.
+/// keeps clear of the ADS, strengthens the field near it and presses on psions who come close. It goes by underneath a
+/// shrine now and then. A storyteller can hold it.
 /// </summary>
 public sealed partial class WGPsionicScoutSystem : EntitySystem
 {
@@ -55,6 +58,7 @@ public sealed partial class WGPsionicScoutSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<WGPsionicScoutComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<WGPsionicFieldEvent>(OnField);
+        SubscribeLocalEvent<WGPsionicLookingComponent, ExpandPvsEvent>(OnExpandPvs);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
 
         Subs.CVar(_cfg, WGPsionicScoutCVars.Speed, value => _speed = value, true);
@@ -102,8 +106,10 @@ public sealed partial class WGPsionicScoutSystem : EntitySystem
     public EntityUid Summon(MapCoordinates at)
     {
         var uid = Scout(at.MapId) ?? Spawn(Proto, at);
-        Place(uid, at.MapId, at.Position);
-        if (TryComp<WGPsionicScoutComponent>(uid, out var scout) && !scout.Held)
+        var scout = Comp<WGPsionicScoutComponent>(uid);
+        Place((uid, scout), at);
+        scout.Passing = false;
+        if (!scout.Held)
             scout.Target = null;
 
         return uid;
@@ -123,6 +129,7 @@ public sealed partial class WGPsionicScoutSystem : EntitySystem
             return;
 
         scout.Held = true;
+        scout.Passing = false;
         scout.Target = position;
     }
 
@@ -133,6 +140,7 @@ public sealed partial class WGPsionicScoutSystem : EntitySystem
             return;
 
         scout.Held = false;
+        scout.Passing = false;
         scout.Target = null;
     }
 
@@ -193,6 +201,7 @@ public sealed partial class WGPsionicScoutSystem : EntitySystem
         var distance = to.Length();
         if (distance < ArriveDistance)
         {
+            scout.Passing = false;
             if (!scout.Held)
                 scout.Target = null;
 
@@ -206,16 +215,18 @@ public sealed partial class WGPsionicScoutSystem : EntitySystem
         var remaining = Angle.ShortestDistance(scout.Heading, want).Theta;
         var step = Math.Min(distance, _speed * frameTime * (float) Math.Max(0, Math.Cos(remaining)));
 
-        // The sprite faces south at no rotation.
         _transform.SetCoordinates((uid, xform, MetaData(uid)),
             new EntityCoordinates(mapUid, position + scout.Heading.ToVec() * step),
-            scout.Heading + Angle.FromDegrees(90));
+            Facing(scout.Heading));
     }
+
+    /// <summary>The rotation for a heading. The sprite faces south at none.</summary>
+    private static Angle Facing(Angle heading) => heading + Angle.FromDegrees(90);
 
     /// <summary>Picks where to go next, and turns away from any ADS that comes too close.</summary>
     private void Decide(WGPsionicScoutComponent scout, TransformComponent xform)
     {
-        if (scout.Held)
+        if (scout.Held || scout.Passing)
             return;
 
         var position = _transform.GetWorldPosition(xform);
@@ -366,13 +377,13 @@ public sealed partial class WGPsionicScoutSystem : EntitySystem
         }
     }
 
-    /// <summary>Puts the scout at a point on a map's own space, never on a grid.</summary>
-    private void Place(EntityUid uid, MapId map, Vector2 position)
+    /// <summary>Puts the scout at a point on a map's own space, never on a grid, facing the way it is heading.</summary>
+    private void Place(Entity<WGPsionicScoutComponent> ent, MapCoordinates at)
     {
-        var mapUid = _maps.GetMapOrInvalid(map);
+        var mapUid = _maps.GetMapOrInvalid(at.MapId);
         if (!mapUid.IsValid())
             return;
 
-        _transform.SetCoordinates(uid, new EntityCoordinates(mapUid, position));
+        _transform.SetCoordinates((ent.Owner, Transform(ent), MetaData(ent)), new EntityCoordinates(mapUid, at.Position), Facing(ent.Comp.Heading));
     }
 }

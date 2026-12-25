@@ -279,6 +279,10 @@ public sealed class WGPsionicsCVars
     public static readonly CVarDef<int> ShrineQuestions =
         CVarDef.Create("wg.psionics.shrine.questions", 3, CVar.SERVERONLY);
 
+    /// <summary>The chance, each time an Esper comes to a shrine with Sense on, that the fleet's scout goes by underneath. 0 turns it off.</summary>
+    public static readonly CVarDef<float> ShrineScoutChance =
+        CVarDef.Create("wg.psionics.shrine.scout_chance", 0.15f, CVar.SERVERONLY);
+
     /// <summary>The chance each minute that an empty sensor floor lights under nobody, while somebody can see it. 0 turns it off.</summary>
     public static readonly CVarDef<float> FloorVisitChance =
         CVarDef.Create("wg.psionics.floor_visit_chance", 0.04f, CVar.SERVERONLY);

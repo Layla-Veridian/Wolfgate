@@ -949,10 +949,18 @@ their power level is (Kiki, 2026-12-24).
 
 **The shrines, as built.** Each sector with a Lattice gets three shrines a round (`wg.psionics.shrine.count`), afloat
 on the Undertow between 900 and 2,600 m from the centre (Kiki, 2026-12-24). Only a psion looking into it finds one there:
-nothing shows on a scanner and a ship goes straight through, while the water round it bears up whoever sees it. A psion
-with a trial waiting, or a discipline still to choose, feels the nearest one only while they are Still: a glow at the edge
-of their sight on the side that faces it, brighter the nearer it is. Nothing says what it is, but one who comes close
-without looking hears water.
+a ship goes straight through, while the water round it bears up whoever sees it.
+
+The way there is a psion's alone (Kiki, 2026-12-25). With Sense on, small lanterns drift off from them towards the nearest
+one, as they would down a river, and keep ahead of a psion who follows. They are closer together the nearer it is, and
+bright while a trial or a discipline still to choose waits there. Then they show while the psion is Still too. Any radar
+they look at has a light on it that nobody else sees, held at the rim on the true bearing until the shrine is in range.
+With their eyes shut a lantern says how far and which way. One with something waiting who comes close without looking hears
+water.
+
+Now and then, while a psion is at a shrine with Sense on, the fleet's scout goes by underneath it, to one side and only
+partly in view (`wg.psionics.shrine.scout_chance`, once a visit). It is the sector's own scout, moved there while nobody
+can see it go, so nothing comes where there is none, where a storyteller holds it, or where the ADS is near.
 
 - **The relic** is a honeycomb. Touching a cell turns it and every cell beside it, and the trial is to make the whole
   of it silent: seven cells below level 3, nineteen from there.
@@ -1073,8 +1081,6 @@ earlier one differ, the code follows this one. The module README lists every fil
 
 - **Stop and predicted shots.** A hit that the shooter's own client reports on someone inside a dome, before the dome
   has caught that round, still lands. The shooter may also see an impact that did no damage.
-- **The scout pops in.** The game decides what a client can see by an entity's centre, so the scout appears whole
-  when its centre comes within about twenty-five tiles, not edge first.
 - **A Gate checks engines once.** The far ship's engines and both hulls' noise are checked when the rifts open. A
   ship that lights its engines afterwards does not close them.
 - **Not every power has been seen on screen.** Checked in a real client, by one player: the gauge, the wheel and its
@@ -1083,5 +1089,4 @@ earlier one differ, the code follows this one. The module README lists every fil
   Hold, Stop, Stillwater, Dead Air and Crush; Snuff, Jam and Blackout; and a trial from its prompt to the rank, at a
   watcher and at a relic, with the choice of a second discipline. Not yet looked at by a person: Unobserved, Dread,
   Grip, Pull, Wrest, Lift with Slam and Throw, Severance, Catch, Return, Dead Ship and Dead Calm, a jammed gun being
-  fired, the scout arriving, and everything in the Undercurrent that needs a second player. Those compile and pass
-  their server tests.
+  fired, and everything in the Undercurrent that needs a second player. Those compile and pass their server tests.

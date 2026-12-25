@@ -32,6 +32,7 @@ public enum WGMindSpotKind : byte
     Shrine,
     Hue,
     Cat,
+    Lantern,
 }
 
 /// <summary>Something in the picture that answers to the pointer, by its middle and half its size in game pixels.</summary>

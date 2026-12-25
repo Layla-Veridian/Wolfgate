@@ -484,8 +484,8 @@ Every word on the card is in one file: `Resources/Locale/en-US/_WG/Psionics/cert
      and you're floating like anybody else.
 122. **Eyes shut.** Shut your eyes beside it. It's in the room with you. Press it: the trial opens, or your paths.
 123. **Walking past.** With a trial waiting, stand near one without Sense. Every now and then you hear water.
-124. **The way there.** Be Still with a trial waiting and follow the light to a real one, out past the station. Is it findable? Is it
-     worth the trip?
+124. **The way there.** With a trial waiting, follow the lanterns to a real one, out past the station (steps 132 to 134). Is it worth
+     the trip?
 
 ### Three for every day
 
@@ -509,6 +509,19 @@ Every word on the card is in one file: `Resources/Locale/en-US/_WG/Psionics/cert
      write over the first one's line: their name stands beside it.
 131. **It stays.** Sign for the Esper's next certificate, or restart the round: the line is on the new card too, and in the Register tab.
      Take the certificate back: the line goes with it.
+
+### The way to a shrine, and what goes by under one (2026-12-25)
+
+132. **Lanterns.** Out in the sector, turn Sense on. Small lanterns drift off towards the nearest shrine. Turn, walk, fly the ship round:
+     they keep to the same way. Follow them on foot or with a jetpack: there are always some ahead of you, until you see the shrine.
+     `wg_psion experience <you> 99999` has a trial waiting: they burn brighter, and show while you're Still as well. Are they in the way
+     when Sense is on for something else?
+133. **On the radar.** Open a ship's helm with Sense on. A small light with rings going out from it sits at the rim, on the shrine's
+     bearing, and comes in off the rim once it's in range. Whoever sits beside you sees nothing there.
+134. **Eyes shut.** Point at a lantern: it says how far, and which way. Further in, the pull lies on the side it's really on.
+135. **Something underneath.** At a shrine in open space with Sense on, type `wg_scout under`. The sea stirs, and something dark goes by
+     under the water, off to one side and on past the edge of your screen. By itself it's about one visit in seven
+     (`wg.psionics.shrine.scout_chance`, or "Chance the scout passes under a shrine" in Null's panel). Too often? Not often enough?
 
 ## Later
 
