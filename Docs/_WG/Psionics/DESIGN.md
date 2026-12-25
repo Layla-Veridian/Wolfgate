@@ -196,6 +196,8 @@ Not a copy of the map. Copying grids is expensive and goes stale.
 
 ## 5. The six disciplines
 
+*There are seven since 24 December: Mend, medical aid, is in section 14 with a kind power for each of these six.*
+
 Each discipline is one of the fleet's natures, which is also the lore answer to "why can a psion do that?". The fleet
 grants small requests that look like itself. Silencing a voice is the fleet's own preference. Killing a machine is its
 contempt for noise.
@@ -817,7 +819,7 @@ Kiki's answers, and what each one means for the build. Decided, unless marked as
 | Names | All stand except **Clatterbox** (below). Players read **Focus** and **Sense** where this document says Holds and Look (final, 2026-12-24). |
 | Where the field is strongest | **On Central, falling off with the Lattice's bands.** Fewer anchors, weaker field. Near the scout, stronger. |
 | Depth | **All of it:** several ways in, then experience and trials (below). |
-| The six disciplines | **Kept.** |
+| The six disciplines | **Kept.** A seventh, Mend, joined them on 24 December (below). |
 | The Undercurrent for latents | **Yes.** |
 | Asking first, and free words | **Both kept.** Ask first starts on; psions may type their own thoughts. |
 | A toggle outside Adult content | **Yes**, kept in the same place in the Consent tab. |
@@ -833,6 +835,26 @@ The first is the **Lance**, for Moyo only. The Moyo are natural metapsions, whic
 standing it did. A Moyo with the Lance focuses the field through their antennae into one line of cold light, from the
 head of the sprite to where they point. It costs a full hex, shows the capstone tell, and burns whatever stands in the
 line for as long as they hold still.
+
+### Mend, and a kind power each (24 December)
+
+Kiki asked for a discipline of medical aid that never replaces normal medical play: diagnosis, stopped bleeds, less pain and
+faster natural healing first, real healing only deep down. It is for flesh; machines are Null's.
+
+| Depth | Power | Holds | What it does |
+|---|---|---|---|
+| 1 | **Sounding** | 1 | The health analyzer's live report on anybody within eight tiles, or on themselves. The patient feels it. |
+| 1 | **Staunch** | 1, then 1 every 20 s | One bleeding part held shut, inside and out, for as long as they keep their mind on it. |
+| 2 | **Ease** | 1 | 45 points of pain gone, coming back over 90 s. |
+| 2 | **Quicken** | 2 | Two minutes of a body doing what it does by itself four times as fast, at a cost in food and water. |
+| 3 | **Knit** | 3 | One wound a doctor has dressed, or a bone they have set, closed for good. The psion feels half of it. |
+| 4 | **Harbour** | 6 | Nobody of flesh within six tiles dies for 30 s, on any side, while the psion stands still. |
+
+Each of the other six has a kind power too: **Lull** (Hush, 1: somebody willing sleeps through surgery), **Rouse** (Null, 1: a dead
+machine runs on them for 30 s), **Keep** (Stasis, 1: a limb or a body goes no further off for ten minutes), **Phantom Hand** (Kinesis, 1:
+a lost arm or leg works while they hold it), **Fetch** (Fold, 2: somebody who is down is at their side), **Vigil** (Echo, 1: where one
+willing person is and how they are) and **Echo of the Dead** (Echo, 2: the last words spoken where somebody died).
+The alternates listed in section 5 are let go.
 
 ### The field and noise
 

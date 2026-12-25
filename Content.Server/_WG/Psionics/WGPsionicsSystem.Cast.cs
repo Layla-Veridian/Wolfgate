@@ -270,6 +270,7 @@ public sealed partial class WGPsionicsSystem
             "WGPsionicStasis" => WGShimmerShape.Stasis,
             "WGPsionicFold" => WGShimmerShape.Fold,
             "WGPsionicEcho" => WGShimmerShape.Echo,
+            "WGPsionicMend" => WGShimmerShape.Mend,
             _ => WGShimmerShape.Hex,
         };
     }

@@ -21,7 +21,7 @@ Null, and nothing here makes an Esper stronger by itself. Built on GPT Astra's R
 | Piece | ID | Power | Behaviour |
 |---|---|---|---|
 | Isolation chamber | `WGMeditationChamber` | 400 W | A bed for one with straps and a separate canopy, which is moved by hand. Canopy down: halves the patient's felt Drift, powered or not, carried or docked. Anchored and powered: also shuts out ambient noise and feeds them air. Nothing is cast into or out of a closed chamber, and nobody outside can touch the patient. Neutral blue interference pulse while isolating. |
-| Patient monitor | `WGEsperPatientMonitor` | 100 W | Watches one chamber within 6 tiles: Wolfmed's vital signs for whoever is strapped in, and a vague reading across the six disciplines once they have lain sealed in a powered bed for 6 s. Anyone may read it; "Talk them through it" takes ASF access (Kiki, 2026-12-24). |
+| Patient monitor | `WGEsperPatientMonitor` | 100 W | Watches one chamber within 6 tiles: Wolfmed's vital signs for whoever is strapped in, and a vague reading across the seven disciplines once they have lain sealed in a powered bed for 6 s. Anyone may read it; "Talk them through it" takes ASF access (Kiki, 2026-12-24). |
 | Neural scanning chair | `WGEsperMindScanner` | 300 W | An Esper who sits and holds Be Still for 60 s gets a research disk (`WGEsperScanRecord`) worth 1,500 + 250 per Hold of capacity: 1,750 latent to 3,000 at depth 4. An Esper by themselves rests 5 min between scans. Somebody with ASF access can start another 30 s after one ends (alternative verb on the chair). Any scan inside those 5 min starts them again and burns by a grade, and the chair refuses at the third (Kiki, 2026-12-24). Breaking Still, standing up or losing power restarts the session. The halo sweeps for anyone seated, so it reveals nothing. |
 | Noise survey fork | `WGEsperSurveyFork` | none | Anyone strikes it in hand: silent, quiet, murmuring or loud. Meter keeps the last reading. Belt slot. |
 | Kinetic balance | `WGEsperKineticBalance` | none | Spins in the gripper's colour while someone holds it with Grip. |
@@ -299,7 +299,7 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
     they last on what was in there when it closed.
 54. **Monitor.** Click it. It names its bed by distance and direction. Strap in a hurt patient and compare its lines with
     a health analyzer. A chassis shows machine lines. Nothing it can't read is shown as nought.
-55. **The six corners.** Seal somebody in a powered bed and wait. Rings go out, then a shape grows from the middle. Try
+55. **The seven corners.** Seal somebody in a powered bed and wait. Rings go out, then a shape grows from the middle. Try
     an ordinary person, an Esper awake, the same Esper Being Still, and a burnt-out one. Do it twice: the shape is a
     little different each time. Does it hint without telling? The numbers are in `WGPatientReading`.
 56. **Letting go of it.** Lift the canopy, cut the bed's power, swap patients fast, wheel the bed away. Each clears the
@@ -343,13 +343,14 @@ Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.
 
 71. **Your own words.** Type `wg_awakening` in the console (the key under Escape) and look around. It plays on your screen only
     and changes nothing about your character. Change a line in the file, save, click back into the game: the new words are
-    there. `wg_awakening ask 4` starts at the fourth question, `wg_awakening sky` at the six constellations, `wg_awakening own`
+    there. `wg_awakening ask 4` starts at the fourth question, `wg_awakening sky` at the seven constellations, `wg_awakening own`
     and `wg_awakening alone` at letting a path go, with a Handler and without.
 72. **The questions.** Do they sound like the same voice? Does each answer feel like something a person would pick? Which path did
     it lean to for you, and does that feel right? The cloud round you takes the shape of what you answer.
-73. **The six.** They stand two by three with the stream between them, in any window. Rest the pointer on each for its line. Click
-    one: it opens alone, and its stars say what they do. Can you tell what a path is for before you take it? "All six", a right
-    click or Escape goes back. Try the arrow keys and Enter as well. From all six, Escape opens your eyes.
+73. **The seven.** Six stand two by three with the stream between them, in any window. Mend is on the stream itself: it parts, and
+    the stitches draw it shut again. Rest the pointer on each for its line. Click
+    one: it opens alone, and its stars say what they do. Can you tell what a path is for before you take it? "All seven", a right
+    click or Escape goes back. Try the arrow keys and Enter as well. From all seven, Escape opens your eyes.
 74. **For real.** `wg_psion awaken <player>` starts a character over and opens the scene for them. Answer, choose, open your eyes.
     Close it in the middle first: it waits at a shrine and asks again. Once every question is answered it never asks again.
 75. **Pain.** Have somebody hit you in the middle of it. Your eyes fly open and nothing is decided.
@@ -372,7 +373,7 @@ Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.
     Resonance for the watts. Does an engine room feel different from a corridor?
 83. **Null's floor.** `wg_nullpanel`, then Voice, standing by a sensor floor: send a visitor and try the three lines.
 84. **Cast marks.** Have somebody use one power from each discipline. The hex closes for Hush, breaks for Null, fixes six points
-    for Stasis, draws together for Fold and answers itself for Echo. Kinesis keeps its own effects.
+    for Stasis, draws together for Fold, answers itself for Echo and draws a parting shut for Mend. Kinesis keeps its own effects.
 
 ### Growing with somebody
 
@@ -412,6 +413,40 @@ Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.
 
 97. **The fish.** Call it with Summon and walk round it, in the light and in the dark, in two different colours. Does it look as if it is
     swimming? Its lure lights the floor a little for you and for no one else, until it bites.
+
+### A kind power for each discipline (2026-12-24)
+
+`wg_psion make <player> 6 WGPsionicMend WGPsionicEcho` makes a level 6 Esper with two paths, and `wg_psion holds <player> 6` refills
+them. Steps 98 to 104 need the powers named; 105 to 111 are Mend's.
+
+98. **Rouse** (Null, 1). Take a lamp or a console with no power and wake it. It runs for thirty seconds while you stay close. It won't
+    wake a ship's gun, or something that is broken rather than unpowered.
+99. **Fetch** (Fold, 2). Have somebody lie down across the room: they're at your side. Put glass between you: only somebody dying, dead or
+    unconscious comes through it. Can it be used to take a prisoner out of a cell? It shouldn't.
+100. **Phantom Hand** (Kinesis, 1, then 1 every twenty seconds). Take an arm or a leg off somebody. A limb of light stands in its place, and
+     they can hold things or walk with it. Let go: whatever it held drops, and they go down.
+101. **Vigil** (Echo, 1). Ask somebody. They get a small window with half a minute to answer. After a yes you always know which way they
+     are and how badly they're doing, through walls. They see that you're watching, and either of you can end it.
+102. **Echo of the Dead** (Echo, 2). Have somebody speak and then kill them. In Sense there's a mark where they fell. Use the power on it:
+     you hear the last words they spoke, in their name. Somebody who said nothing leaves no mark. Is it the right length of quiet?
+103. **Lull** (Hush, 1). Ask somebody to sleep. A yes puts them under deeply enough for surgery without pain. Hurt them: they wake. Let them
+     try to wake by themselves too.
+104. **Keep** (Stasis, 1). Take an arm off, use Keep on it, wait ten minutes and sew it back on. Do the same with a body and the smell.
+
+### Mend
+
+It's meant to buy a doctor time, never to take their place. The question for every one of these: does the infirmary still matter?
+
+105. **Sounding** (1). Read somebody from eight tiles. The analyzer's own window opens and stays live. Walk away: it goes still. They're told
+     that somebody is looking. Try it on yourself, and on a chassis: it's refused.
+106. **Staunch** (1, then 1 every twenty seconds). Cut somebody and aim at the part. It stops. Let go: it starts again. Try an internal bleed.
+107. **Ease** (1). Break somebody's arm and ease it. It comes back over ninety seconds, and it isn't enough for surgery.
+108. **Quicken** (2). Small wounds close while you watch, and blood comes back. They get hungry. A deep cut doesn't close.
+109. **Knit** (3). It refuses a wound nobody has dressed. Bandage it, or set the bone, and use it again. You ache in the same place.
+110. **Harbour** (6). Stand among people who are badly hurt, on both sides of a fight. Nobody within six tiles dies for thirty seconds. Move, cast
+     or get hurt and it ends early. Whoever should have died by then does. Can a crew win a fight with it that they shouldn't?
+111. **Choosing it.** Do the awakening again and answer as somebody who'd want to help. Does Mend lean towards you? Its words, the new question
+     and every new star's line are Claude's drafts for Kiki to change.
 
 ## Later
 

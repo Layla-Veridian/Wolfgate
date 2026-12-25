@@ -5,6 +5,11 @@ wg-psionics-power-grip-desc = Guide a loose item or someone lying down with your
 ent-WGActionPsionicGrip = Grip
     .desc = Guide a loose item or someone lying down with your cursor. Swing and release to throw objects. One Focus every few seconds.
 
+wg-psionics-power-phantom-hand = Phantom Hand
+wg-psionics-power-phantom-hand-desc = A missing arm or leg works again while you hold it, theirs or yours. One Focus every twenty seconds. Use it again to let go.
+ent-WGActionPsionicPhantomHand = Phantom Hand
+    .desc = A missing arm or leg works again while you hold it, theirs or yours. One Focus every twenty seconds. Use it again to let go.
+
 wg-psionics-power-pull = Pull
 wg-psionics-power-pull-desc = Pull someone off their feet and over to yours. Buckles, bolts and magboots hold.
 ent-WGActionPsionicPull = Pull
@@ -47,3 +52,22 @@ wg-psionics-kinesis-pulled = Something drags you off your feet.
 wg-psionics-kinesis-wrested = Your weapon slips from your hand!
 wg-psionics-kinesis-lifted = Your feet leave the floor. You can't move.
 wg-psionics-kinesis-crushed = Something's weighing you down. Heavier.. and heavier..
+
+# Phantom Hand
+wg-psionics-phantom-nothing = Nothing's missing.
+wg-psionics-phantom-taken = Somebody else is already holding it for them.
+wg-psionics-phantom-arm = { $side ->
+        [right] right arm
+       *[left] left arm
+    }
+wg-psionics-phantom-hand = { $side ->
+        [right] right hand
+       *[left] left hand
+    }
+wg-psionics-phantom-leg = { $side ->
+        [right] right leg
+       *[left] left leg
+    }
+wg-psionics-phantom-felt = You can feel your { $limb } again.
+wg-psionics-phantom-gone = Your { $limb } is gone again.
+wg-psionics-phantom-examine = { CAPITALIZE(POSS-ADJ($who)) } [color={ $colour }]{ $limb }[/color] isn't really there. It works all the same.

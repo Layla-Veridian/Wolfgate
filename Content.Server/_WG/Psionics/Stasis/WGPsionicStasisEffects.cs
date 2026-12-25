@@ -25,6 +25,23 @@ public sealed partial class WGPsionicCatch : WGPsionicEffect
     }
 }
 
+/// <summary>Keep: one severed limb or dead body goes no further off for a while.</summary>
+public sealed partial class WGPsionicKeepFresh : WGPsionicEffect
+{
+    [DataField]
+    public float Seconds = 600f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        if (args.Target is not { } target)
+            return false;
+
+        var ok = args.EntMan.System<WGPsionicKeepSystem>().Keep(target, TimeSpan.FromSeconds(Seconds), out var refusal);
+        args.Refusal = refusal;
+        return ok;
+    }
+}
+
 /// <summary>Barrier: a shell of hexes round the psion that soaks shot and thrown damage, then shatters.</summary>
 public sealed partial class WGPsionicRaiseBarrier : WGPsionicEffect
 {

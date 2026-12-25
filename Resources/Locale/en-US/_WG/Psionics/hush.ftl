@@ -4,6 +4,11 @@ wg-psionics-power-hush-desc = Borrow someone's voice. No talking, whispering or 
 ent-WGActionPsionicHush = Hush
     .desc = Borrow someone's voice. No talking, whispering or headset. They can still sign, emote and write.
 
+wg-psionics-power-lull = Lull
+wg-psionics-power-lull-desc = Ask somebody to sleep, deeply enough to be operated on. Being hurt wakes them. So does wanting to.
+ent-WGActionPsionicLull = Lull
+    .desc = Ask somebody to sleep, deeply enough to be operated on. Being hurt wakes them. So does wanting to.
+
 wg-psionics-power-stillwater = Stillwater
 wg-psionics-power-stillwater-desc = Draw faster in a pocket of quiet. No sound or radio gets out. Shots and blasts can break it.
 ent-WGActionPsionicStillwater = Stillwater
@@ -21,6 +26,19 @@ ent-WGActionPsionicDeadAir = Dead Air
 
 # Hush: what the hushed feel
 wg-psionics-hushed-begin = You try to speak. Nothing.
+
+# Lull
+wg-psionics-ask-lull-title = Lull
+wg-psionics-ask-lull-text = { $name } would like to send you to sleep.
+
+    You'll be too deep to wake for a surgeon, for five minutes at the most. Being hurt by anything else wakes you, and you can wake yourself whenever you like.
+wg-psionics-ask-lull-yes = Close your eyes
+wg-psionics-ask-lull-no = No, thank you
+wg-psionics-lull-cannot = You can't ask them that now.
+wg-psionics-lull-asked = You ask { $name }. Give them a moment.
+wg-psionics-lull-no = They'd rather stay awake.
+wg-psionics-lull-felt = You let go, and sink.
+wg-psionics-lull-hurt = Something hurts. You're awake.
 
 # Silences
 ent-WGPsionicStillwaterField = stillwater

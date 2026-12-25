@@ -81,7 +81,7 @@
   - **Humming relic**. Tap a cell to flip it and its neighbours. Quiet the lot.
   - **Pale watcher**. Answer its questions. Get one wrong and you'll have to come back later.
 
-  Passing a trial raises your **power level** by one. The first one also **asks you a few things** and shows you all six disciplines. One will lean your way. Any of them can be yours.
+  Passing a trial raises your **power level** by one. The first one also **asks you a few things** and shows you all seven disciplines. One will lean your way. Any of them can be yours.
 
   - **Level 1**. Pick your first discipline. Depth 1, two Focus.
   - **Level 2**. First discipline to depth 2, three Focus.
@@ -108,6 +108,7 @@
   ### Hush
 
   - **Hush** (1). Twelve seconds without a voice, whispers or headset. They can still sign, emote and write.
+  - **Lull** (1). Ask someone if they'd like to sleep. A yes puts them under for up to five minutes, deep enough for surgery. Being hurt wakes them. So does wanting to.
   - **Stillwater** (2). Fifteen seconds of quiet. Draw faster inside. No sound or radio gets out. Gunfire and blasts can break it.
   - **Severance** (3). Cut a person or group off from radio, messages and comms consoles for 45 seconds.
   - **Dead Air** (6). Twenty seconds without sound or radio. Espers draw at full speed. Everyone else slows down.
@@ -115,6 +116,7 @@
   ### Null
 
   - **Snuff** (1). Turn off one powered device in sight. It'll wake up on its own.
+  - **Rouse** (1). The opposite. A dead machine wakes and runs on you for thirty seconds. Stay close to it.
   - **Jam** (2). Pick a spot. Nearby guns jam or lose power briefly.
   - **Blackout** (3). Cut power around you. Implants seize and synthetics stagger.
   - **Dead Ship** (6). Touch a machine aboard a ship. Twenty seconds in the dark, engines and shields included. Engines must be idle. Stations are safe.
@@ -122,6 +124,7 @@
   ### Stasis
 
   - **Catch** (1). Stop the next shot or beam within two seconds. Mind the knives.
+  - **Keep** (1). A severed limb or a body goes no further off for ten minutes. It won't get any fresher, either.
   - **Barrier** (2). Up to twenty seconds of cover from shots, beams and thrown objects. Blades pass through. Blasts break it.
   - **Not Yet** (free). Ask your Barrier for one more hit after it should have broken. If it has to give you that, you'll burn as badly as anyone can.
   - **Hold** (3). Freeze and protect someone or something for four seconds. A full minute for someone dying. Even the bleeding waits.
@@ -131,6 +134,7 @@
 
   - **Grip** (1, then 1 every few seconds). Guide a loose item with your cursor. Swing and release to throw it. Heavier objects hit harder. You can also move someone who's down, at any depth. Unbuckle them first. They get a gentler landing.
   - **Manifest** (1). A knife in your colour. Cast again for the other hand. Right-click to change shape. Tools straight away, a buckler at depth 2 and two sabres at depth 3. Guard with the buckler facing the threat. No upkeep. Let go and it's gone.
+  - **Phantom Hand** (1, then 1 every twenty seconds). A missing arm or leg works again while you hold it. Theirs or yours.
   - **Pull** (2). Bring someone to your feet. Buckles, bolts and magboots hold.
   - **Wrest** (3). Take a weapon from someone's hand. Aim at the floor to spend all your Focus disarming those nearby, one per point past two.
   - **Lift** (3). Four seconds off the floor. **Slam** or **Throw** for one more Focus. Take a hit and down they go.
@@ -139,6 +143,7 @@
   ### Fold
 
   - **Blink** (1). Skip up to six tiles in sight. Walls, glass and doors stop you.
+  - **Fetch** (2). Somebody who's down is at your side, from anywhere you can see them. Glass only gives way for the dying, the dead and the unconscious.
   - **Entangle** (free). Mark a person or loose object within six tiles for ten minutes. **Swap** (2) trades places within twelve tiles and uses the mark.
   - **Exile** (3). Stand still to send someone within three tiles to the Deep for ten seconds. They can step away before it takes hold. Requires **Psionic horror**.
   - **Gate** (6). Stand still for three seconds to set a **Seam** for free. Gate opens a two-way path to it for twenty seconds. Anyone can use it. Running engines and white noise can block it. Any Esper can close a Seam.
@@ -146,9 +151,22 @@
   ### Echo
 
   - **Read** (1). With Sense on, feel nearby minds through walls within ten tiles. Spend one Focus to follow a particular one for a minute.
+  - **Vigil** (1). Ask someone if you may keep an eye on them. You'll know which way they are and how badly they're doing, for as long as you both like.
   - **Unobserved** (1). Slip up to eight tiles along a clear route with no doors. Nobody can be watching either end.
+  - **Echo of the Dead** (2). Hear the last words spoken where somebody died. Sense shows you the places. A Judge would pay for that.
   - **Dread** (3). Twenty seconds of fear. Their aim shakes and they drop what they're holding. Requires **Psionic horror**.
   - **Summon** (6). An Angler keeps you company for three minutes. Only Espers see it until it strikes. Its touch chills and silences. A ghost may take the role. Otherwise it follows you and goes after anyone who hurts you.
+
+  ### Mend
+
+  For people. Machines belong to Null. It won't do a doctor's work, it buys them the time to do it.
+
+  - **Sounding** (1). A health analyzer's report on anybody within eight tiles, yourself included. They'll feel you looking.
+  - **Staunch** (1, then 1 every twenty seconds). Hold one bleed shut, inside or out. Aim at a part, or you'll get the worst one. Let go and it bleeds again.
+  - **Ease** (1). As much pain gone as a strong painkiller takes. It comes back over a minute and a half.
+  - **Quicken** (2). Two minutes of a body healing four times as fast as it would by itself. Blood, organs, poison, small wounds. It makes people hungry.
+  - **Knit** (3). Close one wound somebody has dressed, or a bone they've set. Never your own. You'll feel some of it.
+  - **Harbour** (6). For thirty seconds nobody dies within six tiles of you, whoever's side they're on. Stand still, do nothing else and don't get hurt. The wounds are all there afterwards.
 
   If ship-wide powers are off, **Dead Calm** takes the place of Dead Ship. It cuts power within twelve tiles, sparing engines, shields and gyros. **Recall** replaces Gate and reaches a Seam on your own hull.
 

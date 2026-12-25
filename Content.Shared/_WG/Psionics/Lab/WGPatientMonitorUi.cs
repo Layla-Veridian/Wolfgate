@@ -40,7 +40,7 @@ public enum WGPatientScan : byte
 }
 
 /// <summary>
-/// One bed's patient, as their monitor knows them: what a health analyzer would say, and six coarse values. Anything the
+/// One bed's patient, as their monitor knows them: what a health analyzer would say, and seven coarse values. Anything the
 /// monitor can't tell is null, and nothing in here says whether the patient is an Esper.
 /// </summary>
 [Serializable, NetSerializable]

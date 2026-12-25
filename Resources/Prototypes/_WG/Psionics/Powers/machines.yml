@@ -35,6 +35,40 @@
     event: !type:WGPsionicEntityActionEvent
       power: WGPsionicSnuff
 
+# Depth 1. One dead machine wakes and runs on the psion: a thing with no power, or a flat cell, a synthetic's own included.
+- type: wgPsionicPower
+  id: WGPsionicRouse
+  name: wg-psionics-power-rouse
+  description: wg-psionics-power-rouse-desc
+  discipline: WGPsionicNull
+  depth: 1
+  cost: 1
+  order: 2
+  action: WGActionPsionicRouse
+  helpsDying: true
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: rouse
+  effects:
+  - !type:WGPsionicRouseMachine
+    seconds: 30
+
+- type: entity
+  id: WGActionPsionicRouse
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    autoPopulate: false
+    useDelay: 3
+    range: 10
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: rouse
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicRouse
+
 # Depth 2. Every gun within four tiles of a spot refuses to fire.
 - type: wgPsionicPower
   id: WGPsionicJam

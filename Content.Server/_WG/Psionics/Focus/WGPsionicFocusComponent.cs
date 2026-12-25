@@ -44,6 +44,10 @@ public sealed partial class WGPsionicFocusComponent : Component
 
     [DataField]
     public float Drained;
+
+    /// <summary>Its button stays lit, and using it again on the same target lets go for nothing.</summary>
+    [DataField]
+    public bool Toggles;
 }
 
 /// <summary>Why a focus ended.</summary>

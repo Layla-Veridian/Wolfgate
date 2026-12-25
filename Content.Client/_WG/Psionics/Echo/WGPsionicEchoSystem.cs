@@ -11,8 +11,8 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Echo;
 
 /// <summary>
-/// Echo on this client: Read's lights on the Look view, Dread on the screen and in the ears of whoever is under it,
-/// and the Angler's eye in its psion's colour.
+/// Echo on this client: Read's lights on the Look view, Dread on the screen and in the ears of whoever is under it, the light
+/// of whoever a Vigil is kept over, and the Angler's eye in its psion's colour.
 /// </summary>
 public sealed partial class WGPsionicEchoSystem : EntitySystem
 {
@@ -39,6 +39,7 @@ public sealed partial class WGPsionicEchoSystem : EntitySystem
     private readonly List<WGPsionicMindLight> _minds = new();
     private TimeSpan _heard;
     private WGPsionicDreadOverlay _dread = default!;
+    private WGPsionicVigilOverlay _vigil = default!;
 
     /// <summary>The minds Read finds now, or none once the server has stopped saying.</summary>
     internal IReadOnlyList<WGPsionicMindLight> Minds
@@ -68,6 +69,8 @@ public sealed partial class WGPsionicEchoSystem : EntitySystem
         SubscribeLocalEvent<WGPsionicAnglerComponent, AfterAutoHandleStateEvent>(OnAnglerState);
         _look.DrawExtra += DrawMinds;
         _dread = new WGPsionicDreadOverlay();
+        _vigil = new WGPsionicVigilOverlay();
+        _overlays.AddOverlay(_vigil);
     }
 
     public override void Shutdown()
@@ -75,6 +78,7 @@ public sealed partial class WGPsionicEchoSystem : EntitySystem
         base.Shutdown();
         _look.DrawExtra -= DrawMinds;
         _overlays.RemoveOverlay(_dread);
+        _overlays.RemoveOverlay(_vigil);
         _gain.Clear(DreadKey);
     }
 

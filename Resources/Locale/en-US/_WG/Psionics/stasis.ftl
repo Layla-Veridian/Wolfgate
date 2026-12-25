@@ -5,6 +5,11 @@ wg-psionics-power-catch-desc = Catch the next shot or beam within two seconds. M
 ent-WGActionPsionicCatch = Catch
     .desc = Catch the next shot or beam within two seconds. Mind the knives.
 
+wg-psionics-power-keep = Keep
+wg-psionics-power-keep-desc = A severed limb or a body goes no further off for ten minutes. It won't get any fresher, either.
+ent-WGActionPsionicKeep = Keep
+    .desc = A severed limb or a body goes no further off for ten minutes. It won't get any fresher, either.
+
 wg-psionics-power-barrier = Barrier
 wg-psionics-power-barrier-desc = A shell against shots, beams and thrown objects. Lasts up to twenty seconds. Blades slip through. Blasts break it.
 ent-WGActionPsionicBarrier = Barrier
@@ -29,6 +34,14 @@ wg-psionics-power-return = Return
 wg-psionics-power-return-desc = Drop the dome and send every round back the way it came. Yours now~
 ent-WGActionPsionicReturn = Return
     .desc = Drop the dome and send every round back the way it came. Yours now~
+
+wg-psionics-keep-alive = They're still using it.
+wg-psionics-keep-late = It's too late for this one.
+wg-psionics-keep-needless = It's in no hurry. It'll keep by itself.
+wg-psionics-keep-examine = { $minutes ->
+    [one] It has been told to wait, for another minute.
+    *[other] It has been told to wait, for another { $minutes } minutes.
+}
 
 wg-psionics-stasis-no-dome = No dome to release.
 wg-psionics-stasis-no-barrier = No barrier to hold on to.

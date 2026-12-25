@@ -117,3 +117,5 @@ wg-psionics-discipline-fold = Fold
 wg-psionics-discipline-fold-desc = Here, there.. the bit in between is negotiable.
 wg-psionics-discipline-echo = Echo
 wg-psionics-discipline-echo-desc = A feeling that isn't yours. Someone looking back.
+wg-psionics-discipline-mend = Mend
+wg-psionics-discipline-mend-desc = A wound held shut. A little more time.

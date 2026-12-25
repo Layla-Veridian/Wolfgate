@@ -115,7 +115,7 @@ public sealed class WGPsionicAwakeningTest
                 found[leaning] = found.GetValueOrDefault(leaning) + 1;
             }
 
-            // An even share is a sixth. Whoever changes the answers has some room to play with.
+            // An even share is a seventh. Whoever changes the answers has some room to play with.
             foreach (var discipline in server.ProtoMan.EnumeratePrototypes<WGPsionicDisciplinePrototype>())
             {
                 Assert.That(found.GetValueOrDefault(discipline.ID) / (float) ways, Is.InRange(0.08f, 0.3f),
@@ -150,7 +150,7 @@ public sealed class WGPsionicAwakeningTest
             var paths = shrines.Paths(mob, place, false);
             Assert.That(paths.Ask, Is.False);
             Assert.That(paths.Leaning, Is.EqualTo(Kinesis));
-            Assert.That(paths.Disciplines, Has.Count.EqualTo(6));
+            Assert.That(paths.Disciplines, Has.Count.EqualTo(WGAwakeningSky.Order.Length));
 
             // Their own way costs nothing, and is worth nothing more.
             Assert.That(progression.Quickening(ent.Comp), Is.EqualTo(1f));
@@ -299,7 +299,7 @@ public sealed class WGPsionicAwakeningTest
         EntityCoordinates At(float x) => new(map.Grid, 0.5f + x, 0.5f);
     }
 
-    /// <summary>The arrow keys go among the six as they stand, two to a row, and Enter opens one.</summary>
+    /// <summary>The arrow keys go across the sky as it stands, and Enter opens a constellation.</summary>
     [Test]
     public void TheKeyboardFindsEveryPath()
     {
@@ -313,7 +313,11 @@ public sealed class WGPsionicAwakeningTest
         scene.Nudge(0, 1);
         Assert.That(scene.Near, Is.EqualTo(WGAwakeningSky.Stasis));
         scene.Nudge(1, 0);
+        Assert.That(scene.Near, Is.EqualTo(WGAwakeningSky.Mend), "Mend stands between them, on the stream.");
+        scene.Nudge(1, 0);
         Assert.That(scene.Near, Is.EqualTo(WGAwakeningSky.Kinesis));
+        scene.Nudge(1, 0);
+        Assert.That(scene.Near, Is.EqualTo(WGAwakeningSky.Kinesis), "there is nothing past the edge.");
         scene.Enter();
         Assert.That(scene.Open, Is.EqualTo(WGAwakeningSky.Kinesis));
         scene.Nudge(1, 0);
@@ -350,7 +354,7 @@ public sealed class WGPsionicAwakeningTest
             scene.Shut();
             Pass(8f);
             Assert.That(scene.Inside);
-            for (var i = 0; i < 6; i++)
+            for (var i = 0; i < WGPsionicAwakening.Questions(client.ProtoMan).Count; i++)
             {
                 Assert.That(scene.Stage, Is.EqualTo(WGAwakeningStage.Ask), $"question {i + 1} was never asked.");
                 Assert.That(scene.Title?.Key, Is.EqualTo(scene.Asking?.Question.Id));
@@ -369,7 +373,7 @@ public sealed class WGPsionicAwakeningTest
             Assert.That(scene.Stage, Is.EqualTo(WGAwakeningStage.Sky));
             Assert.That(WGAwakeningSky.Order[scene.Leaning].Id, Is.EqualTo(leaning!.Value.Id));
             Assert.That(client.ResolveDependency<IUserInterfaceManager>().ActiveScreen, Is.InstanceOf<InGameScreen>());
-            for (var i = 0; i < 6; i++)
+            for (var i = 0; i < WGAwakeningSky.Order.Length; i++)
             {
                 // Every constellation answers to a click on it, and opens alone.
                 scene.Point(scene.Frame(i).Middle);
@@ -378,7 +382,7 @@ public sealed class WGPsionicAwakeningTest
                 Pass(1f);
                 Assert.That(scene.Open, Is.EqualTo(i));
                 Assert.That(awakening.OpenOnEscape());
-                Assert.That((scene.Stage, scene.Open), Is.EqualTo((WGAwakeningStage.Sky, -1)), "Escape goes back to all six.");
+                Assert.That((scene.Stage, scene.Open), Is.EqualTo((WGAwakeningStage.Sky, -1)), "Escape goes back to all of them.");
                 Pass(1f);
             }
 

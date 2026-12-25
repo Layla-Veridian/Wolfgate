@@ -6,7 +6,7 @@
 #   To see the scene without playing up to it, open the console with ~ and type one of these:
 #     wg_awakening          all of it, from the beginning
 #     wg_awakening ask 4    from the fourth question
-#     wg_awakening sky      the six constellations
+#     wg_awakening sky      the seven constellations
 #     wg_awakening own      two paths of your own, and letting one go with a Handler
 #     wg_awakening alone    one path of your own, and letting it go alone
 #   None of that changes the character.
@@ -35,7 +35,7 @@ wg-awakening-fall-3 = Then there is only you.
 wg-awakening-ask-voice = Somebody is talking, a long way off. You can't make out the words.
 # Echo, a little Fold
 wg-awakening-ask-voice-1 = Lean closer.
-# Fold, a little Kinesis
+# Mend, a little Fold
 wg-awakening-ask-voice-2 = Go to them.
 # Stasis, a little Hush
 wg-awakening-ask-voice-3 = Wait for them to finish.
@@ -47,7 +47,7 @@ wg-awakening-ask-light = A light has been left on in an empty room.
 wg-awakening-ask-light-1 = Turn it off.
 # Kinesis, a little Fold
 wg-awakening-ask-light-2 = Move it to where it's needed.
-# Echo, a little Stasis
+# Mend, a little Stasis
 wg-awakening-ask-light-3 = Leave it. Somebody may be coming back.
 # Stasis, a little Null
 wg-awakening-ask-light-4 = Shut the door, and keep the room as it is.
@@ -82,21 +82,32 @@ wg-awakening-ask-afraid-3 = Put an end to whatever is doing it.
 # Hush, a little Stasis
 wg-awakening-ask-afraid-4 = Quieten them.
 
+# DRAFT (Claude, 25 December), the question and its four answers. Yours to change.
+wg-awakening-ask-hurt = Somebody is hurt, and trying not to show it.
+# Mend, a little Stasis
+wg-awakening-ask-hurt-1 = Put your hand over it.
+# Kinesis, a little Mend
+wg-awakening-ask-hurt-2 = Carry them.
+# Fold, a little Mend
+wg-awakening-ask-hurt-3 = Be there before they fall.
+# Echo, a little Mend
+wg-awakening-ask-hurt-4 = Ask them where.
+
 wg-awakening-ask-apart = It is coming apart in your hands.
-# Kinesis, a little Stasis
+# Mend, a little Kinesis
 wg-awakening-ask-apart-1 = Hold it together.
 # Hush, a little Fold
 wg-awakening-ask-apart-2 = Let it go quietly.
-# Stasis, a little Fold
+# Stasis, a little Mend
 wg-awakening-ask-apart-3 = Buy it one more minute.
 # Null, a little Hush
 wg-awakening-ask-apart-4 = Shut it down before it goes.
 
-## 3. The six constellations
+## 3. The seven constellations
 
-wg-awakening-sky = Six ways down. One was already leaning towards you.
-wg-awakening-sky-unasked = Six ways down. None is nearer than the others.
-wg-awakening-sky-again = Six ways down, all open again.
+wg-awakening-sky = Seven ways down. One was already leaning towards you.
+wg-awakening-sky-unasked = Seven ways down. None is nearer than the others.
+wg-awakening-sky-again = Seven ways down, all open again.
 wg-awakening-sky-second = There's room for one more.
 # Small, under the name of the path the questions found.
 wg-awakening-leaning = leaning your way
@@ -104,7 +115,7 @@ wg-awakening-leaning = leaning your way
 wg-awakening-yours = already yours
 wg-awakening-choose = Go this way
 # With one path open: back to all of them.
-wg-awakening-back = All six
+wg-awakening-back = All seven
 
 # When you point at one star. The second line is the plain one.
 wg-awakening-star-plain = { $power }, depth { $depth }. { $plain }
@@ -120,6 +131,9 @@ wg-awakening-star-WGPsionicSeverance = Every line out of here goes slack.
 wg-awakening-star-WGPsionicSeverance-plain = Cuts one person or a group off from radio and messages.
 wg-awakening-star-WGPsionicDeadAir = The silence before there were ears.
 wg-awakening-star-WGPsionicDeadAir-plain = No sound at all for anyone. Espers draw at full speed, everyone else slows.
+# DRAFT (Claude, 25 December). Yours to change.
+wg-awakening-star-WGPsionicLull = Put it down for a while. All of it.
+wg-awakening-star-WGPsionicLull-plain = Somebody willing sleeps through surgery. Being hurt wakes them.
 
 # Null
 wg-awakening-null = Lights, guns, engines. Anything with a current.
@@ -135,10 +149,13 @@ wg-awakening-star-WGPsionicDeadShip-plain = Touch a machine aboard an idling shi
 # Stands in for Dead Ship while powers that stop whole ships are switched off.
 wg-awakening-star-WGPsionicDeadCalm = Nothing here has anywhere to be.
 wg-awakening-star-WGPsionicDeadCalm-plain = Everything powered within twelve tiles dies. Never engines, shields or gyroscopes.
+# DRAFT (Claude, 24 December). Yours to change.
+wg-awakening-star-WGPsionicRouse = Not dead. Only waiting to be asked.
+wg-awakening-star-WGPsionicRouse-plain = One dead machine runs on you for thirty seconds. Stay close to it.
 
 # Stasis
 wg-awakening-stasis = Hold that thought. Or the round headed your way.
-wg-awakening-stasis-about = You make things wait. Catch a shot, stand behind a shell, keep somebody dying exactly as they are until help comes, stop every bullet in the room. The most protective of the six. Blades still get through.
+wg-awakening-stasis-about = You make things wait. Catch a shot, stand behind a shell, keep somebody dying exactly as they are until help comes, stop every bullet in the room. The most protective of the seven. Blades still get through.
 wg-awakening-star-WGPsionicCatch = It was going to stop anyway. Let it stop here.
 wg-awakening-star-WGPsionicCatch-plain = Catches the next shot or beam within two seconds.
 wg-awakening-star-WGPsionicBarrier = The air, asked to stand its ground.
@@ -149,6 +166,9 @@ wg-awakening-star-WGPsionicStop = Every clock in the room looks up.
 wg-awakening-star-WGPsionicStop-plain = A dome where shots hang in the air for ten seconds.
 wg-awakening-star-WGPsionicReturn = And back the way they came.
 wg-awakening-star-WGPsionicReturn-plain = Drops the dome and sends every round home.
+# DRAFT (Claude, 25 December). Yours to change.
+wg-awakening-star-WGPsionicKeep = Nobody said it had to be now.
+wg-awakening-star-WGPsionicKeep-plain = A severed limb or a body goes no further off for ten minutes.
 
 # Kinesis
 wg-awakening-kinesis = A little push. A rather firm grip.
@@ -165,6 +185,9 @@ wg-awakening-star-WGPsionicLift = The floor lets go of them.
 wg-awakening-star-WGPsionicLift-plain = Raises one person for four seconds. Then slam them, or throw them.
 wg-awakening-star-WGPsionicCrush = The weight of the abyss, and one person under it.
 wg-awakening-star-WGPsionicCrush-plain = Pins one person for up to eight seconds, heavier each second.
+# DRAFT (Claude, 24 December). Yours to change.
+wg-awakening-star-WGPsionicPhantomHand = The body never quite believed it was gone.
+wg-awakening-star-WGPsionicPhantomHand-plain = A missing arm or leg works again for as long as you hold it.
 
 # Fold
 wg-awakening-fold = Here, there.. the bit in between is negotiable.
@@ -182,6 +205,9 @@ wg-awakening-star-WGPsionicGate-plain = Opens a way to a spot you prepared. Anyo
 # Stands in for Gate while powers that reach across whole ships are switched off.
 wg-awakening-star-WGPsionicRecall = Home was only ever one step away.
 wg-awakening-star-WGPsionicRecall-plain = Opens a way to a spot you prepared on the same ship. Anyone can use it.
+# DRAFT (Claude, 24 December). Yours to change.
+wg-awakening-star-WGPsionicFetch = Nobody gets left over there.
+wg-awakening-star-WGPsionicFetch-plain = Somebody who is down is at your side, from anywhere you can see them.
 
 # Echo
 wg-awakening-echo = A feeling that isn't yours. Someone looking back.
@@ -194,6 +220,28 @@ wg-awakening-star-WGPsionicDread = The dark, with a heartbeat in it.
 wg-awakening-star-WGPsionicDread-plain = Twenty seconds alone with their own heartbeat. Only if they allow Psionic horror.
 wg-awakening-star-WGPsionicSummon = Something in the deep already knows your name.
 wg-awakening-star-WGPsionicSummon-plain = Calls an Angler for three minutes. Only Espers see it, until it strikes.
+# DRAFTS (Claude, 24 December). Yours to change.
+wg-awakening-star-WGPsionicVigil = One window, and you don't look away.
+wg-awakening-star-WGPsionicVigil-plain = Always know where one willing person is, and how badly they are doing.
+wg-awakening-star-WGPsionicLastWords = The room remembers the last thing it was told.
+wg-awakening-star-WGPsionicLastWords-plain = Hear the last words spoken where somebody died.
+
+# Mend
+# DRAFTS (Claude, 25 December), all of it. The first two lines are the ones on the picture you said yes to.
+wg-awakening-mend = It still remembers being whole. Remind it.
+wg-awakening-mend-about = You read a body the way others read a room. Hold a wound shut, quieten the pain, help it heal at its own pace. The doctor still does the mending. You buy them the time.
+wg-awakening-star-WGPsionicSounding = Put your ear to them, from over here.
+wg-awakening-star-WGPsionicSounding-plain = Reads a body like a health analyzer, from across the room. Theirs or yours.
+wg-awakening-star-WGPsionicStaunch = It was only looking for a way out.
+wg-awakening-star-WGPsionicStaunch-plain = Holds one bleed shut, inside or out, for as long as you can keep it up.
+wg-awakening-star-WGPsionicEase = It still hurts. Only not here.
+wg-awakening-star-WGPsionicEase-plain = Moves somebody's pain a long way off. It walks back over a minute and a half.
+wg-awakening-star-WGPsionicQuicken = It knows the way. Walk a little faster.
+wg-awakening-star-WGPsionicQuicken-plain = For two minutes a body heals itself faster, and gets hungry doing it.
+wg-awakening-star-WGPsionicKnit = Half of this is yours now. That's all right.
+wg-awakening-star-WGPsionicKnit-plain = Closes one dressed wound, or a set bone, for good. You feel some of it.
+wg-awakening-star-WGPsionicHarbour = Not here. Not while you're standing.
+wg-awakening-star-WGPsionicHarbour-plain = Nobody near you dies for thirty seconds. You can't move, and the wounds stay.
 
 ## 4. Choosing one
 

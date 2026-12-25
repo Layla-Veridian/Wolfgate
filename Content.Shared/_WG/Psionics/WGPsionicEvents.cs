@@ -72,6 +72,7 @@ public enum WGShimmerShape : byte
     Stasis,
     Fold,
     Echo,
+    Mend,
 }
 
 /// <summary>A short shimmer in a psion's colour on whatever a power touched. Drawn by every client that sees the place.</summary>

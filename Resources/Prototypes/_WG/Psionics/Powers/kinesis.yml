@@ -48,6 +48,60 @@
     event: !type:WGPsionicEntityWorldActionEvent
       power: WGPsionicGrip
 
+# Phantom Hand: a missing arm or leg works again, theirs or the psion's own. 1 Hold, then one every 20 s. Use it on them
+# again to let go. The limb aimed at on the targeting doll comes first.
+- type: wgPsionicPower
+  id: WGPsionicPhantomHand
+  context: Person
+  name: wg-psionics-power-phantom-hand
+  description: wg-psionics-power-phantom-hand-desc
+  discipline: WGPsionicKinesis
+  depth: 1
+  cost: 1
+  order: 10
+  helpsDying: true
+  action: WGActionPsionicPhantomHand
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: phantom_hand
+  effects:
+  - !type:WGPsionicPhantomLimb
+    range: 12
+    drain: 0.05
+
+- type: entity
+  id: WGActionPsionicPhantomHand
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    autoPopulate: false
+    useDelay: 1
+    range: 10
+    canTargetSelf: true
+    checkCanAccess: false
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    whitelist:
+      components:
+      - MobState
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: phantom_hand
+    iconOn:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: phantom_hand_on
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicPhantomHand
+
+# What carries a body in a missing leg's place while Phantom Hand holds one there.
+- type: entity
+  id: WGPsionicPhantomLeg
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Transform
+  - type: MovementBodyPart
+
 # Pull: one person in sight yanked to the psion's feet and knocked down. Buckled, anchored or magbooted, they hold.
 - type: wgPsionicPower
   id: WGPsionicPull

@@ -9,8 +9,8 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Lab;
 
 /// <summary>
-/// The six-sided picture of a mind. A reading grows out of the middle and stays soft at the edges; the server only ever
-/// sends six coarse values, so all the movement is made here and means nothing.
+/// The seven-sided picture of a mind. A reading grows out of the middle and stays soft at the edges; the server only ever
+/// sends seven coarse values, so all the movement is made here and means nothing.
 /// </summary>
 public sealed class WGPatientPlot : Control
 {

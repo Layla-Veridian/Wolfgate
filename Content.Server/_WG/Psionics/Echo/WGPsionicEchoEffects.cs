@@ -19,6 +19,37 @@ public sealed partial class WGPsionicMarkMind : WGPsionicEffect
     }
 }
 
+/// <summary>Vigil: asks one person whether the psion may keep an eye on them.</summary>
+public sealed partial class WGPsionicAskVigil : WGPsionicEffect
+{
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        if (args.Target is not { } target)
+            return false;
+
+        var ok = args.EntMan.System<WGPsionicVigilSystem>().Ask(args.User, target, args.Spent, out var refusal);
+        args.Refusal = refusal;
+        return ok;
+    }
+}
+
+/// <summary>Echo of the Dead: what was last said where somebody died.</summary>
+public sealed partial class WGPsionicListenBack : WGPsionicEffect
+{
+    /// <summary>How near the spot, in tiles, they have to have died.</summary>
+    [DataField]
+    public float Reach = 2f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        if (args.EntMan.System<WGPsionicLastWordsSystem>().Listen(args.User, args.Coords, Reach))
+            return true;
+
+        args.Refusal = Loc.GetString("wg-psionics-last-words-none");
+        return false;
+    }
+}
+
 /// <summary>Unobserved: step to a spot nobody is watching, while nobody is watching you.</summary>
 public sealed partial class WGPsionicStepUnobserved : WGPsionicEffect
 {

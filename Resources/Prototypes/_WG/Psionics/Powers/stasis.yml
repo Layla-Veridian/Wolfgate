@@ -35,6 +35,48 @@
     event: !type:WGPsionicInstantActionEvent
       power: WGPsionicCatch
 
+# Keep: a severed limb or a dead body goes no further off for ten minutes. Loose organs don't spoil in this game, so it
+# leaves them be.
+- type: wgPsionicPower
+  id: WGPsionicKeep
+  context: Movable
+  name: wg-psionics-power-keep
+  description: wg-psionics-power-keep-desc
+  discipline: WGPsionicStasis
+  depth: 1
+  cost: 1
+  order: 10
+  action: WGActionPsionicKeep
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: keep
+  effects:
+  - !type:WGPsionicKeepFresh
+    seconds: 600
+
+- type: entity
+  id: WGActionPsionicKeep
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    autoPopulate: false
+    useDelay: 1
+    range: 8
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    checkCanAccess: false
+    checkCanInteract: false
+    whitelist:
+      components:
+      - BodyPart
+      - Organ
+      - Perishable
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: keep
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicKeep
+
 # Barrier: a shell of hexes that soaks shot and thrown damage for 20 s. 150 is five or six rifle rounds.
 - type: wgPsionicPower
   id: WGPsionicBarrier

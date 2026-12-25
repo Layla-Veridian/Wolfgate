@@ -38,6 +38,9 @@
       "name": "dread"
     },
     {
+      "name": "ease"
+    },
+    {
       "name": "entangle"
     },
     {
@@ -50,10 +53,16 @@
       "name": "feeling"
     },
     {
+      "name": "fetch"
+    },
+    {
       "name": "gate"
     },
     {
       "name": "grip"
+    },
+    {
+      "name": "harbour"
     },
     {
       "name": "hold"
@@ -65,16 +74,28 @@
       "name": "jam"
     },
     {
+      "name": "keep"
+    },
+    {
       "name": "king_tide"
     },
     {
+      "name": "knit"
+    },
+    {
       "name": "lance"
+    },
+    {
+      "name": "last_words"
     },
     {
       "name": "lift"
     },
     {
       "name": "look"
+    },
+    {
+      "name": "lull"
     },
     {
       "name": "manifest"
@@ -89,7 +110,13 @@
       "name": "pair"
     },
     {
+      "name": "phantom_hand"
+    },
+    {
       "name": "pull"
+    },
+    {
+      "name": "quicken"
     },
     {
       "name": "reach"
@@ -107,6 +134,9 @@
       "name": "return"
     },
     {
+      "name": "rouse"
+    },
+    {
       "name": "seam"
     },
     {
@@ -120,6 +150,12 @@
     },
     {
       "name": "snuff"
+    },
+    {
+      "name": "sounding"
+    },
+    {
+      "name": "staunch"
     },
     {
       "name": "stillwater"
@@ -156,6 +192,9 @@
     },
     {
       "name": "urge"
+    },
+    {
+      "name": "vigil"
     },
     {
       "name": "wrest"

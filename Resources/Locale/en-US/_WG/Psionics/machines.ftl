@@ -4,6 +4,11 @@ wg-psionics-power-snuff-desc = Pick a powered device in sight. Out it goes. It'l
 ent-WGActionPsionicSnuff = Snuff
     .desc = Pick a powered device in sight. Out it goes. It'll come back on its own.
 
+wg-psionics-power-rouse = Rouse
+wg-psionics-power-rouse-desc = One dead machine wakes and runs on you for thirty seconds. Stay close to it.
+ent-WGActionPsionicRouse = Rouse
+    .desc = One dead machine wakes and runs on you for thirty seconds. Stay close to it.
+
 wg-psionics-power-jam = Jam
 wg-psionics-power-jam-desc = Pick a spot. Nearby guns jam or briefly lose power.
 ent-WGActionPsionicJam = Jam
@@ -36,3 +41,13 @@ wg-psionics-dead-ship-loud = Something aboard is drowning you out.
 # Null: a gun that won't fire
 wg-psionics-jam-stuck = Click. Jammed.
 wg-psionics-jam-dead = It flickers dead.
+
+# Rouse
+wg-psionics-rouse-nothing = Nothing there to wake.
+wg-psionics-rouse-awake = It's already awake.
+wg-psionics-rouse-gun = Guns sleep right through it.
+wg-psionics-rouse-ringing = It's still ringing from the pulse. Give it a moment.
+wg-psionics-rouse-gone = Nobody's left in there to wake.
+wg-psionics-rouse-you = Warmth that isn't yours. You're running on it.
+wg-psionics-rouse-you-over = The borrowed warmth is gone.
+wg-psionics-rouse-examine = It's running, but not on power. [color={ $colour }]Something[/color] is carrying it.

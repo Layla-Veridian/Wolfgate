@@ -4,6 +4,11 @@ wg-psionics-power-blink-desc = Skip up to six tiles in sight. Mind the walls, gl
 ent-WGActionPsionicBlink = Blink
     .desc = Skip up to six tiles in sight. Mind the walls, glass and doors.
 
+wg-psionics-power-fetch = Fetch
+wg-psionics-power-fetch-desc = Somebody who's down is at your side, from anywhere you can see them. Even through glass, if they're in a bad way.
+ent-WGActionPsionicFetch = Fetch
+    .desc = Somebody who's down is at your side, from anywhere you can see them. Even through glass, if they're in a bad way.
+
 wg-psionics-power-entangle = Entangle
 wg-psionics-power-entangle-desc = Quietly mark someone or something loose within six tiles. Lasts ten minutes.
 ent-WGActionPsionicEntangle = Entangle
@@ -45,6 +50,9 @@ ent-WGPsionicRift = rift
     .desc = A rather short walk to somewhere else.
 
 wg-psionics-blink-nowhere = Nowhere to land.
+wg-psionics-fetch-standing = Only somebody who's down.
+wg-psionics-fetch-far = Too far away.
+wg-psionics-fetch-shut-in = There's something shut between you.
 wg-psionics-entangle-cannot = That won't take a mark.
 wg-psionics-entangle-marked = You mark { $target }.
 wg-psionics-swap-no-mark = Mark something first.

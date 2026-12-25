@@ -1,6 +1,6 @@
 # The patient monitor beside an isolation chamber.
 ent-WGEsperPatientMonitor = patient monitor
-    .desc = Watches one isolation chamber. The green line's a heartbeat. The six-sided bit is a guess.
+    .desc = Watches one isolation chamber. The green line's a heartbeat. The seven-sided bit is a guess.
 
 wg-patient-title = Patient monitor
 wg-patient-mind = Which way they lean

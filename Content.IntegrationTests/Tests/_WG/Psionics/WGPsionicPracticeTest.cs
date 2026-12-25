@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Linq;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Progression;
 using Content.Shared._WG.Psionics;
@@ -16,6 +17,7 @@ public sealed class WGPsionicPracticeTest
     private const string Fold = "WGPsionicFold";
     private const string Stasis = "WGPsionicStasis";
     private const string Catch = "WGPsionicCatch";
+    private const string Keep = "WGPsionicKeep";
 
     [Test]
     public async Task ANewPowerBurnsUntilItIsTrained()
@@ -35,7 +37,7 @@ public sealed class WGPsionicPracticeTest
             var psion = ent.Comp;
             Assert.That(shrines.Chosen(ent, Stasis, false));
             Assert.That(psion.Practice.GetValueOrDefault(Catch), Is.EqualTo(3), "a power they just chose is already trained.");
-            Assert.That(psion.Practice, Has.Count.EqualTo(1), "something other than the new power has to be trained.");
+            Assert.That(psion.Practice.Keys.Select(p => p.Id), Is.EquivalentTo(new[] { Catch, Keep }), "something other than the new powers has to be trained.");
 
             void Use(int strain, int left, string why)
             {

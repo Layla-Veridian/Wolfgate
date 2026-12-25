@@ -134,3 +134,13 @@
     state: icon
   name: alerts-wg-psionic-astral-name
   description: alerts-wg-psionic-astral-desc
+
+# Somebody is keeping a Vigil over you. Clicking it sends them away.
+- type: alert
+  id: WGPsionicVigil
+  icons:
+  - sprite: /Textures/_WG/Psionics/Interface/powers.rsi
+    state: vigil
+  name: alerts-wg-psionic-vigil-name
+  description: alerts-wg-psionic-vigil-desc
+  clickEvent: !type:WGPsionicVigilAlertEvent

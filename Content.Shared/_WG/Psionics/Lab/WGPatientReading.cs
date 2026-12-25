@@ -6,7 +6,7 @@ namespace Content.Shared._WG.Psionics.Lab;
 /// </summary>
 public static class WGPatientReading
 {
-    public const int Axes = 6;
+    public const int Axes = 7;
 
     /// <summary>The highest value an axis can have.</summary>
     public const byte Top = 4;
@@ -24,8 +24,8 @@ public static class WGPatientReading
     private static readonly float[] Lean = { 0f, 0.9f, 1.6f, 2.3f, 3f };
 
     /// <summary>
-    /// The six values. <paramref name="clarity"/> thins a lean, from 1 for a settled mind to 0 for nothing at all;
-    /// <paramref name="stray"/> is this session's own error, six numbers from -1 to 1.
+    /// The values. <paramref name="clarity"/> thins a lean, from 1 for a settled mind to 0 for nothing at all;
+    /// <paramref name="stray"/> is this session's own error, a number from -1 to 1 for each.
     /// </summary>
     public static byte[] Shape(int? primary, int depth, int? secondary, int secondDepth, float clarity, float[] stray)
     {

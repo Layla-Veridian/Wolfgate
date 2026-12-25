@@ -1,5 +1,6 @@
 using Content.Server.Chat.Managers;
 using Content.Shared.Chat;
+using Content.Shared.Popups;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
 
@@ -22,6 +23,13 @@ public sealed partial class WGPsionicChatHooks : EntitySystem
         var plain = FormattedMessage.RemoveMarkupPermissive(markup);
         _chat.ChatMessageToOne(ChatChannel.Emotes, plain, markup, EntityUid.Invalid, false, actor.PlayerSession.Channel, recordReplay: false);
         return true;
+    }
+
+    /// <summary>Tells one player something in chat and over an entity they can see. The popup doesn't write it to chat again.</summary>
+    public void PrivateOver(EntityUid to, EntityUid over, string words, Color colour, PopupType type = PopupType.Medium)
+    {
+        if (Private(to, $"[color={colour.ToHex()}][italic]{Escape(words)}[/italic][/color]"))
+            RaiseNetworkEvent(new PopupEntityEvent(words, type, GetNetEntity(over)) { WgInChat = true }, to);
     }
 
     /// <summary>Makes a player's words safe to put inside markup.</summary>

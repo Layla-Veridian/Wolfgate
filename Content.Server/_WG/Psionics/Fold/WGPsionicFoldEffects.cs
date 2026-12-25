@@ -16,6 +16,23 @@ public sealed partial class WGPsionicBlinkStep : WGPsionicEffect
     }
 }
 
+/// <summary>Fetch: somebody who is down is at the psion's side at once.</summary>
+public sealed partial class WGPsionicFetchDown : WGPsionicEffect
+{
+    [DataField]
+    public float Range = 20f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        if (args.Target is not { } target)
+            return false;
+
+        var ok = args.EntMan.System<WGPsionicFoldSystem>().Fetch(args.User, target, Range, out var refusal);
+        args.Refusal = refusal;
+        return ok;
+    }
+}
+
 /// <summary>Entangle: mark one person or loose thing for Swap.</summary>
 public sealed partial class WGPsionicEntangleMark : WGPsionicEffect
 {

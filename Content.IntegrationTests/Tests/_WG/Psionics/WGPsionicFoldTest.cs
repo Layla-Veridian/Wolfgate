@@ -8,7 +8,10 @@ using Content.Shared._Common.Consent;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Fold;
 using Content.Shared.Actions;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Power.EntitySystems;
+using Content.Shared.Standing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -39,6 +42,54 @@ public sealed class WGPsionicFoldTest
     private static Vector2 Local(IEntityManager entMan, EntityUid uid)
     {
         return entMan.GetComponent<TransformComponent>(uid).LocalPosition;
+    }
+
+    [Test]
+    public async Task FetchBringsSomebodyWhoIsDownAndGlassOnlyKeepsInTheWell()
+    {
+        var (pair, map) = await Start(20);
+        await using var _ = pair;
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var standing = server.System<StandingStateSystem>();
+        var grid = map.Grid.Owner;
+        EntityUid mob = default, friend = default, window = default;
+
+        await server.WaitAssertion(() =>
+        {
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            friend = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(12.5f, 0.5f)));
+            var ent = psionics.MakePsion(mob, 1, Fold);
+            psionics.SetHolds(ent, 2);
+            Assert.That(psionics.TryCast(ent, "WGPsionicFetch", friend, null), Is.False, "Fetch took somebody on their feet.");
+            Assert.That(ent.Comp.Holds, Is.EqualTo(2), "a refused Fetch wasn't refunded.");
+
+            Assert.That(standing.Down(friend), "they wouldn't lie down.");
+            Assert.That(psionics.TryCast(ent, "WGPsionicFetch", friend, null), "Fetch refused somebody lying down in the open.");
+            Assert.That(ent.Comp.Holds, Is.Zero);
+            Assert.That(Vector2.Distance(Local(entMan, mob), Local(entMan, friend)), Is.LessThan(1.2f), "they aren't at the Esper's side.");
+            Assert.That(entMan.GetComponent<TransformComponent>(friend).ParentUid, Is.EqualTo(grid));
+
+            server.System<SharedTransformSystem>().SetCoordinates(friend, new EntityCoordinates(grid, new Vector2(12.5f, 0.5f)));
+            window = entMan.SpawnAttachedTo("Window", new EntityCoordinates(grid, new Vector2(6.5f, 0.5f)));
+        });
+
+        await pair.RunTicksSync((int) (server.Timing.TickRate * 5f));
+        await server.WaitAssertion(() =>
+        {
+            Entity<WGPsionComponent> ent = (mob, entMan.GetComponent<WGPsionComponent>(mob));
+            psionics.SetHolds(ent, 2);
+            standing.Down(friend);
+            Assert.That(psionics.TryCast(ent, "WGPsionicFetch", friend, null), Is.False, "somebody only resting was taken through a window.");
+
+            server.System<MobStateSystem>().ChangeMobState(friend, MobState.Dead);
+            Assert.That(psionics.TryCast(ent, "WGPsionicFetch", friend, null), "a window kept a body in.");
+            Assert.That(Local(entMan, friend).X, Is.LessThan(3f));
+            entMan.DeleteEntity(window);
+        });
+
+        await pair.CleanReturnAsync();
     }
 
     [Test]

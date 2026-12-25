@@ -6,7 +6,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._WG.Psionics;
 
-/// <summary>One of the six disciplines. Each is one of the fleet's natures.</summary>
+/// <summary>One of the seven disciplines. All but Mend are natures of the fleet's.</summary>
 [Prototype("wgPsionicDiscipline")]
 public sealed partial class WGPsionicDisciplinePrototype : IPrototype
 {

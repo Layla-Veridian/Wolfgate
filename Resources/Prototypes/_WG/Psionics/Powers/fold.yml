@@ -33,6 +33,46 @@
     event: !type:WGPsionicWorldActionEvent
       power: WGPsionicBlink
 
+# Depth 1. Somebody who is down, up to twenty tiles away in sight, is at the psion's side at once.
+- type: wgPsionicPower
+  id: WGPsionicFetch
+  context: Person
+  name: wg-psionics-power-fetch
+  description: wg-psionics-power-fetch-desc
+  discipline: WGPsionicFold
+  depth: 1
+  cost: 2
+  order: 1
+  helpsDying: true
+  action: WGActionPsionicFetch
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: fetch
+  effects:
+  - !type:WGPsionicFetchDown
+    range: 20
+
+- type: entity
+  id: WGActionPsionicFetch
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    autoPopulate: false
+    useDelay: 4
+    range: 20
+    canTargetSelf: false
+    checkCanAccess: false
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    whitelist:
+      components:
+      - MobState
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: fetch
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicFetch
+
 # Depth 2. Mark one person or loose thing in sight, free and silent. The mark lasts ten minutes.
 - type: wgPsionicPower
   id: WGPsionicEntangle

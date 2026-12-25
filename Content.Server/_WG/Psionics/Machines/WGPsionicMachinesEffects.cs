@@ -22,6 +22,23 @@ public sealed partial class WGPsionicSnuffMachine : WGPsionicEffect
     }
 }
 
+/// <summary>Rouse: one dead machine wakes, and runs on the psion.</summary>
+public sealed partial class WGPsionicRouseMachine : WGPsionicEffect
+{
+    [DataField]
+    public float Seconds = 30f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        if (args.Target is not { } target)
+            return false;
+
+        var ok = args.EntMan.System<WGPsionicRouseSystem>().Rouse(args.User, target, args.Seconds(Seconds), out var refusal);
+        args.Refusal = refusal;
+        return ok;
+    }
+}
+
 /// <summary>Jam: every gun near a spot refuses to fire.</summary>
 public sealed partial class WGPsionicJamGuns : WGPsionicEffect
 {

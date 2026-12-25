@@ -142,6 +142,21 @@ public sealed partial class WGPsionicShimmerOverlay : Overlay
                     handle.DrawCircle(source, r * (0.28f + 0.33f * answer), dim, false);
                 }
                 break;
+            case WGShimmerShape.Mend:
+                // A parting drawn shut, one stitch after another.
+                var gap = x * (0.03f + 0.19f * (1f - travel));
+                for (var side = -1; side <= 1; side += 2)
+                {
+                    handle.DrawLine(centre - y * 0.62f, centre - y * 0.22f + gap * side, dim);
+                    handle.DrawLine(centre - y * 0.22f + gap * side, centre + y * 0.22f + gap * side, dim);
+                    handle.DrawLine(centre + y * 0.22f + gap * side, centre + y * 0.62f, dim);
+                }
+                for (var row = 0; row < 4; row++)
+                {
+                    var from = centre - x * 0.3f + y * (row * 0.27f - 0.45f);
+                    handle.DrawLine(from, from + (x * 0.6f + y * 0.1f) * Math.Clamp(travel * 2.4f - row * 0.35f, 0f, 1f), ink);
+                }
+                break;
         }
     }
 

@@ -1,4 +1,4 @@
-# The six disciplines. A psion takes one as primary at rank 1 and a second at rank 3; each one's powers are in Powers/.
+# The seven disciplines. A psion takes one as primary at rank 1 and a second at rank 3; each one's powers are in Powers/.
 - type: wgPsionicDiscipline
   id: WGPsionicHush
   name: wg-psionics-discipline-hush
@@ -52,3 +52,12 @@
   icon:
     sprite: _WG/Psionics/Interface/disciplines.rsi
     state: echo
+
+- type: wgPsionicDiscipline
+  id: WGPsionicMend
+  name: wg-psionics-discipline-mend
+  description: wg-psionics-discipline-mend-desc
+  order: 7
+  icon:
+    sprite: _WG/Psionics/Interface/disciplines.rsi
+    state: mend

@@ -54,6 +54,8 @@ public sealed partial class WGPsionicMachinesSystem : EntitySystem
         if (TerminatingOrDeleted(uid) || time <= TimeSpan.Zero || spareEngines && IsEngine(uid))
             return false;
 
+        // What was only awake on another psion goes back to being dead first.
+        RemComp<WGPsionicRousedComponent>(uid);
         TryComp<WGPsionicSnuffedComponent>(uid, out var snuffed);
         var had = snuffed?.Parts ?? WGPsionicDeadParts.None;
         var parts = WGPsionicDeadParts.None;

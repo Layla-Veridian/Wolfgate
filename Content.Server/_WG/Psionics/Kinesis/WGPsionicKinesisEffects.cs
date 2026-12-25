@@ -39,6 +39,27 @@ public sealed partial class WGPsionicGrip : WGPsionicEffect
     }
 }
 
+/// <summary>Phantom Hand: a missing arm or leg works again for as long as the psion holds it there.</summary>
+public sealed partial class WGPsionicPhantomLimb : WGPsionicEffect
+{
+    [DataField]
+    public float Range = 12f;
+
+    /// <summary>Holds drained each second while it is held.</summary>
+    [DataField]
+    public float Drain = 0.05f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        if (args.Target is not { } target)
+            return false;
+
+        var ok = args.EntMan.System<WGPsionicPhantomLimbSystem>().Hold(args.User, target, Range, Drain, args.Colour, out var refusal);
+        args.Refusal = refusal;
+        return ok;
+    }
+}
+
 /// <summary>Pull: yank one person to the psion's feet and knock them down.</summary>
 public sealed partial class WGPsionicPull : WGPsionicEffect
 {

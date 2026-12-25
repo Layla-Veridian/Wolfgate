@@ -35,7 +35,7 @@ public sealed record WGAwakeningLine(string Key, params (string, object)[] Args)
 /// <summary>Something that can be answered with a click.</summary>
 public sealed record WGAwakeningAct(WGAwakeningLine Text, Action Press, bool Main = false);
 
-/// <summary>A constellation's place among the six, and how it is doing there.</summary>
+/// <summary>A constellation's place in the sky, and how it is doing there.</summary>
 public sealed class WGAwakeningCell
 {
     public float Left;
@@ -87,8 +87,11 @@ public sealed class WGAwakeningScene : IWGPsionicPaths
     /// <summary>How near the pointer has to be to a star, in game pixels. An opened one is a ring of 14.</summary>
     private const float StarReach = 16f;
 
-    /// <summary>How wide the six stand, against the height of the picture. On a wide screen they stay together.</summary>
+    /// <summary>How wide they stand, against the height of the picture. On a wide screen they stay together.</summary>
     private const float Breadth = 1.04f;
+
+    /// <summary>The most room Mend has between the others, in game pixels.</summary>
+    private const float Between = 100f;
 
     private readonly List<(float At, Action Do)> _timers = new();
     private readonly List<WGPsionicQuestionPrototype> _questions;
@@ -119,7 +122,7 @@ public sealed class WGAwakeningScene : IWGPsionicPaths
     public readonly List<WGAwakeningSpark> Sparks = new();
 
     /// <summary>How far the answers lean towards each discipline, which shapes the cloud round the body.</summary>
-    public readonly float[] Soul = new float[6];
+    public readonly float[] Soul = new float[WGAwakeningSky.Order.Length];
     public float SoulShown;
 
     public WGAwakeningLine? Title;
@@ -640,7 +643,8 @@ public sealed class WGAwakeningScene : IWGPsionicPaths
 
     private int CellAt(Vector2 point)
     {
-        return Array.FindIndex(Cells, cell => cell.ShownAim > 0f
+        // The last one stands over the edges of its neighbours.
+        return Array.FindLastIndex(Cells, cell => cell.ShownAim > 0f
             && point.X >= cell.Left && point.X < cell.Left + cell.Width
             && point.Y >= cell.Top && point.Y < cell.Top + cell.Height);
     }
@@ -693,7 +697,7 @@ public sealed class WGAwakeningScene : IWGPsionicPaths
                 if (Open >= 0)
                     LookAt(shown[Wrap(shown.IndexOf(Open), across, shown.Count)]);
                 else if (Near >= 0)
-                    Near = shown[Wrap(shown.IndexOf(Near), across + down * 2, shown.Count)];
+                    Near = Beside(Near, across, down);
                 else
                     Near = shown.Contains(Leaning) ? Leaning : shown[0];
                 break;
@@ -705,6 +709,28 @@ public sealed class WGAwakeningScene : IWGPsionicPaths
                     HotAct = Wrap(HotAct, across + down, Acts.Count);
                 break;
         }
+    }
+
+    /// <summary>The next constellation one way across the sky, or the same one again at its edge.</summary>
+    private int Beside(int from, int across, int down)
+    {
+        var next = from;
+        var nearest = float.MaxValue;
+        foreach (var i in Shown())
+        {
+            var way = Middle(i) - Middle(from);
+            var along = way.X * across + way.Y * down;
+            var far = along + 3f * Math.Abs(way.X * down - way.Y * across);
+            if (along < 1f || far >= nearest)
+                continue;
+
+            nearest = far;
+            next = i;
+        }
+
+        return next;
+
+        Vector2 Middle(int i) => new(Cells[i].Left + Cells[i].Width / 2f, Cells[i].Top + Cells[i].Height / 2f);
     }
 
     private static int Wrap(int at, int by, int count) => at < 0 ? 0 : ((at + by) % count + count) % count;
@@ -722,7 +748,7 @@ public sealed class WGAwakeningScene : IWGPsionicPaths
             Acts[Math.Clamp(HotAct, 0, Acts.Count - 1)].Press();
     }
 
-    /// <summary>Escape: back to all six first, then out.</summary>
+    /// <summary>Escape: back to all of them first, then out.</summary>
     public void Escape()
     {
         if (Stage == WGAwakeningStage.Sure)
@@ -757,7 +783,7 @@ public sealed class WGAwakeningScene : IWGPsionicPaths
 
     private List<int> Shown() => Enumerable.Range(0, Cells.Length).Where(Shows).ToList();
 
-    /// <summary>Two to a row on either side of the stream, or one of them alone.</summary>
+    /// <summary>Two to a row on either side of the stream with Mend between them on it, or one of them alone.</summary>
     private void Aim()
     {
         var alone = Stage switch
@@ -774,6 +800,7 @@ public sealed class WGAwakeningScene : IWGPsionicPaths
         // Between the title and the feet of the body.
         var room = Size.Y - 54f;
         var shown = Shown();
+        var between = shown.Count > 2 && shown.Remove(WGAwakeningSky.Mend);
         var rows = (shown.Count + 1) / 2;
         var width = Size.X / 2f - Side;
         var height = Math.Min(room / Math.Max(1, rows), Size.Y * 0.4f);
@@ -785,6 +812,15 @@ public sealed class WGAwakeningScene : IWGPsionicPaths
             cell.Width = width;
             cell.Height = height;
         }
+
+        if (!between)
+            return;
+
+        var mend = Cells[WGAwakeningSky.Mend];
+        mend.Width = Math.Min(Between, width * 0.6f);
+        mend.Left = (Size.X - mend.Width) / 2f;
+        mend.Top = 20f + (room - height) / 2f;
+        mend.Height = height;
     }
 
     public (Vector2 Middle, Vector2 Half) Frame(int i) => WGAwakeningSky.Frame(i, Cells[i], Size);

@@ -59,7 +59,7 @@ public sealed partial class WGPatientMonitorComponent : Component
 
 /// <summary>
 /// The patient monitor. It watches one chamber: Wolfmed's own vital signs for whoever is strapped in, and, once they have
-/// lain sealed in a powered bed, a vague reading across the six disciplines. The reading says nothing certain: somebody
+/// lain sealed in a powered bed, a vague reading across the seven disciplines. The reading says nothing certain: somebody
 /// ordinary, somebody chromed and an Esper the bed can't make out all read flat.
 /// </summary>
 public sealed partial class WGPatientMonitorSystem : EntitySystem
@@ -251,7 +251,7 @@ public sealed partial class WGPatientMonitorSystem : EntitySystem
         return state;
     }
 
-    /// <summary>The six coarse values. This is the only thing that leaves here about what somebody is.</summary>
+    /// <summary>The seven coarse values. This is the only thing that leaves here about what somebody is.</summary>
     private byte[] Reading(EntityUid patient, float[] stray)
     {
         if (!TryComp<WGPsionComponent>(patient, out var psion) || psion.Chrome

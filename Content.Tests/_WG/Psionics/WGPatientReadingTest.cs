@@ -4,18 +4,18 @@ using NUnit.Framework;
 
 namespace Content.Tests._WG.Psionics;
 
-/// <summary>The patient monitor's six coarse values: vague enough to be a guess, and never a tell.</summary>
+/// <summary>The patient monitor's seven coarse values: vague enough to be a guess, and never a tell.</summary>
 [TestFixture]
 [TestOf(typeof(WGPatientReading))]
 public sealed class WGPatientReadingTest
 {
     private static readonly float[][] Strays =
     {
-        new float[] { 0, 0, 0, 0, 0, 0 },
-        new float[] { 1, 1, 1, 1, 1, 1 },
-        new float[] { -1, -1, -1, -1, -1, -1 },
-        new float[] { -1, 1, -1, 1, -1, 1 },
-        new float[] { 1, -1, 1, -1, 1, -1 },
+        new float[] { 0, 0, 0, 0, 0, 0, 0 },
+        new float[] { 1, 1, 1, 1, 1, 1, 1 },
+        new float[] { -1, -1, -1, -1, -1, -1, -1 },
+        new float[] { -1, 1, -1, 1, -1, 1, -1 },
+        new float[] { 1, -1, 1, -1, 1, -1, 1 },
     };
 
     private static byte[] Flat => Enumerable.Repeat(WGPatientReading.Flat, WGPatientReading.Axes).ToArray();
@@ -40,14 +40,14 @@ public sealed class WGPatientReadingTest
             {
                 var deep = WGPatientReading.Shape(axis, 4, null, 0, 1f, stray);
                 Assert.That(deep[axis], Is.EqualTo(WGPatientReading.Top));
-                Assert.That(deep[(axis + 1) % 6], Is.InRange(2, 3), "Its neighbours should lean with it.");
-                Assert.That(deep[(axis + 5) % 6], Is.InRange(2, 3), "Its neighbours should lean with it.");
-                Assert.That(deep[(axis + 3) % 6], Is.EqualTo(WGPatientReading.Flat));
+                Assert.That(deep[(axis + 1) % WGPatientReading.Axes], Is.InRange(2, 3), "Its neighbours should lean with it.");
+                Assert.That(deep[(axis + WGPatientReading.Axes - 1) % WGPatientReading.Axes], Is.InRange(2, 3), "Its neighbours should lean with it.");
+                Assert.That(deep[(axis + 3) % WGPatientReading.Axes], Is.EqualTo(WGPatientReading.Flat));
             }
         }
 
         var both = WGPatientReading.Shape(0, 3, 3, 2, 1f, Strays[0]);
-        Assert.That(both, Is.EqualTo(new byte[] { 3, 2, 2, 3, 2, 2 }));
+        Assert.That(both, Is.EqualTo(new byte[] { 3, 2, 2, 3, 2, 1, 2 }));
     }
 
     [Test]

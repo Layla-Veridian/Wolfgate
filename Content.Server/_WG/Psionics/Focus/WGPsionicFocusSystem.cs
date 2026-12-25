@@ -1,6 +1,7 @@
 using Content.Server._WG.Psionics.Hooks;
 using Content.Shared._WG.Performance;
 using Content.Shared._WG.Psionics;
+using Content.Shared.Actions;
 using Content.Shared.Examine;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -15,6 +16,7 @@ public sealed partial class WGPsionicFocusSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
 
@@ -28,10 +30,12 @@ public sealed partial class WGPsionicFocusSystem : EntitySystem
         SubscribeLocalEvent<WGPsionicFocusComponent, WGPsionHurtEvent>(OnHurt);
         SubscribeLocalEvent<WGPsionicFocusComponent, WGPsionicPowerUsedEvent>(OnPowerUsed);
         SubscribeLocalEvent<WGPsionicFocusComponent, WGPsionRemovedEvent>(OnRemoved);
+        SubscribeLocalEvent<WGPsionicFocusComponent, WGPsionicEntityActionEvent>(OnUsedAgain, before: new[] { typeof(WGPsionicsSystem) });
     }
 
     /// <summary>
     /// Starts holding a power open, ending whatever the psion held before. <paramref name="drain"/> is Holds per second.
+    /// One that <paramref name="toggles"/> stays lit on the wheel, and used again on the same target it lets go for nothing.
     /// </summary>
     public void Begin(
         EntityUid psion,
@@ -41,7 +45,8 @@ public sealed partial class WGPsionicFocusSystem : EntitySystem
         bool needsSight = true,
         float range = 12f,
         bool needsStill = false,
-        float drain = 0f)
+        float drain = 0f,
+        bool toggles = false)
     {
         End(psion, WGPsionicFocusEnd.Replaced);
         var focus = EnsureComp<WGPsionicFocusComponent>(psion);
@@ -56,6 +61,9 @@ public sealed partial class WGPsionicFocusSystem : EntitySystem
         focus.AtParent = xform.ParentUid;
         focus.Drain = Math.Max(0f, drain);
         focus.Drained = 0f;
+        focus.Toggles = toggles;
+        if (toggles)
+            SetLit(psion, power, true);
     }
 
     /// <summary>Ends what a psion is holding open, if anything, and says so.</summary>
@@ -65,6 +73,9 @@ public sealed partial class WGPsionicFocusSystem : EntitySystem
             return false;
 
         var ev = new WGPsionicFocusEndedEvent(psion, focus.Power, focus.Target, reason);
+        if (focus.Toggles)
+            SetLit(psion, focus.Power, false);
+
         RemComp<WGPsionicFocusComponent>(psion);
         RaiseLocalEvent(psion, ref ev, true);
         return true;
@@ -74,6 +85,21 @@ public sealed partial class WGPsionicFocusSystem : EntitySystem
     public bool IsFocused(EntityUid psion, ProtoId<WGPsionicPowerPrototype>? power = null)
     {
         return TryComp<WGPsionicFocusComponent>(psion, out var focus) && (power == null || focus.Power == power);
+    }
+
+    private void SetLit(EntityUid psion, ProtoId<WGPsionicPowerPrototype> power, bool lit)
+    {
+        if (TryComp<WGPsionComponent>(psion, out var comp) && comp.Actions.TryGetValue(power, out var action))
+            _actions.SetToggled(action, lit);
+    }
+
+    private void OnUsedAgain(Entity<WGPsionicFocusComponent> ent, ref WGPsionicEntityActionEvent args)
+    {
+        if (args.Handled || !ent.Comp.Toggles || args.Power != ent.Comp.Power || args.Target != ent.Comp.Target)
+            return;
+
+        args.Handled = true;
+        End(ent);
     }
 
     private void OnHurt(Entity<WGPsionicFocusComponent> ent, ref WGPsionHurtEvent args)

@@ -14,13 +14,29 @@ public sealed partial class HealthAnalyzerSystem
     /// </summary>
     public void GhostScan(EntityUid ghost, EntityUid patient)
     {
-        if (!_uiSystem.HasUi(ghost, HealthAnalyzerUiKey.Key))
-            _uiSystem.SetUi(ghost, HealthAnalyzerUiKey.Key, new InterfaceData("HealthAnalyzerBoundUserInterface"));
+        ScanFrom(ghost, patient, GhostScanRange);
+    }
 
-        var analyzer = EnsureComp<HealthAnalyzerComponent>(ghost);
-        analyzer.MaxScanRange = GhostScanRange;
+    /// <summary>
+    /// Opens the analyzer's window for somebody holding none, on themselves, with the same live report. It goes still once
+    /// the patient is out of range. Nothing is shown or told to the patient.
+    /// </summary>
+    public void ScanFrom(EntityUid eyes, EntityUid patient, float range)
+    {
+        if (!_uiSystem.HasUi(eyes, HealthAnalyzerUiKey.Key))
+            _uiSystem.SetUi(eyes, HealthAnalyzerUiKey.Key, new InterfaceData("HealthAnalyzerBoundUserInterface"));
+
+        var analyzer = EnsureComp<HealthAnalyzerComponent>(eyes);
+        analyzer.MaxScanRange = range;
         analyzer.Silent = true;
-        _uiSystem.OpenUi(ghost, HealthAnalyzerUiKey.Key, ghost);
-        BeginAnalyzingEntity((ghost, analyzer), patient);
+        _uiSystem.OpenUi(eyes, HealthAnalyzerUiKey.Key, eyes);
+        BeginAnalyzingEntity((eyes, analyzer), patient);
+    }
+
+    /// <summary>Ends what <see cref="ScanFrom"/> began, and closes its window.</summary>
+    public void EndScanFrom(EntityUid eyes)
+    {
+        _uiSystem.CloseUi(eyes, HealthAnalyzerUiKey.Key);
+        RemComp<HealthAnalyzerComponent>(eyes);
     }
 }

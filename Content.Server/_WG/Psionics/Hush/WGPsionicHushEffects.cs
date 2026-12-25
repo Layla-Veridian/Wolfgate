@@ -23,6 +23,24 @@ public sealed partial class WGPsionicTakeVoice : WGPsionicEffect
     }
 }
 
+/// <summary>Lull: asks one person whether they will sleep.</summary>
+public sealed partial class WGPsionicAskLull : WGPsionicEffect
+{
+    /// <summary>How long they are too deep to wake for a surgeon.</summary>
+    [DataField]
+    public float Seconds = 300f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        if (args.Target is not { } target)
+            return false;
+
+        var ok = args.EntMan.System<WGPsionicLullSystem>().Ask(args.User, target, TimeSpan.FromSeconds(Seconds), args.Spent, out var refusal);
+        args.Refusal = refusal;
+        return ok;
+    }
+}
+
 /// <summary>Stillwater and Dead Air: raises a silence at the chosen spot, or round the psion.</summary>
 public sealed partial class WGPsionicRaiseSilence : WGPsionicEffect
 {

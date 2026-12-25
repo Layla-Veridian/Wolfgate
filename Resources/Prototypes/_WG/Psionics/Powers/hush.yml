@@ -41,6 +41,48 @@
     event: !type:WGPsionicEntityActionEvent
       power: WGPsionicHush
 
+# Lull, depth 1. One person who has said yes sleeps too deeply to wake under a surgeon. Being hurt otherwise wakes them, and
+# so does their own Wake action.
+- type: wgPsionicPower
+  id: WGPsionicLull
+  context: Person
+  name: wg-psionics-power-lull
+  description: wg-psionics-power-lull-desc
+  discipline: WGPsionicHush
+  depth: 1
+  cost: 1
+  order: 10
+  action: WGActionPsionicLull
+  syntheticImmune: true
+  needsMind: true
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: lull
+  effects:
+  - !type:WGPsionicAskLull
+    seconds: 300
+
+- type: entity
+  id: WGActionPsionicLull
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    autoPopulate: false
+    useDelay: 1
+    range: 10
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    checkCanAccess: false
+    checkCanInteract: false
+    whitelist:
+      components:
+      - MobState
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: lull
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicLull
+
 # Depth 2. A bubble of silence three tiles across. Shots and blasts inside crack it.
 - type: wgPsionicPower
   id: WGPsionicStillwater

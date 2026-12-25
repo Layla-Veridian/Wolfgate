@@ -9,8 +9,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._WG.Psionics.Awakening;
 
 /// <summary>
-/// The picture of the awakening at the game's own pixel size: the lids, the clouds, the six constellations with the
-/// stream between them, and the Esper in the middle of it.
+/// The picture of the awakening at the game's own pixel size: the lids, the clouds, the constellations with the stream
+/// between them, and the Esper in the middle of it.
 /// </summary>
 public sealed partial class WGAwakeningOverlay : Overlay
 {
@@ -29,6 +29,7 @@ public sealed partial class WGAwakeningOverlay : Overlay
 
     private const int Snowflakes = 190;
     private const int Motes = 44;
+    private const int Frays = 130;
 
     private readonly WGAwakeningSystem _system;
     private readonly SpriteSystem _sprite;
@@ -38,10 +39,10 @@ public sealed partial class WGAwakeningOverlay : Overlay
     private readonly WGMindBrush _brush = new();
     private readonly System.Random _random = new();
     private readonly (Vector2 At, float Weight, float Turn)[] _snow = new (Vector2, float, float)[Snowflakes];
-    private readonly Vector2[] _middles = new Vector2[6];
-    private readonly Vector2[] _halves = new Vector2[6];
-    private readonly Vector2[] _weights = new Vector2[6];
-    private readonly float[] _soul = new float[6];
+    private readonly Vector2[] _middles = new Vector2[WGAwakeningSky.Order.Length];
+    private readonly Vector2[] _halves = new Vector2[WGAwakeningSky.Order.Length];
+    private readonly Vector2[] _weights = new Vector2[WGAwakeningSky.Order.Length];
+    private readonly float[] _soul = new float[WGAwakeningSky.Order.Length];
     private float _flow;
 
     // What the frame being drawn is drawn with. The colours are linear.
@@ -146,7 +147,7 @@ public sealed partial class WGAwakeningOverlay : Overlay
         var many = 0;
         var sky = 0f;
         var mine = scene.Stage == WGAwakeningStage.Sky ? 0f : 1f;
-        for (var i = 0; i < 6; i++)
+        for (var i = 0; i < _middles.Length; i++)
         {
             var cell = scene.Cells[i];
             var lean = i == scene.Leaning;
@@ -171,7 +172,7 @@ public sealed partial class WGAwakeningOverlay : Overlay
             sum += weight;
         }
 
-        for (var i = 0; i < 6; i++)
+        for (var i = 0; i < _soul.Length; i++)
         {
             _soul[i] = scene.Soul[i] / Math.Max(1f, sum);
         }
@@ -184,6 +185,7 @@ public sealed partial class WGAwakeningOverlay : Overlay
         _shader.SetParameter("halves", _halves);
         _shader.SetParameter("weights", _weights);
         _shader.SetParameter("soul", _soul);
+        _shader.SetParameter("opened", scene.Cells[WGAwakeningSky.Mend].Hot);
         _shader.SetParameter("soulShown", scene.SoulShown);
         _shader.SetParameter("body", scene.Body);
         _shader.SetParameter("flow", _flow);
@@ -191,10 +193,15 @@ public sealed partial class WGAwakeningOverlay : Overlay
         _shader.SetParameter("mine", mine);
     }
 
-    /// <summary>Where the stream runs at one height, as it does in the shader.</summary>
-    private float Stream(float y)
+    /// <summary>How far the stream leans at one height, as it does in the shader. Mend is drawn on it wherever it stands.</summary>
+    private float Lean(float y) => MathF.Sin(y * 0.017f + _time * 0.12f) * 4.8f + MathF.Sin(y * 0.041f - _time * 0.2f) * 3.2f;
+
+    /// <summary>How far Mend has parted the stream at one height, in game pixels. Nothing if it stands anywhere else.</summary>
+    private float Parted(float y)
     {
-        return _size.X / 2f + MathF.Sin(y * 0.017f + _time * 0.12f) * 4.8f + MathF.Sin(y * 0.041f - _time * 0.2f) * 3.2f;
+        var cell = _scene.Cells[WGAwakeningSky.Mend];
+        var (middle, half) = _scene.Frame(WGAwakeningSky.Mend);
+        return Math.Abs(middle.X - _size.X / 2f) < 1f ? WGAwakeningSky.Parted((y - middle.Y) / half.Y, cell.Hot) * half.X * cell.Shown * cell.Born : 0f;
     }
 
     private void DrawSnow()
@@ -223,7 +230,8 @@ public sealed partial class WGAwakeningOverlay : Overlay
         {
             var up = Fraction(i * 0.618f + (_calm ? 0f : _time * 0.035f) * (1f + i % 5 * 0.12f));
             var y = _size.Y * (1.04f - up * 1.08f);
-            var x = Stream(y) + (i * 7919 % 101 / 50f - 1f) * 5f;
+            var parted = Parted(y);
+            var x = _size.X / 2f + Lean(y) + (i * 7919 % 101 / 50f - 1f) * (parted > 1f ? 2f : 5f) + (i % 2 == 0 ? parted : -parted);
             var bright = i % 9 == 0;
             _brush.Dot(x, y, bright ? _white : _own, _flow * (bright ? 0.8f : 0.42f), i % 11 == 0 ? 2 : 1);
         }
@@ -320,6 +328,8 @@ public sealed partial class WGAwakeningOverlay : Overlay
                 // A break in the middle, which now and then arcs over.
                 Join(stars[1].At, stars[2].At, alpha, 0.36f, 0.64f);
                 Join(stars[2].At, stars[3].At, alpha);
+                // It forks before it lands.
+                Join(stars[1].At, stars[4].At, alpha * 0.8f);
                 if (!_calm && MathF.Sin(_time * 7f) * MathF.Sin(_time * 1.7f) > 0.82f)
                 {
                     var reach = stars[2].At - stars[1].At;
@@ -328,11 +338,10 @@ public sealed partial class WGAwakeningOverlay : Overlay
 
                 break;
             case WGAwakeningSky.Stasis:
-                for (var i = 0; i < 6; i++)
+                for (var i = 0; i < stars.Length; i++)
                 {
-                    var from = i < 5 ? stars[i].At : WGAwakeningSky.Corner;
-                    Join(from, i < 4 ? stars[i + 1].At : i == 4 ? WGAwakeningSky.Corner : stars[0].At, alpha);
-                    Join(from, Vector2.Zero, alpha * 0.45f);
+                    Join(stars[i].At, stars[(i + 1) % stars.Length].At, alpha);
+                    Join(stars[i].At, Vector2.Zero, alpha * 0.45f);
                 }
 
                 _brush.Dot(middle.X - 1f, middle.Y - 1f, colour, alpha * 1.5f, 2);
@@ -351,6 +360,48 @@ public sealed partial class WGAwakeningOverlay : Overlay
             case WGAwakeningSky.Echo:
                 DrawLids(middle, half, colour, alpha);
                 break;
+            case WGAwakeningSky.Mend:
+                for (var i = 1; i < stars.Length; i++)
+                {
+                    DrawStitch(Place(stars[i - 1].At), Place(stars[i].At), middle, half, colour, alpha, hot);
+                }
+
+                DrawFray(middle, half, colour, alpha * hot);
+                break;
+        }
+    }
+
+    /// <summary>One of Mend's stitches, brightest where it draws the stream together.</summary>
+    private void DrawStitch(Vector2 from, Vector2 to, Vector2 middle, Vector2 half, Color colour, float alpha, float hot)
+    {
+        var steps = (int) ((to - from).Length() / 3f);
+        var ring = 14f * hot;
+        for (var i = 1; i < steps; i++)
+        {
+            var at = Vector2.Lerp(from, to, i / (float) steps);
+            if ((at - from).Length() < ring || (at - to).Length() < ring)
+                continue;
+
+            var held = Math.Abs(at.X - middle.X - Lean(at.Y)) < WGAwakeningSky.Parted((at.Y - middle.Y) / half.Y, hot) * half.X + 3f;
+            _brush.Dot(at.X, at.Y, held ? _white : colour, held ? alpha * 1.7f : alpha);
+        }
+    }
+
+    /// <summary>The light that still gets out where Mend hasn't closed the stream yet, opened.</summary>
+    private void DrawFray(Vector2 middle, Vector2 half, Color colour, float alpha)
+    {
+        if (alpha <= 0.02f)
+            return;
+
+        for (var i = 0; i < Frays; i++)
+        {
+            var down = Fraction(i * 0.618f + (_calm ? 0f : _time * 0.05f) * (1f + i % 4 * 0.2f));
+            var y = -0.18f + down * 1.22f;
+            var far = i * 7919 % 101 / 101f;
+            var away = WGAwakeningSky.Parted(y, 1f) + far * far * 0.24f * (0.4f + down);
+            var at = middle + new Vector2(i % 2 == 0 ? away : -away, y) * half;
+            var shown = alpha * MathF.Sin(down * MathF.PI) * (1f - far * 0.6f);
+            _brush.Dot(at.X + Lean(at.Y), at.Y, i % 5 == 0 ? _white : colour, shown * 1.3f);
         }
     }
 
