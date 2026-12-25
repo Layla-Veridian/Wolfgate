@@ -847,7 +847,7 @@ faster natural healing first, real healing only deep down. It is for flesh; mach
 | 1 | **Staunch** | 1, then 1 every 20 s | One bleeding part held shut, inside and out, for as long as they keep their mind on it. |
 | 2 | **Ease** | 1 | 45 points of pain gone, coming back over 90 s. |
 | 2 | **Quicken** | 2 | Two minutes of a body doing what it does by itself four times as fast, at a cost in food and water. |
-| 3 | **Knit** | 3 | One wound a doctor has dressed, or a bone they have set, closed for good. The psion feels half of it. |
+| 3 | **Knit** | 3 | One wound a doctor has dressed (gauze, a bruise pack, ointment), or a bone they have set, closed for good. The psion feels half of it. |
 | 4 | **Harbour** | 6 | Nobody of flesh within six tiles dies for 30 s, on any side, while the psion stands still. |
 
 Each of the other six has a kind power too: **Lull** (Hush, 1: somebody willing sleeps through surgery), **Rouse** (Null, 1: a dead

@@ -1009,6 +1009,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
   - Coherency between two characters
   - a character's psionics and bonds, gone with them
   - the psion a character stays from round to round
+- [`Content.Server/_Onyx/Wounds/WoundHealingSystem.cs`](../../_Onyx/Wounds/WoundHealingSystem.cs): Knit closes only what somebody has put something on
 - [`Content.Server/Body/Systems/BodySystem.cs`](../../Body/Systems/BodySystem.cs): nobody comes apart inside an Esper's Harbour
 - [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs): emoting in company counts towards a psion's growth and Null's regard
 - [`Content.Server/Destructible/Thresholds/Behaviors/BurnBodyBehavior.cs`](../../Destructible/Thresholds/Behaviors/BurnBodyBehavior.cs): nobody burns away inside an Esper's Harbour

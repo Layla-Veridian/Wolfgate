@@ -421,8 +421,9 @@ Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.
 `wg_psion make <player> 6 WGPsionicMend WGPsionicEcho` makes a level 6 Esper with two paths, and `wg_psion holds <player> 6` refills
 them. Steps 98 to 104 need the powers named; 105 to 111 are Mend's.
 
-98. **Rouse** (Null, 1). Take a lamp or a console with no power and wake it. It runs for thirty seconds while you stay close. It won't
-    wake a ship's gun, or something that is broken rather than unpowered.
+98. **Rouse** (Null, 1). Take a lamp or a console with no power and wake it. The lab makes its own, so put something out with **Snuff**
+    first. It runs for thirty seconds while you stay close. It won't wake a ship's gun, or something that is broken rather than
+    unpowered.
 99. **Fetch** (Fold, 2). Have somebody lie down across the room: they're at your side. Put glass between you: only somebody dying, dead or
     unconscious comes through it. Can it be used to take a prisoner out of a cell? It shouldn't.
 100. **Phantom Hand** (Kinesis, 1, then 1 every twenty seconds). Take an arm or a leg off somebody. A limb of light stands in its place, and
@@ -444,7 +445,8 @@ It's meant to buy a doctor time, never to take their place. The question for eve
 106. **Staunch** (1, then 1 every twenty seconds). Cut somebody and aim at the part. It stops. Let go: it starts again. Try an internal bleed.
 107. **Ease** (1). Break somebody's arm and ease it. It comes back over ninety seconds, and it isn't enough for surgery.
 108. **Quicken** (2). Small wounds close while you watch, and blood comes back. They get hungry. A deep cut doesn't close.
-109. **Knit** (3). It refuses a wound nobody has dressed. Bandage it, or set the bone, and use it again. You ache in the same place.
+109. **Knit** (3). It refuses a wound nobody has dressed, and says where it is. Put gauze, a bruise pack or ointment on it, or set the
+     bone, and use it again. You ache in the same place. A cut artery or tendon stays the surgeon's.
 110. **Harbour** (6). Stand among people who are badly hurt, on both sides of a fight. Nobody within six tiles dies for thirty seconds. Move, cast
      or get hurt and it ends early. Whoever should have died by then does. Can a crew win a fight with it that they shouldn't?
 111. **Choosing it.** Do the awakening again and answer as somebody who'd want to help. Does Mend lean towards you? Its words, the new question

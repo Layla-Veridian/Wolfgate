@@ -68,7 +68,7 @@ public sealed partial class WGPsionicRouseSystem : EntitySystem
             return Refuse("wg-psionics-rouse-awake", out refusal);
 
         var receiver = CompOrNull<ApcPowerReceiverComponent>(target);
-        var dark = receiver is { NeedsPower: true } && (!receiver.Powered || receiver.PowerDisabled);
+        var dark = receiver != null && _machines.RunsOnPower(target, receiver) && (!receiver.Powered || receiver.PowerDisabled);
         var cell = dark ? null : FlatCell(target);
         if (!dark && cell == null)
             return Refuse(receiver != null || HasCell(target) ? "wg-psionics-rouse-awake" : "wg-psionics-rouse-nothing", out refusal);
@@ -84,6 +84,7 @@ public sealed partial class WGPsionicRouseSystem : EntitySystem
             // What Null switched off comes back on by itself; what a hand switched off goes back to being off.
             RemComp<WGPsionicSnuffedComponent>(target);
             roused.Receiver = true;
+            roused.WasFed = receiver.NeedsPower;
             roused.WasOff = receiver.PowerDisabled;
             _receiver.SetPowerDisabled(target, false, receiver);
             _receiver.SetNeedsPower(target, false, receiver);
@@ -213,7 +214,8 @@ public sealed partial class WGPsionicRouseSystem : EntitySystem
 
         if (roused.Receiver && TryComp<ApcPowerReceiverComponent>(ent, out var receiver))
         {
-            _receiver.SetNeedsPower(ent, true, receiver);
+            if (roused.WasFed)
+                _receiver.SetNeedsPower(ent, true, receiver);
             if (roused.WasOff)
                 _receiver.SetPowerDisabled(ent, true, receiver);
         }

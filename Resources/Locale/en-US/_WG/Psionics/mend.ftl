@@ -49,7 +49,7 @@ wg-psionics-quicken-gone = Your body settles back to its own pace.
 wg-psionics-quicken-examine = { CAPITALIZE(SUBJECT($who)) } { CONJUGATE-BE($who) } healing faster than anybody should.
 
 wg-psionics-knit-nothing = There's nothing here you can close.
-wg-psionics-knit-undressed = Not yet. It has to be dressed first, or set.
+wg-psionics-knit-undressed = Not yet. The { $part } has to be dressed first, or set.
 wg-psionics-knit-closed = Your { $part } remembers how it was.
 wg-psionics-knit-shared = Your own { $part } aches, with nothing there to show for it.
 

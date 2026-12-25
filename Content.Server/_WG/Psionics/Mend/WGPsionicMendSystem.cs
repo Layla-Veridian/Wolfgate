@@ -1,9 +1,11 @@
 using System.Linq;
 using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Wolfmed.Medical;
+using Content.Server._WG.Wolfmed.Wounds;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.Examine;
+using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.FixedPoint;
@@ -23,6 +25,7 @@ public sealed partial class WGPsionicMendSystem : EntitySystem
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
+    [Dependency] private WolfmedInfectionSystem _infection = default!;
     [Dependency] private WolfmedReagentWoundMendSystem _mend = default!;
     [Dependency] private WolfmedVisualInspectionSystem _look = default!;
     [Dependency] private WoundFractureSystem _fractures = default!;
@@ -34,6 +37,36 @@ public sealed partial class WGPsionicMendSystem : EntitySystem
     /// <summary>How much of a wound its psion feels, and the most of it they can.</summary>
     private const float Shared = 0.5f;
     private const float SharedMost = 30f;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<WoundableComponent, WGPartTendedEvent>(OnPartTended);
+        SubscribeLocalEvent<WGPsionicTendedComponent, WoundChangedEvent>(OnTendedChanged);
+    }
+
+    /// <summary>A bruise pack or ointment leaves no bandage behind to see, so what it was put on is marked.</summary>
+    private void OnPartTended(Entity<WoundableComponent> part, ref WGPartTendedEvent args)
+    {
+        foreach (var wound in _wounds.GetWounds(part.AsNullable()))
+        {
+            if (!_proto.TryIndex(wound.Comp.Prototype, out var prototype))
+                continue;
+
+            foreach (var type in prototype.DamageTypes.Keys)
+            {
+                if (args.Treated.DamageDict.GetValueOrDefault(type.Id) < FixedPoint2.Zero)
+                    EnsureComp<WGPsionicTendedComponent>(wound);
+            }
+        }
+    }
+
+    /// <summary>Hurt there again, it has to be seen to again. An infection creeping is no new hurt.</summary>
+    private void OnTendedChanged(Entity<WGPsionicTendedComponent> wound, ref WoundChangedEvent args)
+    {
+        if (args.Severity > args.OldSeverity && !_infection.ApplyingCreep)
+            RemComp<WGPsionicTendedComponent>(wound);
+    }
 
     /// <summary>Whether a psion is aiming at this part. Aiming at the torso, where everybody's aim starts, is no choice.</summary>
     public bool IsAimedAt(EntityUid psion, BodyPartComponent part)
@@ -73,10 +106,12 @@ public sealed partial class WGPsionicMendSystem : EntitySystem
     public bool Knit(EntityUid psion, EntityUid target, out string? refusal)
     {
         refusal = null;
-        var waiting = false;
-        if (_bodies.IsDead(target) || Pick(psion, target, out waiting) is not { } wound)
+        Entity<BodyPartComponent>? bare = null;
+        if (_bodies.IsDead(target) || Pick(psion, target, out bare) is not { } wound)
         {
-            refusal = Loc.GetString(waiting ? "wg-psionics-knit-undressed" : "wg-psionics-knit-nothing");
+            refusal = bare is { } waiting
+                ? Loc.GetString("wg-psionics-knit-undressed", ("part", _look.PartName(waiting, waiting.Comp)))
+                : Loc.GetString("wg-psionics-knit-nothing");
             return false;
         }
 
@@ -102,10 +137,10 @@ public sealed partial class WGPsionicMendSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("wg-psionics-knit-shared", ("part", name)), psion, psion, PopupType.MediumCaution);
     }
 
-    /// <summary>The wound to close. <paramref name="waiting"/> if there are some it could close, once they are dressed.</summary>
-    private Entity<WoundComponent>? Pick(EntityUid psion, EntityUid target, out bool waiting)
+    /// <summary>The wound to close. <paramref name="bare"/> has one it could close, once that is dressed: the part aimed at, if it can be.</summary>
+    private Entity<WoundComponent>? Pick(EntityUid psion, EntityUid target, out Entity<BodyPartComponent>? bare)
     {
-        waiting = false;
+        bare = null;
         Entity<WoundComponent>? best = null;
         var bestAimed = false;
         foreach (var (part, comp) in _body.GetBodyChildren(target))
@@ -116,7 +151,9 @@ public sealed partial class WGPsionicMendSystem : EntitySystem
                 if (!CanClose(wound, out var ready))
                     continue;
 
-                waiting |= !ready;
+                if (!ready && (bare == null || aimed))
+                    bare = (part, comp);
+
                 if (!ready || best is { } found && (bestAimed && !aimed || bestAimed == aimed && wound.Comp.Severity <= found.Comp.Severity))
                     continue;
 
@@ -150,7 +187,7 @@ public sealed partial class WGPsionicMendSystem : EntitySystem
         var attempt = new WoundTreatmentAttemptEvent(wound.Comp.HoldingPart, wound.Owner, wound.Comp.Severity);
         RaiseLocalEvent(wound.Comp.HoldingPart, ref attempt);
         RaiseLocalEvent(wound.Owner, ref attempt);
-        ready = wound.Comp.State == WoundState.Stabilized
+        ready = wound.Comp.State == WoundState.Stabilized || HasComp<WGPsionicTendedComponent>(wound) || HasComp<WolfmedDressedComponent>(wound)
             || TryComp<WoundBleedingComponent>(wound, out var bleeding) && bleeding.Treatment != BleedingTreatment.None;
         return !attempt.Cancelled;
     }

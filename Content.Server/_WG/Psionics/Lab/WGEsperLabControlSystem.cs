@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.CodaSites;
 using Content.Server._WG.Noise;
 using Content.Server._WG.Psionics.Perception;
 using Content.Server._WG.Psionics.Progression;
@@ -41,6 +42,7 @@ namespace Content.Server._WG.Psionics.Lab;
 /// </summary>
 public sealed partial class WGEsperLabControlSystem : EntitySystem
 {
+    [Dependency] private WGCodaGridSystem _grids = default!;
     [Dependency] private WGCoherencySystem _coherency = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -303,8 +305,8 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
         foreach (var (prototype, x, y) in WGEsperLabRoomKit.Fixtures)
         {
             var uid = SpawnAttachedTo(prototype, new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
-            if (HasComp<ApcPowerReceiverComponent>(uid))
-                _power.SetNeedsPower(uid, false);
+            if (TryComp<ApcPowerReceiverComponent>(uid, out var receiver))
+                _grids.Feed(uid, grid, receiver);
             if (HasComp<WGEsperLabControlComponent>(uid))
                 RemComp<AccessReaderComponent>(uid);
             placed.Add(uid);

@@ -1,3 +1,4 @@
+using Content.Shared.Damage;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Server._WG.Psionics.Mend;
@@ -18,6 +19,14 @@ public sealed partial class WGPsionicStaunchedComponent : Component
     [DataField]
     public Dictionary<EntityUid, EntityUid> Held = new();
 }
+
+/// <summary>A wound somebody has put something on since it last got worse, which is what Knit waits for.</summary>
+[RegisterComponent]
+public sealed partial class WGPsionicTendedComponent : Component;
+
+/// <summary>Raised on a body part when a dressing, pack or ointment has done something for it.</summary>
+[ByRefEvent]
+public readonly record struct WGPartTendedEvent(DamageSpecifier Treated);
 
 /// <summary>A body healing faster than it could by itself, and paying for it in food and water.</summary>
 [RegisterComponent, AutoGenerateComponentPause]

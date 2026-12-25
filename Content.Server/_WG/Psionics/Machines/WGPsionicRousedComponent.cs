@@ -20,9 +20,13 @@ public sealed partial class WGPsionicRousedComponent : Component
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextPulse;
 
-    /// <summary>It drew power from the walls, and needs it again afterwards.</summary>
+    /// <summary>It is a machine that runs on power, not a cell.</summary>
     [DataField]
     public bool Receiver;
+
+    /// <summary>It drew that power from the walls, and needs it again afterwards.</summary>
+    [DataField]
+    public bool WasFed;
 
     /// <summary>Somebody had switched it off, so it goes off again.</summary>
     [DataField]

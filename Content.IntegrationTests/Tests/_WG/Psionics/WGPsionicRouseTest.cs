@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
+using Content.Server._WG.CodaSites;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Machines;
 using Content.Server.Atmos.EntitySystems;
@@ -88,6 +89,49 @@ public sealed class WGPsionicRouseTest
             entMan.DeleteEntity(mob);
             entMan.DeleteEntity(light);
             entMan.DeleteEntity(other);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>What stands on a grid that makes its own power needs none from the walls, and Null can still put it out and wake it.</summary>
+    [Test]
+    public async Task OnAGridThatPowersItselfMachinesStillGoDark()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var machines = server.System<WGPsionicMachinesSystem>();
+        var rouse = server.System<WGPsionicRouseSystem>();
+        EntityUid mob = default, light = default;
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            entMan.EnsureComponent<WGSelfPoweredGridComponent>(map.Grid);
+            mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            light = entMan.SpawnAttachedTo("Poweredlight", map.GridCoords);
+            server.System<WGPsionicsSystem>().MakePsion(mob, 1, Discipline);
+        });
+
+        // The grid looks over what stands on it every two seconds.
+        await pair.RunTicksSync((int) (server.Timing.TickRate * 4f));
+        await server.WaitAssertion(() =>
+        {
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(light);
+            Assert.That(!receiver.NeedsPower && receiver.Powered, "the grid didn't power the lamp.");
+            Assert.That(rouse.Rouse(mob, light, TimeSpan.FromSeconds(30), out _), Is.False, "Rouse woke what was awake.");
+
+            Assert.That(machines.HasPower(light) && machines.Kill(light, TimeSpan.FromSeconds(30)), "Null found nothing in the lamp.");
+            Assert.That(receiver.PowerDisabled, "the lamp still has power.");
+            Assert.That(rouse.Rouse(mob, light, TimeSpan.FromSeconds(30), out var why), why);
+            Assert.That(receiver.PowerDisabled, Is.False, "the lamp stayed dark.");
+
+            rouse.Release(mob);
+            Assert.That(receiver.NeedsPower || receiver.PowerDisabled, Is.False, "it went dark on a grid that powers it.");
+            entMan.DeleteEntity(mob);
+            entMan.DeleteEntity(light);
         });
 
         await pair.CleanReturnAsync();

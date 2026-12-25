@@ -9,7 +9,6 @@ using Content.Shared.Movement.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.GameTicking.Events;
 using Content.Shared.Hands.EntitySystems;
-using Content.Server.Power.EntitySystems;
 using Content.Server._WG.CodaSites;
 using Content.Server._WG.Psionics.Undertow;
 using Content.Server.Atmos.Components;
@@ -41,9 +40,9 @@ public sealed partial class WGFieldRehearsal : EntitySystem
     [Dependency] private PointLightSystem _lights = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private WGCodaGridSystem _grids = default!;
     [Dependency] private WGEsperLabControlSystem _control = default!;
     [Dependency] private WGRelaySystem _relay = default!;
     [Dependency] private PaperSystem _paper = default!;
@@ -241,8 +240,8 @@ public sealed partial class WGFieldRehearsal : EntitySystem
             var thing = SpawnAtPosition(proto, new EntityCoordinates(uid, x + .5f, y + .5f));
             if (fixedInPlace && !Transform(thing).Anchored)
                 _transform.AnchorEntity(thing);
-            if (HasComp<ApcPowerReceiverComponent>(thing))
-                _power.SetNeedsPower(thing, false);
+            if (TryComp<ApcPowerReceiverComponent>(thing, out var receiver))
+                _grids.Feed(thing, uid, receiver);
             return thing;
         }
 

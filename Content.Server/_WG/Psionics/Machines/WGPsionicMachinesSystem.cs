@@ -1,3 +1,4 @@
+using Content.Server._WG.CodaSites;
 using Content.Server._WG.Psionics.Hooks;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
@@ -62,7 +63,7 @@ public sealed partial class WGPsionicMachinesSystem : EntitySystem
         var emp = HasComp<EmpDisabledComponent>(uid);
 
         if (!emp && (had & WGPsionicDeadParts.Receiver) == 0
-            && TryComp<ApcPowerReceiverComponent>(uid, out var receiver) && receiver.NeedsPower && !receiver.PowerDisabled)
+            && TryComp<ApcPowerReceiverComponent>(uid, out var receiver) && RunsOnPower(uid, receiver) && !receiver.PowerDisabled)
         {
             _receiver.SetPowerDisabled(uid, true, receiver);
             parts |= WGPsionicDeadParts.Receiver;
@@ -222,11 +223,17 @@ public sealed partial class WGPsionicMachinesSystem : EntitySystem
                 || HasComp<ApcPowerReceiverComponent>(uid));
     }
 
+    /// <summary>Whether a thing runs on power at all, from the walls or from a grid that makes its own.</summary>
+    public bool RunsOnPower(EntityUid uid, ApcPowerReceiverComponent receiver)
+    {
+        return receiver.NeedsPower || HasComp<WGSelfPoweredReceiverComponent>(uid);
+    }
+
     /// <summary>Whether a thing has anything Null could kill in it.</summary>
     public bool HasPower(EntityUid uid)
     {
         return IsPoweredGun(uid)
-            || TryComp<ApcPowerReceiverComponent>(uid, out var receiver) && receiver.NeedsPower
+            || TryComp<ApcPowerReceiverComponent>(uid, out var receiver) && RunsOnPower(uid, receiver)
             || HasComp<SurveillanceCameraComponent>(uid)
             || HasComp<HeadsetComponent>(uid) || HasComp<RadioMicrophoneComponent>(uid)
             || HasComp<RadioSpeakerComponent>(uid) || HasComp<IntercomComponent>(uid)

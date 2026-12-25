@@ -13,6 +13,7 @@ using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Psionics;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
+using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.MedicalScanner;
 using Content.Shared.Nutrition.Components;
@@ -224,6 +225,40 @@ public sealed class WGPsionicMendTest : WolfmedGameTest
             Assert.That(fractures.TryReduce(bone));
             Assert.That(Cast(psion, "WGPsionicKnit", broken));
             Assert.That(fractures.GetFracture(shin)?.Comp2.Treatment ?? FractureTreatment.Mended, Is.EqualTo(FractureTreatment.Mended));
+        });
+    }
+
+    /// <summary>Gauze, a bruise pack and ointment each count as somebody having seen to it, until it is hurt again.</summary>
+    [Test]
+    public async Task KnitTakesWhateverAMedicPutOnIt()
+    {
+        var map = await CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var mend = SEntMan.System<WGPsionicMendSystem>();
+            var routing = SEntMan.System<WoundDamageRoutingSystem>();
+            var healing = SEntMan.System<WoundHealingSystem>();
+            var psion = Psion(map, 6);
+            foreach (var (type, item) in new[] { ("Slash", "Gauze"), ("Blunt", "Brutepack"), ("Heat", "Ointment") })
+            {
+                var patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+                var arm = Part(patient, BodyPartType.Arm, BodyPartSymmetry.Left);
+                var used = SEntMan.SpawnAttachedTo(item, map.GridCoords);
+                // Under ten, or a bruise takes the joint with it.
+                var hurt = new DamageSpecifier { DamageDict = { [type] = 9 } };
+
+                foreach (var again in new[] { false, true })
+                {
+                    Assert.That(routing.TryApplyPartDamage(patient, arm, hurt, null, ignoreResistances: true));
+                    Assert.That(mend.Knit(psion, patient, out var why), Is.False, $"{type}, {again}: it did the medic's work for them.");
+                    Assert.That(why, Does.Contain("left arm"), "it didn't say what has to be dressed.");
+                    Assert.That(healing.TryApplyHealing(patient, arm, (used, SEntMan.GetComponent<HealingComponent>(used)), null, out _, out _));
+                }
+
+                var wound = SEntMan.System<WoundSystem>().GetWounds(arm).Single();
+                Assert.That(mend.Knit(psion, patient, out var refusal), $"{type}: {refusal}");
+                Assert.That(IsOpen(arm, wound), Is.False, $"{type}: it stayed open.");
+            }
         });
     }
 

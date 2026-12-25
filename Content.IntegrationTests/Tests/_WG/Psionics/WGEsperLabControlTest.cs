@@ -4,6 +4,7 @@ using System.Numerics;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Lab;
+using Content.Server._WG.Psionics.Machines;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
@@ -373,6 +374,7 @@ public sealed class WGEsperLabControlTest
             var desk = Desk(server, placed.Single(server.EntMan.HasComponent<WGEsperLabControlComponent>));
             var far = Put(server, map, "MobHuman", 10, -6);
             Assert.That(control.SetSubject(desk, far), "The console can't see the far corner.");
+            Assert.That(server.System<WGPsionicMachinesSystem>().HasPower(desk), "Null finds nothing to switch off in it.");
             control.SetInterference(desk, WGEsperInterferenceLevel.Silence);
             foreach (var (x, y) in new[] { (2, 0), (10, 0), (2, 6), (10, 6), (2, -6), (10, -6), (6, 0) })
             {
