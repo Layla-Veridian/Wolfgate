@@ -100,6 +100,7 @@ between players keep their own air.
 - [`Resources/Prototypes/_WG/Shipyard/foxtrot_ii.yml`](../../../Resources/Prototypes/_WG/Shipyard/foxtrot_ii.yml)
 - [`Resources/Prototypes/_WG/Shipyard/hammerhead.yml`](../../../Resources/Prototypes/_WG/Shipyard/hammerhead.yml)
 - [`Resources/Prototypes/_WG/Shipyard/hermes.yml`](../../../Resources/Prototypes/_WG/Shipyard/hermes.yml)
+- [`Resources/Prototypes/_WG/Shipyard/horseshoe_crab.yml`](../../../Resources/Prototypes/_WG/Shipyard/horseshoe_crab.yml)
 - [`Resources/Prototypes/_WG/Shipyard/lathe_recipes.yml`](../../../Resources/Prototypes/_WG/Shipyard/lathe_recipes.yml)
 - [`Resources/Prototypes/_WG/Shipyard/lurker.yml`](../../../Resources/Prototypes/_WG/Shipyard/lurker.yml)
 - [`Resources/Prototypes/_WG/Shipyard/magistrat.yml`](../../../Resources/Prototypes/_WG/Shipyard/magistrat.yml)
@@ -150,6 +151,7 @@ between players keep their own air.
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/foxtrot_ii.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/foxtrot_ii.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/hammerhead.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/hammerhead.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/hermes.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/hermes.yml)
+- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/horseshoe_crab.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/horseshoe_crab.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/lurker.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/lurker.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/magistrat.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/magistrat.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/Mieyo/dredger.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/Mieyo/dredger.yml)
@@ -190,6 +192,7 @@ between players keep their own air.
   - read before the sale takes the ship apart
   - a card keyed to the sold ship's records goes back to having none
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.cs)
+  - a sold hull waits some ticks to be taken apart, and isn't sold twice
   - last look at the grid, with its deed, before it goes. See _WG/Shipyard.
   - the hull is parked and taken apart over many ticks; this stalled the server
 - [`Content.Server/Spreader/SpreaderGridComponent.cs`](../../Spreader/SpreaderGridComponent.cs): the queue is rebuilt on grid init and cannot be written, so a grid with a live spreader failed to save

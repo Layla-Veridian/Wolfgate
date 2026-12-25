@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.CoreUpload;
 using Content.Server.Radio;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared._WG.RoundSetup;
@@ -71,13 +72,13 @@ public sealed partial class WGRoundSetupSystem
     }
 
     /// <summary>
-    /// Whether the member's recorded body is this one, or the AI behind a shell it is driving. A member who joined
-    /// while in a shell has the shell recorded.
+    /// Whether the member's recorded body is this one, or the AI behind a shell it is driving. An AI who joined while in
+    /// a shell has itself recorded, not the shell. Someone who moved into an AI core still counts by the body they left.
     /// </summary>
-    private bool IsCrewBody(EntityUid? recorded, EntityUid body)
+    internal bool IsCrewBody(EntityUid? recorded, EntityUid body)
     {
-        return recorded == body ||
-               TryComp<AiRemoteControllerComponent>(body, out var remote) && remote.AiHolder is { } ai && recorded == ai;
+        var ai = CompOrNull<AiRemoteControllerComponent>(body)?.AiHolder ?? body;
+        return recorded == body || recorded == ai || recorded != null && CompOrNull<WGCoreMindComponent>(ai)?.Body == recorded;
     }
 
     private void UpdateCrewSignals()

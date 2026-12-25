@@ -8,14 +8,15 @@
 
   ## Diet
 
-  - Can ONLY eat meat.
+<!-- WOLFGATE(Species): what their stomach takes -->  - Can eat raw meat, on top of ordinary food.
 
   ## Benefits
 
   - Uses their jaws to do piercing damage, and harder than other species, rivaling Oni.
   - Their cartilaginous skeleton allows them to resist blunt force trauma 10% more easily.
   - Their adaptation to native environments allows them to resist the cold 10% more easily.
-  - Their biology allow them to breathe water vapour.
+<!-- WOLFGATE(Species): they breathe underwater -->  - Their gills let them breathe underwater, and they can breathe water vapour.
+<!-- WOLFGATE(Species): they never get thirsty -->  - They never get thirsty.
 <!-- WOLFGATE(Liquids): describe the Feroxi swimming bonus -->  - Feroxi swim 15% faster and spend half as much stamina treading water.
 
   ## Drawbacks
@@ -51,7 +52,7 @@
 
   ## Hold My Fin
 
-  Right-click someone who swims in deep water next to you and choose **Offer your fin**. If they accept, you tow them. They stay afloat without tiring, even if they are exhausted or pass out. You swim 25% slower and spend twice the stamina.
+  Right-click someone who swims in deep water next to you and choose **Offer Your Fin**. If they accept, you tow them. They stay afloat without tiring, even if they are exhausted or pass out. You swim 25% slower and spend twice the stamina.
 
   Dive or surface as usual, and they come along. To go down they have to be awake and have air they can breathe, such as a tank with the right gas. Either of you can let go by clicking the alert, and they can also just move. A hit on either of you breaks the hold, and so does shallow water.
 
