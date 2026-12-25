@@ -6,7 +6,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Client._WG.Psionics.Stasis;
 
-/// <summary>Stasis in the world: Barrier's shell, Catch's ring, the held, the Stop dome and the rims of caught rounds.</summary>
+/// <summary>Stasis in the world: Barrier's shell, Catch's ring, the held, the Stop dome, a Ward's panes and the rims of caught rounds.</summary>
 public sealed partial class WGPsionicStasisOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
@@ -14,6 +14,7 @@ public sealed partial class WGPsionicStasisOverlay : Overlay
 
     private readonly SharedTransformSystem _xforms;
     private readonly Vector2[] _corners = new Vector2[6];
+    private readonly Vector2[] _quad = new Vector2[4];
 
     /// <summary>True with reduced motion: nothing pulses, flickers or opens.</summary>
     public bool Still;
@@ -43,6 +44,18 @@ public sealed partial class WGPsionicStasisOverlay : Overlay
             var radius = dome.Radius * open;
             handle.DrawCircle(centre, radius, dome.Colour.WithAlpha(0.07f));
             Ring(handle, centre, radius, 0.22f, dome.Colour.WithAlpha(0.55f * pulse), 0, 0f);
+        }
+
+        var wards = _entMan.EntityQueryEnumerator<WGPsionicWardComponent, TransformComponent>();
+        while (wards.MoveNext(out var uid, out var ward, out var xform))
+        {
+            if (xform.MapID != args.MapId || ward.Until <= now)
+                continue;
+
+            var (centre, rotation) = _xforms.GetWorldPositionRotation(xform);
+            // It thins in its last few seconds.
+            var left = Math.Clamp((float) (ward.Until - now).TotalSeconds / 5f, 0.35f, 1f);
+            Pane(handle, centre, (rotation + (ward.Across ? Angle.Zero : Angle.FromDegrees(90))).ToVec(), ward.Colour, left * pulse);
         }
 
         var barriers = _entMan.EntityQueryEnumerator<WGPsionicBarrierComponent, TransformComponent>();
@@ -90,6 +103,30 @@ public sealed partial class WGPsionicStasisOverlay : Overlay
             var centre = _xforms.GetWorldPosition(xform);
             Hex(handle, centre, 0.2f, comp.Colour.WithAlpha(0.85f * pulse));
             handle.DrawCircle(centre, 0.16f, comp.Colour.WithAlpha(0.15f));
+        }
+    }
+
+    /// <summary>One tile of a pane seen on edge: two courses of hexes between two lines, along <paramref name="along"/>.</summary>
+    private void Pane(DrawingHandleWorld handle, Vector2 centre, Vector2 along, Color colour, float strength)
+    {
+        const float half = 0.5f;
+        const float thick = 0.17f;
+        const float size = 0.125f;
+        var up = new Vector2(-along.Y, along.X);
+        _quad[0] = centre - along * half - up * thick;
+        _quad[1] = centre + along * half - up * thick;
+        _quad[2] = centre + along * half + up * thick;
+        _quad[3] = centre - along * half + up * thick;
+        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, _quad, colour.WithAlpha(0.13f * strength));
+        handle.DrawLine(_quad[0], _quad[1], colour.WithAlpha(0.7f * strength));
+        handle.DrawLine(_quad[3], _quad[2], colour.WithAlpha(0.7f * strength));
+
+        // Eight to a tile, so the courses meet across the tiles of a wider ward.
+        for (var i = 0; i < 4; i++)
+        {
+            var at = centre + along * (i * 0.25f - 0.375f);
+            Hex(handle, at + up * 0.085f, size, colour.WithAlpha(0.4f * strength));
+            Hex(handle, at + along * 0.125f - up * 0.085f, size, colour.WithAlpha(0.25f * strength));
         }
     }
 

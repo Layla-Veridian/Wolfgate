@@ -149,6 +149,42 @@
     event: !type:WGPsionicInstantActionEvent
       power: WGPsionicNotYet
 
+# Ward: a pane across an opening up to five tiles wide, for two minutes. Air stops at it, and nothing else does.
+- type: wgPsionicPower
+  id: WGPsionicWard
+  context: Point
+  name: wg-psionics-power-ward
+  description: wg-psionics-power-ward-desc
+  discipline: WGPsionicStasis
+  depth: 2
+  cost: 2
+  order: 11
+  action: WGActionPsionicWard
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: ward
+  effects:
+  - !type:WGPsionicRaiseWard
+    seconds: 120
+    widest: 5
+
+- type: entity
+  id: WGActionPsionicWard
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    autoPopulate: false
+    useDelay: 3
+    range: 10
+    itemIconStyle: NoItem
+    checkCanAccess: false
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: ward
+    event: !type:WGPsionicWorldActionEvent
+      power: WGPsionicWard
+
 # Hold: one person or object in sight, frozen for 4 s; a dying person for a minute, their decline slowed.
 - type: wgPsionicPower
   id: WGPsionicHold

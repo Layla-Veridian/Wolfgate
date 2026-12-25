@@ -321,6 +321,11 @@ public sealed partial class ChatSystem : SharedChatSystem
             }
         }
 
+        // WOLFGATE(Psionics) START: a voice a psion threw comes out where it was thrown
+        if (desiredType == InGameICChatType.Speak && WgSayThrown(source, message, range, language, hideLog, ignoreActionBlocker))
+            return;
+        // WOLFGATE END
+
         if (desiredType == InGameICChatType.Speak && WgSpeechMuffledByVacuum(source, language)) // WOLFGATE(Speech): thin air only carries a whisper
             desiredType = InGameICChatType.Whisper; // WOLFGATE(Speech)
         // Otherwise, send whatever type.

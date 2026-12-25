@@ -134,6 +134,8 @@ wg-awakening-star-WGPsionicDeadAir-plain = No sound at all for anyone. Espers dr
 # DRAFT (Claude, 25 December). Yours to change.
 wg-awakening-star-WGPsionicLull = Put it down for a while. All of it.
 wg-awakening-star-WGPsionicLull-plain = Somebody willing sleeps through surgery. Being hurt wakes them.
+wg-awakening-star-WGPsionicThrowVoice = Somebody said something. It was you, over there.
+wg-awakening-star-WGPsionicThrowVoice-plain = What you say comes from any spot you can see, for twenty seconds.
 
 # Null
 wg-awakening-null = Lights, guns, engines. Anything with a current.
@@ -152,6 +154,8 @@ wg-awakening-star-WGPsionicDeadCalm-plain = Everything powered within twelve til
 # DRAFT (Claude, 24 December). Yours to change.
 wg-awakening-star-WGPsionicRouse = Not dead. Only waiting to be asked.
 wg-awakening-star-WGPsionicRouse-plain = One dead machine runs on you for thirty seconds. Stay close to it.
+wg-awakening-star-WGPsionicOverride = It was only ever waiting for a hand.
+wg-awakening-star-WGPsionicOverride-plain = Works a door, a switch or a console across the room, with your own access.
 
 # Stasis
 wg-awakening-stasis = Hold that thought. Or the round headed your way.
@@ -169,6 +173,8 @@ wg-awakening-star-WGPsionicReturn-plain = Drops the dome and sends every round h
 # DRAFT (Claude, 25 December). Yours to change.
 wg-awakening-star-WGPsionicKeep = Nobody said it had to be now.
 wg-awakening-star-WGPsionicKeep-plain = A severed limb or a body goes no further off for ten minutes.
+wg-awakening-star-WGPsionicWard = This far, and no further. Not you. The air.
+wg-awakening-star-WGPsionicWard-plain = A pane across an opening holds the air in for two minutes. People walk through.
 
 # Kinesis
 wg-awakening-kinesis = A little push. A rather firm grip.

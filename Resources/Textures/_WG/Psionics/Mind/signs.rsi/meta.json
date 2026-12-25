@@ -107,6 +107,9 @@
       "name": "overdraw"
     },
     {
+      "name": "override"
+    },
+    {
       "name": "pair"
     },
     {
@@ -182,6 +185,9 @@
       "name": "throw"
     },
     {
+      "name": "throw_voice"
+    },
+    {
       "name": "tint"
     },
     {
@@ -195,6 +201,9 @@
     },
     {
       "name": "vigil"
+    },
+    {
+      "name": "ward"
     },
     {
       "name": "wrest"

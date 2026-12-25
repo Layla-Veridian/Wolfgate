@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the wheel's icons for the powers added on 2026-12-24, and Mend's own, in the style of the ones already there.
+"""Draws the wheel's icons for the powers added on 2026-12-24 and 25, and Mend's own, in the style of the ones already there.
 
     python Tools/_WG/Psionics/gen_icons_seventh.py            write them, leaving every other state alone
     python Tools/_WG/Psionics/gen_icons_seventh.py --sheet p  also write an enlarged sheet of them to the path p
@@ -123,6 +123,61 @@ LIT = """
 """
 
 GLYPHS = {
+    # The everyday powers of 25 December, one each for Hush, Null and Stasis
+    "throw_voice": (HUSH, False, """
+.........#######..
+........##.....##.
+........#.......#.
+.....++.#.+.+.+.#.
+....+...#.......#.
+........##.....##.
+..+......##.####..
+..+......#.#......
+.........##.......
+.+.......#........
+.+................
+..................
+..###.............
+.#####............
+.#####............
+..###.............
+..................
+.#####............
+#######...........
+"""),
+    "override": (NULL, False, """
+........##########
+........#........#
+........#..####..#
+........#..#..#..#
+...+....#..#..#..#
+...++...#..####..#
+...+++..#..####..#
++.+++++.#..####..#
+...+++..#...++...#
+...++...#...++...#
+...+....#...++...#
+........#...++...#
+........#........#
+........##########
+"""),
+    "ward": (STASIS, False, """
+################
+################
+##.....++.....##
+##.....++.....##
+##...++..++...##
+##.++......++.##
+##.+........+.##
+##.+........+.##
+##.+........+.##
+##.+........+.##
+##.++......++.##
+##...++..++...##
+##.....++.....##
+##.....++.....##
+##.....++.....##
+"""),
     # Null
     "rouse": (NULL, False, """
 .........#........

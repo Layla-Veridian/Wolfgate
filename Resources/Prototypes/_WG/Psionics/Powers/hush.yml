@@ -117,6 +117,43 @@
     event: !type:WGPsionicWorldActionEvent
       power: WGPsionicStillwater
 
+# Throw Voice, depth 2. For a while, what the psion says out loud comes from a spot in sight and not from their mouth. No
+# shimmer, which would give the spot away before a word came out of it.
+- type: wgPsionicPower
+  id: WGPsionicThrowVoice
+  context: Point
+  name: wg-psionics-power-throw-voice
+  description: wg-psionics-power-throw-voice-desc
+  discipline: WGPsionicHush
+  depth: 2
+  cost: 1
+  order: 11
+  shimmer: false
+  action: WGActionPsionicThrowVoice
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: throw_voice
+  effects:
+  - !type:WGPsionicThrowVoice
+    seconds: 20
+
+- type: entity
+  id: WGActionPsionicThrowVoice
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    autoPopulate: false
+    useDelay: 1
+    range: 12
+    itemIconStyle: NoItem
+    checkCanAccess: false
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: throw_voice
+    event: !type:WGPsionicWorldActionEvent
+      power: WGPsionicThrowVoice
+
 # Depth 3. One person, or everyone within three tiles of a spot, cut off from every channel.
 - type: wgPsionicPower
   id: WGPsionicSeverance

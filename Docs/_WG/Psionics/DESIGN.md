@@ -854,6 +854,10 @@ Each of the other six has a kind power too: **Lull** (Hush, 1: somebody willing 
 machine runs on them for 30 s), **Keep** (Stasis, 1: a limb or a body goes no further off for ten minutes), **Phantom Hand** (Kinesis, 1:
 a lost arm or leg works while they hold it), **Fetch** (Fold, 2: somebody who is down is at their side), **Vigil** (Echo, 1: where one
 willing person is and how they are) and **Echo of the Dead** (Echo, 2: the last words spoken where somebody died).
+
+Three more are for every day, all at depth 2: **Throw Voice** (Hush, 1: what they say comes from a spot in sight for 20 s), **Override**
+(Null, 1: a door, a switch or a console across the room, worked with their own access) and **Ward** (Stasis, 2: a pane across an opening
+up to five tiles wide that holds the air for two minutes and lets people through).
 The alternates listed in section 5 are let go.
 
 ### The field and noise

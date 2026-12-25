@@ -105,6 +105,24 @@ public sealed partial class WGPsionicStopFieldComponent : Component
     public EntityUid? Psion;
 }
 
+/// <summary>Ward: one tile of a still pane across an opening. Air stops at it; people, shots and light go through.</summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+public sealed partial class WGPsionicWardComponent : Component
+{
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan Until;
+
+    /// <summary>The pane runs east to west across its tile, and not north to south.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Across;
+
+    [DataField, AutoNetworkedField]
+    public Color Colour = Color.White;
+
+    [DataField]
+    public EntityUid? Psion;
+}
+
 /// <summary>A round or a thrown thing stopped in the air by Stasis, rimmed in the psion's colour until it drops.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class WGPsionicCaughtComponent : Component

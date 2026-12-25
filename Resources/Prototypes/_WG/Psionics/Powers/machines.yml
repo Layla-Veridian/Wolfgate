@@ -104,6 +104,55 @@
     event: !type:WGPsionicWorldActionEvent
       power: WGPsionicJam
 
+# Override, depth 2. One door, switch or console in sight, worked as the psion's own hand would work it. A console's window
+# stays open for as long as they can see it.
+- type: wgPsionicPower
+  id: WGPsionicOverride
+  context: Fixture
+  name: wg-psionics-power-override
+  description: wg-psionics-power-override-desc
+  discipline: WGPsionicNull
+  depth: 2
+  cost: 1
+  order: 10
+  action: WGActionPsionicOverride
+  icon:
+    sprite: _WG/Psionics/Interface/powers.rsi
+    state: override
+  effects:
+  - !type:WGPsionicWorkMachine
+    range: 12
+    # Whatever is built from a board has Computer. The lab's own screens don't.
+    consoles:
+      components:
+      - Computer
+      - WGEsperLabControl
+      - WGPatientMonitor
+      - WGRelayMonitor
+
+- type: entity
+  id: WGActionPsionicOverride
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    autoPopulate: false
+    useDelay: 1
+    range: 12
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    checkCanAccess: false
+    whitelist:
+      components:
+      - Door
+      - SignalSwitch
+      - TwoWayLever
+      - ActivatableUI
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: override
+    event: !type:WGPsionicEntityActionEvent
+      power: WGPsionicOverride
+
 # Depth 3. Everything powered within seven tiles of the psion dies.
 - type: wgPsionicPower
   id: WGPsionicBlackout

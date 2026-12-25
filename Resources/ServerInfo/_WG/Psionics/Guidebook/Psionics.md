@@ -120,6 +120,7 @@
   - **Hush** (1). Twelve seconds without a voice, whispers or headset. They can still sign, emote and write.
   - **Lull** (1). Ask someone if they'd like to sleep. A yes puts them under for up to five minutes, deep enough for surgery. Being hurt wakes them. So does wanting to.
   - **Stillwater** (2). Fifteen seconds of quiet. Draw faster inside. No sound or radio gets out. Gunfire and blasts can break it.
+  - **Throw Voice** (1). Pick a spot you can see. For twenty seconds, whatever you say out loud comes from there. It's still your voice. Whispers and your headset stay with you.
   - **Severance** (3). Cut a person or group off from radio, messages and comms consoles for 45 seconds.
   - **Dead Air** (6). Twenty seconds without sound or radio. Espers draw at full speed. Everyone else slows down.
 
@@ -128,6 +129,7 @@
   - **Snuff** (1). Turn off one powered device in sight. It'll wake up on its own.
   - **Rouse** (1). The opposite. A dead machine wakes and runs on you for thirty seconds. Stay close to it.
   - **Jam** (2). Pick a spot. Nearby guns jam or lose power briefly.
+  - **Override** (1). Work a door, a switch or a console from across the room. It has to be one that would open for you anyway. A console stays open while you can see it.
   - **Blackout** (3). Cut power around you. Implants seize and synthetics stagger.
   - **Dead Ship** (6). Touch a machine aboard a ship. Twenty seconds in the dark, engines and shields included. Engines must be idle. Stations are safe.
 
@@ -137,6 +139,7 @@
   - **Keep** (1). A severed limb or a body goes no further off for ten minutes. It won't get any fresher, either.
   - **Barrier** (2). Up to twenty seconds of cover from shots, beams and thrown objects. Blades pass through. Blasts break it.
   - **Not Yet** (free). Ask your Barrier for one more hit after it should have broken. If it has to give you that, you'll burn as badly as anyone can.
+  - **Ward** (2). A pane across a doorway or a breach, up to five tiles wide, for two minutes. It needs a wall at both ends and a floor to stand on. People walk through. Air doesn't. Blasts break it.
   - **Hold** (3). Freeze and protect someone or something for four seconds. A full minute for someone dying. Even the bleeding waits.
   - **Stop** (6). A four-tile dome catches rounds and thrown objects for ten seconds. Beams fizzle. Wait and it all drops, or use **Return** for free to send the rounds back.
 

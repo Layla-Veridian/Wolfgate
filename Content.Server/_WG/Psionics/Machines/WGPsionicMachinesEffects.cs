@@ -2,6 +2,7 @@ using Content.Server._WG.Psionics.Hooks;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Machines;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Whitelist;
 
 namespace Content.Server._WG.Psionics.Machines;
 
@@ -34,6 +35,28 @@ public sealed partial class WGPsionicRouseMachine : WGPsionicEffect
             return false;
 
         var ok = args.EntMan.System<WGPsionicRouseSystem>().Rouse(args.User, target, args.Seconds(Seconds), out var refusal);
+        args.Refusal = refusal;
+        return ok;
+    }
+}
+
+/// <summary>Override: one door, switch or console, worked from across the room.</summary>
+public sealed partial class WGPsionicWorkMachine : WGPsionicEffect
+{
+    /// <summary>How far from a console they can go before its window closes, in tiles.</summary>
+    [DataField]
+    public float Range = 12f;
+
+    /// <summary>What counts as a console: its window opens from afar. Other machines want a hand on them.</summary>
+    [DataField]
+    public EntityWhitelist Consoles = new();
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        if (args.Target is not { } target)
+            return false;
+
+        var ok = args.EntMan.System<WGPsionicOverrideSystem>().Work(args.User, target, Range, Consoles, out var refusal);
         args.Refusal = refusal;
         return ok;
     }

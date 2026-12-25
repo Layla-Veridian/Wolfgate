@@ -20,6 +20,11 @@ wg-psionics-power-not-yet-desc = Your Barrier takes one more hit after it should
 ent-WGActionPsionicNotYet = Not Yet
     .desc = Your Barrier takes one more hit after it should have broken. Costs nothing unless it comes to that. Then it burns you as badly as anything can.
 
+wg-psionics-power-ward = Ward
+wg-psionics-power-ward-desc = A still pane across a doorway or a breach, up to five tiles wide, for two minutes. People can walk through it. Air can't.
+ent-WGActionPsionicWard = Ward
+    .desc = A still pane across a doorway or a breach, up to five tiles wide, for two minutes. People can walk through it. Air can't.
+
 wg-psionics-power-hold = Hold
 wg-psionics-power-hold-desc = Freeze and protect a target for four seconds. A full minute for someone dying. Even the bleeding waits.
 ent-WGActionPsionicHold = Hold
@@ -42,6 +47,13 @@ wg-psionics-keep-examine = { $minutes ->
     [one] It has been told to wait, for another minute.
     *[other] It has been told to wait, for another { $minutes } minutes.
 }
+
+wg-psionics-ward-no-floor = There's nothing there for it to stand on.
+wg-psionics-ward-shut = That's shut already.
+wg-psionics-ward-open = It wants a wall at both ends, { $widest } tiles apart at the most.
+wg-psionics-ward-gone = Your ward lets go.
+ent-WGPsionicWardPane = ward
+    .desc = The air stops here. You needn't.
 
 wg-psionics-stasis-no-dome = No dome to release.
 wg-psionics-stasis-no-barrier = No barrier to hold on to.

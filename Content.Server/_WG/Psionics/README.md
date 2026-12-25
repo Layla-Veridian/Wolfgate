@@ -242,10 +242,11 @@ The message contains a shape only, with no caster or power ID. Reduced Motion ho
 A new Kinesis power needs a moment, a clip in `WGPsionicKinesisClip`, and `shimmer: false`, as the pictures replace the
 hexes.
 
-### Mend and the kinder powers
+### Mend, the kinder powers and the everyday ones
 
 Mend is medical aid that never does a doctor's work (Kiki, 2026-12-24), and each older discipline has a kind power of its own
 beside it: Lull (Hush), Rouse (Null), Keep (Stasis), Phantom Hand (Kinesis), Fetch (Fold), Vigil and Echo of the Dead (Echo).
+Hush, Null and Stasis have one for every day as well, at depth 2: Throw Voice, Override and Ward.
 
 - **Flesh only.** Everything in Mend refuses a synthetic. Nothing in it closes a wound that nobody has treated, except Quicken,
   which only hurries what a body does by itself and takes the food and water for it.
@@ -258,6 +259,13 @@ beside it: Lull (Hush), Rouse (Null), Keep (Stasis), Phantom Hand (Kinesis), Fet
   again lets go.
 - **Asking.** Lull and Vigil ask the other player first (`WGPsionicAskSystem`): a small window, half a minute to answer, and two
   minutes before the same Esper may ask again after a no. A no gives the Focus back.
+- **Throw Voice** puts a speaker nobody sees where the voice went (`WGPsionicVoiceSystem`), and `ChatSystem.ThrownVoice.cs` says
+  the words there under the psion's own name, or their mask's. Whispers, headsets, emotes and signing stay with the body.
+- **Override** works a door, a switch or a console as the psion's own hand would, with their own access, and leaves no prints.
+  `SharedWGPsionicOverrideSystem` answers the range check, so a console's window stays open for as long as they can see it. The power's
+  `consoles` list in `Powers/machines.yml` says what counts as one. What a console hands over stays there until somebody fetches it.
+- **Ward** fills the narrower way across an opening with panes that are airtight and nothing else. It needs something airtight at
+  both ends and floor under every tile.
 
 ### The Lantern anchor
 
@@ -392,6 +400,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Hooks/WGPsionicBodyHooks.cs`](Hooks/WGPsionicBodyHooks.cs)
 - [`Content.Server/_WG/Psionics/Hooks/WGPsionicChatHooks.cs`](Hooks/WGPsionicChatHooks.cs)
 - [`Content.Server/_WG/Psionics/Hooks/WGPsionicShipHooks.cs`](Hooks/WGPsionicShipHooks.cs)
+- [`Content.Server/_WG/Psionics/Hush/ChatSystem.ThrownVoice.cs`](Hush/ChatSystem.ThrownVoice.cs)
 - [`Content.Server/_WG/Psionics/Hush/WGPsionicHushedComponent.cs`](Hush/WGPsionicHushedComponent.cs)
 - [`Content.Server/_WG/Psionics/Hush/WGPsionicHushEffects.cs`](Hush/WGPsionicHushEffects.cs)
 - [`Content.Server/_WG/Psionics/Hush/WGPsionicHushSystem.cs`](Hush/WGPsionicHushSystem.cs)
@@ -400,6 +409,8 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Hush/WGPsionicSeveranceSystem.cs`](Hush/WGPsionicSeveranceSystem.cs)
 - [`Content.Server/_WG/Psionics/Hush/WGPsionicSeveredComponent.cs`](Hush/WGPsionicSeveredComponent.cs)
 - [`Content.Server/_WG/Psionics/Hush/WGPsionicSilenceSystem.cs`](Hush/WGPsionicSilenceSystem.cs)
+- [`Content.Server/_WG/Psionics/Hush/WGPsionicThrownVoiceComponents.cs`](Hush/WGPsionicThrownVoiceComponents.cs)
+- [`Content.Server/_WG/Psionics/Hush/WGPsionicVoiceSystem.cs`](Hush/WGPsionicVoiceSystem.cs)
 - [`Content.Server/_WG/Psionics/Keystones/WGPsionicCelestialEffects.cs`](Keystones/WGPsionicCelestialEffects.cs)
 - [`Content.Server/_WG/Psionics/Keystones/WGPsionicCelestialSystem.cs`](Keystones/WGPsionicCelestialSystem.cs)
 - [`Content.Server/_WG/Psionics/Keystones/WGPsionicKeystoneEffects.cs`](Keystones/WGPsionicKeystoneEffects.cs)
@@ -436,6 +447,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Lantern/WGLanternSiteSystem.cs`](Lantern/WGLanternSiteSystem.cs)
 - [`Content.Server/_WG/Psionics/Machines/WGPsionicMachinesEffects.cs`](Machines/WGPsionicMachinesEffects.cs)
 - [`Content.Server/_WG/Psionics/Machines/WGPsionicMachinesSystem.cs`](Machines/WGPsionicMachinesSystem.cs)
+- [`Content.Server/_WG/Psionics/Machines/WGPsionicOverrideSystem.cs`](Machines/WGPsionicOverrideSystem.cs)
 - [`Content.Server/_WG/Psionics/Machines/WGPsionicRousedComponent.cs`](Machines/WGPsionicRousedComponent.cs)
 - [`Content.Server/_WG/Psionics/Machines/WGPsionicRouseSystem.cs`](Machines/WGPsionicRouseSystem.cs)
 - [`Content.Server/_WG/Psionics/Machines/WGPsionicSnuffedComponent.cs`](Machines/WGPsionicSnuffedComponent.cs)
@@ -482,6 +494,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Stasis/WGPsionicKeptComponent.cs`](Stasis/WGPsionicKeptComponent.cs)
 - [`Content.Server/_WG/Psionics/Stasis/WGPsionicStasisEffects.cs`](Stasis/WGPsionicStasisEffects.cs)
 - [`Content.Server/_WG/Psionics/Stasis/WGPsionicStasisSystem.cs`](Stasis/WGPsionicStasisSystem.cs)
+- [`Content.Server/_WG/Psionics/Stasis/WGPsionicWardSystem.cs`](Stasis/WGPsionicWardSystem.cs)
 - [`Content.Server/_WG/Psionics/Strain/WGPsionicLastChanceComponent.cs`](Strain/WGPsionicLastChanceComponent.cs)
 - [`Content.Server/_WG/Psionics/Strain/WGPsionicLastChanceSystem.cs`](Strain/WGPsionicLastChanceSystem.cs)
 - [`Content.Server/_WG/Psionics/Strain/WGPsionicLifeTradeSystem.cs`](Strain/WGPsionicLifeTradeSystem.cs)
@@ -537,8 +550,10 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Shared/_WG/Psionics/Lab/WGPatientReading.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGPatientReading.cs)
 - [`Content.Shared/_WG/Psionics/Lab/WGRelayUi.cs`](../../../Content.Shared/_WG/Psionics/Lab/WGRelayUi.cs)
 - [`Content.Shared/_WG/Psionics/Lantern/WGLanternVisuals.cs`](../../../Content.Shared/_WG/Psionics/Lantern/WGLanternVisuals.cs)
+- [`Content.Shared/_WG/Psionics/Machines/SharedWGPsionicOverrideSystem.cs`](../../../Content.Shared/_WG/Psionics/Machines/SharedWGPsionicOverrideSystem.cs)
 - [`Content.Shared/_WG/Psionics/Machines/WGPsionicJammedComponent.cs`](../../../Content.Shared/_WG/Psionics/Machines/WGPsionicJammedComponent.cs)
 - [`Content.Shared/_WG/Psionics/Machines/WGPsionicJamSystem.cs`](../../../Content.Shared/_WG/Psionics/Machines/WGPsionicJamSystem.cs)
+- [`Content.Shared/_WG/Psionics/Machines/WGPsionicOverridingComponent.cs`](../../../Content.Shared/_WG/Psionics/Machines/WGPsionicOverridingComponent.cs)
 - [`Content.Shared/_WG/Psionics/Mend/MobStateSystem.Harbour.cs`](../../../Content.Shared/_WG/Psionics/Mend/MobStateSystem.Harbour.cs)
 - [`Content.Shared/_WG/Psionics/Mend/WGPsionicHarbourComponent.cs`](../../../Content.Shared/_WG/Psionics/Mend/WGPsionicHarbourComponent.cs)
 - [`Content.Shared/_WG/Psionics/Null/WGNullEuiTypes.cs`](../../../Content.Shared/_WG/Psionics/Null/WGNullEuiTypes.cs)
@@ -631,6 +646,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Client/_WG/Psionics/Lab/WGRelayBoundUserInterface.cs`](../../../Content.Client/_WG/Psionics/Lab/WGRelayBoundUserInterface.cs)
 - [`Content.Client/_WG/Psionics/Lantern/WGLanternAnchorVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lantern/WGLanternAnchorVisualizerSystem.cs)
 - [`Content.Client/_WG/Psionics/Lantern/WGLanternSealVisualizerSystem.cs`](../../../Content.Client/_WG/Psionics/Lantern/WGLanternSealVisualizerSystem.cs)
+- [`Content.Client/_WG/Psionics/Machines/WGPsionicOverrideSystem.cs`](../../../Content.Client/_WG/Psionics/Machines/WGPsionicOverrideSystem.cs)
 - [`Content.Client/_WG/Psionics/Mend/WGPsionicHarbourOverlay.cs`](../../../Content.Client/_WG/Psionics/Mend/WGPsionicHarbourOverlay.cs)
 - [`Content.Client/_WG/Psionics/Mend/WGPsionicHarbourViewSystem.cs`](../../../Content.Client/_WG/Psionics/Mend/WGPsionicHarbourViewSystem.cs)
 - [`Content.Client/_WG/Psionics/Mind/WGMindBrush.cs`](../../../Content.Client/_WG/Psionics/Mind/WGMindBrush.cs)
@@ -729,6 +745,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMachinesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMachinesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMendTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMendTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMindTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMindTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicOverrideTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicOverrideTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPathwaysTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPathwaysTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPersistenceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPersistenceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPhantomLimbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPhantomLimbTest.cs)
@@ -741,6 +758,8 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStrainTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStrainTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicUndertowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicUndertowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicVigilTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicVigilTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicVoiceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicVoiceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicWardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicWardTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicWaysTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicWaysTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicWheelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicWheelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGRelayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGRelayTest.cs)
@@ -1107,7 +1126,9 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
   - the psion a character stays from round to round
 - [`Content.Server/_Onyx/Wounds/WoundHealingSystem.cs`](../../_Onyx/Wounds/WoundHealingSystem.cs): Knit closes only what somebody has put something on
 - [`Content.Server/Body/Systems/BodySystem.cs`](../../Body/Systems/BodySystem.cs): nobody comes apart inside an Esper's Harbour
-- [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs): emoting in company counts towards a psion's growth and Null's regard
+- [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs)
+  - a voice a psion threw comes out where it was thrown
+  - emoting in company counts towards a psion's growth and Null's regard
 - [`Content.Server/Destructible/Thresholds/Behaviors/BurnBodyBehavior.cs`](../../Destructible/Thresholds/Behaviors/BurnBodyBehavior.cs): nobody burns away inside an Esper's Harbour
 - [`Content.Server/Medical/HealthAnalyzerSystem.cs`](../../Medical/HealthAnalyzerSystem.cs): what the Espers' register says about them
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): one anonymous pulse per accepted Common transmission

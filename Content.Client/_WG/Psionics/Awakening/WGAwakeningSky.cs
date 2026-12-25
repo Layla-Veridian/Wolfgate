@@ -60,6 +60,7 @@ public static class WGAwakeningSky
             new WGAwakeningStar("WGPsionicSeverance", 3, Spiral[37]),
             Star("WGPsionicDeadAir", 4, 0f, 0f),
             new WGAwakeningStar("WGPsionicLull", 1, Spiral[9]),
+            new WGAwakeningStar("WGPsionicThrowVoice", 2, Spiral[27]),
         },
         new[]
         {
@@ -68,6 +69,7 @@ public static class WGAwakeningSky
             Star("WGPsionicBlackout", 3, -0.5f, -0.4f),
             Star("WGPsionicDeadShip", 4, 0.38f, -0.95f),
             Star("WGPsionicRouse", 1, 0.74f, 0.98f),
+            Star("WGPsionicOverride", 2, 0f, 0f),
         },
         new[]
         {
@@ -77,6 +79,7 @@ public static class WGAwakeningSky
             Star("WGPsionicStop", 4, 0f, -0.95f),
             Star("WGPsionicReturn", 4, -0.82f, -0.48f),
             Star("WGPsionicKeep", 1, -0.82f, 0.48f),
+            Star("WGPsionicWard", 2, 0f, 0f),
         },
         new[]
         {

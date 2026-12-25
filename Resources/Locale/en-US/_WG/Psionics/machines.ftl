@@ -14,6 +14,11 @@ wg-psionics-power-jam-desc = Pick a spot. Nearby guns jam or briefly lose power.
 ent-WGActionPsionicJam = Jam
     .desc = Pick a spot. Nearby guns jam or briefly lose power.
 
+wg-psionics-power-override = Override
+wg-psionics-power-override-desc = Work a door, a switch or a console from across the room, if you could have worked it by hand. A console stays open while you can see it.
+ent-WGActionPsionicOverride = Override
+    .desc = Work a door, a switch or a console from across the room, if you could have worked it by hand. A console stays open while you can see it.
+
 wg-psionics-power-blackout = Blackout
 wg-psionics-power-blackout-desc = Cut the power around you. Implants seize up and synthetics stagger.
 ent-WGActionPsionicBlackout = Blackout
@@ -51,3 +56,11 @@ wg-psionics-rouse-gone = Nobody's left in there to wake.
 wg-psionics-rouse-you = Warmth that isn't yours. You're running on it.
 wg-psionics-rouse-you-over = The borrowed warmth is gone.
 wg-psionics-rouse-examine = It's running, but not on power. [color={ $colour }]Something[/color] is carrying it.
+
+# Override
+wg-psionics-override-nothing = There's nothing on it to press.
+wg-psionics-override-hand = That one wants a hand on it.
+wg-psionics-override-access = It doesn't know you. It wouldn't by hand, either.
+wg-psionics-override-stuck = It won't budge.
+wg-psionics-override-no-hands = You'd need a hand free, even for this.
+wg-psionics-override-slot = You've no hand over there to take it with.

@@ -14,6 +14,11 @@ wg-psionics-power-stillwater-desc = Draw faster in a pocket of quiet. No sound o
 ent-WGActionPsionicStillwater = Stillwater
     .desc = Draw faster in a pocket of quiet. No sound or radio gets out. Shots and blasts can break it.
 
+wg-psionics-power-throw-voice = Throw Voice
+wg-psionics-power-throw-voice-desc = Pick any spot you can see. For twenty seconds, whatever you say out loud comes from there. It's still your voice.
+ent-WGActionPsionicThrowVoice = Throw Voice
+    .desc = Pick any spot you can see. For twenty seconds, whatever you say out loud comes from there. It's still your voice.
+
 wg-psionics-power-severance = Severance
 wg-psionics-power-severance-desc = Cut off a person or a group. No radio, messages or comms consoles.
 ent-WGActionPsionicSeverance = Severance
@@ -39,6 +44,13 @@ wg-psionics-lull-asked = You ask { $name }. Give them a moment.
 wg-psionics-lull-no = They'd rather stay awake.
 wg-psionics-lull-felt = You let go, and sink.
 wg-psionics-lull-hurt = Something hurts. You're awake.
+
+# Throw Voice
+wg-psionics-voice-thrown = Your voice is over here now.
+wg-psionics-voice-back = Your voice is your own again.
+wg-psionics-voice-silence = Nothing sounds there.
+ent-WGPsionicVoice = voice
+    .desc = Nobody's here. Somebody's talking, though.
 
 # Silences
 ent-WGPsionicStillwaterField = stillwater

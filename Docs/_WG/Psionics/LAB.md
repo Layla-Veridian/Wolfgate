@@ -485,6 +485,16 @@ Three players make this easy: an Esper, a Handler (spawn as Concord with the Han
 124. **The way there.** Be Still with a trial waiting and follow the light to a real one, out past the station. Is it findable? Is it
      worth the trip?
 
+### Three for every day
+
+125. **Throw Voice** (Hush, 1). Pick a spot across the room and say something. The words come up over that spot, in your name, and you hear
+     them from there. Whisper, or use your headset: that stays with you. Walk out of sight of the spot: your voice comes back.
+126. **Override** (Null, 1). Open a door from across the room, press a button, open a console, then Lab Control. A door that wouldn't open
+     for you doesn't. A console closes when you can't see it any more. Take an ID card out of one from there, or print something: neither
+     should reach your hand.
+127. **Ward** (Stasis, 2). Open an airlock to space and put a ward across the doorway behind it. The air stays, and people walk through.
+     Try a gap wider than five tiles, then one with no wall at one end. Set off a grenade beside it: it breaks.
+
 ## Later
 
 - **The Astral suit.** Spark, Luminary and Radiant each have a wetsuit (Sounding, Current, Esper Mantle). Astral has none, so its photograph wears the

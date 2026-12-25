@@ -338,9 +338,11 @@ public sealed partial class WGAwakeningOverlay : Overlay
 
                 break;
             case WGAwakeningSky.Stasis:
-                for (var i = 0; i < stars.Length; i++)
+                // The last star is the one in the middle.
+                var corners = stars.Length - 1;
+                for (var i = 0; i < corners; i++)
                 {
-                    Join(stars[i].At, stars[(i + 1) % stars.Length].At, alpha);
+                    Join(stars[i].At, stars[(i + 1) % corners].At, alpha);
                     Join(stars[i].At, Vector2.Zero, alpha * 0.45f);
                 }
 

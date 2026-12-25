@@ -67,6 +67,25 @@ public sealed partial class WGPsionicRaiseBarrier : WGPsionicEffect
     }
 }
 
+/// <summary>Ward: a still pane across an opening that air can't cross.</summary>
+public sealed partial class WGPsionicRaiseWard : WGPsionicEffect
+{
+    [DataField]
+    public float Seconds = 120f;
+
+    /// <summary>The widest opening it closes, in tiles.</summary>
+    [DataField]
+    public int Widest = 5;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        var ok = args.EntMan.System<WGPsionicWardSystem>().Raise(args.User, args.Coords, TimeSpan.FromSeconds(Seconds), Widest,
+            args.Colour, out var refusal);
+        args.Refusal = refusal;
+        return ok;
+    }
+}
+
 /// <summary>Not Yet: the psion's own Barrier will hold for one hit more than it should, and cost them for it.</summary>
 public sealed partial class WGPsionicNotYet : WGPsionicEffect
 {

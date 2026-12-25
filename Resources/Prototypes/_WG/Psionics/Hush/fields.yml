@@ -22,3 +22,11 @@
     spread: 2.5
     rush: 1.5
     lifted: wg-psionics-dead-air-lifted
+
+# What speaks for a psion where they threw their voice. It takes their name, their mask and their sound as it speaks.
+- type: entity
+  id: WGPsionicVoice
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Speech
+  - type: WGPsionicVoice

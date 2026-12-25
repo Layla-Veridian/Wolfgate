@@ -67,6 +67,20 @@ public sealed partial class WGPsionicRaiseSilence : WGPsionicEffect
     }
 }
 
+/// <summary>Throw Voice: what the psion says out loud comes from the chosen spot for a while.</summary>
+public sealed partial class WGPsionicThrowVoice : WGPsionicEffect
+{
+    [DataField]
+    public float Seconds = 20f;
+
+    public override bool Cast(WGPsionicCastArgs args)
+    {
+        var ok = args.EntMan.System<WGPsionicVoiceSystem>().Throw(args.User, args.Coords, TimeSpan.FromSeconds(Seconds), out var refusal);
+        args.Refusal = refusal;
+        return ok;
+    }
+}
+
 /// <summary>Severance: cuts one person off from every channel, or everyone near a spot.</summary>
 public sealed partial class WGPsionicSever : WGPsionicEffect
 {
