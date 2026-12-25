@@ -149,7 +149,7 @@
   id: WGAsfFieldResearcher
   wage: 12000
 
-# The Stewards, working jobs and Colonists alike.
+# The Stewards. A Colonist is off duty and earns nothing: `paid: false` on their job card.
 - type: wgStationSalary
   id: WGAsfColonist
   wage: 10000

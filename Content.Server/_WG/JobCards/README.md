@@ -5,8 +5,9 @@ and the general doors. The job inside it is an ID card, picked in a required loa
 window under "Job". The ASF roles use it (`Resources/Prototypes/_WG/Asf/Roles/cards.yml`).
 
 A card is a `wgJobCard` prototype: the role it is locked to, the loadout that picks it, its title and icon, and
-optionally extra doors (`access`) and tools (`gear`, handed out after the role's starting gear). The ID card entity names
-it in a `WGJobCard` component. To give a role cards:
+optionally extra doors (`access`) and tools (`gear`, handed out after the role's starting gear). `paid: false` marks
+an off-duty card, which doesn't draw the role's salary. The ID card entity names it in a `WGJobCard` component. To
+give a role cards:
 
 1. Write the ID card and PDA entities, with `PresetIdCard` naming the role and `WGJobCard` the card.
 2. Write a loadout that equips the PDA, with the ID card as its `dummyEntity` and `previewEntity`.
@@ -49,6 +50,7 @@ but not its job.
 
 ## Non-modular edits
 
+- [`Content.Client/_NF/LateJoin/Controls/StationPickerControl.xaml.cs`](../../../Content.Client/_NF/LateJoin/Controls/StationPickerControl.xaml.cs): an off-duty card has no wage
 - [`Content.Server/Access/Systems/PresetIdCardSystem.cs`](../../Access/Systems/PresetIdCardSystem.cs): a job card keeps its own title, icon and doors
 - [`Content.Server/CrewManifest/CrewManifestSystem.cs`](../../CrewManifest/CrewManifestSystem.cs): a job card's title names no job prototype, so its role answers
 - [`Content.Server/Station/Systems/StationSpawningSystem.cs`](../../Station/Systems/StationSpawningSystem.cs)

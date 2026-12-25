@@ -14,9 +14,9 @@ public sealed class AsfAccessTest
 {
     private static readonly string[] Roles = ["WGAsfEnvoy", "WGAsfConcord", "WGAsfEnforcer", "WGAsfFieldResearcher", "WGAsfColonist"];
 
-    private static readonly string[] Pathfinders = ["WGAsfSurveyor", "WGAsfFieldResearcher", "WGAsfPilot", "WGAsfRecovery"];
+    private static readonly string[] Pathfinders = ["WGAsfSurveyor", "WGAsfFieldResearcher", "WGAsfPilot"];
     private static readonly string[] Wardens = ["WGAsfEnforcer", "WGAsfEscort", "WGAsfRescue"];
-    private static readonly string[] Concord = ["WGAsfWatchOfficer", "WGAsfDiplomat", "WGAsfMedic", "WGAsfHandler"];
+    private static readonly string[] Concord = ["WGAsfWatchOfficer", "WGAsfMedic", "WGAsfHandler"];
     private static readonly string[] Stewards = ["WGAsfEngineer", "WGAsfQuartermaster", "WGAsfCook", "WGAsfColonist"];
 
     /// <summary>Every ASF ID card, without its "IDCard" ending.</summary>
@@ -32,7 +32,7 @@ public sealed class AsfAccessTest
         ("WGAsfAirlockCommand", ["WGAsfEnvoy"]),
         ("WGAsfAirlockInfirmary", ["WGAsfEnvoy", .. Concord, "WGAsfRescue"]),
         ("WGAsfAirlockEsperLab", ["WGAsfEnvoy", .. Concord]),
-        ("WGAsfAirlockHangar", ["WGAsfEnvoy", .. Pathfinders, "WGAsfEscort", "WGAsfRescue"]),
+        ("WGAsfAirlockHangar", ["WGAsfEnvoy", .. Pathfinders, "WGAsfMedic", "WGAsfEscort", "WGAsfRescue"]),
         ("WGAsfAirlockEngineering", ["WGAsfEnvoy", .. Stewards]),
     ];
 

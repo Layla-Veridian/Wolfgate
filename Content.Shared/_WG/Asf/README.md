@@ -97,10 +97,13 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
   | Role | Job ID | Doors on top of `WGAsf` | Cards |
   |---|---|---|---|
   | Envoy (one slot) | `WGAsfEnvoy` | all of them | Envoy |
-  | Concord | `WGAsfConcord` | infirmary, Esper Lab | Watch Officer (and the bridge), Diplomat, Medic, Handler |
-  | Pathfinders | `WGAsfFieldResearcher` | bridge, hangar | Surveyor, Field Researcher, Pilot, Recovery |
-  | Stewards | `WGAsfColonist` | engineering and stores | Engineer, Quartermaster, Cook, Colonist |
+  | Concord | `WGAsfConcord` | infirmary, Esper Lab | Watch Officer (and the bridge), Medic (and the hangar), Handler |
+  | Pathfinders | `WGAsfFieldResearcher` | bridge, hangar | Surveyor, Field Researcher, Pilot |
+  | Stewards | `WGAsfColonist` | engineering and stores | Engineer, Quartermaster, Cook, Colonist (off duty, unpaid) |
   | Wardens | `WGAsfEnforcer` | bridge, security (the armoury) | Warden, Escort (and the hangar), Rescue (and the hangar and infirmary) |
+
+  Medic is the doctor and paramedic; Rescue is the fire and rescue crew, with the jaws of life, an extinguisher and
+  inflatable barriers and no medicine. The Envoy does the diplomacy, so there is no card for it.
 
   Three roles keep the job ID they had before the cards, so saved characters, playtime, bans and saved crews carry over
   untouched: a character saved without a card gets the group's fallback, which is their old job. To tell a Handler or
