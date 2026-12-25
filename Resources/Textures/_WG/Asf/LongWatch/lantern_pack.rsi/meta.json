@@ -51,6 +51,40 @@
           0.35
         ]
       ]
+    },
+    {
+      "name": "equipped-BACKPACK-front",
+      "directions": 4
+    },
+    {
+      "name": "equipped-BACKPACK-glow-front",
+      "directions": 4,
+      "delays": [
+        [
+          0.35,
+          0.35,
+          0.35,
+          0.35
+        ],
+        [
+          0.35,
+          0.35,
+          0.35,
+          0.35
+        ],
+        [
+          0.35,
+          0.35,
+          0.35,
+          0.35
+        ],
+        [
+          0.35,
+          0.35,
+          0.35,
+          0.35
+        ]
+      ]
     }
   ]
 }

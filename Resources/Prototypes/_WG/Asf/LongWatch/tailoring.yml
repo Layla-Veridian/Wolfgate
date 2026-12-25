@@ -228,6 +228,7 @@
     sprite: _WG/Asf/LongWatch/lantern_pack.rsi
   - type: WGGlowPartnerLayers
     suffix: -glow
+  - type: WGClothingFrontLayer
   - type: PointLight
     radius: 2.5
     energy: 0.8
