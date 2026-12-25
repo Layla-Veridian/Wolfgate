@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.Psionics.Progression;
 using Content.Client._WG.Psionics.Undertow;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Lab;
@@ -39,6 +40,7 @@ public sealed partial class WGPsionicMindOverlay : Overlay
 
     private readonly WGPsionicMindSystem _system;
     private readonly WGPsionicLookSystem _look;
+    private readonly WGPsionicShrineViewSystem _shrines;
     private readonly SpriteSystem _sprite;
     private readonly SharedTransformSystem _transform;
     private readonly ShaderInstance _shader;
@@ -69,6 +71,7 @@ public sealed partial class WGPsionicMindOverlay : Overlay
         IoCManager.InjectDependencies(this);
         _system = system;
         _look = _entMan.System<WGPsionicLookSystem>();
+        _shrines = _entMan.System<WGPsionicShrineViewSystem>();
         _sprite = _entMan.System<SpriteSystem>();
         _transform = _entMan.System<SharedTransformSystem>();
         _shader = _proto.Index(Shader).InstanceUnique();
@@ -170,7 +173,10 @@ public sealed partial class WGPsionicMindOverlay : Overlay
             return;
 
         if (room > 0.2f)
+        {
+            _shrines.DrawInMind(handle, eye, args.MapId, args.WorldBounds, WGMindState.Ease((room - 0.2f) / 0.4f));
             DrawFelt(handle, eye, args.MapId, pixel, room);
+        }
 
         _brush.Loud = loud;
         _brush.Time = _time;

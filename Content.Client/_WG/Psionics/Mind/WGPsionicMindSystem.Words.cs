@@ -101,6 +101,9 @@ public sealed partial class WGPsionicMindSystem
                     spot.Index > psion.Rank + 1 ? "wg-mind-rank-far" :
                     psion.TrialReady ? "wg-mind-rank-ready" : "wg-mind-rank-next",
                     ("rank", spot.Index), ("experience", psion.Experience.ToString("0.#"))));
+            case WGMindSpotKind.Shrine when spot.Entity.Valid:
+                return (Loc.GetString("wg-mind-shrine-here"),
+                    Touches(spot.Entity) ? Loc.GetString("wg-mind-shrine-touch") : Loc.GetString("wg-mind-shrine-away", ("tiles", Tiles(spot))));
             case WGMindSpotKind.Shrine:
                 return (Loc.GetString("wg-mind-shrine"), Loc.GetString(psion.Still ? "wg-mind-shrine-still" : "wg-mind-shrine-plain"));
             case WGMindSpotKind.Hue:

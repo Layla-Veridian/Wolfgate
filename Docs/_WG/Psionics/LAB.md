@@ -359,7 +359,7 @@ Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.
 76. **Speaking.** The chat goes quiet with your eyes shut. Have somebody near you speak: it comes back. The radio doesn't bring it
     back. Press T: it comes back too.
 77. **Letting go alone.** At a shrine with nothing waiting for you, use it, or pick "Look at your paths" on it. Let a path go: one
-    rank and your growth. At rank 1, only the growth. Your colour, Keystones and other path stay.
+    level and your growth. At level 1, only the growth. Your colour, Keystones and other path stay.
 78. **Letting go with a Handler.** Lie in the chamber and close the canopy. The Handler presses "Talk them through it" on the
     patient monitor and stays near. Only the growth goes. If they walk off, nothing happens.
     Outside the test rooms the Handler needs ASF access for it, as at Lab Control: try it with and without an ASF ID.
@@ -471,6 +471,19 @@ Three players make this easy: an Esper, a Handler (spawn as Concord with the Han
 118. **A judge.** In the Bench app, pick the Esper as the offender: it says "Sanctioned Esper" and who signed. Pick an Esper with no file:
      it says nothing. Charge somebody with Unsanctioned Practice and look at them again. A medical scan says the same. A Handler can strike
      the charge out in the Register tab, for somebody who was never an Esper to begin with.
+
+### The floating shrine
+
+119. **Nobody else.** `spawn WGPsionicShrineRelic` between an Esper and somebody who isn't one. Neither sees anything. The Esper turns
+     Sense on: it comes up out of nothing, with its own water round it. The other one still sees an Esper staring at the floor.
+120. **Level by level.** `wg_psion make <you> 0`, then 1 to 6. The sea calms a little each time and one more lantern burns. With a trial
+     or a choice waiting the next one flickers.
+121. **The water.** Do it in open space with Sense on and walk out to it: the water holds you, and answers your feet. Turn Sense off
+     and you're floating like anybody else.
+122. **Eyes shut.** Shut your eyes beside it. It's in the room with you. Press it: the trial opens, or your paths.
+123. **Walking past.** With a trial waiting, stand near one without Sense. Every now and then you hear water.
+124. **The way there.** Be Still with a trial waiting and follow the light to a real one, out past the station. Is it findable? Is it
+     worth the trip?
 
 ## Later
 

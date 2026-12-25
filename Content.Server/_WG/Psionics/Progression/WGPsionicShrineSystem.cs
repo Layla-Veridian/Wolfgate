@@ -1,14 +1,11 @@
 using System.Linq;
 using System.Numerics;
-using Content.Server._Mono.Cleanup;
 using Content.Server._WG.Lattice;
 using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Psionics.Lab;
-using Content.Server._WG.Psionics.Undertow;
 using Content.Server.Administration.Logs;
 using Content.Server.EUI;
 using Content.Server.GameTicking;
-using Content.Server.Shuttles.Systems;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Null;
 using Content.Shared._WG.Psionics.Progression;
@@ -16,10 +13,8 @@ using Content.Shared.ActionBlocker;
 using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
-using Content.Shared.Gravity;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
-using Content.Shared.Shuttles.Components;
 using Content.Shared.Verbs;
 using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
@@ -33,9 +28,9 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Psionics.Progression;
 
 /// <summary>
-/// The shrines: small platforms adrift in every sector with a Lattice. A psion with a trial waiting feels one pulling
-/// while they are still, stands its trial there, and comes away a rank deeper. Ranks 1 and 3 bring the choice of a
-/// discipline, made at a shrine too.
+/// The shrines: adrift on the Undertow in every sector with a Lattice, where only someone looking into it finds them. A
+/// psion with a trial waiting feels one pulling while they are still, stands its trial there, and comes away a rank
+/// deeper. Ranks 1 and 3 bring the choice of a discipline, made at a shrine too.
 /// </summary>
 public sealed partial class WGPsionicShrineSystem : EntitySystem
 {
@@ -47,28 +42,20 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private EuiManager _eui = default!;
     [Dependency] private GameTicker _ticker = default!;
-    [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private ShuttleSystem _shuttle = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private WGLatticeSystem _lattice = default!;
     [Dependency] private WGMeditationChamberSystem _chambers = default!;
     [Dependency] private WGPsionicChatHooks _chat = default!;
-    [Dependency] private WGPsionicDeepSystem _deep = default!;
     [Dependency] private WGPsionicPracticeSystem _practice = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
 
     public static readonly EntProtoId RelicShrine = "WGPsionicShrineRelic";
     public static readonly EntProtoId PhantomShrine = "WGPsionicShrinePhantom";
 
-    /// <summary>How far from a shrine its trial can be stood.</summary>
-    public const float Reach = 2.5f;
-
     /// <summary>The rank from which the relic is a wider honeycomb.</summary>
     public const int WideRelicRank = 3;
-
-    private const int PlatformRadius = 3;
 
     /// <summary>How much empty space a shrine wants round it.</summary>
     private const float Clearance = 96f;
@@ -76,11 +63,18 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     private const int PlaceAttempts = 12;
     private const float SeedInterval = 15f;
     private const float PullInterval = 4f;
+
+    /// <summary>How near a shrine somebody with something to find there hears the water without looking, in tiles.</summary>
+    private const float HearRange = 8f;
+
     private const float RankTellRadius = 12f;
     private const float RankTellSeconds = 1.2f;
     private const float RankLineSeconds = 5f;
 
+    private static readonly TimeSpan HearInterval = TimeSpan.FromSeconds(45);
+
     private readonly HashSet<MapId> _seeded = new();
+    private readonly Dictionary<EntityUid, TimeSpan> _heard = new();
     private readonly Dictionary<EntityUid, BaseEui> _open = new();
     private readonly List<MapCoordinates> _centres = new();
     private readonly List<MapCoordinates> _shrines = new();
@@ -106,11 +100,13 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
         SubscribeLocalEvent<WGPsionicShrineComponent, GetVerbsEvent<AlternativeVerb>>(OnVerbs);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
         SubscribeLocalEvent<WGPsionRemovedEvent>(OnPsionRemoved);
+        SubscribeNetworkEvent<WGPsionicShrineTouchEvent>(OnTouch);
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        UpdateWater(frameTime);
 
         _seedTimer += frameTime;
         if (_seedTimer >= SeedInterval)
@@ -130,6 +126,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     private void OnCleanup(RoundRestartCleanupEvent args)
     {
         _seeded.Clear();
+        _heard.Clear();
         _open.Clear();
     }
 
@@ -195,33 +192,10 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
         return placed;
     }
 
-    /// <summary>A shrine on a small platform of its own, which holds whoever stands on it down.</summary>
+    /// <summary>Sets one shrine afloat, with nothing under it that anyone else could find.</summary>
     public EntityUid SpawnShrine(MapCoordinates at, WGPsionicTrial trial)
     {
-        var grid = _maps.CreateGridEntity(at.MapId);
-        // A shrine stands on a piece of the Deep's own floor.
-        var tiles = new List<(Vector2i, Tile)>();
-        for (var x = -PlatformRadius; x <= PlatformRadius; x++)
-        {
-            for (var y = -PlatformRadius; y <= PlatformRadius; y++)
-            {
-                if (x * x + y * y <= PlatformRadius * PlatformRadius + 1)
-                    tiles.Add((new Vector2i(x, y), _deep.DeepTile(new Vector2i(x, y))));
-            }
-        }
-
-        _maps.SetTiles(grid.Owner, grid.Comp, tiles);
-        _transform.SetWorldPosition(grid.Owner, at.Position);
-        _meta.SetEntityName(grid.Owner, Loc.GetString("wg-psionics-shrine-grid"));
-        EnsureComp<CleanupImmuneComponent>(grid.Owner);
-        var gravity = EnsureComp<GravityComponent>(grid.Owner);
-        gravity.Enabled = true;
-        gravity.Inherent = true;
-        Dirty(grid.Owner, gravity);
-        // Found by feel and by eye, not read off a scanner.
-        _shuttle.AddIFFFlag(grid.Owner, IFFFlags.HideLabel);
-
-        return SpawnAttachedTo(trial == WGPsionicTrial.Relic ? RelicShrine : PhantomShrine, new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
+        return SpawnAtPosition(trial == WGPsionicTrial.Relic ? RelicShrine : PhantomShrine, _transform.ToCoordinates(at));
     }
 
     /// <summary>Tells every psion with something to find which way the nearest shrine lies.</summary>
@@ -257,6 +231,9 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
                     at = shrine.Position;
                     pulled = true;
                 }
+
+                if (nearest <= HearRange * HearRange)
+                    Hear(uid);
             }
 
             if (psion.Pulled == pulled && (!pulled || (psion.PullAt - at).LengthSquared() < 1f))
@@ -266,6 +243,16 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
             psion.PullAt = at;
             Dirty(uid, psion);
         }
+    }
+
+    /// <summary>Tells somebody beside a shrine they aren't looking for that there is something here to see.</summary>
+    private void Hear(EntityUid uid)
+    {
+        if (_undertow.IsLooking(uid) || _timing.CurTime < _heard.GetValueOrDefault(uid) || !_blocker.CanConsciouslyPerformAction(uid))
+            return;
+
+        _heard[uid] = _timing.CurTime + HearInterval;
+        _popup.PopupEntity(Loc.GetString("wg-psionics-shrine-heard"), uid, uid, PopupType.Medium);
     }
 
     #endregion
@@ -281,9 +268,16 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
         Approach(ent, args.User);
     }
 
+    private void OnTouch(WGPsionicShrineTouchEvent args, EntitySessionEventArgs session)
+    {
+        if (session.SenderSession.AttachedEntity is { } user && TryGetEntity(args.Shrine, out var shrine)
+            && TryComp<WGPsionicShrineComponent>(shrine, out var comp) && InReach(user, shrine.Value) && _blocker.CanInteract(user, shrine))
+            Approach((shrine.Value, comp), user);
+    }
+
     private void OnExamined(Entity<WGPsionicShrineComponent> ent, ref ExaminedEvent args)
     {
-        if (!TryComp<WGPsionComponent>(args.Examiner, out var psion))
+        if (!TryComp<WGPsionComponent>(args.Examiner, out var psion) || !_undertow.IsLooking(args.Examiner))
             return;
 
         args.PushMarkup(Loc.GetString(CallingOf(psion) switch
@@ -298,11 +292,8 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     /// <summary>Someone lays a hand on a shrine. It answers only a psion with something to find there.</summary>
     public bool Approach(Entity<WGPsionicShrineComponent> shrine, EntityUid user)
     {
-        if (!TryComp<WGPsionComponent>(user, out var psion))
-        {
-            _popup.PopupEntity(Loc.GetString("wg-psionics-shrine-cold"), shrine, user);
+        if (!TryComp<WGPsionComponent>(user, out var psion) || !_undertow.IsLooking(user))
             return false;
-        }
 
         if (!TryComp<ActorComponent>(user, out var actor) || _open.ContainsKey(user))
             return false;
@@ -370,7 +361,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     public bool InReach(EntityUid psion, EntityUid shrine)
     {
         return Exists(psion) && Exists(shrine)
-            && _transform.InRange(Transform(psion).Coordinates, Transform(shrine).Coordinates, Reach);
+            && _transform.InRange(Transform(psion).Coordinates, Transform(shrine).Coordinates, WGPsionicShrineComponent.Reach);
     }
 
     /// <summary>A trial or a choice was closed, by either side.</summary>

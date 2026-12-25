@@ -25,7 +25,8 @@ public sealed partial class WGPsionicShrineSystem
     /// <summary>A path can be let go at a shrine whatever else it has for the psion.</summary>
     private void OnVerbs(Entity<WGPsionicShrineComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!args.CanAccess || !args.CanInteract || !TryComp<WGPsionComponent>(args.User, out var psion) || !HasPath(psion))
+        if (!args.CanAccess || !args.CanInteract || !_undertow.IsLooking(args.User)
+            || !TryComp<WGPsionComponent>(args.User, out var psion) || !HasPath(psion))
             return;
 
         var user = args.User;

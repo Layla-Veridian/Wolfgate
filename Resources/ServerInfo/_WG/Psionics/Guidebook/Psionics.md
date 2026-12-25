@@ -86,6 +86,8 @@
 
   When you're ready, Be Still and look for a thread of light at the edge of your screen. Follow it to a shrine. Pack for a long trip.
 
+  Shrines float in empty space, and only an Esper with **Sense** on can see one. The water round it will hold you. Use it, or press it with your eyes shut.
+
   - **Humming relic**. Tap a cell to flip it and its neighbours. Quiet the lot.
   - **Pale watcher**. Answer its questions. Get one wrong and you'll have to come back later.
 

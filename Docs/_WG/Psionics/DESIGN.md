@@ -943,10 +943,12 @@ chosen; primary 3; secondary 2; primary 4 and the full hex. The code calls a pow
 ASF's Spark, Luminary and Radiant, with Astral above them. They are certificates of what somebody can be trusted with, whatever
 their power level is (Kiki, 2026-12-24).
 
-**The shrines, as built.** Each sector with a Lattice gets three shrines a round (`wg.psionics.shrine.count`), each on
-a small dark platform of its own between 900 and 2,600 m from the centre, with gravity and no label on any scanner. A
-psion with a trial waiting, or a discipline still to choose, feels the nearest one only while they are Still: a glow at
-the edge of their sight on the side that faces it, brighter the nearer it is. Nothing says what it is.
+**The shrines, as built.** Each sector with a Lattice gets three shrines a round (`wg.psionics.shrine.count`), afloat
+on the Undertow between 900 and 2,600 m from the centre (Kiki, 2026-12-24). Only a psion looking into it finds one there:
+nothing shows on a scanner and a ship goes straight through, while the water round it bears up whoever sees it. A psion
+with a trial waiting, or a discipline still to choose, feels the nearest one only while they are Still: a glow at the edge
+of their sight on the side that faces it, brighter the nearer it is. Nothing says what it is, but one who comes close
+without looking hears water.
 
 - **The relic** is a honeycomb. Touching a cell turns it and every cell beside it, and the trial is to make the whole
   of it silent: seven cells below level 3, nineteen from there.
@@ -1006,8 +1008,8 @@ earlier one differ, the code follows this one. The module README lists every fil
 - **Experience.** A power level needs 100 for each level it is (`wg.psionics.rank_experience`), and experience stops at what
   the next one needs until the trial is passed. In one round stillness gives at most 20, careful use 30 and company
   50, so a level is several rounds of ordinary play and cannot be ground out in one.
-- **Shrines stand on the Deep's own floor**, the tile the Deep is laid with, so the first sight of that floor is a
-  shrine and Exile explains it later.
+- **A shrine's sea belongs to whoever looks at it.** It is calmer with every power level, and as many of its six lanterns
+  burn, so two Espers standing at the same one don't see the same water.
 - **What is kept.** Power level, both disciplines, experience, colour, Keystones and whether the Undercurrent is barred are
   saved for each character (table `wolfgate_psion`, migration `WolfgatePsions`) every thirty seconds while they
   change, when the psion's body goes and at round end. Holds, debt and Null's attention are not kept. Removing a psion

@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client._WG.Psionics.Awakening;
 using Content.Client._WG.Psionics.Echo;
+using Content.Client._WG.Psionics.Progression;
 using Content.Client._WG.Psionics.Undertow;
 using Content.Client._WG.Psionics.Wheel;
 using Content.Client.Actions;
@@ -11,6 +12,7 @@ using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Echo;
 using Content.Shared._WG.Psionics.Lab;
 using Content.Shared._WG.Psionics.Perception;
+using Content.Shared._WG.Psionics.Progression;
 using Content.Shared._WG.Psionics.Undertow;
 using Content.Shared.Actions;
 using Content.Shared.CCVar;
@@ -57,6 +59,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGPsionicEchoSystem _echo = default!;
     [Dependency] private WGPsionicLookSystem _look = default!;
+    [Dependency] private WGPsionicShrineViewSystem _shrines = default!;
     [Dependency] private WGPsionicWheelSystem _wheel = default!;
     [Dependency] private WGAwakeningSystem _awakening = default!;
 
@@ -85,6 +88,9 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
 
     private const float SettleSeconds = 0.6f;
     private const float PersonRange = 12f;
+
+    /// <summary>From where a shrine floats to the middle of what is drawn of it, in game pixels.</summary>
+    private static readonly Vector2 ShrineRise = new(0f, -24f);
 
     private readonly WGMindCurtain _curtain = new();
     private readonly WGPsionicWheelView _view = new();
@@ -434,6 +440,9 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
             case { Kind: WGMindSpotKind.Hue } hue:
                 _wheel.SetColour(Hues[hue.Index].Colour);
                 break;
+            case { Kind: WGMindSpotKind.Shrine } shrine when Touches(shrine.Entity):
+                RaiseNetworkEvent(new WGPsionicShrineTouchEvent(GetNetEntity(shrine.Entity)));
+                break;
             case { Kind: WGMindSpotKind.Cat }:
                 Cat = null;
                 _catIn = 14f + _random.NextSingle() * 10f;
@@ -741,6 +750,12 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
                 Spots.Add(new WGMindSpot { Kind = WGMindSpotKind.Person, At = ToMind(_transform.GetWorldPosition(uid)), Entity = uid, Half = new Vector2(13f, 18f) });
             }
 
+            foreach (var (uid, view) in _shrines.Views)
+            {
+                if (view.Shown > 0f && Transform(uid).MapID == map)
+                    Spots.Add(new WGMindSpot { Kind = WGMindSpotKind.Shrine, At = ToMind(_transform.GetWorldPosition(uid)) + ShrineRise, Entity = uid, Half = new Vector2(24f, 34f) });
+            }
+
             var count = 0;
             foreach (var mind in _echo.Minds)
             {
@@ -849,6 +864,13 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
 
         var lean = State.Calm || _size.X <= 0f ? Vector2.Zero : new Vector2(pointer.X / _size.X - 0.5f, pointer.Y / _size.Y - 0.5f) * new Vector2(7f, 5f);
         Lean += (lean - Lean) * Math.Min(1f, seconds * 4f);
+    }
+
+    /// <summary>Whether a shrine is close enough to lay a hand on.</summary>
+    private bool Touches(EntityUid shrine)
+    {
+        return _owner is { } owner && Exists(shrine)
+            && _transform.InRange(Transform(owner).Coordinates, Transform(shrine).Coordinates, WGPsionicShrineComponent.Reach);
     }
 
     private bool Seen(EntityUid uid) => _owner is { } owner && _examine.InRangeUnOccluded(owner, uid, PersonRange);

@@ -3,9 +3,8 @@ ent-WGPsionicShrineRelic = humming relic
     .desc = A ring of black glass turning above a plinth. Hold your breath a moment.. hear it?
 ent-WGPsionicShrinePhantom = pale watcher
     .desc = Someone's standing there. Harder to see the closer you look.
-wg-psionics-shrine-grid = Quiet place
 
-wg-psionics-shrine-cold = Cold to the touch. That's about it.
+wg-psionics-shrine-heard = Can you hear that? Water.. out here. Look for it with Sense.
 wg-psionics-shrine-nothing = It knows you're here. Early, aren't you?
 wg-psionics-shrine-turned-away = It won't meet your eyes just yet.
 wg-psionics-shrine-examine-trial = [color=#6fb6ff]It's been waiting for you. Go on, touch it.[/color]

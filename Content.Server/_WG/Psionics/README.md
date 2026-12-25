@@ -40,7 +40,7 @@ it learns from other forks' code but never calls it.
 
 The **Esper** action is the one automatic hotbar entry. It shuts the Esper's eyes (`Content.Client/_WG/Psionics/Mind`): a
 client-side view, drawn at the game's pixel size, of what their client already knows. Three places lie under each other:
-the room (Sense's contacts, people in sight, Echo's lights), themselves (powers in shells round the body) and what is
+the room (Sense's contacts, people in sight, Echo's lights, a shrine), themselves (powers in shells round the body) and what is
 underneath (power level, disciplines, a shrine's pull). `WGMindState` moves the lids and depth, `WGMindLayout` seats the powers, and
 `WGPsionicMindOverlay` draws. Their own colour is theirs and fleet blue is whatever comes from outside. Every
 impression in `mind.ftl` has a plain line under it. `wg.psionics.mind` off gives the older window instead, which uses
@@ -85,6 +85,15 @@ stitched across the stream itself. One leans their way. A click opens one alone,
 - `WGAwakeningScene` holds what happens, `WGAwakeningOverlay` draws it and `WGAwakeningView` lays the words over it. Pain ends it.
   With `wg.psionics.mind` off, `WGPsionicChoiceWindow` asks the same in an ordinary window.
 - A new power needs a star in `WGAwakeningSky` and two lines in `awakening.ftl`. A test checks both.
+
+### The shrines
+
+A shrine floats on the Undertow. It is on the psion visibility layer, so nobody else's client is ever sent one, and it shows only
+with Sense on, eyes open or shut (`WGPsionicShrineViewSystem`). The sea and the lanterns are the viewer's own: with every power
+level the sea is calmer and another lantern burns, and the next one flickers while a trial or a choice waits. The water bears up
+whoever is looking and nobody else (`WGPsionicAfloatComponent`), and a shrine is solid only to them, so ships go straight through.
+`WGPsionicShrineSystem` sets them adrift, tells every psion with something to find where the nearest one lies, and lets one who
+stands beside it without looking hear the water. The art comes from `Tools/_WG/Psionics/gen_shrine_afloat.py`.
 
 ### Bench tests
 
@@ -335,7 +344,7 @@ listed in `DESIGN.md`, section 11. The Relay field gear and current interface ic
 Oriana Faeryline with OpenAI Codex (CC-BY-SA-3.0, source in ASF-Handler-R1/Source). The older
 `gen_icons.py` generates the previous icon set. Regenerating those sheets in place replaces this art.
 Most of the original module's art is drawn by the generators in `Tools/_WG/Psionics`
-(`gen_icons.py`, `gen_shrine.py`, `gen_deep.py`, `gen_scout.py`, `gen_ways.py`, `gen_angler.py`,
+(`gen_icons.py`, `gen_shrine_afloat.py`, `gen_deep.py`, `gen_scout.py`, `gen_ways.py`, `gen_angler.py`,
 `gen_silence_code.py`), and its shaders are written for it. The Esper lab is the exception: its equipment, room kit and
 instruments were drawn by OpenAI Codex (Astra) for Kiki, and the reservoir, heat cell, relay pads, coil, cradles and
 scan record by Claude with `Tools/_WG/Psionics/Lab` (credits in each `meta.json` and in `LAB.md`). The Esper
@@ -463,9 +472,9 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicCompanySystem.cs`](Progression/WGPsionicCompanySystem.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicPracticeSystem.cs`](Progression/WGPsionicPracticeSystem.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicProgressionSystem.cs`](Progression/WGPsionicProgressionSystem.cs)
-- [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineComponent.cs`](Progression/WGPsionicShrineComponent.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineSystem.cs`](Progression/WGPsionicShrineSystem.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineSystem.Paths.cs`](Progression/WGPsionicShrineSystem.Paths.cs)
+- [`Content.Server/_WG/Psionics/Progression/WGPsionicShrineSystem.Water.cs`](Progression/WGPsionicShrineSystem.Water.cs)
 - [`Content.Server/_WG/Psionics/Progression/WGPsionicTrialEuis.cs`](Progression/WGPsionicTrialEuis.cs)
 - [`Content.Server/_WG/Psionics/Scout/WGPsionicScoutSystem.cs`](Scout/WGPsionicScoutSystem.cs)
 - [`Content.Server/_WG/Psionics/Scout/WGScoutCommand.cs`](Scout/WGScoutCommand.cs)
@@ -541,6 +550,8 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Shared/_WG/Psionics/Progression/WGPsionicAwakening.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicAwakening.cs)
 - [`Content.Shared/_WG/Psionics/Progression/WGPsionicPractice.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicPractice.cs)
 - [`Content.Shared/_WG/Psionics/Progression/WGPsionicRelicPuzzle.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicRelicPuzzle.cs)
+- [`Content.Shared/_WG/Psionics/Progression/WGPsionicShrineComponent.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicShrineComponent.cs)
+- [`Content.Shared/_WG/Psionics/Progression/WGPsionicShrineWaterSystem.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicShrineWaterSystem.cs)
 - [`Content.Shared/_WG/Psionics/Progression/WGPsionicTrialTypes.cs`](../../../Content.Shared/_WG/Psionics/Progression/WGPsionicTrialTypes.cs)
 - [`Content.Shared/_WG/Psionics/Scout/WGPsionicScoutComponent.cs`](../../../Content.Shared/_WG/Psionics/Scout/WGPsionicScoutComponent.cs)
 - [`Content.Shared/_WG/Psionics/Scout/WGPsionicScoutCVars.cs`](../../../Content.Shared/_WG/Psionics/Scout/WGPsionicScoutCVars.cs)
@@ -648,6 +659,8 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicPullOverlay.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicPullOverlay.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicPullSystem.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicPullSystem.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicRelicWindow.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicRelicWindow.cs)
+- [`Content.Client/_WG/Psionics/Progression/WGPsionicShrineOverlay.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicShrineOverlay.cs)
+- [`Content.Client/_WG/Psionics/Progression/WGPsionicShrineViewSystem.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicShrineViewSystem.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicTrialEuis.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicTrialEuis.cs)
 - [`Content.Client/_WG/Psionics/Stasis/WGPsionicHeldOverlay.cs`](../../../Content.Client/_WG/Psionics/Stasis/WGPsionicHeldOverlay.cs)
 - [`Content.Client/_WG/Psionics/Stasis/WGPsionicStasisOverlay.cs`](../../../Content.Client/_WG/Psionics/Stasis/WGPsionicStasisOverlay.cs)
@@ -958,13 +971,16 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Textures/_WG/Psionics/Shaders/mind_body.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/mind_body.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/mind_felt.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/mind_felt.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/null_eyes.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/null_eyes.swsl)
+- [`Resources/Textures/_WG/Psionics/Shaders/shrine_water.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/shrine_water.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/tell.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/tell.swsl)
 - [`Resources/Textures/_WG/Psionics/Shaders/undercurrent.swsl`](../../../Resources/Textures/_WG/Psionics/Shaders/undercurrent.swsl)
 - [`Resources/Textures/_WG/Psionics/Strain/attributions.yml`](../../../Resources/Textures/_WG/Psionics/Strain/attributions.yml)
 - [`Resources/Textures/_WG/Psionics/Strain/critical.png`](../../../Resources/Textures/_WG/Psionics/Strain/critical.png)
 - [`Resources/Textures/_WG/Psionics/Strain/fracture.png`](../../../Resources/Textures/_WG/Psionics/Strain/fracture.png)
 - [`Resources/Textures/_WG/Psionics/Strain/hairline.png`](../../../Resources/Textures/_WG/Psionics/Strain/hairline.png)
-- [`Resources/Textures/_WG/Psionics/Structures/shrine.rsi/`](../../../Resources/Textures/_WG/Psionics/Structures/shrine.rsi/)
+- [`Resources/Textures/_WG/Psionics/Structures/shrine_afloat.rsi/`](../../../Resources/Textures/_WG/Psionics/Structures/shrine_afloat.rsi/)
+- [`Resources/Textures/_WG/Psionics/Structures/shrine_lantern.rsi/`](../../../Resources/Textures/_WG/Psionics/Structures/shrine_lantern.rsi/)
+- [`Resources/Textures/_WG/Psionics/Structures/shrine_mirror.png`](../../../Resources/Textures/_WG/Psionics/Structures/shrine_mirror.png)
 - [`Resources/Textures/_WG/Psionics/Undertow/attributions.yml`](../../../Resources/Textures/_WG/Psionics/Undertow/attributions.yml)
 - [`Resources/Textures/_WG/Psionics/Undertow/deep_floor.png`](../../../Resources/Textures/_WG/Psionics/Undertow/deep_floor.png)
 - [`Resources/Textures/_WG/Psionics/Undertow/look.swsl`](../../../Resources/Textures/_WG/Psionics/Undertow/look.swsl)
@@ -1028,7 +1044,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Tools/_WG/Psionics/gen_mind_signs.py`](../../../Tools/_WG/Psionics/gen_mind_signs.py)
 - [`Tools/_WG/Psionics/gen_ringing.py`](../../../Tools/_WG/Psionics/gen_ringing.py)
 - [`Tools/_WG/Psionics/gen_scout.py`](../../../Tools/_WG/Psionics/gen_scout.py)
-- [`Tools/_WG/Psionics/gen_shrine.py`](../../../Tools/_WG/Psionics/gen_shrine.py)
+- [`Tools/_WG/Psionics/gen_shrine_afloat.py`](../../../Tools/_WG/Psionics/gen_shrine_afloat.py)
 - [`Tools/_WG/Psionics/gen_silence_code.py`](../../../Tools/_WG/Psionics/gen_silence_code.py)
 - [`Tools/_WG/Psionics/gen_ways.py`](../../../Tools/_WG/Psionics/gen_ways.py)
 - [`Tools/_WG/Psionics/Lab/bedside_sprites.py`](../../../Tools/_WG/Psionics/Lab/bedside_sprites.py)
@@ -1081,7 +1097,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Client/UserInterface/Systems/Alerts/Controls/AlertControl.cs`](../../../Content.Client/UserInterface/Systems/Alerts/Controls/AlertControl.cs): Keep the owner's strain visible even with the wheel closed.
 - [`Content.Client/UserInterface/Systems/EscapeMenu/EscapeContextUIController.cs`](../../../Content.Client/UserInterface/Systems/EscapeMenu/EscapeContextUIController.cs): Escape opens an Esper's eyes before it opens the game menu.
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs)
-  - shrines are grids other tests' maps don't expect
+  - shrines are something other tests' maps don't expect
   - the scout would change the field under other tests
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - each saved character's psionics

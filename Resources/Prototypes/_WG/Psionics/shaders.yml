@@ -48,3 +48,9 @@
   id: WGPsionicBleed
   kind: source
   path: "/Textures/_WG/Psionics/Shaders/bleed.swsl"
+
+# The sea round a shrine, for an Esper with Sense on (WGPsionicShrineOverlay).
+- type: shader
+  id: WGPsionicShrineWater
+  kind: source
+  path: "/Textures/_WG/Psionics/Shaders/shrine_water.swsl"

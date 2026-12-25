@@ -152,6 +152,12 @@ wg-mind-felt-WGEsperInterference = It is not making a sound, very loudly.
 wg-mind-shrine = A shrine is calling.
 wg-mind-shrine-plain = Be Still, and follow the pull. Your next trial is there.
 wg-mind-shrine-still = It is this way. The brighter it gets, the nearer you are.
+wg-mind-shrine-here = A shrine, riding the swell.
+wg-mind-shrine-away = { $tiles ->
+    [one] One tile
+    *[other] { $tiles } tiles
+} away. Get close enough to touch it. The water will hold you.
+wg-mind-shrine-touch = Press it to lay a hand on it.
 
 wg-mind-perhaps = Perhaps.
 

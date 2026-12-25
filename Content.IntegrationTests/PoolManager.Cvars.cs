@@ -63,7 +63,7 @@ public static partial class PoolManager
         ("wg.unstuck.auto_seconds", "0"), // WOLFGATE(Unstuck): tests put players in walls; the unstuck test turns it on
         ("wg.speech.vacuum_whisper", "false"), // WOLFGATE(Speech): test maps have no air; the vacuum speech test turns it on
         ("wg.faction_lock.record", "false"), // WOLFGATE(FactionLock): a faction spawn would lock the pooled character for later tests
-        ("wg.psionics.shrine.count", "0"), // WOLFGATE(Psionics): shrines are grids other tests' maps don't expect
+        ("wg.psionics.shrine.count", "0"), // WOLFGATE(Psionics): shrines are something other tests' maps don't expect
         ("wg.psionics.scout.auto", "false"), // WOLFGATE(Psionics): the scout would change the field under other tests
         (CCVars.StorageLimit.Name, "1")// Frontier: test failures with multiple storage
     };

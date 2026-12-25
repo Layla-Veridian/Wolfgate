@@ -1,35 +1,36 @@
-# The shrines a psion with a trial waiting goes looking for. WGPsionicShrineSystem sets them adrift on platforms of
-# their own in every sector with a Lattice; an admin can spawn either anywhere.
+# The shrines a psion with a trial waiting goes looking for. WGPsionicShrineSystem sets them adrift in every sector with
+# a Lattice; an admin can spawn either anywhere. They float on the Undertow: nobody but a psion is ever sent one, and
+# WGPsionicShrineViewSystem shows it only while they have Sense on, with the water round it.
 - type: entity
   abstract: true
   id: WGPsionicShrineBase
-  placement:
-    mode: SnapgridCenter
   components:
-  - type: Transform
-    anchored: true
+  - type: Visibility
+    layer: 64 # WGPsionics.UndertowLayer
   - type: Clickable
   - type: InteractionOutline
+  - type: CleanupImmune
   - type: Physics
     bodyType: Static
+  # Solid only to someone who sees it (WGPsionicShrineWaterSystem).
   - type: Fixtures
     fixtures:
       fix1:
         shape:
           !type:PhysShapeCircle
-          radius: 0.4
+          radius: 0.6
         density: 60
         mask:
         - MachineMask
         layer:
         - MidImpassable
         - LowImpassable
-  # Enough to show the whole platform it stands on, out to the rim.
-  - type: PointLight
-    radius: 5
-    energy: 1.5
-    color: "#6fb6ff"
-    castShadows: false
+  - type: Sprite
+    noRot: true
+    visible: false
+    drawdepth: Mobs
+    offset: "0,0.75"
+    sprite: _WG/Psionics/Structures/shrine_afloat.rsi
 
 # The relic: a honeycomb to be made silent.
 - type: entity
@@ -37,15 +38,14 @@
   id: WGPsionicShrineRelic
   components:
   - type: Sprite
-    noRot: true
-    drawdepth: Mobs
-    offset: "0,0.375"
-    sprite: _WG/Psionics/Structures/shrine.rsi
     layers:
-    - state: plinth
-    - state: plinth_seams
+    - map: [ "back" ]
+      state: back
       shader: unshaded
     - state: relic
+      shader: unshaded
+    - map: [ "front" ]
+      state: front
       shader: unshaded
   - type: WGPsionicShrine
     trial: Relic
@@ -56,15 +56,14 @@
   id: WGPsionicShrinePhantom
   components:
   - type: Sprite
-    noRot: true
-    drawdepth: Mobs
-    offset: "0,0.375"
-    sprite: _WG/Psionics/Structures/shrine.rsi
     layers:
-    - state: plinth
-    - state: plinth_seams
+    - map: [ "back" ]
+      state: back
       shader: unshaded
-    - state: phantom
+    - state: watcher
+      shader: unshaded
+    - map: [ "front" ]
+      state: front
       shader: unshaded
   - type: WGPsionicShrine
     trial: Phantom
