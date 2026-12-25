@@ -86,12 +86,7 @@ public sealed partial class WGSromSystem : EntitySystem
     {
         var user = args.User;
         var other = args.Target;
-        // Thoughts can reach farther than the ordinary interaction range of the sleep invitation.
-        if (!Enabled || !HasComp<HumanoidAppearanceComponent>(other) || !args.CanInteract)
-            return;
-        if (user != other && IsSpecies(user, "Skrell") && IsSpecies(other, "Skrell"))
-            ThoughtVerb(args);
-        if (!args.CanAccess || !Ready(user))
+        if (!Enabled || !HasComp<HumanoidAppearanceComponent>(other) || !args.CanInteract || !args.CanAccess || !Ready(user))
             return;
         if (user == other)
         {

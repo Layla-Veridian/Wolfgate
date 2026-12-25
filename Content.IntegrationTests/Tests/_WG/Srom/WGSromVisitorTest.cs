@@ -1,13 +1,11 @@
 #nullable enable
 using System.Linq;
-using System.Numerics;
 using System.Text.Json;
 using Content.IntegrationTests.Tests._WG.MentorHelp;
 using Content.IntegrationTests.Tests._WG.MentorObserve;
 using Content.Server._WG.Srom;
 using Content.Shared._WG.Srom;
 using Content.Shared.Humanoid;
-using Content.Shared.Mind;
 using Content.Shared.Verbs;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
@@ -154,48 +152,6 @@ public sealed class WGSromVisitorTest
             dir.Delete(file);
             server.CfgMan.SetCVar(WGSromCVars.Enabled, false);
         });
-        await MentorHelpTicketTest.RestoreLoginLocal(pair);
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task ThoughtsRecheckBothMindsAndFiveTileReach()
-    {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
-        var server = pair.Server;
-        var srom = server.System<WGSromSystem>();
-        var minds = server.System<SharedMindSystem>();
-        var xform = server.System<SharedTransformSystem>();
-        var map = await MentorObserveTest.BreathableMap(pair);
-        var (_, a) = await MentorObserveTest.Embodied(pair, "First", map, "RMCMobSkrell");
-        var (_, b) = await MentorObserveTest.Embodied(pair, "Second", map, "RMCMobSkrell");
-        var (_, c) = await MentorObserveTest.Embodied(pair, "Bystander", map, "WGMobMoyo");
-        await server.WaitAssertion(() =>
-        {
-            server.CfgMan.SetCVar(WGSromCVars.Enabled, true);
-            xform.SetWorldPosition(c, new Vector2(0, 1));
-            xform.SetWorldPosition(a, Vector2.Zero);
-            xform.SetWorldPosition(b, new Vector2(3, 4));
-            Assert.That(minds.TryGetMind(a, out var first, out _));
-            Assert.That(minds.TryGetMind(b, out var second, out _));
-            Assert.That(srom.CanReachMind(a, a) || srom.CanReachMind(a, c) || srom.CanReachMind(c, a), Is.False);
-            Assert.That(server.System<SharedVerbSystem>().GetLocalVerbs(b, a, typeof(Verb))
-                .Any(v => v.Text == Loc.GetString("wg-srom-think")));
-            Assert.That(srom.SendThought(a, b, first, first, "A different mind"), Is.False);
-            Assert.That(srom.SendThought(a, b, first, second, "  "), Is.False);
-            Assert.That(srom.SendThought(a, b, first, second, "two\nlines"), Is.False);
-            Assert.That(srom.SendThought(a, b, first, second, new string('x', 201)), Is.False);
-            Assert.That(srom.SendThought(a, b, first, second, "Can you hear me?"));
-            xform.SetWorldPosition(b, new Vector2(3, 4.01f));
-            Assert.That(srom.SendThought(a, b, first, second, "Too far"), Is.False);
-            xform.SetWorldPosition(b, Vector2.UnitX);
-            Assert.That(srom.CanReachMind(b, a));
-            Assert.That(srom.Begin(b));
-            Assert.That(srom.SendThought(a, b, first, second, "Asleep"), Is.False);
-            server.CfgMan.SetCVar(WGSromCVars.Enabled, false);
-        });
-        await pair.RunTicksSync((int) server.Timing.TickRate);
-        await server.WaitAssertion(() => Assert.That(srom.CanReachMind(a, b), Is.False));
         await MentorHelpTicketTest.RestoreLoginLocal(pair);
         await pair.CleanReturnAsync();
     }
