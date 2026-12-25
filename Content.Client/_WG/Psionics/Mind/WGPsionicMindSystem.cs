@@ -140,6 +140,9 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     /// <summary>Whether the eyes are shut, or on their way there.</summary>
     public bool Inside => !State.Awake;
 
+    /// <summary>Whether shut eyes show something other than the room, here or in the Awakening.</summary>
+    public bool Away => State.Shut || _awakening.Scene is { Inside: true };
+
     /// <summary>Whether this player would rather have the window.</summary>
     public bool Plain => !_cfg.GetCVar(WGPsionicsCVars.Mind);
 
@@ -184,6 +187,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
         _words = new WGPsionicMindView(this, screen);
         screen.AddChild(_words);
         _curtain.Gather(screen, _words);
+        _curtain.GatherGauges(_ui.PopupRoot);
         _overlays.AddOverlay(_overlay);
         _held = LocalPsion.Holds;
         _harm = CompOrNull<DamageableComponent>(local)?.TotalDamage.Float() ?? 0f;

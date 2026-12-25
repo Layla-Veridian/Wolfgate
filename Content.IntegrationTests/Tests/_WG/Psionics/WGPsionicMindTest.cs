@@ -1,7 +1,9 @@
 #nullable enable
+using System.Linq;
 using System.Numerics;
 using Content.Client._WG.Psionics.Mind;
 using Content.Client._WG.Psionics.Undertow;
+using Content.Client._WG.Warmth;
 using Content.Server._WG.Psionics;
 using Content.Shared._WG.Psionics;
 using Content.Shared.Damage;
@@ -64,9 +66,10 @@ public sealed class WGPsionicMindTest
         await pair.RunTicksSync(20);
 
         var mind = client.System<WGPsionicMindSystem>();
+        var ui = client.ResolveDependency<IUserInterfaceManager>();
         await client.WaitAssertion(() =>
         {
-            Assert.That(client.ResolveDependency<IUserInterfaceManager>().ActiveScreen, Is.Not.Null);
+            Assert.That(ui.ActiveScreen, Is.Not.Null);
             Assert.That(mind.Inside, Is.False);
             Assert.That(mind.Toggle(), "an Esper can shut their eyes.");
             Assert.That(mind.Inside);
@@ -79,6 +82,7 @@ public sealed class WGPsionicMindTest
         await client.WaitAssertion(() =>
         {
             Assert.That(client.System<WGPsionicLookSystem>().Looking, "Sense comes on with the eyes shut.");
+            Assert.That((mind.Away, Gauge()), Is.EqualTo((true, 0f)), "nothing of the room lies over it.");
             Assert.That(mind.OpenOnEscape(), "Escape opens them.");
             Assert.That(mind.OpenOnEscape(), Is.False, "and then does what it always did.");
             for (var i = 0; i < 20; i++)
@@ -90,6 +94,7 @@ public sealed class WGPsionicMindTest
         await client.WaitAssertion(() =>
         {
             Assert.That(client.System<WGPsionicLookSystem>().Looking, Is.False, "Sense goes off again.");
+            Assert.That((mind.Away, Gauge()), Is.EqualTo((false, 1f)), "and the gauges come back.");
             Assert.That(mind.Toggle());
             for (var i = 0; i < 20; i++)
             {
@@ -104,6 +109,8 @@ public sealed class WGPsionicMindTest
         await client.WaitAssertion(() => Assert.That(mind.Inside, Is.False));
         await pair.CleanReturnAsync();
         return;
+
+        float Gauge() => ui.PopupRoot.Children.OfType<WGWarmthHud>().Single().Modulate.A;
 
         async Task Hurt(int amount)
         {

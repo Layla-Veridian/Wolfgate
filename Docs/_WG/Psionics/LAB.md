@@ -269,9 +269,11 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 
 ### Eyes shut (the Esper's own mind)
 
-43. **Shutting them.** Press Esper on the hotbar. The lids close, the ordinary interface fades and the chat stays. Pulses
-    go out from you and the room comes back as outlines. Point at a coil, a terminal, a person: a line says how it
-    feels, and a dim line under it says the same thing plainly. Things out of sight stay out of it.
+43. **Shutting them.** Press Esper on the hotbar. The lids close, the ordinary interface fades and the chat stays. The
+    temperature on the right, the thing in your hand, the crosshairs and the name of a place you've just reached go too,
+    here and in the awakening. Pulses go out from you and the room comes back as outlines. Point at a coil, a terminal, a
+    person: a line says how it feels, and a dim line under it says the same thing plainly. Things out of sight stay out of
+    it.
 44. **Listening for one thing.** Under the words, pick iron, warmth, cracks and so on. The rest falls back.
 45. **Sinking.** Scroll down once: your powers open out in shells, in the same directions as on the wheel. Point at one
     for its price and what it does; click it. A power with a target opens your eyes with it already in hand.

@@ -992,7 +992,10 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 ## Non-modular edits
 
 - [`.github/workflows/esper-playtest.yml`](../../../.github/workflows/esper-playtest.yml): isolated playtest build for the Esper controls
+- [`Content.Client/_Crescent/SpaceBiomes/SpaceBiomeTextOverlay.cs`](../../../Content.Client/_Crescent/SpaceBiomes/SpaceBiomeTextOverlay.cs): a place's name waits for an Esper's eyes to open
 - [`Content.Client/_Goobstation/Research/UI/FancyTechnologyInfoPanel.xaml.cs`](../../../Content.Client/_Goobstation/Research/UI/FancyTechnologyInfoPanel.xaml.cs): a technology that unlocks something other than a recipe says what
+- [`Content.Client/CombatMode/CombatModeIndicatorsOverlay.cs`](../../../Content.Client/CombatMode/CombatModeIndicatorsOverlay.cs): no crosshair over what an Esper sees with their eyes shut
+- [`Content.Client/Hands/ShowHandItemOverlay.cs`](../../../Content.Client/Hands/ShowHandItemOverlay.cs): what is in the hand isn't drawn over what an Esper sees with their eyes shut
 - [`Content.Client/HealthAnalyzer/UI/HealthAnalyzerBoundUserInterface.cs`](../../../Content.Client/HealthAnalyzer/UI/HealthAnalyzerBoundUserInterface.cs): so does an Esper's Sounding
 - [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs): opens the psionic wheel
 - [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): opens the psionic wheel

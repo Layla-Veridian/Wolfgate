@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Client._WG.Psionics.Awakening;
+using Content.Client._WG.Psionics.Mind;
+using Content.Client._WG.Warmth;
 using Content.Client.UserInterface.Screens;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Lab;
@@ -335,6 +337,8 @@ public sealed class WGPsionicAwakeningTest
         var map = await pair.CreateTestMap();
         var shrines = server.System<WGPsionicShrineSystem>();
         var awakening = client.System<WGAwakeningSystem>();
+        var mind = client.System<WGPsionicMindSystem>();
+        var gauge = client.ResolveDependency<IUserInterfaceManager>().PopupRoot.Children.OfType<WGWarmthHud>().Single();
         EntityUid mob = default;
         await server.WaitPost(() =>
         {
@@ -354,6 +358,7 @@ public sealed class WGPsionicAwakeningTest
             scene.Shut();
             Pass(8f);
             Assert.That(scene.Inside);
+            Assert.That((mind.Away, gauge.Modulate.A), Is.EqualTo((true, 0f)), "nothing of the room lies over the picture.");
             for (var i = 0; i < WGPsionicAwakening.Questions(client.ProtoMan).Count; i++)
             {
                 Assert.That(scene.Stage, Is.EqualTo(WGAwakeningStage.Ask), $"question {i + 1} was never asked.");
@@ -409,6 +414,7 @@ public sealed class WGPsionicAwakeningTest
             scene.Enter();
             Pass(3f);
             Assert.That(awakening.Scene, Is.Null, "the eyes never opened again.");
+            Assert.That((mind.Away, gauge.Modulate.A), Is.EqualTo((false, 1f)), "the gauges never came back.");
         });
         await pair.RunTicksSync(20);
 

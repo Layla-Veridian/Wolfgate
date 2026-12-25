@@ -131,6 +131,7 @@ public sealed partial class WGAwakeningSystem : EntitySystem
         _view = new WGAwakeningView(this, scene, screen);
         screen.AddChild(_view);
         _curtain.Gather(screen, _view);
+        _curtain.GatherGauges(_ui.PopupRoot);
         _chatWas = screen.ChatBox.Modulate;
         _chatShown = 1f;
         _heard = 0f;

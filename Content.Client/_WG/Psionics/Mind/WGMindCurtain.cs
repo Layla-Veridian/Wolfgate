@@ -1,3 +1,7 @@
+using Content.Client._WG.MeleeCombat;
+using Content.Client._WG.Planets;
+using Content.Client._WG.Vehicles.Ui;
+using Content.Client._WG.Warmth;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Robust.Client.UserInterface;
@@ -22,6 +26,16 @@ public sealed class WGMindCurtain
                 _faded.Add((child, child.Modulate, child.Visible));
             else if (!Holds<ChatBox>(child) || Holds<MainViewport>(child))
                 Gather(child, except);
+        }
+    }
+
+    /// <summary>Gathers up the gauges other modules hang over the screen. Announcements stay, as the chat does.</summary>
+    public void GatherGauges(Control popups)
+    {
+        foreach (var child in popups.Children)
+        {
+            if (child is WGWarmthHud or WGPlanetTimepieceHud or WGMeleeModeHud or WGVehicleDashboard)
+                _faded.Add((child, child.Modulate, child.Visible));
         }
     }
 
