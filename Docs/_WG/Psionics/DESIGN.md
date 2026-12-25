@@ -955,8 +955,8 @@ The way there is a psion's alone (Kiki, 2026-12-25). With Sense on, small lanter
 one, as they would down a river, and keep ahead of a psion who follows. They are closer together the nearer it is, and
 bright while a trial or a discipline still to choose waits there. Then they show while the psion is Still too. Any radar
 they look at has a light on it that nobody else sees, held at the rim on the true bearing until the shrine is in range.
-With their eyes shut a lantern says how far and which way. One with something waiting who comes close without looking hears
-water.
+With their eyes shut a lantern waits while they point at it, and says how far and which way. One with something waiting who
+comes close without looking hears water.
 
 Now and then, while a psion is at a shrine with Sense on, the fleet's scout goes by underneath it, to one side and only
 partly in view (`wg.psionics.shrine.scout_chance`, once a visit). It is the sector's own scout, moved there while nobody

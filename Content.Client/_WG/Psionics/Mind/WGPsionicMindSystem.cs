@@ -123,6 +123,9 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     internal readonly List<WGMindFlight> Flights = new();
     internal readonly List<(EntityUid Uid, SpriteComponent Sprite, float Beat)> People = new();
     internal WGMindSpot? Hot { get; private set; }
+
+    /// <summary>The lantern they are pointing at, which waits while they read what it says.</summary>
+    internal int? Lantern => Hot is { Kind: WGMindSpotKind.Lantern } over ? over.Index : null;
     internal string? Selected { get; private set; }
     internal WGMindListen Listen { get; private set; }
     internal Vector2 Lean { get; private set; }
@@ -762,7 +765,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
             {
                 var lantern = _lanterns.Lanterns[i];
                 if (lantern.Shown * _lanterns.Shown > 0.3f)
-                    Spots.Add(new WGMindSpot { Kind = WGMindSpotKind.Lantern, At = ToMind(stands + lantern.From) - new Vector2(0f, 4f), Index = i, Half = new Vector2(10f, 11f) });
+                    Spots.Add(new WGMindSpot { Kind = WGMindSpotKind.Lantern, At = ToMind(stands + lantern.From) - new Vector2(0f, 4f), Index = i, Half = new Vector2(16f, 13f) });
             }
 
             var count = 0;

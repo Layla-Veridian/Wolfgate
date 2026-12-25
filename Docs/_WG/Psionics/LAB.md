@@ -518,7 +518,8 @@ Every word on the card is in one file: `Resources/Locale/en-US/_WG/Psionics/cert
      when Sense is on for something else?
 133. **On the radar.** Open a ship's helm with Sense on. A small light with rings going out from it sits at the rim, on the shrine's
      bearing, and comes in off the rim once it's in range. Whoever sits beside you sees nothing there.
-134. **Eyes shut.** Point at a lantern: it says how far, and which way. Further in, the pull lies on the side it's really on.
+134. **Eyes shut.** Point at a lantern: it waits for you, and says how far, and which way. Further in, the pull lies on the side it's
+     really on.
 135. **Something underneath.** At a shrine in open space with Sense on, type `wg_scout under`. The sea stirs, and something dark goes by
      under the water, off to one side and on past the edge of your screen. By itself it's about one visit in seven
      (`wg.psionics.shrine.scout_chance`, or "Chance the scout passes under a shrine" in Null's panel). Too often? Not often enough?

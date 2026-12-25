@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.Psionics.Mind;
 using Content.Client._WG.Psionics.Undertow;
 using Content.Shared._WG.Psionics;
 using Content.Shared.CCVar;
@@ -44,6 +45,7 @@ public sealed partial class WGPsionicLanternSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGPsionicLookSystem _look = default!;
+    [Dependency] private WGPsionicMindSystem _mind = default!;
 
     private static readonly ProtoId<ShaderPrototype> Water = "WGPsionicLanternWater";
 
@@ -174,16 +176,19 @@ public sealed partial class WGPsionicLanternSystem : EntitySystem
         var nearness = 1f - Math.Clamp(MathF.Log(Math.Max(away, Near) / Near) / MathF.Log(Far / Near), 0f, 1f);
         var apart = (End - Start) / (Fewest + MathF.Round((Most - Fewest) * nearness));
         var behind = Way * Vector2.Dot(moved, Way) * Lag + Side * Vector2.Dot(moved, Side) * LagAside;
-        foreach (var lantern in _lanterns)
+        for (var i = 0; i < _lanterns.Length; i++)
         {
+            var lantern = _lanterns[i];
             if (hidden)
                 lantern.Life = 0f;
             if (lantern.Age >= lantern.Life)
                 continue;
 
-            lantern.Age += frameTime;
+            var waits = i == _mind.Lantern;
+            if (!waits || lantern.Age < KindleSeconds)
+                lantern.Age += frameTime;
             lantern.From -= behind;
-            if (!_still)
+            if (!waits && !_still)
                 lantern.From += (Way * Speed + Side * 0.12f * MathF.Cos(lantern.Age * 0.8f + lantern.Seed)) * frameTime;
 
             var along = Vector2.Dot(lantern.From, Way);
