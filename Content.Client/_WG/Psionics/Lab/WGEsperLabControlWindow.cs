@@ -1,8 +1,10 @@
 using System.Numerics;
 using System.Linq;
 using Deck = Content.Client._WG.CombatConsole.WGInstrumentTheme;
+using Content.Client._WG.Psionics.Academy;
 using Content.Client.Resources;
 using Content.Client.UserInterface.Controls;
+using Content.Shared._WG.Psionics.Academy;
 using Content.Shared._WG.Psionics.Lab;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
@@ -12,8 +14,9 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Psionics.Lab;
 
 /// <summary>
-/// The lab control console: the room's plan and machines, the trials, the subject's report and the log. Everything shown
-/// comes from the console's state; the window only keeps which tab is open and a containment press waiting to be sure.
+/// The lab control console: the room's plan and machines, the trials, the subject's report, the log and the Espers' register.
+/// Everything shown comes from the console's state; the window only keeps which tab is open and a containment press waiting
+/// to be sure.
 /// </summary>
 public sealed class WGEsperLabControlWindow : FancyWindow
 {
@@ -59,6 +62,7 @@ public sealed class WGEsperLabControlWindow : FancyWindow
     private readonly BoxContainer _report = Column();
     private readonly Button _print;
     private readonly BoxContainer _log = Column();
+    private readonly WGEsperRegisterPage _register = new();
 
     private bool _contained;
     private float _sure;
@@ -246,6 +250,10 @@ public sealed class WGEsperLabControlWindow : FancyWindow
         _log.HorizontalExpand = true;
         logs.AddChild(_log);
         Tab(tabs, logs, "wg-esper-control-tab-log");
+
+        // Register
+        _register.OnSend += message => OnSend?.Invoke(message);
+        Tab(tabs, _register, "wg-esper-control-tab-register", _register.Turn);
         Deck.Install(stack);
     }
 
@@ -276,7 +284,7 @@ public sealed class WGEsperLabControlWindow : FancyWindow
             child.Visible = child == page;
     }
 
-    private void Tab(BoxContainer tabs, Control page, string title)
+    private void Tab(BoxContainer tabs, Control page, string title, Action? opened = null)
     {
         page.VerticalExpand = true;
         page.HorizontalExpand = true;
@@ -290,7 +298,11 @@ public sealed class WGEsperLabControlWindow : FancyWindow
             HorizontalExpand = true,
             Pressed = page.Visible,
         };
-        button.OnPressed += _ => ShowPage(page);
+        button.OnPressed += _ =>
+        {
+            ShowPage(page);
+            opened?.Invoke();
+        };
 #if DEBUG
         _reviewTabs.Add((button, page));
 #endif
@@ -407,6 +419,12 @@ public sealed class WGEsperLabControlWindow : FancyWindow
         UpdateTrials(state);
         UpdateReport(state);
         UpdateLog(state);
+    }
+
+    /// <summary>The register, which the console sends each reader on their own.</summary>
+    public void UpdateRegister(WGEsperRegisterMessage message)
+    {
+        _register.Update(message);
     }
 
     /// <summary>The walls round the console, which the client can see for itself.</summary>

@@ -452,11 +452,30 @@ It's meant to buy a doctor time, never to take their place. The question for eve
 111. **Choosing it.** Do the awakening again and answer as somebody who'd want to help. Does Mend lean towards you? Its words, the new question
      and every new star's line are Claude's drafts for Kiki to change.
 
+### Certificates (2026-12-24)
+
+Three players make this easy: an Esper, a Handler (spawn as Concord with the Handler's ID card, or spawn `WGAsfHandlerIDCard`) and an Envoy.
+`wg_esper_file see <player> <proof>` ticks something off without sitting it.
+
+112. **A file.** As an Esper of level 1 or more, sit a whole reading in the scanner chair. Lab Control's log says a file is opened, and the
+     Register tab has their name. Do it as somebody latent, and with a mask on: neither goes on file.
+113. **A Spark.** Run Stillness on them for forty seconds. "Ready to sign" appears beside their name. The Handler signs with the Esper at the desk, and
+     the card prints. Walk the Esper out of the room first: it can't be signed. Can a Handler sign for themselves? They shouldn't.
+114. **The card.** Open it and read all of it. Is it something you'd want to carry? Give it to somebody else to read. Is the face right for a
+     Moyo, a custom body and somebody very small?
+115. **The rest.** Four plates out of five and a controlled cast make a Luminary. Bring another Esper through a trial for a Radiant. Black out
+     first: it can't be signed this shift.
+116. **Next shift.** Restart the round and join as somebody else's crew. The card is in your pocket. Clone them: no second card.
+117. **Taking it back.** The Handler asks and says why. The Envoy sees who asked and the reason, and answers. Try refusing first, then agree. Lay the
+     old card on Lab Control: the seal is cut out. What does the Esper have to do to get another?
+118. **A judge.** In the Bench app, pick the Esper as the offender: it says "Sanctioned Esper" and who signed. Pick an Esper with no file:
+     it says nothing. Charge somebody with Unsanctioned Practice and look at them again. A medical scan says the same. A Handler can strike
+     the charge out in the Register tab, for somebody who was never an Esper to begin with.
+
 ## Later
 
-- **Esper ranks** (Kiki, 2026-12-20 and 24): Spark, Luminary, Radiant, Astral. They are the ASF's certificates, issued by Academy
-  Arxum and kept with the character, whatever somebody's power level is. The wetsuits (Sounding, Current, Esper Mantle) dress the
-  first three and are built in; the certificates aren't yet. Riptide and Nacre are research unlocks outside the ladder.
+- **The Astral suit.** Spark, Luminary and Radiant each have a wetsuit (Sounding, Current, Esper Mantle). Astral has none, so its photograph wears the
+  Radiant's with the pin. Riptide and Nacre are research unlocks outside the ladder.
 - **ASF jobs.** A Handler is a job in Concord now, picked as an ID card (JobCards module). Starting another scan early asks for that card.
   Lab Control and the patient monitor still take any ASF access.
 - **Lantern anchor spin speed.** The art pack turns the ring slower at four held than at five; the RSI has one speed.

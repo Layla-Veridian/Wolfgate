@@ -32,6 +32,7 @@ public sealed partial class WGMindScannerSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGJobCardSystem _cards = default!;
     [Dependency] private WGCoherencySystem _coherency = default!;
+    [Dependency] private WGEsperLabControlSystem _control = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
 
     /// <summary>How near the chair somebody has to stay to have seen a session through.</summary>
@@ -215,6 +216,7 @@ public sealed partial class WGMindScannerSystem : EntitySystem
                 points.Points = (int) MathF.Round(Points(scanner, psion.PrimaryDepth) * _coherency.Near(subject));
             if (Attending(subject) is { } attending)
                 _coherency.Care(attending, subject);
+            _control.RecordReading(uid, subject);
             _popup.PopupEntity(Loc.GetString("wg-esper-scanner-done"), subject, subject);
         }
     }

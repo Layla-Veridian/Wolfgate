@@ -39,6 +39,9 @@ public sealed partial class WGEsperLabControlComponent : Component
     public TimeSpan NextPrint;
     public readonly List<string> Log = new();
     public readonly List<(EntityUid Subject, string Result)> Results = new();
+
+    /// <summary>Who has the register open here: which file, and the names they are looking for.</summary>
+    public readonly Dictionary<EntityUid, (int File, string Search)> Readers = new();
 }
 
 /// <summary>One trial, from the first plate to the result.</summary>

@@ -5,8 +5,10 @@ using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Academy;
 using Content.Shared._WG.Psionics.Progression;
 using Content.Shared.GameTicking;
+using Content.Shared.Humanoid.Markings;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -26,6 +28,7 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IServerDbManager _db = default!;
     [Dependency] private IServerPreferencesManager _preferences = default!;
+    [Dependency] private MarkingManager _markings = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
     [Dependency] private WGPsionicProgressionSystem _progression = default!;
 
@@ -37,6 +40,9 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
     /// <summary>The last record written for each character this round. Null for one whose psionics was taken for good.</summary>
     private readonly Dictionary<int, WolfgatePsion?> _latest = new();
 
+    /// <summary>The face of each character who has come aboard this round, as they were made.</summary>
+    private readonly Dictionary<int, WGEsperPortrait> _portraits = new();
+
     private TimeSpan _nextSave;
 
     public override void Initialize()
@@ -46,7 +52,19 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
         SubscribeLocalEvent<WGPsionRemovedEvent>(OnRemoved);
         SubscribeLocalEvent<WGPsionForgottenEvent>(OnForgotten);
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevel);
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _latest.Clear());
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
+    }
+
+    private void OnCleanup(RoundRestartCleanupEvent args)
+    {
+        _latest.Clear();
+        _portraits.Clear();
+    }
+
+    /// <summary>A photograph of a character, whatever body they are in by now. Null for one nobody has joined as this round.</summary>
+    public WGEsperPortrait? Portrait(int profileId)
+    {
+        return _portraits.GetValueOrDefault(profileId);
     }
 
     public override void Update(float frameTime)
@@ -90,6 +108,7 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
                 return;
 
             character.ProfileId = profileId;
+            _portraits[profileId] = WGEsperPortrait.Of(args.Profile, _markings);
             var row = await _db.GetPsionAsync(profileId);
             if (TerminatingOrDeleted(mob)
                 || !TryComp<WGPsionicCharacterComponent>(mob, out character)
@@ -101,7 +120,7 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
                 Apply(mob, row);
 
             character.Loaded = true;
-            Loaded(mob, profileId);
+            Loaded(mob, profileId, true);
         }
         catch (Exception e)
         {
@@ -192,12 +211,13 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
     }
 
     /// <summary>Marks a body as a saved character's, as a spawn does, with its record already read.</summary>
-    public void SetCharacter(EntityUid mob, int profileId)
+    /// <param name="arrived">False for somebody who was aboard already in another body.</param>
+    public void SetCharacter(EntityUid mob, int profileId, bool arrived = true)
     {
         var character = EnsureComp<WGPsionicCharacterComponent>(mob);
         character.ProfileId = profileId;
         character.Loaded = true;
-        Loaded(mob, profileId);
+        Loaded(mob, profileId, arrived);
     }
 
     /// <summary>What a body's person is now. Null for somebody with no saved character who isn't an Esper.</summary>
@@ -237,7 +257,7 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
             RemCompDeferred<WGPsionicCharacterComponent>(uid);
         }
 
-        SetCharacter(body, profileId);
+        SetCharacter(body, profileId, false);
     }
 
     /// <summary>A body is no longer its character's.</summary>
@@ -246,9 +266,9 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
         RemComp<WGPsionicCharacterComponent>(body);
     }
 
-    private void Loaded(EntityUid mob, int profileId)
+    private void Loaded(EntityUid mob, int profileId, bool arrived)
     {
-        var ev = new WGPsionicCharacterLoadedEvent(mob, profileId);
+        var ev = new WGPsionicCharacterLoadedEvent(mob, profileId, arrived);
         RaiseLocalEvent(ref ev);
     }
 
@@ -354,4 +374,4 @@ public readonly record struct WGPsionRememberedEvent(EntityUid Psion);
 
 /// <summary>Broadcast once a body's saved character is known and its record has been read, whether or not there was one.</summary>
 [ByRefEvent]
-public readonly record struct WGPsionicCharacterLoadedEvent(EntityUid Mob, int ProfileId);
+public readonly record struct WGPsionicCharacterLoadedEvent(EntityUid Mob, int ProfileId, bool Arrived);

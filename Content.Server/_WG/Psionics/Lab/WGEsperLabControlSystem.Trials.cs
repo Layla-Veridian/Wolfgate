@@ -161,6 +161,7 @@ public sealed partial class WGEsperLabControlSystem
             _popup.PopupEntity(result, trial.Subject, trial.Subject, PopupType.Medium);
         if (trial.Operator is { } by && by != trial.Subject)
             _coherency.Care(by, trial.Subject);
+        Prove(ent, trial);
     }
 
     private void RunTrial(Entity<WGEsperLabControlComponent> ent, float seconds, TimeSpan now)

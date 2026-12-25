@@ -72,6 +72,14 @@
 
   Being an Esper is no crime. Practising without a certificate from [Academy Arxum](lore:WGLoreArxum) is, and a judge may write you a ticket for it. It's in the [Common Writ](lore:WGCommonWrit).
 
+  The lab at Lantern Post is where you get one. It's a small book with your face in it, and it's in your pocket every shift, whatever your job is.
+
+  - **Spark**. Sit a full reading in the scanning chair, then hold still for forty seconds in the lab.
+  - **Luminary**. The blind plate and a controlled cast.
+  - **Radiant**. Bring another Esper through a trial.
+
+  Then ask a Handler to sign. They can ask for it back as well, if the Envoy agrees, and you'd start the trials over.
+
   ## Growth
 
   Be Still, spend your own Focus and enjoy a little company. Talk to people. Emote. Each counts up to a limit per shift. Borrowed Focus earns nothing.

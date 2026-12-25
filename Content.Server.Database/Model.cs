@@ -85,6 +85,7 @@ namespace Content.Server.Database
         public DbSet<WolfgateNanoChatNumber> WolfgateNanoChatNumber { get; set; } = null!; // WOLFGATE(NanoChat): each character's number
         public DbSet<WolfgatePsion> WolfgatePsion { get; set; } = null!; // WOLFGATE(Psionics): each saved character's psionics
         public DbSet<WolfgatePsionBond> WolfgatePsionBond { get; set; } = null!; // WOLFGATE(Psionics): Coherency between two characters
+        public DbSet<WolfgateEsperFile> WolfgateEsperFile { get; set; } = null!; // WOLFGATE(Psionics): Espers' certificates and the lab's register
         public DbSet<WolfgatePainting> WolfgatePainting { get; set; } = null!; // WOLFGATE(Paintings): the art catalogue
         public DbSet<WolfgateCharacterFaction> WolfgateCharacterFaction { get; set; } = null!; // WOLFGATE(FactionLock): per-character faction lock
         public DbSet<WolfgateAdminObserver> WolfgateAdminObserver { get; set; } = null!; // WOLFGATE(AdminObserver): admins' observer settings
@@ -729,6 +730,12 @@ namespace Content.Server.Database
                 .HasOne(b => b.Second)
                 .WithMany()
                 .HasForeignKey(b => b.SecondId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgateEsperFile>()
+                .HasOne(f => f.Profile)
+                .WithMany()
+                .HasForeignKey(f => f.ProfileId)
                 .OnDelete(DeleteBehavior.Cascade);
             // WOLFGATE END
 
@@ -2798,6 +2805,57 @@ namespace Content.Server.Database
 
         /// <summary>From 0 to 100.</summary>
         public float Strength { get; set; }
+    }
+
+    /// <summary>What Academy Arxum has on file about an Esper: what the lab has seen, their certificate, and whether it was taken back.</summary>
+    public class WolfgateEsperFile
+    {
+        [Key, DatabaseGenerated(DatabaseGeneratedOption.None)]
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        /// <summary>Their number on the register. 0 for somebody the lab has never read and only a judge has written up.</summary>
+        public int Number { get; set; }
+
+        /// <summary>The character's name and species when the file was last touched.</summary>
+        [Required, MaxLength(256)]
+        public string Name { get; set; } = "";
+
+        [Required, MaxLength(64)]
+        public string Species { get; set; } = "";
+
+        /// <summary>What the lab has seen them do and on which day, as "Reading=2026-12-25,Stillness=2026-12-25".</summary>
+        [Required, MaxLength(256)]
+        public string Seen { get; set; } = "";
+
+        /// <summary>The certificate a Handler last signed.</summary>
+        public int Certificate { get; set; }
+
+        [MaxLength(256)]
+        public string? Signer { get; set; }
+
+        public DateTime? SignedAt { get; set; }
+
+        /// <summary>When their certificate was taken back, by which Handler, and which Envoy agreed.</summary>
+        public DateTime? WithdrawnAt { get; set; }
+
+        [MaxLength(256)]
+        public string? WithdrawnBy { get; set; }
+
+        [MaxLength(256)]
+        public string? WithdrawnWith { get; set; }
+
+        /// <summary>The character, name and reason of a Handler who has asked to take it back and is waiting on the Envoy.</summary>
+        public int? AskedById { get; set; }
+
+        [MaxLength(256)]
+        public string? AskedBy { get; set; }
+
+        [MaxLength(256)]
+        public string? AskedWhy { get; set; }
+
+        /// <summary>A judge has charged them with practising without a certificate.</summary>
+        public bool WrittenUp { get; set; }
     }
     // WOLFGATE END
 

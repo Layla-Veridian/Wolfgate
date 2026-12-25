@@ -98,6 +98,7 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
         SubscribeLocalEvent<WGEsperLabControlComponent, WGEsperLabPrintMessage>(OnPrint);
         SubscribeLocalEvent<WGEsperLabLampComponent, ComponentStartup>(OnLampStartup);
         SubscribeLocalEvent<WGPsionicPowerUsedEvent>(OnPowerUsed);
+        InitializeRegister();
     }
 
     private void OnStartup(Entity<WGEsperLabControlComponent> ent, ref ComponentStartup args)
@@ -118,6 +119,7 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
 
     private void OnClosed(Entity<WGEsperLabControlComponent> ent, ref BoundUIClosedEvent args)
     {
+        ent.Comp.Readers.Remove(args.Actor);
         UpdateScreen(ent);
     }
 
@@ -552,6 +554,8 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
             if (_ui.IsUiOpen(uid, WGEsperLabControlUiKey.Key))
                 UpdateUi(ent);
         }
+
+        UpdateRegister(now);
     }
 
     private void UpdateUi(Entity<WGEsperLabControlComponent> ent)

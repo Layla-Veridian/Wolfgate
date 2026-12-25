@@ -1,6 +1,11 @@
 cmd-wg_psion-desc = Inspect or edit an Esper.
 cmd-wg_psion-help = Usage: {$command} info <player> | make <player> [level 0-6] [primary] [secondary] | remove <player> | holds <player> <holds> [debt] | burn <player> <0-3|out> | keystone <player> <keystone> [grant|revoke] | experience <player> <amount> | attention <player> <value> | null <player> <headache|nosebleed|whisper|eyes|silence|still|release> | deep <player> [seconds] | awaken <player> | astral <player> [on|off] | coherency <player> <player> [0-100]
 cmd-wg_psion-no-player = No active body for { $name }.
+cmd-wg_esper_file-desc = Read, write or clear an Esper's file on Academy Arxum's register.
+cmd-wg_esper_file-help = Usage: {$command} show <player> | see <player> <reading|stillness|blindplate|controlledcast|taught> | forget <player>
+cmd-wg_esper_file-no-character = No body with a saved character for { $name }.
+cmd-wg_esper_file-file = { $number } { $name }. { $certificate }. Seen: { $seen }
+cmd-wg_esper_file-none = { $name } isn't on the register.
 cmd-wg_psion-not-psion = { $name } isn't an Esper.
 cmd-wg_psion-no-discipline = No such discipline.
 cmd-wg_psion-awakened = { $name } starts over with no path, and their awakening has begun.

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._WG.Psionics.Academy;
 using Content.Shared._WG.Psionics.Lab;
 using Content.Shared.Doors.Components;
 using Content.Shared.Tag;
@@ -34,6 +35,13 @@ public sealed class WGEsperLabControlBoundUserInterface(EntityUid owner, Enum ui
 
         _window.UpdateState(lab);
         Survey(_window);
+    }
+
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is WGEsperRegisterMessage register)
+            _window?.UpdateRegister(register);
     }
 
     /// <summary>Reads the room off the grid the player can already see, so the plan has walls to stand its marks in.</summary>

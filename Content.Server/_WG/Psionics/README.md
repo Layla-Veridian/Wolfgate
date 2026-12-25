@@ -175,12 +175,37 @@ Five zip-front wetsuits, each with gloves and boots to match (`gloves_boots.yml`
 The Sounding suit is the Spark's lab issue, the Current the Luminary's, and the Esper Mantle (`...EsperMantle`, unlike
 the lab's handler mantle coat) the Radiant's; Astral is given by admins and has no suit yet. All three sets are in the
 ASF drobe. Riptide and Nacre are research sets printed at `WGAsfLathe` after `WGAsfEsperWetsuits` (tier 1, 7,500). Nobody
-but the wearer can zip or unzip a suit that is being worn. These ranks are certificates the ASF gives, whatever somebody's power
-level is (Kiki, 2026-12-24). No code knows them yet, except for Astral.
+but the wearer can zip or unzip a suit that is being worn. The ranks are certificates, whatever somebody's power level is (below).
 
 **Astral** is an admin's to give, in Null's panel, with `wg_psion astral` or with the pin itself (`WGEsperAstralPin`, in the spawn
 menu only). Put on by an Esper at power level 6, the pin becomes theirs: they are Astral from then on, the pin comes back to them
 every round, and nobody else can wear it (`WGAstralPinSystem`).
+
+### Certificates and the register
+
+Academy Arxum certifies Espers as Spark, Luminary or Radiant, with Astral above them (Kiki, 2026-12-24). A certificate says how far
+somebody can be trusted, never how strong they are. The code is in `Academy/`, and the desk is Lab Control's Register tab.
+
+- **What it takes** (`WGEsperCertificates.Needs`). A Spark: one full reading in the scanner chair and forty seconds of Stillness. A
+  Luminary: the blind plate, right four times out of five, and a controlled cast, right every time. A Radiant: bringing another Esper
+  through a trial. Lab Control and the chair tick these off by themselves.
+- **The register** (`WGEsperRegisterSystem`, `WolfgateEsperFile`) keeps one file for each saved character, so it outlives the round and their
+  time with the ASF. Only a full reading opens one, and only for somebody who shows their own face and name. A trial before that
+  waits for the reading and is lost at the end of the shift.
+- **Signing.** Somebody with a Handler's ID card signs, with the Esper at the desk, and never for themselves. Nobody who has blacked
+  out this shift is signed for above a Spark. Astral comes with the pin: nobody signs for it, and it puts an end to a request made
+  before it.
+- **Taking one back.** A Handler asks at the desk and says why; whoever holds the Envoy's ID card agrees or doesn't. The certificate goes, and with it
+  everything the lab had seen but the reading. No administrator is needed at any point.
+- **The card** (`WGEsperCertificateSystem`, `WGEsperCertificatePage`) prints when it is signed, and is in its bearer's pocket at the start of every shift
+  in any job. It never changes in a pocket: lay it on Lab Control, which cuts the seal out of one that no longer stands. The
+  photograph wears the suit that goes with the certificate.
+- **Who is told** (`WGEsperRegisterSystem.Standing`). The Bench app and medical scanners show whether somebody is sanctioned, had it
+  withdrawn or was written up under Unsanctioned Practice. They say nothing at all about an Esper who isn't on file, or who hides
+  their face.
+- **A charge** puts anybody on file, Esper or not, so it can't be used to test people. A judge's pardon takes it off the same shift, a
+  Handler's signature clears it, and a Handler can strike it out at the desk in any later one.
+- `wg_esper_file show|see|forget <player> [proof]` reads and writes a file for stories and tests.
 
 ### Manifest (Kinesis tool forms)
 
@@ -328,6 +353,14 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Server
 
+- [`Content.Server/_WG/Psionics/Academy/HealthAnalyzerSystem.Esper.cs`](Academy/HealthAnalyzerSystem.Esper.cs)
+- [`Content.Server/_WG/Psionics/Academy/ServerDbBase.EsperFile.cs`](Academy/ServerDbBase.EsperFile.cs)
+- [`Content.Server/_WG/Psionics/Academy/ServerDbManager.EsperFile.cs`](Academy/ServerDbManager.EsperFile.cs)
+- [`Content.Server/_WG/Psionics/Academy/WGEsperCertificateSystem.cs`](Academy/WGEsperCertificateSystem.cs)
+- [`Content.Server/_WG/Psionics/Academy/WGEsperFile.cs`](Academy/WGEsperFile.cs)
+- [`Content.Server/_WG/Psionics/Academy/WGEsperFileCommand.cs`](Academy/WGEsperFileCommand.cs)
+- [`Content.Server/_WG/Psionics/Academy/WGEsperRegisterSystem.cs`](Academy/WGEsperRegisterSystem.cs)
+- [`Content.Server/_WG/Psionics/Academy/WGEsperRegisterSystem.Persistence.cs`](Academy/WGEsperRegisterSystem.Persistence.cs)
 - [`Content.Server/_WG/Psionics/Commands/WGEsperLabRoomCommand.cs`](Commands/WGEsperLabRoomCommand.cs)
 - [`Content.Server/_WG/Psionics/Commands/WGFloorCommand.cs`](Commands/WGFloorCommand.cs)
 - [`Content.Server/_WG/Psionics/Commands/WGNullPanelCommand.cs`](Commands/WGNullPanelCommand.cs)
@@ -375,6 +408,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Lab/WGEsperLabComponents.cs`](Lab/WGEsperLabComponents.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGEsperLabControlComponents.cs`](Lab/WGEsperLabControlComponents.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGEsperLabControlSystem.cs`](Lab/WGEsperLabControlSystem.cs)
+- [`Content.Server/_WG/Psionics/Lab/WGEsperLabControlSystem.Register.cs`](Lab/WGEsperLabControlSystem.Register.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGEsperLabControlSystem.Trials.cs`](Lab/WGEsperLabControlSystem.Trials.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGEsperLabRoomKit.cs`](Lab/WGEsperLabRoomKit.cs)
 - [`Content.Server/_WG/Psionics/Lab/WGEsperLabSystem.cs`](Lab/WGEsperLabSystem.cs)
@@ -460,6 +494,9 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Shared
 
+- [`Content.Shared/_WG/Psionics/Academy/WGEsperCertificate.cs`](../../../Content.Shared/_WG/Psionics/Academy/WGEsperCertificate.cs)
+- [`Content.Shared/_WG/Psionics/Academy/WGEsperPortrait.cs`](../../../Content.Shared/_WG/Psionics/Academy/WGEsperPortrait.cs)
+- [`Content.Shared/_WG/Psionics/Academy/WGEsperRegisterUi.cs`](../../../Content.Shared/_WG/Psionics/Academy/WGEsperRegisterUi.cs)
 - [`Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitComponent.cs`](../../../Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitComponent.cs)
 - [`Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitSystem.cs`](../../../Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitSystem.cs)
 - [`Content.Shared/_WG/Psionics/Counters/WGPsionicDull.cs`](../../../Content.Shared/_WG/Psionics/Counters/WGPsionicDull.cs)
@@ -529,6 +566,11 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Client
 
+- [`Content.Client/_WG/Psionics/Academy/WGEsperCertificateBoundUserInterface.cs`](../../../Content.Client/_WG/Psionics/Academy/WGEsperCertificateBoundUserInterface.cs)
+- [`Content.Client/_WG/Psionics/Academy/WGEsperCertificatePage.cs`](../../../Content.Client/_WG/Psionics/Academy/WGEsperCertificatePage.cs)
+- [`Content.Client/_WG/Psionics/Academy/WGEsperCertificateWindow.cs`](../../../Content.Client/_WG/Psionics/Academy/WGEsperCertificateWindow.cs)
+- [`Content.Client/_WG/Psionics/Academy/WGEsperRegisterPage.cs`](../../../Content.Client/_WG/Psionics/Academy/WGEsperRegisterPage.cs)
+- [`Content.Client/_WG/Psionics/Academy/WGEsperScanRow.cs`](../../../Content.Client/_WG/Psionics/Academy/WGEsperScanRow.cs)
 - [`Content.Client/_WG/Psionics/Ask/WGPsionicAskEui.cs`](../../../Content.Client/_WG/Psionics/Ask/WGPsionicAskEui.cs)
 - [`Content.Client/_WG/Psionics/Ask/WGPsionicAskWindow.xaml`](../../../Content.Client/_WG/Psionics/Ask/WGPsionicAskWindow.xaml)
 - [`Content.Client/_WG/Psionics/Ask/WGPsionicAskWindow.xaml.cs`](../../../Content.Client/_WG/Psionics/Ask/WGPsionicAskWindow.xaml.cs)
@@ -649,6 +691,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabControlTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabControlTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperRegisterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperRegisterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperWetsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperWetsuitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGFieldRehearsalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGFieldRehearsalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGFieldSignatureTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGFieldSignatureTest.cs)
@@ -692,6 +735,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Unit tests
 
+- [`Content.Tests/_WG/Psionics/WGEsperCertificatesTest.cs`](../../../Content.Tests/_WG/Psionics/WGEsperCertificatesTest.cs)
 - [`Content.Tests/_WG/Psionics/WGFieldSignatureTest.cs`](../../../Content.Tests/_WG/Psionics/WGFieldSignatureTest.cs)
 - [`Content.Tests/_WG/Psionics/WGLivingFloorTest.cs`](../../../Content.Tests/_WG/Psionics/WGLivingFloorTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPatientReadingTest.cs`](../../../Content.Tests/_WG/Psionics/WGPatientReadingTest.cs)
@@ -705,6 +749,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/Psionics/Academy/certificate.yml`](../../../Resources/Prototypes/_WG/Psionics/Academy/certificate.yml)
 - [`Resources/Prototypes/_WG/Psionics/alerts.yml`](../../../Resources/Prototypes/_WG/Psionics/alerts.yml)
 - [`Resources/Prototypes/_WG/Psionics/Clothing/gloves_boots.yml`](../../../Resources/Prototypes/_WG/Psionics/Clothing/gloves_boots.yml)
 - [`Resources/Prototypes/_WG/Psionics/Clothing/wetsuits.yml`](../../../Resources/Prototypes/_WG/Psionics/Clothing/wetsuits.yml)
@@ -776,6 +821,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Locale/en-US/_WG/Psionics/powers.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/powers.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/progression.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/progression.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/psionics.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/psionics.ftl)
+- [`Resources/Locale/en-US/_WG/Psionics/register.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/register.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/rehearsal.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/rehearsal.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/relay.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/relay.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/scout.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/scout.ftl)
@@ -789,6 +835,26 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Textures
 
+- [`Resources/Textures/_WG/Psionics/Academy/attributions.yml`](../../../Resources/Textures/_WG/Psionics/Academy/attributions.yml)
+- [`Resources/Textures/_WG/Psionics/Academy/book.png`](../../../Resources/Textures/_WG/Psionics/Academy/book.png)
+- [`Resources/Textures/_WG/Psionics/Academy/book.png.yml`](../../../Resources/Textures/_WG/Psionics/Academy/book.png.yml)
+- [`Resources/Textures/_WG/Psionics/Academy/certificate.rsi/`](../../../Resources/Textures/_WG/Psionics/Academy/certificate.rsi/)
+- [`Resources/Textures/_WG/Psionics/Academy/seal_astral.png`](../../../Resources/Textures/_WG/Psionics/Academy/seal_astral.png)
+- [`Resources/Textures/_WG/Psionics/Academy/seal_astral.png.yml`](../../../Resources/Textures/_WG/Psionics/Academy/seal_astral.png.yml)
+- [`Resources/Textures/_WG/Psionics/Academy/seal_cut.png`](../../../Resources/Textures/_WG/Psionics/Academy/seal_cut.png)
+- [`Resources/Textures/_WG/Psionics/Academy/seal_cut.png.yml`](../../../Resources/Textures/_WG/Psionics/Academy/seal_cut.png.yml)
+- [`Resources/Textures/_WG/Psionics/Academy/seal_luminary.png`](../../../Resources/Textures/_WG/Psionics/Academy/seal_luminary.png)
+- [`Resources/Textures/_WG/Psionics/Academy/seal_luminary.png.yml`](../../../Resources/Textures/_WG/Psionics/Academy/seal_luminary.png.yml)
+- [`Resources/Textures/_WG/Psionics/Academy/seal_radiant.png`](../../../Resources/Textures/_WG/Psionics/Academy/seal_radiant.png)
+- [`Resources/Textures/_WG/Psionics/Academy/seal_radiant.png.yml`](../../../Resources/Textures/_WG/Psionics/Academy/seal_radiant.png.yml)
+- [`Resources/Textures/_WG/Psionics/Academy/seal_spark.png`](../../../Resources/Textures/_WG/Psionics/Academy/seal_spark.png)
+- [`Resources/Textures/_WG/Psionics/Academy/seal_spark.png.yml`](../../../Resources/Textures/_WG/Psionics/Academy/seal_spark.png.yml)
+- [`Resources/Textures/_WG/Psionics/Academy/stamp.png`](../../../Resources/Textures/_WG/Psionics/Academy/stamp.png)
+- [`Resources/Textures/_WG/Psionics/Academy/stamp.png.yml`](../../../Resources/Textures/_WG/Psionics/Academy/stamp.png.yml)
+- [`Resources/Textures/_WG/Psionics/Academy/star.png`](../../../Resources/Textures/_WG/Psionics/Academy/star.png)
+- [`Resources/Textures/_WG/Psionics/Academy/star.png.yml`](../../../Resources/Textures/_WG/Psionics/Academy/star.png.yml)
+- [`Resources/Textures/_WG/Psionics/Academy/star_ahead.png`](../../../Resources/Textures/_WG/Psionics/Academy/star_ahead.png)
+- [`Resources/Textures/_WG/Psionics/Academy/star_ahead.png.yml`](../../../Resources/Textures/_WG/Psionics/Academy/star_ahead.png.yml)
 - [`Resources/Textures/_WG/Psionics/Breach/attributions.yml`](../../../Resources/Textures/_WG/Psionics/Breach/attributions.yml)
 - [`Resources/Textures/_WG/Psionics/Breach/cells.png`](../../../Resources/Textures/_WG/Psionics/Breach/cells.png)
 - [`Resources/Textures/_WG/Psionics/Breach/cells.png.yml`](../../../Resources/Textures/_WG/Psionics/Breach/cells.png.yml)
@@ -907,6 +973,10 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Fonts
 
+- [`Resources/Fonts/_WG/Psionics/attributions.yml`](../../../Resources/Fonts/_WG/Psionics/attributions.yml)
+- [`Resources/Fonts/_WG/Psionics/Gelasio-OFL.txt`](../../../Resources/Fonts/_WG/Psionics/Gelasio-OFL.txt)
+- [`Resources/Fonts/_WG/Psionics/Gelasio.ttf`](../../../Resources/Fonts/_WG/Psionics/Gelasio.ttf)
+- [`Resources/Fonts/_WG/Psionics/GelasioItalic.ttf`](../../../Resources/Fonts/_WG/Psionics/GelasioItalic.ttf)
 - [`Resources/Fonts/_WG/Psionics/silence_code.ttf`](../../../Resources/Fonts/_WG/Psionics/silence_code.ttf)
 
 ### Audio
@@ -930,6 +1000,10 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Fonts
 
+- [`Resources/Fonts/_WG/Psionics/attributions.yml`](../../../Resources/Fonts/_WG/Psionics/attributions.yml)
+- [`Resources/Fonts/_WG/Psionics/Gelasio-OFL.txt`](../../../Resources/Fonts/_WG/Psionics/Gelasio-OFL.txt)
+- [`Resources/Fonts/_WG/Psionics/Gelasio.ttf`](../../../Resources/Fonts/_WG/Psionics/Gelasio.ttf)
+- [`Resources/Fonts/_WG/Psionics/GelasioItalic.ttf`](../../../Resources/Fonts/_WG/Psionics/GelasioItalic.ttf)
 - [`Resources/Fonts/_WG/Psionics/silence_code.ttf`](../../../Resources/Fonts/_WG/Psionics/silence_code.ttf)
 
 ### Guidebook
@@ -947,6 +1021,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Tools/_WG/Psionics/Clothing/esper_gloves_boots.py`](../../../Tools/_WG/Psionics/Clothing/esper_gloves_boots.py)
 - [`Tools/_WG/Psionics/gen_angler.py`](../../../Tools/_WG/Psionics/gen_angler.py)
 - [`Tools/_WG/Psionics/gen_awakening_sounds.py`](../../../Tools/_WG/Psionics/gen_awakening_sounds.py)
+- [`Tools/_WG/Psionics/gen_certificate.py`](../../../Tools/_WG/Psionics/gen_certificate.py)
 - [`Tools/_WG/Psionics/gen_deep.py`](../../../Tools/_WG/Psionics/gen_deep.py)
 - [`Tools/_WG/Psionics/gen_icons.py`](../../../Tools/_WG/Psionics/gen_icons.py)
 - [`Tools/_WG/Psionics/gen_icons_seventh.py`](../../../Tools/_WG/Psionics/gen_icons_seventh.py)
@@ -997,6 +1072,10 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Client/CombatMode/CombatModeIndicatorsOverlay.cs`](../../../Content.Client/CombatMode/CombatModeIndicatorsOverlay.cs): no crosshair over what an Esper sees with their eyes shut
 - [`Content.Client/Hands/ShowHandItemOverlay.cs`](../../../Content.Client/Hands/ShowHandItemOverlay.cs): what is in the hand isn't drawn over what an Esper sees with their eyes shut
 - [`Content.Client/HealthAnalyzer/UI/HealthAnalyzerBoundUserInterface.cs`](../../../Content.Client/HealthAnalyzer/UI/HealthAnalyzerBoundUserInterface.cs): so does an Esper's Sounding
+- [`Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml`](../../../Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml)
+  - xmlns:academy on the window tag is the Espers' register row's namespace.
+  - what the Espers' register says about them, under the readings.
+- [`Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs`](../../../Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs): what the Espers' register says about them
 - [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs): opens the psionic wheel
 - [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): opens the psionic wheel
 - [`Content.Client/UserInterface/Systems/Alerts/Controls/AlertControl.cs`](../../../Content.Client/UserInterface/Systems/Alerts/Controls/AlertControl.cs): Keep the owner's strain visible even with the wheel closed.
@@ -1007,14 +1086,17 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - each saved character's psionics
   - Coherency between two characters
+  - Espers' certificates and the lab's register
   - a character's psionics and bonds, gone with them
   - the psion a character stays from round to round
 - [`Content.Server/_Onyx/Wounds/WoundHealingSystem.cs`](../../_Onyx/Wounds/WoundHealingSystem.cs): Knit closes only what somebody has put something on
 - [`Content.Server/Body/Systems/BodySystem.cs`](../../Body/Systems/BodySystem.cs): nobody comes apart inside an Esper's Harbour
 - [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs): emoting in company counts towards a psion's growth and Null's regard
 - [`Content.Server/Destructible/Thresholds/Behaviors/BurnBodyBehavior.cs`](../../Destructible/Thresholds/Behaviors/BurnBodyBehavior.cs): nobody burns away inside an Esper's Harbour
+- [`Content.Server/Medical/HealthAnalyzerSystem.cs`](../../Medical/HealthAnalyzerSystem.cs): what the Espers' register says about them
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): one anonymous pulse per accepted Common transmission
 - [`Content.Shared.Database/LogType.cs`](../../../Content.Shared.Database/LogType.cs): powers used, psions made and unmade, and everything Null does
+- [`Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs`](../../../Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs): what the Espers' register says about them, null when it says nothing
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): hold or tap to open the psionic wheel
 - [`Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml`](../../../Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml): the quiescent lobe, found rarely in medical salvage
 - [`Resources/Prototypes/XenoArch/effects.yml`](../../../Resources/Prototypes/XenoArch/effects.yml): the relic that can leave whoever woke it a latent psion
