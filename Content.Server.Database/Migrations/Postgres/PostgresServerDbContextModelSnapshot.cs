@@ -2846,6 +2846,16 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("integer")
                         .HasColumnName("certificate");
 
+                    b.Property<string>("Entry")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("entry");
+
+                    b.Property<string>("EntryBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("entry_by");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(256)

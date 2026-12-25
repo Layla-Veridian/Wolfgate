@@ -318,18 +318,20 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
         return placed;
     }
 
-    /// <summary>Gives whoever plays the Handler in a test room a Handler's ID card, worn if there's room and held if not.</summary>
+    /// <summary>Gives whoever plays the Handler in a test room a Handler's ID card to wear. The card they came with goes in a hand.</summary>
     public void Badge(EntityUid mob)
     {
         if (_cards.HasCard(mob, "WGAsfHandler"))
             return;
 
         var pda = SpawnAtPosition("WGAsfHandlerPDA", Transform(mob).Coordinates);
+        if (_inventory.TryUnequip(mob, "id", out var old, silent: true, force: true))
+            _hands.PickupOrDrop(mob, old.Value);
         if (!_inventory.TryEquip(mob, pda, "id", silent: true))
             _hands.PickupOrDrop(mob, pda);
     }
 
-    /// <summary>The marks of the people who were here before: old deck showing through, tape, scuffs, a count of days.</summary>
+    /// <summary>The marks of the people who were here before: old deck showing through, tape, scuffs, a count of days, a pen.</summary>
     private void LiveIn(EntityUid grid)
     {
         if (!TryComp<MapGridComponent>(grid, out var comp))
@@ -350,6 +352,7 @@ public sealed partial class WGEsperLabControlSystem : EntitySystem
 
         foreach (var (decal, x, y) in WGEsperLabRoomKit.Marks)
             Mark(decal, x, y);
+        SpawnAttachedTo("Pen", new EntityCoordinates(grid, WGEsperLabRoomKit.Pen));
     }
 
     /// <summary>Notes the start or the end of an echo hunt in the log of every console that reaches it.</summary>

@@ -44,6 +44,9 @@ public sealed class WGEsperCertificatePage : Control
     /// <summary>The card being read.</summary>
     public WGEsperCertificateState? Certificate;
 
+    /// <summary>Whether the reader has a pen to it.</summary>
+    public bool Writing;
+
     public WGEsperCertificatePage()
     {
         SetSize = Whole;
@@ -68,14 +71,17 @@ public sealed class WGEsperCertificatePage : Control
         Write(handle, Caps(9), Loc.GetString("wg-esper-card-academy"), Left, 60, Plum, 1.7f);
         Write(handle, Serif(30), Loc.GetString(name), Left, 95, Title);
 
+        // The stamp strikes this out.
+        var verse = card.Withdrawn == string.Empty ? Verse : Verse.WithAlpha(0.4f);
         var baseline = 140f;
         foreach (var line in Wrap(Verses(15), Loc.GetString($"{name}-line"), PageWidth - 4))
         {
-            Write(handle, Verses(15), line, Left, baseline, Verse);
+            Write(handle, Verses(15), line, Left, baseline, verse);
             baseline += 23;
         }
 
         DrawSteps(handle, card.Certificate);
+        DrawEntry(handle, card);
 
         baseline = 353;
         foreach (var line in Loc.GetString("wg-esper-card-motto").Split('\n'))
@@ -111,6 +117,21 @@ public sealed class WGEsperCertificatePage : Control
         }
     }
 
+    /// <summary>
+    /// What stands over a Handler's own words, which <see cref="WGEsperCertificateEntry"/> shows. Their name is only there if
+    /// it isn't the name under the certificate.
+    /// </summary>
+    private void DrawEntry(DrawingHandleScreen handle, WGEsperCertificateState card)
+    {
+        var heading = Loc.GetString("wg-esper-card-entry");
+        Write(handle, Caps(8), heading, Left, 258, Faint, 1.4f);
+        if (Writing || card.EntryBy == string.Empty || card.EntryBy == card.Signer)
+            return;
+
+        var width = LineWidth(Caps(8), heading, 1.4f) + 6;
+        WriteFitted(handle, Signature, 12, 8, card.EntryBy, Left + width, 258, PageWidth - width, Pen);
+    }
+
     /// <summary>The right page: who they are, what the lab has seen them do, and the Handler's name.</summary>
     private void DrawBearer(DrawingHandleScreen handle, WGEsperCertificateState card)
     {
@@ -144,11 +165,11 @@ public sealed class WGEsperCertificatePage : Control
         Write(handle, Caps(8), Loc.GetString("wg-esper-card-press"), Right, 455, Plum, 1.4f);
     }
 
-    /// <summary>Stamped across the seal's place when the desk cut it out.</summary>
+    /// <summary>Stamped across what Arxum used to say about its bearer when the desk cut the seal out.</summary>
     private void DrawStamp(DrawingHandleScreen handle, string by)
     {
         var before = handle.GetTransform();
-        var middle = new Vector2(183, 273.5f) * Zoom * UIScale;
+        var middle = new Vector2(183, 153) * Zoom * UIScale;
         handle.SetTransform(Matrix3x2.CreateRotation(MathHelper.DegreesToRadians(-5)) * Matrix3x2.CreateTranslation(middle) * before);
 
         // From here places are measured from the middle of the stamp.

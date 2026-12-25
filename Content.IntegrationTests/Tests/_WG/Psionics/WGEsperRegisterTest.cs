@@ -339,6 +339,85 @@ public sealed class WGEsperRegisterTest
     }
 
     [Test]
+    public async Task AHandlerWritesInACardAndTheNextOneSaysItToo()
+    {
+        var (pair, register, map) = await Begin();
+        await using var _ = pair;
+        var server = pair.Server;
+        var esper = await Person(pair, map, 90701, 2);
+        var handler = await Person(pair, map, 90702, 0, "WGAsfHandlerIDCard");
+        var other = await Person(pair, map, 90703, 2, "WGAsfHandlerIDCard");
+        var medic = await Person(pair, map, 90704, 0, "WGAsfMedicIDCard");
+        var envoy = await Person(pair, map, 90705, 0, "WGAsfEnvoyIDCard");
+        await server.WaitAssertion(() =>
+        {
+            const string words = "Steady hands.\nAsk before you touch their shoulder.";
+            var cards = server.System<WGEsperCertificateSystem>();
+            var hands = server.System<SharedHandsSystem>();
+            var pen = server.EntMan.SpawnAttachedTo("Pen", map.GridCoords);
+
+            // Their ID card is in the other hand while they write.
+            var free = hands.EnumerateHands(handler).First(hand => hand.IsEmpty);
+            Assert.That(hands.TryPickup(handler, pen, free, checkActionBlocker: false, animate: false));
+            Assert.That(hands.TrySetActiveHand(handler, free.Name));
+
+            void Write(EntityUid who, EntityUid card, string text, bool withPen = true)
+            {
+                if (withPen)
+                {
+                    var use = new InteractUsingEvent(who, pen, card, map.GridCoords);
+                    server.EntMan.EventBus.RaiseLocalEvent(card, use);
+                    Assert.That(use.Handled, "The card took no notice of a pen.");
+                }
+
+                server.EntMan.EventBus.RaiseLocalEvent(card, new WGEsperCertificateEntryMessage(text) { Actor = who, UiKey = WGEsperCertificateUiKey.Key });
+            }
+
+            foreach (var body in new[] { esper, other })
+            {
+                register.Saw(body, WGEsperProof.Reading);
+                register.Saw(body, WGEsperProof.Stillness);
+                Assert.That(register.Sign(register.Find(body)!, handler, body));
+            }
+
+            var file = register.Find(esper)!;
+            Assert.That(WGEsperCertificates.Number(file.Number), Does.Contain($"{file.Number:0000}"));
+            var card = cards.Print(file, map.GridCoords);
+            Write(medic, card, words);
+            Write(esper, card, words);
+            Write(handler, card, words, false);
+            Assert.That(card.Comp.Page.Entry, Is.Empty, "Somebody wrote in it who isn't a Handler, or who had no pen.");
+            Write(other, cards.Print(register.Find(other)!, map.GridCoords), words);
+            Assert.That(register.Find(other)!.Entry, Is.Empty, "A Handler wrote in their own.");
+
+            Write(other, card, "Watch them.");
+            Write(handler, card, words);
+            Assert.Multiple(() =>
+            {
+                Assert.That(card.Comp.Page.Entry, Is.EqualTo(words));
+                Assert.That(card.Comp.Page.EntryBy, Is.EqualTo(server.EntMan.GetComponent<MetaDataComponent>(handler).EntityName));
+                Assert.That(cards.Print(file, map.GridCoords).Comp.Page.Entry, Is.EqualTo(words), "The next card doesn't say it.");
+            });
+
+            // The next certificate keeps it. Taking the certificate back doesn't, and whatever is written on paper after that is only ink.
+            register.Saw(esper, WGEsperProof.BlindPlate);
+            register.Saw(esper, WGEsperProof.ControlledCast);
+            Assert.That(register.Sign(file, handler, esper));
+            Assert.That(file.Entry, Is.EqualTo(words));
+            Assert.That(register.Ask(file, handler, "They put a door through a wall."));
+            Assert.That(register.Answer(file, envoy, true));
+            Assert.That(file.Entry, Is.Empty);
+            Write(handler, card, "Too late.");
+            Assert.That(card.Comp.Page.Entry, Is.EqualTo("Too late."), "The paper gave away what only the desk knows.");
+            Assert.That(file.Entry, Is.Empty);
+            Assert.That(cards.Check(card), Is.False);
+            Write(handler, card, words);
+            Assert.That(card.Comp.Page.Entry, Is.EqualTo("Too late."), "Somebody wrote in a card without its seal.");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task AFileIsWrittenReadOverwrittenAndForgotten()
     {
         await using var pair = await PoolManager.GetServerClient();
@@ -356,6 +435,8 @@ public sealed class WGEsperRegisterTest
             Signer = "Ophelia Crane",
             SignedAt = new DateTime(2026, 12, 25, 0, 0, 0, DateTimeKind.Utc),
             Asked = new WGEsperRequest(4, "Ophelia Crane", "They know why."),
+            Entry = "Steady hands.\nAsk first.",
+            EntryBy = "Rowan Hale",
         };
         file.Seen[WGEsperProof.Reading] = new DateTime(2026, 12, 24, 0, 0, 0, DateTimeKind.Utc);
         file.Seen[WGEsperProof.Taught] = new DateTime(2026, 12, 25, 0, 0, 0, DateTimeKind.Utc);
@@ -370,11 +451,14 @@ public sealed class WGEsperRegisterTest
             Assert.That(read.Signer, Is.EqualTo("Ophelia Crane"));
             Assert.That(read.SignedAt, Is.EqualTo(file.SignedAt));
             Assert.That(read.Asked, Is.EqualTo(file.Asked));
+            Assert.That(read.Entry, Is.EqualTo(file.Entry));
+            Assert.That(read.EntryBy, Is.EqualTo(file.EntryBy));
             Assert.That(read.Seen, Is.EquivalentTo(file.Seen));
             Assert.That(read.Withdrawn, Is.Null);
         });
 
         file.Asked = null;
+        file.Entry = file.EntryBy = string.Empty;
         file.Withdrawn = new WGEsperWithdrawal(new DateTime(2026, 12, 26, 0, 0, 0, DateTimeKind.Utc), "Ophelia Crane", "Rowan Hale");
         file.Seen[WGEsperProof.Pin] = file.Withdrawn.At;
         Assert.That(await db.SaveEsperFileAsync(file.Row()));
@@ -382,6 +466,7 @@ public sealed class WGEsperRegisterTest
         Assert.Multiple(() =>
         {
             Assert.That(read.Asked, Is.Null);
+            Assert.That(read.Entry, Is.Empty);
             Assert.That(read.Withdrawn, Is.EqualTo(file.Withdrawn));
             Assert.That(read.Certificate, Is.EqualTo(WGEsperCertificate.Astral));
         });

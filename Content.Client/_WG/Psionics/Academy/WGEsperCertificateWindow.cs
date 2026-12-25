@@ -17,8 +17,12 @@ public sealed class WGEsperCertificateWindow : BaseWindow
 {
     private readonly LayoutContainer _layers = new();
     private readonly WGEsperCertificatePage _page = new();
+    private readonly WGEsperCertificateEntry _entry = new() { Visible = false };
     private readonly Label _close = WGFontAwesome.Label("xmark", 9);
     private WGEsperPhotograph? _photograph;
+
+    /// <summary>Raised with what a Handler wrote in it.</summary>
+    public event Action<string>? OnWritten;
 
     public WGEsperCertificateWindow()
     {
@@ -27,6 +31,9 @@ public sealed class WGEsperCertificateWindow : BaseWindow
         MouseFilter = MouseFilterMode.Stop;
         AddChild(_layers);
         _layers.AddChild(_page);
+        _layers.AddChild(_entry);
+        LayoutContainer.SetPosition(_entry, WGEsperCertificateEntry.Place.TopLeft);
+        _entry.OnWritten += text => OnWritten?.Invoke(text);
 
         _close.FontColorOverride = Color.FromHex("#CEBBFA").WithAlpha(0.8f);
         _close.MouseFilter = MouseFilterMode.Stop;
@@ -43,14 +50,14 @@ public sealed class WGEsperCertificateWindow : BaseWindow
         LayoutContainer.SetPosition(_close, new Vector2(WGEsperCertificatePage.Whole.X - 15, 1));
     }
 
-    public void Show(WGEsperCertificateState page)
+    /// <summary>Lays a card open, for somebody to read or for a Handler to write in. It is the same card for as long as it lies open.</summary>
+    public void Show(WGEsperCertificateState page, bool writing)
     {
         _page.Certificate = page;
-        if (_photograph != null)
-            _layers.RemoveChild(_photograph);
-
-        _photograph = null;
-        if (page.Portrait == null)
+        _page.Writing = writing;
+        _entry.Visible = page.Certificate != WGEsperCertificate.None;
+        _entry.Show(page.Entry, writing);
+        if (page.Portrait == null || _photograph != null)
             return;
 
         _photograph = new WGEsperPhotograph(page.Portrait, page.Certificate);

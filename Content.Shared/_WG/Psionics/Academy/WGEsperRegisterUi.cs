@@ -43,6 +43,10 @@ public sealed class WGEsperFileView
     public string Signer = string.Empty;
     public string Signed = string.Empty;
 
+    /// <summary>What a Handler wrote in their certificate by hand, and which one.</summary>
+    public string Entry = string.Empty;
+    public string EntryBy = string.Empty;
+
     /// <summary>Who took it back, who agreed and when, once somebody has.</summary>
     public string WithdrawnBy = string.Empty;
     public string WithdrawnWith = string.Empty;
@@ -133,6 +137,16 @@ public sealed class WGEsperRegisterStrikeMessage(int id) : BoundUserInterfaceMes
     public readonly int Id = id;
 }
 
+/// <summary>What a Handler has written in the space a certificate leaves for them. An empty one leaves it empty again.</summary>
+[Serializable, NetSerializable]
+public sealed class WGEsperCertificateEntryMessage(string text) : BoundUserInterfaceMessage
+{
+    /// <summary>A little more than the space holds in a small hand. A Handler's own card stops them sooner.</summary>
+    public const int MaxText = 160, MaxLines = 4;
+
+    public readonly string Text = text;
+}
+
 [Serializable, NetSerializable]
 public enum WGEsperCertificateUiKey : byte
 {
@@ -181,6 +195,13 @@ public sealed partial class WGEsperCertificateState : BoundUserInterfaceState
     [DataField]
     public string Signed = string.Empty;
 
+    /// <summary>What a Handler wrote on it by hand, and which one. They needn't be the one who signed.</summary>
+    [DataField]
+    public string Entry = string.Empty;
+
+    [DataField]
+    public string EntryBy = string.Empty;
+
     /// <summary>The words on the stamp once the lab has cut the seal out, or empty.</summary>
     [DataField]
     public string Withdrawn = string.Empty;
@@ -188,8 +209,11 @@ public sealed partial class WGEsperCertificateState : BoundUserInterfaceState
     /// <summary>The lab's photograph of the bearer. It fades when a card is put away between shifts.</summary>
     public WGEsperPortrait? Portrait;
 
-    /// <summary>The same card with its seal cut out.</summary>
-    public WGEsperCertificateState Cut(string withdrawn)
+    /// <summary>The Handler who has a pen to it now.</summary>
+    public NetEntity? Writer;
+
+    /// <summary>The same card for a reader. Theirs has to be another one every time, or they wouldn't be shown what changed.</summary>
+    public WGEsperCertificateState Copy(NetEntity? writer)
     {
         return new WGEsperCertificateState
         {
@@ -200,8 +224,11 @@ public sealed partial class WGEsperCertificateState : BoundUserInterfaceState
             Seen = Seen,
             Signer = Signer,
             Signed = Signed,
-            Withdrawn = withdrawn,
+            Entry = Entry,
+            EntryBy = EntryBy,
+            Withdrawn = Withdrawn,
             Portrait = Portrait,
+            Writer = writer,
         };
     }
 }

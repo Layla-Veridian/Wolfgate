@@ -188,6 +188,8 @@ public sealed partial class WGEsperLabControlSystem
             Seen = file.SeenDays(),
             Signer = file.Certificate is WGEsperCertificate.None or WGEsperCertificate.Astral ? string.Empty : file.Signer,
             Signed = file.Certificate is WGEsperCertificate.None or WGEsperCertificate.Astral ? string.Empty : WGEsperCertificates.Day(file.SignedAt),
+            Entry = file.Certificate == WGEsperCertificate.None ? string.Empty : file.Entry,
+            EntryBy = file.EntryBy,
             Withdrawn = file.Withdrawn is { } withdrawn ? WGEsperCertificates.Day(withdrawn.At) : string.Empty,
             WithdrawnBy = file.Withdrawn?.By ?? string.Empty,
             WithdrawnWith = file.Withdrawn?.With ?? string.Empty,
@@ -257,6 +259,7 @@ public sealed partial class WGEsperLabControlSystem
         Note(ent, Loc.GetString("wg-esper-log-signed", ("handler", file.Signer), ("name", file.Name), ("certificate", certificate)));
         PrintCard(ent, file);
         _popup.PopupEntity(Loc.GetString("wg-esper-certificate-signed", ("handler", file.Signer), ("certificate", certificate)), body, body, PopupType.Medium);
+        _popup.PopupCursor(Loc.GetString("wg-esper-certificate-room"), args.Actor, PopupType.Medium);
         UpdateUi(ent);
     }
 

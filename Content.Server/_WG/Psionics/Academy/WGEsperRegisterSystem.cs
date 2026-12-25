@@ -273,6 +273,21 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Puts what a Handler wrote in somebody's card on their file, for the next one to be printed with. False for somebody
+    /// who holds no certificate.
+    /// </summary>
+    public bool Write(int id, string entry, string by)
+    {
+        if (Find(id) is not { } file || file.Certificate == WGEsperCertificate.None)
+            return false;
+
+        file.Entry = entry;
+        file.EntryBy = by;
+        Changed(file);
+        return true;
+    }
+
     /// <summary>Why a card can't be printed for somebody now, or null if it can.</summary>
     public string? NoPrint(WGEsperFile file, EntityUid? bearer)
     {
@@ -323,8 +338,8 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
     }
 
     /// <summary>
-    /// The Envoy's answer. Agreeing takes the certificate back, and with it everything the lab had seen but the reading:
-    /// the way to another one is the trials again and a Handler's name.
+    /// The Envoy's answer. Agreeing takes the certificate back, and with it what a Handler wrote in it and everything the
+    /// lab had seen but the reading: the way to another one is the trials again and a Handler's name.
     /// </summary>
     public bool Answer(WGEsperFile file, EntityUid user, bool agree)
     {
@@ -335,6 +350,7 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
         if (agree)
         {
             file.Withdrawn = new WGEsperWithdrawal(DateTime.UtcNow, asked.By, Identity.Name(user, EntityManager));
+            file.Entry = file.EntryBy = string.Empty;
             foreach (var proof in file.Seen.Keys.Where(p => p != WGEsperProof.Reading).ToList())
             {
                 file.Seen.Remove(proof);

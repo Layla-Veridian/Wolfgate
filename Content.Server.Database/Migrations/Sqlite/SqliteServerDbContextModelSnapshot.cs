@@ -2728,6 +2728,16 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("INTEGER")
                         .HasColumnName("certificate");
 
+                    b.Property<string>("Entry")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("entry");
+
+                    b.Property<string>("EntryBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("entry_by");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(256)

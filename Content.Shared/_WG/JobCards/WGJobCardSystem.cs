@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Access;
 using Content.Shared.Access.Systems;
 using Content.Shared.Station;
@@ -8,6 +9,7 @@ namespace Content.Shared._WG.JobCards;
 /// <summary>Keeps a job card's own title, picture and doors, and answers which job a person's card is for.</summary>
 public sealed partial class WGJobCardSystem : EntitySystem
 {
+    [Dependency] private AccessReaderSystem _reader = default!;
     [Dependency] private SharedAccessSystem _access = default!;
     [Dependency] private SharedIdCardSystem _idCard = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
@@ -42,6 +44,11 @@ public sealed partial class WGJobCardSystem : EntitySystem
     public ProtoId<WGJobCardPrototype>? GetCard(EntityUid user) =>
         _idCard.TryFindIdCard(user, out var id) ? CompOrNull<WGJobCardComponent>(id)?.Card : null;
 
-    /// <summary>Whether the ID card a person holds or wears was issued for this job.</summary>
-    public bool HasCard(EntityUid user, ProtoId<WGJobCardPrototype> card) => GetCard(user) == card;
+    /// <summary>Whether a person has an ID card that was issued for this job, worn or in either hand, as a door would see it.</summary>
+    public bool HasCard(EntityUid user, ProtoId<WGJobCardPrototype> card)
+    {
+        _reader.FindAccessItemsInventory(user, out var items);
+        items.Add(user);
+        return items.Any(item => _idCard.TryGetIdCard(item, out var id) && CompOrNull<WGJobCardComponent>(id)?.Card == card);
+    }
 }

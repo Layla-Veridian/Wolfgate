@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Content.Server._WG.Psionics.Lab;
 
 /// <summary>
@@ -26,6 +28,9 @@ public static class WGEsperLabRoomKit
         ("WGEsperLabCellBurnt", 9, -4),
         ("WGEsperLabCellMended", 6, 0),
     };
+
+    /// <summary>Where a pen lies on the console's desk, for whoever signs there.</summary>
+    public static readonly Vector2 Pen = new(0.5f, 2.5f);
 
     /// <summary>Where the old deck still shows: the new ceramic was never finished here. Bottom left and top right.</summary>
     public static readonly (int Left, int Bottom, int Right, int Top) OldDeck = (-1, -5, 0, -4);

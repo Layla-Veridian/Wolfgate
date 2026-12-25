@@ -2856,6 +2856,13 @@ namespace Content.Server.Database
 
         /// <summary>A judge has charged them with practising without a certificate.</summary>
         public bool WrittenUp { get; set; }
+
+        /// <summary>What a Handler wrote in their certificate by hand, and which Handler.</summary>
+        [MaxLength(256)]
+        public string? Entry { get; set; }
+
+        [MaxLength(256)]
+        public string? EntryBy { get; set; }
     }
     // WOLFGATE END
 

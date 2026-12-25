@@ -33,6 +33,7 @@ public sealed class WGEsperRegisterPage : BoxContainer
     private readonly Label _about = new() { FontColorOverride = Dim };
     private readonly Label _certificate = Heading(14);
     private readonly RichTextLabel _held = new();
+    private readonly RichTextLabel _entry = new();
     private readonly RichTextLabel _charged = new();
     private readonly WGWarnButton _strike = new() { HorizontalAlignment = HAlignment.Left, MinWidth = 200 };
     private readonly Dictionary<WGEsperProof, (Label Tick, Label Name, Label Day)> _proofs = new();
@@ -79,6 +80,7 @@ public sealed class WGEsperRegisterPage : BoxContainer
         _file.AddChild(_about);
         _file.AddChild(_certificate);
         _file.AddChild(_held);
+        _file.AddChild(_entry);
         _file.AddChild(_charged);
         _file.AddChild(_strike);
         for (var certificate = WGEsperCertificate.Spark; certificate <= WGEsperCertificate.Radiant; certificate++)
@@ -265,6 +267,9 @@ public sealed class WGEsperRegisterPage : BoxContainer
                 : Loc.GetString("wg-esper-register-withdrawn", ("day", view.Withdrawn), ("handler", view.WithdrawnBy), ("envoy", view.WithdrawnWith)),
             _ => Loc.GetString("wg-esper-register-held", ("signer", view.Signer), ("day", view.Signed)),
         }, Dim);
+        Say(_entry, view.Entry == string.Empty
+            ? null
+            : Loc.GetString("wg-esper-register-entry", ("handler", view.EntryBy), ("entry", view.Entry.Replace('\n', ' '))), Dim);
         Say(_charged, view.WrittenUp ? Loc.GetString("wg-esper-register-charged") : null, Bad);
         _strike.Visible = view.WrittenUp;
         _strike.Disabled = view.NoStrike != string.Empty;

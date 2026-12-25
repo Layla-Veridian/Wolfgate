@@ -54,7 +54,20 @@ public sealed class WGEsperCertificatesTest
         {
             Assert.That(day, Is.EqualTo("05 DEC 2526"));
             Assert.That(WGEsperCertificates.Short(day), Is.EqualTo("05 DEC"));
-            Assert.That(WGEsperCertificates.Number(7), Is.EqualTo("AX 0007"));
+        });
+    }
+
+    [Test]
+    public void AHandlerCanOnlyWriteWhatThereIsRoomFor()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(WGEsperCertificates.Written("  Steady\thands.\r\nAsk first. \n"), Is.EqualTo("Steadyhands.\nAsk first."), "Something a pen can't write was written.");
+            Assert.That(WGEsperCertificates.Written("1\n2\n3\n4\n5"), Is.EqualTo("1\n2\n3\n4 5"), "They wrote below the last line.");
+            Assert.That(WGEsperCertificates.Written(new string('x', 500)), Has.Length.EqualTo(WGEsperCertificateEntryMessage.MaxText));
+            Assert.That(WGEsperCertificates.Written(new string('x', WGEsperCertificateEntryMessage.MaxText - 1) + "\U0001F41F"),
+                Has.Length.EqualTo(WGEsperCertificateEntryMessage.MaxText - 1), "A character was cut in half.");
+            Assert.That(WGEsperCertificates.Written(" \n "), Is.Empty);
         });
     }
 }

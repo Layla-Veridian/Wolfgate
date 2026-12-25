@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._WG.Psionics.Academy;
@@ -76,10 +77,29 @@ public static class WGEsperCertificates
         return earned;
     }
 
+    /// <summary>What a Handler wrote as it goes on a card: no more than there is room for, and nothing a pen can't write.</summary>
+    public static string Written(string text)
+    {
+        var written = new StringBuilder();
+        var lines = 1;
+        foreach (var rune in text.Trim().EnumerateRunes())
+        {
+            if (written.Length + rune.Utf16SequenceLength > WGEsperCertificateEntryMessage.MaxText)
+                break;
+
+            if (rune.Value == '\n')
+                written.Append(lines++ < WGEsperCertificateEntryMessage.MaxLines ? '\n' : ' ');
+            else if (!Rune.IsControl(rune))
+                written.Append(rune.ToString());
+        }
+
+        return written.ToString().TrimEnd();
+    }
+
     /// <summary>The number on the front of a file.</summary>
     public static string Number(int number)
     {
-        return $"AX {number:0000}";
+        return Loc.GetString("wg-esper-number", ("number", $"{number:0000}"));
     }
 
     /// <summary>A day as the Academy writes it. Its calendar is five hundred years ahead of ours, like the ASF's.</summary>

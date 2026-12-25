@@ -72,7 +72,7 @@
 
   Being an Esper is no crime. Practising without a certificate from [Academy Arxum](lore:WGLoreArxum) is, and a judge may write you a ticket for it. It's in the [Common Writ](lore:WGCommonWrit).
 
-  The lab at Lantern Post is where you get one. It's a small book with your face in it, and it's in your pocket every shift, whatever your job is.
+  The lab at Lantern Post is where you get one. It's a small book with your face in it and room for a line from your Handler, and it's in your pocket every shift, whatever your job is.
 
   - **Spark**. Sit a full reading in the scanning chair, then hold still for forty seconds in the lab.
   - **Luminary**. The blind plate and a controlled cast.

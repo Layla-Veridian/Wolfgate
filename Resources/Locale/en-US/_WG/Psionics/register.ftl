@@ -1,53 +1,5 @@
-# The certificates Academy Arxum signs. They say how far an Esper can be trusted, never how strong they are.
-wg-esper-certificate-none = No certificate
-wg-esper-certificate-spark = Spark
-wg-esper-certificate-spark-line = The bearer knows what they are, and can stop.
-wg-esper-certificate-luminary = Luminary
-wg-esper-certificate-luminary-line = The bearer can be trusted beside other people.
-wg-esper-certificate-radiant = Radiant
-wg-esper-certificate-radiant-line = The bearer can be sent out alone, and can teach.
-wg-esper-certificate-astral = Astral
-wg-esper-certificate-astral-line = You'd know.
-
-# What the lab has to see before anybody signs.
-wg-esper-proof-reading = A full reading in the chair
-wg-esper-proof-stillness = Forty seconds of Stillness
-wg-esper-proof-blindplate = The blind plate
-wg-esper-proof-controlledcast = A controlled cast
-wg-esper-proof-taught = Another Esper brought through
-wg-esper-proof-pin = The pin
-
-# The card.
-ent-WGEsperCertificate = certificate of practice
-    .desc = Issued by Academy Arxum to an Esper somebody was willing to sign for.
-wg-esper-certificate-item = certificate of practice ({ $name })
-wg-esper-certificate-examine = { $name }. { $certificate }.
-wg-esper-certificate-examine-withdrawn = { $name }. The seal has been cut out.
-wg-esper-certificate-signed = { $handler } signs for you. { $certificate }.
-wg-esper-certificate-lost = Your certificate was withdrawn on { $day }. The trials are still there, and so are the Handlers.
-wg-esper-certificate-withdrawn-by = { $day } · { $handler } · Envoy: { $envoy }
-wg-esper-certificate-withdrawn-unknown = Not on the register
-
-wg-esper-card-academy = ACADEMY ARXUM
-wg-esper-card-practice = CERTIFICATE OF PRACTICE
-wg-esper-card-motto =
-    Be still.
-    Hold on. Gently.
-    Spend what you have.
-wg-esper-card-bearer = THE BEARER
-wg-esper-card-species = SPECIES
-wg-esper-card-number = NUMBER
-wg-esper-card-signed = SIGNED
-wg-esper-card-seen = SEEN BY THE LAB
-wg-esper-card-examiner = EXAMINER · LANTERN POST
-wg-esper-card-unsigned = NOBODY SIGNS FOR THIS ONE
-wg-esper-card-press = ARXUM · LP
-wg-esper-card-withdrawn = WITHDRAWN
-wg-esper-card-close = Close
-
-# A card laid on Lab Control.
-wg-esper-card-stands = The register agrees.
-wg-esper-card-cut = The register doesn't agree. The desk cuts the seal out.
+# The Espers' register, as Lab Control, a judge's app and a doctor's scanner show it. The words on the certificate itself, and
+# the names of the four certificates, are in certificate.ftl beside this file.
 
 # The register, at Lab Control.
 wg-esper-control-tab-register = Register
@@ -73,6 +25,7 @@ wg-esper-register-mark-writtenup = Written up
 wg-esper-register-unread = Never read by the lab
 wg-esper-register-held = Signed by { $signer }, { $day }
 wg-esper-register-held-astral = It comes with the pin
+wg-esper-register-entry = { $handler } wrote in it: "{ $entry }"
 wg-esper-register-withdrawn = Withdrawn { $day }. { $handler } asked, { $envoy } agreed.
 wg-esper-register-charged = A judge wrote them up for practising without a certificate.
 wg-esper-register-asked = { $handler } wants it back: "{ $why }"

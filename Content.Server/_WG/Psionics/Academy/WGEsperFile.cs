@@ -33,6 +33,10 @@ public sealed class WGEsperFile(int id)
     public WGEsperWithdrawal? Withdrawn;
     public WGEsperRequest? Asked;
 
+    /// <summary>What a Handler wrote in their certificate by hand, and which one. A new certificate keeps it until somebody writes over it.</summary>
+    public string Entry = string.Empty;
+    public string EntryBy = string.Empty;
+
     /// <summary>A judge has charged them with practising without a certificate.</summary>
     public bool WrittenUp;
 
@@ -58,6 +62,8 @@ public sealed class WGEsperFile(int id)
             Withdrawn = row.WithdrawnAt is { } at ? new WGEsperWithdrawal(at, row.WithdrawnBy ?? string.Empty, row.WithdrawnWith ?? string.Empty) : null,
             Asked = row.AskedById is { } asker ? new WGEsperRequest(asker, row.AskedBy ?? string.Empty, row.AskedWhy ?? string.Empty) : null,
             WrittenUp = row.WrittenUp,
+            Entry = row.Entry ?? string.Empty,
+            EntryBy = row.EntryBy ?? string.Empty,
         };
 
         foreach (var entry in row.Seen.Split(',', StringSplitOptions.RemoveEmptyEntries))
@@ -90,6 +96,8 @@ public sealed class WGEsperFile(int id)
             AskedBy = Asked?.By,
             AskedWhy = Asked?.Why,
             WrittenUp = WrittenUp,
+            Entry = Entry == string.Empty ? null : Entry,
+            EntryBy = Entry == string.Empty ? null : EntryBy,
         };
     }
 

@@ -209,12 +209,17 @@ somebody can be trusted, never how strong they are. The code is in `Academy/`, a
 - **The card** (`WGEsperCertificateSystem`, `WGEsperCertificatePage`) prints when it is signed, and is in its bearer's pocket at the start of every shift
   in any job. It never changes in a pocket: lay it on Lab Control, which cuts the seal out of one that no longer stands. The
   photograph wears the suit that goes with the certificate.
+- **The Handler's entry** (`WGEsperCertificateEntry`). A pen on the card opens the ruled space on its left page, for somebody with a
+  Handler's ID card and never in their own. The pen stops where the four lines do. The register keeps the entry, so the next card says
+  it too, and it goes when the certificate is taken back.
+- **Its words** are all in `Resources/Locale/en-US/_WG/Psionics/certificate.ftl`, which explains itself. The client command
+  `wg_certificate` opens a sample on that screen only, to look at them.
 - **Who is told** (`WGEsperRegisterSystem.Standing`). The Bench app and medical scanners show whether somebody is sanctioned, had it
   withdrawn or was written up under Unsanctioned Practice. They say nothing at all about an Esper who isn't on file, or who hides
   their face.
 - **A charge** puts anybody on file, Esper or not, so it can't be used to test people. A judge's pardon takes it off the same shift, a
   Handler's signature clears it, and a Handler can strike it out at the desk in any later one.
-- `wg_esper_file show|see|forget <player> [proof]` reads and writes a file for stories and tests.
+- `wg_esper_file show|see|entry|forget <player> [proof or words]` reads and writes a file for stories and tests.
 
 ### Manifest (Kinesis tool forms)
 
@@ -593,6 +598,8 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 ### Client
 
 - [`Content.Client/_WG/Psionics/Academy/WGEsperCertificateBoundUserInterface.cs`](../../../Content.Client/_WG/Psionics/Academy/WGEsperCertificateBoundUserInterface.cs)
+- [`Content.Client/_WG/Psionics/Academy/WGEsperCertificateCommand.cs`](../../../Content.Client/_WG/Psionics/Academy/WGEsperCertificateCommand.cs)
+- [`Content.Client/_WG/Psionics/Academy/WGEsperCertificateEntry.cs`](../../../Content.Client/_WG/Psionics/Academy/WGEsperCertificateEntry.cs)
 - [`Content.Client/_WG/Psionics/Academy/WGEsperCertificatePage.cs`](../../../Content.Client/_WG/Psionics/Academy/WGEsperCertificatePage.cs)
 - [`Content.Client/_WG/Psionics/Academy/WGEsperCertificateWindow.cs`](../../../Content.Client/_WG/Psionics/Academy/WGEsperCertificateWindow.cs)
 - [`Content.Client/_WG/Psionics/Academy/WGEsperRegisterPage.cs`](../../../Content.Client/_WG/Psionics/Academy/WGEsperRegisterPage.cs)
@@ -830,6 +837,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 - [`Resources/Locale/en-US/_WG/Psionics/awakening.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/awakening.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/celestial.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/celestial.ftl)
+- [`Resources/Locale/en-US/_WG/Psionics/certificate.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/certificate.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/commands.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/commands.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/consent.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/consent.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/counters.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/counters.ftl)

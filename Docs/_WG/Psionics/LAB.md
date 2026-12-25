@@ -457,6 +457,8 @@ It's meant to buy a doctor time, never to take their place. The question for eve
 Three players make this easy: an Esper, a Handler (spawn as Concord with the Handler's ID card, or spawn `WGAsfHandlerIDCard`) and an Envoy.
 `wg_esper_file see <player> <proof>` ticks something off without sitting it.
 
+Every word on the card is in one file: `Resources/Locale/en-US/_WG/Psionics/certificate.ftl`. `Edit-Certificate-Words.cmd` opens it.
+
 112. **A file.** As an Esper of level 1 or more, sit a whole reading in the scanner chair. Lab Control's log says a file is opened, and the
      Register tab has their name. Do it as somebody latent, and with a mask on: neither goes on file.
 113. **A Spark.** Run Stillness on them for forty seconds. "Ready to sign" appears beside their name. The Handler signs with the Esper at the desk, and
@@ -494,6 +496,19 @@ Three players make this easy: an Esper, a Handler (spawn as Concord with the Han
      should reach your hand.
 127. **Ward** (Stasis, 2). Open an airlock to space and put a ward across the doorway behind it. The air stays, and people walk through.
      Try a gap wider than five tiles, then one with no wall at one end. Set off a grenade beside it: it breaks.
+
+### A line from the Handler (2026-12-25)
+
+128. **The words on it.** Type `wg_certificate luminary` in the console (the key under Escape). It opens a certificate on your screen only,
+     made out to your own character. Open the words with `Edit-Certificate-Words.cmd`, change a line, save and click back into the game: the
+     new words are on it. `wg_certificate astral`, `wg_certificate spark withdrawn` and `wg_certificate radiant write` show the others.
+129. **A line of their own.** As the Handler, use a pen on somebody's certificate and write in the ruled space. There's a pen in every PDA,
+     and one on Lab Control's desk. Ctrl+Enter or "Write it in" ends it. Is there room enough? Read it as the Esper: is it something you'd want
+     to find there?
+130. **Whose pen.** Try it without the Handler's ID card, in your own certificate, and in one whose seal is gone. Have a second Handler
+     write over the first one's line: their name stands beside it.
+131. **It stays.** Sign for the Esper's next certificate, or restart the round: the line is on the new card too, and in the Register tab.
+     Take the certificate back: the line goes with it.
 
 ## Later
 
