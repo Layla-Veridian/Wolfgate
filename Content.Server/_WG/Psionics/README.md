@@ -172,9 +172,11 @@ a control, cast a power for a response, or leave to withdraw. The nearest comple
 on the monitor. Neither device awards research or reveals latent status.
 
 The opt-in Debug rehearsal (`wg.psionics.field_rehearsal`) builds a separate sandbox deck for local
-LabEsper and LabHandler sessions. Keep it off on live servers. WGRelayTest exercises the kit, response
-protocol, fault diagnosis and observer readings. WGFieldRehearsalTest builds the same room, checks air,
-the cards, grants and console log, and exercises both Celestial powers at five and six Focus.
+LabEsper and LabHandler sessions. Keep it off on live servers. A door in its south wall opens on a jetty with
+jetpacks and hand-held scanners, and one shrine floats 300 tiles away, in a direction that changes with every start.
+WGRelayTest exercises the kit, response protocol, fault diagnosis and observer readings. WGFieldRehearsalTest builds
+the same room, checks air, the way out, the cards, grants and console log, and exercises both Celestial powers at five
+and six Focus.
 
 The wide Lab Control desk runs the east bay. Its Room tab shows doors, coils, lights and interference.
 Containment needs two presses and restores the previous settings on release. Trials selects the subject

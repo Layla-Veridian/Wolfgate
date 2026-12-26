@@ -512,7 +512,11 @@ Every word on the card is in one file: `Resources/Locale/en-US/_WG/Psionics/cert
 
 ### The way to a shrine, and what goes by under one (2026-12-25)
 
-132. **Lanterns.** Out in the sector, turn Sense on. Small lanterns drift off towards the nearest shrine. Turn, walk, fly the ship round:
+The lab that `Play-New-Lab.cmd` starts has one shrine of its own, 300 m out, a different way every time. Go out by the glass door in the
+south wall. On the jetty are jetpacks and hand-held scanners: put a jetpack on, step off the end and switch it on. The air is good out there.
+At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and then `wg_psion experience <you> 99999` have a trial waiting.
+
+132. **Lanterns.** Out there, or in the sector, turn Sense on. Small lanterns drift off towards the nearest shrine. Turn, walk, fly the ship round:
      they keep to the same way. Follow them on foot or with a jetpack: there are always some ahead of you, until you see the shrine.
      `wg_psion experience <you> 99999` has a trial waiting: they burn brighter, and show while you're Still as well. Are they in the way
      when Sense is on for something else?

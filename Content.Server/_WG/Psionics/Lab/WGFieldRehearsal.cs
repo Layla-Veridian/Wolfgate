@@ -10,10 +10,12 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Server.GameTicking.Events;
 using Content.Shared.Hands.EntitySystems;
 using Content.Server._WG.CodaSites;
+using Content.Server._WG.Psionics.Progression;
 using Content.Server._WG.Psionics.Undertow;
 using Content.Server.Atmos.Components;
 using Content.Server.Power.Components;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Progression;
 using Content.Shared._WG.Psionics.Undertow;
 using Content.Shared.Gravity;
 using Content.Shared.Maps;
@@ -23,14 +25,16 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Random;
 
 namespace Content.Server._WG.Psionics.Lab;
 
-/// <summary>Explicitly enabled, isolated ASF deck for the two local development roles.</summary>
+/// <summary>Explicitly enabled, isolated ASF deck for the two local development roles, with a shrine a short flight away.</summary>
 public sealed partial class WGFieldRehearsal : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
     [Dependency] private WGPsionicUndertowSystem _sense = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
@@ -46,7 +50,15 @@ public sealed partial class WGFieldRehearsal : EntitySystem
     [Dependency] private WGEsperLabControlSystem _control = default!;
     [Dependency] private WGRelaySystem _relay = default!;
     [Dependency] private PaperSystem _paper = default!;
+    [Dependency] private WGPsionicShrineSystem _shrines = default!;
     [Dependency] private MetaDataSystem _meta = default!;
+
+    /// <summary>How far from the room its one shrine floats, in tiles. The way there is different every time.</summary>
+    public const float ShrineDistance = 300f;
+
+    /// <summary>Where the door out to the jetty stands in the south wall.</summary>
+    private const int DoorX = -5;
+
     private EntityUid _monitor;
     private EntityUid _console;
     private EntityUid? _reviewHandler;
@@ -224,6 +236,9 @@ public sealed partial class WGFieldRehearsal : EntitySystem
                 x > 2 && x < 10 && Math.Abs(y) < 5 ? "WGEsperLabSensitive" : "WGEsperLabCeramic";
             tiles.Add((new Vector2i(x, y), _turf.GetVariantTile((ContentTileDefinition) _tiles[tile], random)));
         }
+        for (var x = DoorX - 1; x <= DoorX + 1; x++)
+        for (var y = -11; y <= -8; y++)
+            tiles.Add((new Vector2i(x, y), _turf.GetVariantTile((ContentTileDefinition) _tiles["WGEsperLabService"], random)));
         _map.SetTiles(uid, grid.Comp, tiles);
         var gravity = EnsureComp<GravityComponent>(uid);
         gravity.Enabled = gravity.Inherent = true;
@@ -248,7 +263,7 @@ public sealed partial class WGFieldRehearsal : EntitySystem
         for (var x = -11; x <= 11; x++)
         {
             Put("WGEsperLabWall", x, 7);
-            Put("WGEsperLabWall", x, -7);
+            Put(x == DoorX ? "AirlockGlass" : "WGEsperLabWall", x, -7);
         }
         for (var y = -6; y <= 6; y++)
         {
@@ -296,10 +311,17 @@ public sealed partial class WGFieldRehearsal : EntitySystem
         Put("WGClothingShoesEsperSounding", -4, -3, false);
         Put("WGClothingShoesEsperCurrent", -3, -3, false);
         Put("WGClothingShoesEsperMantle", -2, -3, false);
+        // Out on the jetty: what it takes to follow the lanterns to the shrine and find the way back.
+        foreach (var x in new[] { DoorX - 1, DoorX + 1 })
+        {
+            Put("JetpackBlueFilled", x, -9, false);
+            Put("HandHeldMassScanner", x, -10, false);
+        }
+        _shrines.SpawnShrine(new MapCoordinates(_random.NextAngle().ToVec() * ShrineDistance, id),
+            _random.Prob(0.5f) ? WGPsionicTrial.Relic : WGPsionicTrial.Phantom);
         foreach (var x in new[] { -8, -5, -2 })
             Put("WGEsperLabStrip", x, 6);
-        foreach (var x in new[] { -8, -3 })
-        foreach (var y in new[] { -4, 1, 5 })
+        foreach (var (x, y) in new[] { (-8, -4), (-8, 1), (-8, 5), (-3, -4), (-3, 1), (-3, 5), (DoorX, -10) })
         {
             var lamp = SpawnAtPosition(null, new EntityCoordinates(uid, x + .5f, y + .5f));
             var light = EnsureComp<PointLightComponent>(lamp);
