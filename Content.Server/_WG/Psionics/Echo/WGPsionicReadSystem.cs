@@ -3,6 +3,7 @@ using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Echo;
 using Content.Shared._WG.Psionics.Undertow;
 using Content.Shared.Actions;
+using Content.Shared.Body.Organ;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
@@ -80,8 +81,9 @@ public sealed partial class WGPsionicReadSystem : EntitySystem
         _lookup.GetEntitiesInRange(_transform.GetMapCoordinates(psion, xform), Range, _near);
         foreach (var mob in _near)
         {
-            // An Angler isn't a mind, and a light would only cover it.
-            if (mob.Owner == psion || mob.Owner == marked || _mobState.IsDead(mob, mob.Comp) || HasComp<WGPsionicAnglerComponent>(mob))
+            // An Angler isn't a mind, and a light would only cover it. A positronic brain in a body is read as that body.
+            if (mob.Owner == psion || mob.Owner == marked || _mobState.IsDead(mob, mob.Comp) || HasComp<WGPsionicAnglerComponent>(mob)
+                || TryComp<OrganComponent>(mob, out var organ) && organ.Body != null)
                 continue;
 
             minds.Add(new WGPsionicMindLight(netMap, _transform.GetWorldPosition(mob), StateOf(mob, now), false));

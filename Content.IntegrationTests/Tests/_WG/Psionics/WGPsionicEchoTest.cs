@@ -75,6 +75,31 @@ public sealed class WGPsionicEchoTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A light over the Esper's own body would be in the way of touching themselves with their eyes shut.</summary>
+    [Test]
+    public async Task AnIpcReadsAsOneMindAndNotToItself()
+    {
+        var (pair, map) = await Start(1);
+        await using var _ = pair;
+        var server = pair.Server;
+        var entMan = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var mob = entMan.Spawn("MobIPC", new MapCoordinates(new Vector2(200f, 200f), map.MapId));
+            var other = entMan.Spawn("MobIPC", new MapCoordinates(new Vector2(204f, 200f), map.MapId));
+            server.System<WGPsionicsSystem>().MakePsion(mob, 6, Echo);
+            var minds = server.System<WGPsionicReadSystem>().Minds(mob);
+            Assert.That(minds, Has.Count.EqualTo(1), "a brain was read apart from the body it sits in.");
+            Assert.That(minds[0].Position.X, Is.EqualTo(204f).Within(0.1f));
+
+            entMan.DeleteEntity(mob);
+            entMan.DeleteEntity(other);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task UnobservedNeedsNobodyWatching()
     {

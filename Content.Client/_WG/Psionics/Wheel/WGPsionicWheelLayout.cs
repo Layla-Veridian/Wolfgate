@@ -30,7 +30,7 @@ public sealed class WGPsionicWheelCells
     public readonly string?[] Inner = new string?[WGPsionicWheelLayout.InnerCells];
     public readonly string?[] Outer = new string?[WGPsionicWheelLayout.OuterCells];
 
-    /// <summary>Powers of this page the wheel had no cell left for. They remain available in the Esper panel.</summary>
+    /// <summary>Powers of this page the wheel had no cell left for. They remain available in the Esper window.</summary>
     public readonly List<string> Hidden = new();
 }
 

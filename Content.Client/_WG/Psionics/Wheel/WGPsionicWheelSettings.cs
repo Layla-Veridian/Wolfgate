@@ -32,6 +32,7 @@ public sealed partial class WGPsionicWheelSettings : BoxContainer
     private readonly PanelContainer _swatch;
     private readonly StyleBoxFlat _swatchBox = new();
     private readonly CheckBox _tellVisual;
+    private Color _shown;
     private Color? _pending;
     private TimeSpan _pendingAt;
 
@@ -66,7 +67,7 @@ public sealed partial class WGPsionicWheelSettings : BoxContainer
             _pendingAt = _timing.RealTime;
         };
 
-        _tellVisual = new CheckBox { Text = Loc.GetString("wg-psionics-wheel-tell-visual") };
+        _tellVisual = new CheckBox { Text = Loc.GetString("wg-mind-habit-tell") };
         _tellVisual.OnToggled += args =>
         {
             _cfg.SetCVar(WGPsionicsCVars.TellVisual, args.Pressed);
@@ -84,16 +85,21 @@ public sealed partial class WGPsionicWheelSettings : BoxContainer
     {
         _pending = null;
         _tellVisual.Pressed = _cfg.GetCVar(WGPsionicsCVars.TellVisual);
-        if (view.Psion is not { } psion)
-            return;
-
-        _sliders.Color = psion.Colour;
-        _swatchBox.BackgroundColor = psion.Colour;
+        if (view.Psion is { } psion)
+            Show(psion.Colour);
     }
 
-    /// <summary>Sends a colour once the sliders have rested.</summary>
+    /// <summary>Sends a colour once the sliders have rested, and follows one chosen in the closed-eye view.</summary>
     public void Update(WGPsionicWheelView view)
     {
+        _tellVisual.Pressed = _cfg.GetCVar(WGPsionicsCVars.TellVisual);
+        if (view.Psion is { } now && now.Colour != _shown)
+        {
+            _shown = now.Colour;
+            if (_pending == null)
+                Show(now.Colour);
+        }
+
         if (_pending is not { } colour || _timing.RealTime - _pendingAt < SendDelay)
             return;
 
@@ -110,5 +116,14 @@ public sealed partial class WGPsionicWheelSettings : BoxContainer
         _sliders.Color = colour;
         _swatchBox.BackgroundColor = colour;
         _system.SetColour(colour);
+    }
+
+    /// <summary>Puts the psion's colour on the sliders without sending it back.</summary>
+    private void Show(Color colour)
+    {
+        _shown = colour;
+        _sliders.Color = colour;
+        _swatchBox.BackgroundColor = colour;
+        _pending = null;
     }
 }

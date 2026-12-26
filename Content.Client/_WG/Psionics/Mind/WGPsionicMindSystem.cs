@@ -39,8 +39,8 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.Psionics.Mind;
 
 /// <summary>
-/// The Esper's own interface: they shut their eyes. It opens where the Esper window would, turns Sense on while they are
-/// shut, fades the ordinary interface out, and lets go the moment something hurts. The old window stays as the plain list.
+/// The Esper turned inwards: they shut their eyes. It turns Sense on while they are shut, fades the ordinary interface out,
+/// and lets go the moment something hurts. The Esper window has a button of its own and can stay open over it.
 /// </summary>
 public sealed partial class WGPsionicMindSystem : EntitySystem
 {
@@ -66,7 +66,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
 
     internal const string Look = "WGPsionicLook";
 
-    /// <summary>The colours an Esper can choose with their eyes shut. The plain list has sliders for any other.</summary>
+    /// <summary>The colours an Esper can choose with their eyes shut. The window has sliders for any other.</summary>
     internal static readonly (string Key, Color Colour)[] Hues =
     {
         ("violet", Color.FromHex("#c79bff")),
@@ -152,9 +152,6 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
 
     /// <summary>Whether shut eyes show something other than the room, here or in the Awakening.</summary>
     public bool Away => State.Shut || _awakening.Scene is { Inside: true };
-
-    /// <summary>Whether this player would rather have the window.</summary>
-    public bool Plain => !_cfg.GetCVar(WGPsionicsCVars.Mind);
 
     public override void Initialize()
     {
@@ -339,6 +336,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
         if (_refresh <= 0f)
         {
             _refresh = 0.2f;
+            FollowBand();
             RefreshGlyphs(psion);
         }
 
@@ -400,17 +398,36 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     internal void Attend(WGMindListen listen)
     {
         Listen = listen;
-        _look.Band = listen switch
-        {
-            WGMindListen.Power => WGFieldBand.Power,
-            WGMindListen.Warmth => WGFieldBand.Heat,
-            WGMindListen.Iron => WGFieldBand.Magnetic,
-            WGMindListen.Cracks => WGFieldBand.Damage | WGFieldBand.Critical,
-            WGMindListen.Movement => WGFieldBand.Vibration,
-            _ => WGFieldBand.All,
-        };
+        _look.Band = Band(listen);
         Hush();
         Beat();
+    }
+
+    private static WGFieldBand Band(WGMindListen listen) => listen switch
+    {
+        WGMindListen.Power => WGFieldBand.Power,
+        WGMindListen.Warmth => WGFieldBand.Heat,
+        WGMindListen.Iron => WGFieldBand.Magnetic,
+        WGMindListen.Cracks => WGFieldBand.Damage | WGFieldBand.Critical,
+        WGMindListen.Movement => WGFieldBand.Vibration,
+        _ => WGFieldBand.All,
+    };
+
+    /// <summary>The window's filters choose the same band, so what is listened for here follows them.</summary>
+    private void FollowBand()
+    {
+        if (Band(Listen) == _look.Band)
+            return;
+
+        Listen = WGMindListen.Everything;
+        foreach (var listen in Enum.GetValues<WGMindListen>())
+        {
+            if (Band(listen) != _look.Band)
+                continue;
+
+            Listen = listen;
+            return;
+        }
     }
 
     private void Beat()
@@ -550,12 +567,18 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
             return true;
         }
 
-        if (Find(_wheel.Shortcut(slot)) is not { Power: { } power } glyph || !glyph.Usable)
-            return true;
-
-        Selected = power.ID;
-        Reach();
+        Use(_wheel.Shortcut(slot));
         return true;
+    }
+
+    /// <summary>Uses a power that wasn't pointed at in here: one on a reflex, or picked in the Esper window.</summary>
+    internal void Use(string id)
+    {
+        if (Find(id) is not { Usable: true })
+            return;
+
+        Selected = id;
+        Reach();
     }
 
     /// <summary>Puts a power on a reflex, or takes it off the one it was on.</summary>
@@ -584,12 +607,12 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
     {
         _cfg.SetCVar(habit, !_cfg.GetCVar(habit));
         _cfg.SaveToFile();
-        if (habit.Name != WGPsionicsCVars.Mind.Name || !Plain)
-            return;
-
-        LetGo();
-        _wheel.OpenPlain();
     }
+
+    internal bool WindowOpen => _wheel.WindowOpen;
+
+    /// <summary>Opens or closes the Esper window over the closed-eye view, which has no hotbar to press its button on.</summary>
+    internal void ToggleWindow() => _wheel.ToggleWindow();
 
     // What there is to show.
 

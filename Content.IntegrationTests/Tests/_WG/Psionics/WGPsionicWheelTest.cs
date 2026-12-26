@@ -27,9 +27,13 @@ public sealed class WGPsionicWheelTest
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
             var system = server.System<WGPsionicsSystem>();
             var psion = system.MakePsion(mob);
-            Assert.That(psion.Comp.EsperAction, Is.Not.Null);
             var actions = server.System<SharedActionsSystem>();
-            Assert.That(actions.TryGetActionData(psion.Comp.EsperAction!.Value, out var panel) && panel.AutoPopulate);
+            foreach (var button in new[] { psion.Comp.EsperAction, psion.Comp.EyesAction })
+            {
+                Assert.That(actions.TryGetActionData(button, out var data) && data.AutoPopulate,
+                    "The window and the closed-eye view each belong on the hotbar.");
+            }
+
             foreach (var action in psion.Comp.Actions.Values)
             {
                 Assert.That(actions.TryGetActionData(action, out var power) && !power.AutoPopulate,

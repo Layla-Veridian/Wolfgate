@@ -1,3 +1,4 @@
+using Content.Client._WG.UserInterface.WindowPopout;
 using Content.Client.UserInterface.Systems.Actions;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Kinesis;
@@ -5,6 +6,7 @@ using Content.Shared._WG.Psionics.Perception;
 using Content.Shared._WG.Psionics.Wheel;
 using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Popups;
 using Content.Client.Power.Components;
 using Robust.Client.Input;
 using Robust.Shared.Input;
@@ -17,6 +19,7 @@ namespace Content.Client._WG.Psionics.Wheel;
 public sealed partial class WGPsionicWheelSystem
 {
     [Dependency] private IInputManager _input = default!;
+    [Dependency] private SharedPopupSystem _popups = default!;
 
     private static readonly BoundKeyFunction[] Keys =
     {
@@ -72,23 +75,67 @@ public sealed partial class WGPsionicWheelSystem
         return true;
     }
 
+    /// <summary>Each button toggles its own, so the window can stay up beside shut eyes.</summary>
     private void OnPanel(WGOpenEsperEvent ev)
     {
         if (!Awake())
             return;
-        if (_panel is { IsOpen: true })
-        {
-            _panel.Close();
-            return;
-        }
 
         Close();
-        if (_mind.Plain && !_mind.Inside || !_mind.Toggle())
-            OpenPlain();
+        if (ev.Eyes)
+            ToggleEyes();
+        else
+            ToggleWindow();
     }
 
-    /// <summary>Opens the window: everything the closed-eye view does, as a plain list.</summary>
-    internal void OpenPlain()
+    /// <summary>Whether the Esper window is up, popped out or not.</summary>
+    public bool WindowOpen => _panel is { IsOpen: true };
+
+    internal bool EyesShut => _mind.Inside;
+
+    /// <summary>Shuts the eyes or opens them, and says so if they won't shut.</summary>
+    internal void ToggleEyes()
+    {
+        if (!_mind.Toggle() && _player.LocalEntity is { } local)
+            _popups.PopupEntity(Loc.GetString("wg-mind-wont-shut"), local, local);
+    }
+
+    internal void ToggleWindow()
+    {
+        if (WindowOpen)
+            _panel!.Close();
+        else
+            OpenWindow();
+    }
+
+    /// <summary>Uses a power picked in the window. With shut eyes it is reached for from in there, which opens them.</summary>
+    internal void Use(string id)
+    {
+        if (_mind.Inside)
+            _mind.Use(id);
+        else
+            Activate(id);
+    }
+
+    /// <summary>Closes the window for as long as an awakening needs the screen, unless it is popped out. True if it was in the way.</summary>
+    internal bool PutWindowAway()
+    {
+        if (!WindowOpen || _ui.GetUIController<WindowPopoutUIController>().IsPoppedOut(_panel!))
+            return false;
+
+        _panel!.Close();
+        return true;
+    }
+
+    /// <summary>Opens a window that was put away again, where it was.</summary>
+    internal void BringWindowBack()
+    {
+        if (Awake() && _panel is { IsOpen: false } panel)
+            panel.Open();
+    }
+
+    /// <summary>Opens the window: the field plot, the powers, growth and settings.</summary>
+    private void OpenWindow()
     {
         _owner = _player.LocalEntity;
         _panel ??= new WGEsperWindow(this);

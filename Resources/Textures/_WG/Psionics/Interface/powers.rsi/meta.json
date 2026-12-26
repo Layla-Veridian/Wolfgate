@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Original pixel art for Wolfgate, directed by Oriana Faeryline and drawn with OpenAI Codex (2026). Source in ASF-Handler-R1/Source. not_yet is the barrier sign with a crack added by Claude. rouse, fetch, phantom_hand, vigil, last_words, lull, keep, sounding, staunch, ease, quicken, knit and harbour drawn in the same style by Claude.",
+  "copyright": "Original pixel art for Wolfgate, directed by Oriana Faeryline and drawn with OpenAI Codex (2026). Source in ASF-Handler-R1/Source. not_yet is the barrier sign with a crack added by Claude. rouse, fetch, phantom_hand, vigil, last_words, lull, keep, sounding, staunch, ease, quicken, knit, harbour, throw_voice, override, ward and eyes drawn in the same style by Claude.",
   "states": [
     {
       "name": "be_still"
@@ -212,6 +212,9 @@
     },
     {
       "name": "ward"
+    },
+    {
+      "name": "eyes"
     }
   ],
   "size": {

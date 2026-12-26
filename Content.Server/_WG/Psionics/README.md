@@ -38,14 +38,19 @@ it learns from other forks' code but never calls it.
 
 ## Esper controls and perception
 
-The **Esper** action is the one automatic hotbar entry. It shuts the Esper's eyes (`Content.Client/_WG/Psionics/Mind`): a
-client-side view, drawn at the game's pixel size, of what their client already knows. Three places lie under each other:
-the room (Sense's contacts, people in sight, Echo's lights, a shrine), themselves (powers in shells round the body) and what is
-underneath (power level, disciplines, a shrine's pull). `WGMindState` moves the lids and depth, `WGMindLayout` seats the powers, and
-`WGPsionicMindOverlay` draws. Their own colour is theirs and fleet blue is whatever comes from outside. Every
-impression in `mind.ftl` has a plain line under it. `wg.psionics.mind` off gives the older window instead, which uses
-Wolfgate's standard window pop-out. A new power needs a `wg-mind-power-<ID>` line and a sign from
-`Tools/_WG/Psionics/gen_mind_signs.py`; a test checks both.
+An Esper has two interfaces, each with a hotbar button of its own. No other psionic action places itself there. Each button opens and
+closes only its own interface, so both can be open at once. A colour, filter or setting chosen in one shows in the other.
+
+- **Esper** (`WGActionEsperPanel`) opens `WGEsperWindow`: the field plot, powers, growth, colour and settings. Wolfgate's standard
+  window pop-out can put it on another display.
+- **Close Your Eyes** (`WGActionEsperEyes`) shuts the Esper's eyes (`Content.Client/_WG/Psionics/Mind`): a
+  client-side view, drawn at the game's pixel size, of what their client already knows. Three places lie under each other:
+  the room (Sense's contacts, people in sight, Echo's lights, a shrine), themselves (powers in shells round the body) and what is
+  underneath (power level, disciplines, a shrine's pull). `WGMindState` moves the lids and depth, `WGMindLayout` seats the powers, and
+  `WGPsionicMindOverlay` draws. Their own colour is theirs and fleet blue is whatever comes from outside. Every
+  impression in `mind.ftl` has a plain line under it. A new power needs a `wg-mind-power-<ID>` line and a sign from
+  `Tools/_WG/Psionics/gen_mind_signs.py`; a test checks both. The hotbar is out of sight in there, so the last of the habits opens
+  the window as well.
 
 All powers remain normal actions. Assign up to four as reflexes in either view and bind their keys under Controls. The keys start unbound
 to avoid collisions with piloting and chat. Power IDs, wheel exclusions and quick-cast preferences are client settings.
@@ -83,7 +88,7 @@ stitched across the stream itself. One leans their way. A click opens one alone,
 - **Letting a discipline go** costs a level and the progress towards the next at a shrine, and only the progress with a Handler (ASF access) at the
   patient monitor of the chamber the psion is sealed in. Level 1 is never lost. `wg_psion awaken <player>` starts someone over.
 - `WGAwakeningScene` holds what happens, `WGAwakeningOverlay` draws it and `WGAwakeningView` lays the words over it. Pain ends it.
-  With `wg.psionics.mind` off, `WGPsionicChoiceWindow` asks the same in an ordinary window.
+  With `wg.psionics.mind` off (it is in the Esper window's settings), `WGPsionicChoiceWindow` asks the same in an ordinary window.
 - A new power needs a star in `WGAwakeningSky` and two lines in `awakening.ftl`. A test checks both.
 
 ### The shrines
@@ -154,7 +159,7 @@ Furniture, instruments and a room kit for the ASF's Esper lab, in `Lab/` (server
   `wg_floor write|visit|burn` runs it by hand, and
   `wg.psionics.floor_visit_chance` is how often it lights under nobody (0 for never).
 
-For a two-client check, compare an Esper with a bystander. Close the Esper panel during Look, then disable Look and
+For a two-client check, compare an Esper with a bystander. Close the Esper window during Look, then disable Look and
 change grids. Check that the bystander never receives the observer's sample. Test hovering the toolbox with both the
 wheel and a bound key. Check that a person always requires ordinary targeting. Damage an anchored wall on both sides
 of each threshold and use Resonance. Verify the chamber leaves the second player's Drift and the ship's Drift alone.

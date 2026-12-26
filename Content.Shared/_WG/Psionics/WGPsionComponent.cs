@@ -142,8 +142,13 @@ public sealed partial class WGPsionComponent : Component
 
     // Server only from here.
 
+    /// <summary>The button for the Esper window.</summary>
     [DataField]
     public EntityUid? EsperAction;
+
+    /// <summary>The button that shuts their eyes.</summary>
+    [DataField]
+    public EntityUid? EyesAction;
 
     /// <summary>How far the next edge has slipped, 0 to 1.</summary>
     [DataField]

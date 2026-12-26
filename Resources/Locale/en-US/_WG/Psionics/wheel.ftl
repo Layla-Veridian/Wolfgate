@@ -5,13 +5,12 @@ wg-psionics-wheel-page-undercurrent = Undercurrent
 wg-psionics-wheel-settings = Colour
 wg-psionics-wheel-settings-tooltip = Choose your colour and how the silence shows.
 wg-psionics-wheel-colour = Your colour
-wg-psionics-wheel-tell-visual = Show silence at the edges of my screen
 
 wg-psionics-wheel-unearned = Out of reach. For now~
 wg-psionics-wheel-hidden = { $count } more { $count ->
     [one] power is
    *[other] powers are
-} in the Esper panel.
+} in the Esper window.
 
 wg-psionics-wheel-cost-free = Free
 wg-psionics-wheel-cost = { $cost } Focus

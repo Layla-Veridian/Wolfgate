@@ -9,11 +9,20 @@ public enum WGCursorKind : byte { Empty, Person, Loose, Machine, Structure }
 /// <summary>Prototype hint for the wheel. The server still decides whether a cast is legal.</summary>
 public enum WGPowerContext : byte { Any, Person, Movable, Equipment, Fixture, Point, Instrument }
 
-/// <summary>Action to toggle the owner's Esper window, independent of casting.</summary>
-public sealed partial class WGOpenEsperActionEvent : InstantActionEvent;
+/// <summary>Action to toggle one of the owner's two Esper interfaces, independent of casting.</summary>
+public sealed partial class WGOpenEsperActionEvent : InstantActionEvent
+{
+    /// <summary>Shuts the Esper's eyes, instead of opening the window.</summary>
+    [DataField]
+    public bool Eyes;
+}
 
+/// <summary>Tells an Esper's client which of the two to toggle.</summary>
 [Serializable, NetSerializable]
-public sealed class WGOpenEsperEvent : EntityEventArgs;
+public sealed class WGOpenEsperEvent(bool eyes) : EntityEventArgs
+{
+    public readonly bool Eyes = eyes;
+}
 
 /// <summary>Each bit has one visual cue. Local exposure and pain are never contacts.</summary>
 [Flags, Serializable, NetSerializable]

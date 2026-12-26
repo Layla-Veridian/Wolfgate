@@ -24,7 +24,7 @@ namespace Content.Client._WG.Psionics.Awakening;
 
 /// <summary>
 /// Puts an Esper's awakening in front of them: closes their eyes on the room, runs the scene and gives everything back.
-/// Pain ends it at once. Players who turned the closed-eye view off get the plain window instead.
+/// Pain ends it at once. Players who turned <see cref="WGPsionicsCVars.Mind"/> off get the plain window instead.
 /// </summary>
 public sealed partial class WGAwakeningSystem : EntitySystem
 {
@@ -61,6 +61,7 @@ public sealed partial class WGAwakeningSystem : EntitySystem
     private Matrix3x2 _toWorld = Matrix3x2.Identity;
     private float _harm;
     private bool _psion;
+    private bool _window;
     private Color _chatWas;
     private float _chatShown = 1f;
     private float _heard;
@@ -83,6 +84,7 @@ public sealed partial class WGAwakeningSystem : EntitySystem
     public override void Shutdown()
     {
         base.Shutdown();
+        _window = false;
         LetGo();
     }
 
@@ -92,7 +94,7 @@ public sealed partial class WGAwakeningSystem : EntitySystem
     /// </summary>
     public WGAwakeningScene? Start()
     {
-        return _mind.Plain ? null : Open();
+        return _cfg.GetCVar(WGPsionicsCVars.Mind) ? Open() : null;
     }
 
     /// <summary>Plays the scene for the local player alone, answering for the server. False when this is no moment for it.</summary>
@@ -121,6 +123,7 @@ public sealed partial class WGAwakeningSystem : EntitySystem
 
         LetGo();
         _mind.Wake();
+        _window = _wheel.PutWindowAway();
         _psion = false;
         _owner = local;
         _screen = screen;
@@ -167,6 +170,11 @@ public sealed partial class WGAwakeningSystem : EntitySystem
         _screen = null;
         _overlays.RemoveOverlay(_overlay);
         scene?.Drop();
+        if (!_window)
+            return;
+
+        _window = false;
+        _wheel.BringWindowBack();
     }
 
     public override void FrameUpdate(float frameTime)

@@ -1,15 +1,19 @@
 #nullable enable
 using System.Linq;
 using System.Numerics;
+using Content.Client._WG.Psionics.Awakening;
 using Content.Client._WG.Psionics.Mind;
 using Content.Client._WG.Psionics.Undertow;
+using Content.Client._WG.Psionics.Wheel;
 using Content.Client._WG.Warmth;
+using Content.Client.Actions;
 using Content.Server._WG.Psionics;
 using Content.Shared._WG.Psionics;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Robust.Client.UserInterface;
+using Robust.Shared.Configuration;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
@@ -47,6 +51,86 @@ public sealed class WGPsionicMindTest
             });
         });
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TheWindowAndTheClosedEyesHaveAButtonEach()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true, DummyTicker = false });
+        var server = pair.Server;
+        var client = pair.Client;
+        var map = await pair.CreateTestMap();
+        EntityUid mob = default;
+        await server.WaitPost(() =>
+        {
+            mob = server.EntMan.Spawn("MobHuman", new MapCoordinates(Vector2.Zero, map.MapId));
+            server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
+            server.System<WGPsionicsSystem>().MakePsion(mob);
+        });
+        await pair.RunTicksSync(20);
+
+        var mind = client.System<WGPsionicMindSystem>();
+        var wheel = client.System<WGPsionicWheelSystem>();
+        var actions = client.System<ActionsSystem>();
+        await Press("WGActionEsperPanel", (true, false), "the first opens the window.");
+        await Press("WGActionEsperEyes", (true, true), "the second shuts the eyes and leaves the window be.");
+        await Press("WGActionEsperPanel", (false, true), "the window closes over shut eyes.");
+        await Press("WGActionEsperPanel", (true, true), "and opens over them.");
+        await Press("WGActionEsperEyes", (true, false), "the eyes open and the window stays.");
+
+        // An awakening has the screen to itself.
+        await client.WaitAssertion(() =>
+        {
+            var awakening = client.System<WGAwakeningSystem>();
+            Assert.That(awakening.Start(), Is.Not.Null);
+            Assert.That(wheel.WindowOpen, Is.False, "the window lies over the awakening.");
+            awakening.Scene!.Wake(false);
+            for (var i = 0; i < 60; i++)
+            {
+                awakening.FrameUpdate(0.1f);
+            }
+
+            Assert.That(awakening.Scene, Is.Null);
+            Assert.That(wheel.WindowOpen, "the window comes back after it.");
+        });
+        await Press("WGActionEsperPanel", (false, false), "and closes.");
+
+        // What a player chose for their awakening has no say in either.
+        await client.WaitPost(() => client.ResolveDependency<IConfigurationManager>().SetCVar(WGPsionicsCVars.Mind, false));
+        await Press("WGActionEsperEyes", (false, true), "the eyes shut all the same.");
+        await Press("WGActionEsperEyes", (false, false), "and open.");
+        await client.WaitAssertion(() => Assert.That(client.System<WGAwakeningSystem>().Start(), Is.Null, "an awakening asks in a plain window."));
+
+        await server.WaitPost(() => server.EntMan.RemoveComponent<WGPsionComponent>(mob));
+        await pair.RunTicksSync(20);
+        await client.WaitAssertion(() => Assert.That((Button("WGActionEsperPanel"), Button("WGActionEsperEyes")), Is.EqualTo(((EntityUid?) null, (EntityUid?) null)),
+            "somebody who is no Esper keeps neither."));
+        await pair.CleanReturnAsync();
+        return;
+
+        EntityUid? Button(string id)
+        {
+            foreach (var (action, _) in actions.GetClientActions())
+            {
+                if (client.EntMan.GetComponent<MetaDataComponent>(action).EntityPrototype?.ID == id)
+                    return action;
+            }
+
+            return null;
+        }
+
+        async Task Press(string id, (bool Window, bool Eyes) then, string why)
+        {
+            await client.WaitAssertion(() =>
+            {
+                Assert.That(Button(id), Is.Not.Null, $"{id} never reached the Esper's client.");
+                var button = Button(id)!.Value;
+                Assert.That(actions.TryGetActionData(button, out var data));
+                actions.TriggerAction(button, data!);
+            });
+            await pair.RunTicksSync(20);
+            await client.WaitAssertion(() => Assert.That((wheel.WindowOpen, mind.Inside), Is.EqualTo(then), why));
+        }
     }
 
     [Test]

@@ -24,7 +24,7 @@ public sealed class WGPsionicsCVars
     public static readonly CVarDef<bool> ContextWheel =
         CVarDef.Create("wg.psionics.context_wheel", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
-    /// <summary>The Esper action shuts the Esper's eyes. Off, it opens the plain window instead.</summary>
+    /// <summary>An awakening, or a new choice of path, happens behind shut eyes. Off, a plain window asks instead.</summary>
     public static readonly CVarDef<bool> Mind =
         CVarDef.Create("wg.psionics.mind", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 

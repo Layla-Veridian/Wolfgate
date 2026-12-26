@@ -244,7 +244,7 @@ public sealed partial class WGPsionicMindView : LayoutContainer
         var place = _system.State.Place;
         var glyph = _system.Find(_system.Selected);
         var key = !shut ? string.Empty : $"{place}/{_system.Listen}/{_system.Selected}/{glyph?.Reflex}/{glyph?.Usable}/{glyph?.Lit}/{_system.Tint.ToHex()}"
-            + (place == WGMindPlace.Habits ? $"{_system.Habit(WGPsionicsCVars.QuickItems)}{_system.Habit(WGPsionicsCVars.ContextWheel)}{_system.Habit(WGPsionicsCVars.TellVisual)}{_system.Habit(WGPsionicsCVars.BleedVisual)}{_system.Habit(WGPsionicsCVars.RingingEars)}" : string.Empty)
+            + (place == WGMindPlace.Habits ? $"{_system.Habit(WGPsionicsCVars.QuickItems)}{_system.Habit(WGPsionicsCVars.ContextWheel)}{_system.Habit(WGPsionicsCVars.TellVisual)}{_system.Habit(WGPsionicsCVars.BleedVisual)}{_system.Habit(WGPsionicsCVars.RingingEars)}{_system.WindowOpen}" : string.Empty)
             + (glyph?.Power is { } shown ? _system.OnWheel(shown.ID).ToString() : string.Empty);
         foreach (var child in _tools.Children)
         {
@@ -282,19 +282,19 @@ public sealed partial class WGPsionicMindView : LayoutContainer
                 _tools.AddChild(Word(Loc.GetString("wg-mind-on-wheel"), () => _system.ToggleWheel(power.ID), _system.OnWheel(power.ID), Loc.GetString("wg-mind-on-wheel-hint")));
                 break;
             case WGMindPlace.Habits:
-                Habit("wg-mind-habit-quick", WGPsionicsCVars.QuickItems, false);
-                Habit("wg-mind-habit-context", WGPsionicsCVars.ContextWheel, false);
-                Habit("wg-mind-habit-tell", WGPsionicsCVars.TellVisual, false);
-                Habit("wg-mind-habit-bleed", WGPsionicsCVars.BleedVisual, false);
-                Habit("wg-mind-habit-ringing", WGPsionicsCVars.RingingEars, false);
-                Habit("wg-mind-habit-plain", WGPsionicsCVars.Mind, true);
+                Habit("wg-mind-habit-quick", WGPsionicsCVars.QuickItems);
+                Habit("wg-mind-habit-context", WGPsionicsCVars.ContextWheel);
+                Habit("wg-mind-habit-tell", WGPsionicsCVars.TellVisual);
+                Habit("wg-mind-habit-bleed", WGPsionicsCVars.BleedVisual);
+                Habit("wg-mind-habit-ringing", WGPsionicsCVars.RingingEars);
+                _habits.AddChild(Word(Loc.GetString("wg-mind-habit-window"), _system.ToggleWindow, _system.WindowOpen));
                 break;
         }
     }
 
-    private void Habit(string text, Robust.Shared.Configuration.CVarDef<bool> habit, bool inverted)
+    private void Habit(string text, Robust.Shared.Configuration.CVarDef<bool> habit)
     {
-        _habits.AddChild(Word(Loc.GetString(text), () => _system.Turn(habit), _system.Habit(habit) != inverted));
+        _habits.AddChild(Word(Loc.GetString(text), () => _system.Turn(habit), _system.Habit(habit)));
     }
 
     private static string Verb(string power, bool lit) => power switch

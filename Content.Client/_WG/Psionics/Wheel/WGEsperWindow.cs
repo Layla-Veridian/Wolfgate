@@ -16,7 +16,10 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._WG.Psionics.Wheel;
 
-/// <summary>A normal Wolfgate window so the standard pop-out control can host it on a second display.</summary>
+/// <summary>
+/// The Esper's instruments: a field plot, their powers, growth and settings. It is a normal Wolfgate window, so the standard
+/// pop-out control can host it on a second display, and it goes on working while their eyes are shut.
+/// </summary>
 public sealed partial class WGEsperWindow : DefaultWindow
 {
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -32,6 +35,7 @@ public sealed partial class WGEsperWindow : DefaultWindow
     private readonly PanelContainer _warning = new() { Visible = false, HorizontalExpand = true };
     private readonly Button _sense = new() { ToggleMode = true, MinWidth = 143 };
     private readonly Button _sweep = new() { MinWidth = 80 };
+    private readonly Button _eyes = new() { ToggleMode = true, MinWidth = 143 };
     private readonly Label _contact = new() { HorizontalExpand = true, ClipText = true };
     private readonly Label _bearing = new();
     private readonly WGFieldPlot _plot;
@@ -58,6 +62,7 @@ public sealed partial class WGEsperWindow : DefaultWindow
     private readonly BoxContainer _list = Column();
     private readonly Label _assignment = new();
     private readonly Button[] _slots = new Button[4];
+    private readonly List<(CheckBox Box, CVarDef<bool> Variable)> _preferences = new();
     private readonly List<Button> _tabs = new();
     private readonly List<Button> _orientations = new();
     private readonly List<string> _known = new();
@@ -128,12 +133,18 @@ public sealed partial class WGEsperWindow : DefaultWindow
         Contents.AddChild(stack);
 
         var orientation = new ButtonGroup();
-        var bearing = new Label { Text = Loc.GetString("wg-plot-title"), FontColorOverride = Deck.Accent, HorizontalExpand = true };
+        var bearing = new Label { Text = Loc.GetString("wg-plot-title"), FontColorOverride = Deck.Accent, HorizontalExpand = true, ClipText = true };
         var view = new Button { Text = Loc.GetString("wg-plot-view"), MinWidth = 96, ToggleMode = true, Group = orientation, Pressed = true };
         var north = new Button { Text = Loc.GetString("wg-plot-north"), MinWidth = 96, ToggleMode = true, Group = orientation };
         _plot = new WGFieldPlot(_look) { HorizontalExpand = true, VerticalExpand = true };
         view.OnPressed += _ => _plot.NorthUp = false;
         north.OnPressed += _ => _plot.NorthUp = true;
+        _eyes.Text = Loc.GetString("wg-plot-eyes");
+        _eyes.OnPressed += _ =>
+        {
+            _system.ToggleEyes();
+            _refresh = 0;
+        };
         _orientations.Add(view);
         _orientations.Add(north);
 #if DEBUG
@@ -145,7 +156,7 @@ public sealed partial class WGEsperWindow : DefaultWindow
         var scopeHeight = Math.Clamp(SetSize.Y - 495, 210, 383);
         bezel.AddChild(Deck.ScopeLayers(_plot, new Vector2(300, scopeHeight)));
         var plotPanel = new WGInstrumentPanel(9) { HorizontalExpand = true, VerticalExpand = true };
-        var instruments = Deck.Column(Deck.Row(bearing, view, north), bezel);
+        var instruments = Deck.Column(Deck.Row(bearing, _eyes, view, north), bezel);
         instruments.VerticalExpand = true;
         plotPanel.AddChild(instruments);
         _field.AddChild(plotPanel);
@@ -209,6 +220,8 @@ public sealed partial class WGEsperWindow : DefaultWindow
         _profile.AddChild(Help("wg-field-grow-help"));
         _setup.AddChild(Preference("wg-field-context", WGPsionicsCVars.ContextWheel));
         _setup.AddChild(Preference("wg-field-quick", WGPsionicsCVars.QuickItems));
+        _setup.AddChild(Preference("wg-mind-habit-bleed", WGPsionicsCVars.BleedVisual));
+        _setup.AddChild(Preference("wg-mind-habit-ringing", WGPsionicsCVars.RingingEars));
         _setup.AddChild(Preference("wg-field-mind", WGPsionicsCVars.Mind));
         _setup.AddChild(_colour);
         Deck.Install(stack);
@@ -278,6 +291,7 @@ public sealed partial class WGEsperWindow : DefaultWindow
             _cfg.SetCVar(variable, args.Pressed);
             _cfg.SaveToFile();
         };
+        _preferences.Add((box, variable));
         return box;
     }
 
@@ -318,7 +332,15 @@ public sealed partial class WGEsperWindow : DefaultWindow
             _state.Text += Loc.GetString("wg-plot-debt", ("debt", psion.Debt));
         _sense.Text = Loc.GetString(_look.Looking ? "wg-plot-on" : "wg-plot-off");
         _sense.Pressed = _look.Looking;
+        // Shut eyes keep it on.
+        _sense.Disabled = _eyes.Pressed = _system.EyesShut;
         _sweep.Disabled = !_look.Looking;
+        // The closed-eye view turns the same ones, and may be open beside this.
+        foreach (var (box, variable) in _preferences)
+        {
+            box.Pressed = _cfg.GetCVar(variable);
+        }
+
         _plot.Refresh();
         foreach (var (button, key, band) in _filters)
         {
@@ -442,7 +464,7 @@ public sealed partial class WGEsperWindow : DefaultWindow
                 Disabled = !WGEsperInterference.Allows(psion.Interference, p),
             };
             use.AddStyleClass("WgWeapon"); // lines the names up on the left
-            use.OnPressed += _ => _system.Activate(p.ID);
+            use.OnPressed += _ => _system.Use(p.ID);
             var assign = Click("wg-field-assign", () => _system.Assign(_slot, p.ID));
             assign.MinWidth = KeyWidth;
             row.AddChild(use);

@@ -1,4 +1,4 @@
-# One automatic button. The actual casts remain available as ordinary actions.
+# Two automatic buttons, one for each of the Esper's interfaces. The actual casts remain available as ordinary actions.
 - type: entity
   id: WGActionEsperPanel
   categories: [ HideSpawnMenu ]
@@ -11,6 +11,20 @@
       sprite: _WG/Psionics/Interface/powers.rsi
       state: esper
     event: !type:WGOpenEsperActionEvent {}
+
+- type: entity
+  id: WGActionEsperEyes
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    useDelay: 0.2
+    icon:
+      sprite: _WG/Psionics/Interface/powers.rsi
+      state: eyes
+    event: !type:WGOpenEsperActionEvent
+      eyes: true
 
 - type: wgPsionicPower
   id: WGPsionicResonance

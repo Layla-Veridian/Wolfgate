@@ -90,6 +90,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         (ent.Comp.PrimaryDepth, ent.Comp.SecondaryDepth) = Depths(ent.Comp);
         ent.Comp.Holds = Math.Clamp(ent.Comp.Holds, 0, Capacity(ent.Comp));
         _actions.AddAction(ent.Owner, ref ent.Comp.EsperAction, "WGActionEsperPanel");
+        _actions.AddAction(ent.Owner, ref ent.Comp.EyesAction, "WGActionEsperEyes");
         RefreshPowers(ent);
         UpdateAlert(ent);
     }
@@ -100,7 +101,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
             return;
 
         args.Handled = true;
-        RaiseNetworkEvent(new Content.Shared._WG.Psionics.Perception.WGOpenEsperEvent(), actor.PlayerSession);
+        RaiseNetworkEvent(new Content.Shared._WG.Psionics.Perception.WGOpenEsperEvent(args.Eyes), actor.PlayerSession);
     }
 
     private void OnShutdown(Entity<WGPsionComponent> ent, ref ComponentShutdown args)
@@ -112,7 +113,10 @@ public sealed partial class WGPsionicsSystem : EntitySystem
 
         if (ent.Comp.EsperAction is { } panel)
             _actions.RemoveAction(ent.Owner, panel);
+        if (ent.Comp.EyesAction is { } eyes)
+            _actions.RemoveAction(ent.Owner, eyes);
         ent.Comp.EsperAction = null;
+        ent.Comp.EyesAction = null;
         ent.Comp.Actions.Clear();
         _alerts.ClearAlertCategory(ent, HoldsCategory);
         _alerts.ClearAlert(ent, AstralAlert);

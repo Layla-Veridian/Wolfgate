@@ -269,7 +269,7 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 
 ### Eyes shut (the Esper's own mind)
 
-43. **Shutting them.** Press Esper on the hotbar. The lids close, the ordinary interface fades and the chat stays. The
+43. **Shutting them.** Press Close Your Eyes on the hotbar. The lids close, the ordinary interface fades and the chat stays. The
     temperature on the right, the thing in your hand, the crosshairs and the name of a place you've just reached go too,
     here and in the awakening. Pulses go out from you and the room comes back as outlines. Point at a coil, a terminal, a
     person: a line says how it feels, and a dim line under it says the same thing plainly. Things out of sight stay out of
@@ -279,11 +279,11 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
     for its price and what it does; click it. A power with a target opens your eyes with it already in hand.
 46. **Underneath.** Scroll down again. Your ranks are lights below you, your disciplines are currents beside you and
     a ready trial pulls from its side of the screen.
-47. **Coming back.** Each of these opens your eyes: Escape, the Esper action, and scrolling up or right-clicking in the room.
+47. **Coming back.** Each of these opens your eyes: Escape, the same button again, and scrolling up or right-clicking in the room.
     Walking from further down brings you up to the room, and you can walk in it. Being hurt or stunned throws them open
     with a red flash.
 48. **Reflexes and habits.** Point at a power and press Reflex 1. Give the reflex a key in Controls and try it with
-    your eyes open. Click yourself for your colour, the habits and the plain list (the older window).
+    your eyes open. Click yourself for your colour and the habits. The last of them opens the Esper window over it all.
 49. **State.** Watch it change with interference on, with Overdraw armed, in loud noise, with strain, burnt out, and
     with an empty hex. Look at it with Reduced motion on: nothing travels, and it all still reads.
 50. **A second Esper.** With both windows open, each is a light without a face to the other. Sink one: it goes faint.
@@ -363,8 +363,8 @@ Every word of it is in one file: `Resources/Locale/en-US/_WG/Psionics/awakening.
 78. **Letting go with a Handler.** Lie in the chamber and close the canopy. The Handler presses "Talk them through it" on the
     patient monitor and stays near. Only the growth goes. If they walk off, nothing happens.
     Outside the test rooms the Handler needs ASF access for it, as at Lab Control: try it with and without an ASF ID.
-79. **The plain window.** Type `cvar wg.psionics.mind false` and do 74 again: the same words in an ordinary window. `true` brings the
-    scene back.
+79. **The plain window.** In the Esper window's Settings, untick "Shut my eyes when I awaken or choose a path" and do 74 again: the
+    same words in an ordinary window. Tick it and the scene is back.
 80. **Reduced Motion.** Nothing drifts and every change is quick.
 
 ### The field beyond the lab
@@ -532,6 +532,17 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
 
 136. **Unheard as well as unseen.** With both windows open, sink a step away from the Handler and walk round them, while they look at Lab
      Control. Their window stays up, and they hear nothing of you. Rise: your footsteps are back. Another Esper hears you all the while.
+
+### Two interfaces, two buttons (2026-12-26)
+
+137. **One each.** Esper and Close Your Eyes sit side by side on the hotbar. Esper opens the window: the field plot, your powers, your
+     growth, and your colour and habits under Settings. Close Your Eyes shuts them. Each opens and closes only its own, in any order.
+138. **Both at once.** Open the window, then shut your eyes: it stays. Pop it out onto another screen if you have one, close it there and
+     open it again: it is back in the game, whole. Pick a colour in one and look at the other, then do the same with a filter under the
+     plot and a word such as iron. Escape closes the window first and opens your eyes second. Is the window in the way in there, or good
+     company?
+139. **From inside.** With your eyes shut the hotbar is out of sight, but its keys still work. The last of the habits (click yourself
+     twice) opens the window, and the window's own "Eyes shut" button opens your eyes.
 
 ## Later
 

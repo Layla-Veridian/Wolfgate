@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the wheel's icons for the powers added on 2026-12-24 and 25, and Mend's own, in the style of the ones already there.
+"""Draws the wheel's icons for the powers added on 2026-12-24 and 25, Mend's own, and the button that closes an Esper's eyes, in
+the style of the ones already there.
 
     python Tools/_WG/Psionics/gen_icons_seventh.py            write them, leaving every other state alone
     python Tools/_WG/Psionics/gen_icons_seventh.py --sheet p  also write an enlarged sheet of them to the path p
@@ -24,6 +25,7 @@ LIGHT = (255, 248, 233, 255)
 WHITE = (255, 255, 255, 255)
 DARK = (33, 29, 50, 255)
 
+CORE = (255, 210, 139, 255)
 HUSH = (140, 232, 214, 255)
 NULL = (255, 113, 141, 255)
 STASIS = (136, 206, 255, 255)
@@ -123,6 +125,22 @@ LIT = """
 """
 
 GLYPHS = {
+    # Not a power: the hotbar button for the closed-eye view.
+    "eyes": (CORE, False, """
+.........+.........
+.........+.........
+........+++........
+......+++++++......
+........+++........
+.........+.........
+.........+.........
+...................
+...................
+#......#...#......#
+##....##...##....##
+.######.....######.
+..####.......####..
+"""),
     # The everyday powers of 25 December, one each for Hush, Null and Stasis
     "throw_voice": (HUSH, False, """
 .........#######..
