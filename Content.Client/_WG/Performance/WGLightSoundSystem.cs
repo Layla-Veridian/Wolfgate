@@ -21,9 +21,14 @@ public sealed partial class WGLightSoundSystem : SharedWGLightSoundSystem
 
     private void OnSound(WGLightSoundEvent ev)
     {
-        // A source outside this client's view has no sound to hear.
-        if (!TryGetEntity(ev.Source, out var source) || TerminatingOrDeleted(source))
+        // A source outside this client's view has no sound to hear. One that left it is still known, but kept detached,
+        // and nothing can be parented to it.
+        if (!TryGetEntity(ev.Source, out var source)
+            || TerminatingOrDeleted(source)
+            || (MetaData(source.Value).Flags & MetaDataFlags.Detached) != 0)
+        {
             return;
+        }
 
         _audio.PlayEntity(ev.Sound, Filter.Local(), source.Value, false, ev.Params);
         SoundPlayed?.Invoke(ev.Source);

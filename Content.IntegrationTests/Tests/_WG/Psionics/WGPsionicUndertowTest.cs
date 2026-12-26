@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Noise;
+using Content.Server._WG.Performance;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Undertow;
 using Content.Server.Atmos.Components;
@@ -14,6 +15,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Light.Components;
 using Content.Shared.Physics;
 using Content.Shared.Stunnable;
+using Robust.Shared;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -95,6 +97,64 @@ public sealed class WGPsionicUndertowTest
             entMan.DeleteEntity(psion);
             entMan.DeleteEntity(bystander);
         });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A Handler beside somebody sunk is sent none of their footsteps; another psion hears them.</summary>
+    [Test]
+    public async Task OnlyPsionsHearTheSunk()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var light = server.System<WGLightSoundSystem>();
+        var psion = EntityUid.Invalid;
+        var handler = EntityUid.Invalid;
+
+        await server.WaitPost(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            psion = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(400f, 400f), map.MapId));
+            handler = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(402f, 400f), map.MapId));
+            server.PlayerMan.SetAttachedEntity(pair.Player!, handler);
+            server.CfgMan.SetCVar(CVars.NetPVS, true);
+        });
+        await pair.RunTicksSync(5);
+
+        try
+        {
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(light.AnyoneNear(psion), "a psion on the surface isn't heard.");
+                var ent = psionics.MakePsion(psion, 1, Hush);
+                psionics.SetHolds(ent, 2);
+                Assert.That(psionics.TryCast(ent, WGPsionicUndertowSystem.Sink, null, null), "a psion with Holds couldn't sink.");
+            });
+            await pair.RunTicksSync(5);
+
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(light.AnyoneNear(psion), Is.False, "a bystander hears somebody they can't see.");
+                psionics.MakePsion(handler, 1, "WGPsionicKinesis");
+            });
+            await pair.RunTicksSync(5);
+
+            await server.WaitAssertion(() =>
+                Assert.That(light.AnyoneNear(psion), "a psion can't hear the sunk they can see."));
+        }
+        finally
+        {
+            await server.WaitPost(() =>
+            {
+                server.CfgMan.SetCVar(CVars.NetPVS, false);
+                server.PlayerMan.SetAttachedEntity(pair.Player!, null);
+                entMan.DeleteEntity(psion);
+                entMan.DeleteEntity(handler);
+            });
+        }
 
         await pair.CleanReturnAsync();
     }

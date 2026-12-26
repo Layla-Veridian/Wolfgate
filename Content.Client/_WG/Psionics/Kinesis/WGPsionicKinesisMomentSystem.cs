@@ -58,7 +58,8 @@ public sealed partial class WGPsionicKinesisMomentSystem : EntitySystem
 
     private void OnMoment(WGPsionicKinesisMomentEvent ev)
     {
-        if (!TryGetEntity(ev.On, out var on))
+        // The message reaches further than the view, and a body that left it can hold no sound.
+        if (!TryGetEntity(ev.On, out var on) || (MetaData(on.Value).Flags & MetaDataFlags.Detached) != 0)
             return;
 
         if (!ev.Quiet)

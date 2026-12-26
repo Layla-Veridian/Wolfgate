@@ -183,8 +183,9 @@ Not a copy of the map. Copying grids is expensive and goes stale.
   their own layer too (`VisibilityFlags.Xeno`). Sink is our own version of that system with walls
   made solid again, on a layer of its own (section 11).
 - **It cannot be cheated.** The server only sends a player the entities their eye's layers cover, so a sunk psion or an
-  Angler never reaches a non-psion's client at all. A modified client cannot reveal what it was never sent. Stealth, by
-  contrast, only hides a sprite that is still sent, so Sink should use the layer and only borrow the shimmer.
+  Angler never reaches a non-psion's client at all, and neither do their footsteps. A modified client cannot reveal what
+  it was never sent. Stealth, by contrast, only hides a sprite that is still sent, so Sink should use the layer and only
+  borrow the shimmer.
 - **The look is a screen overlay.** A shader grades the view to black and blue and draws the hex lattice in world space.
   Minds through walls are drawn the way the thermal goggles already draw bodies
   (`Content.Client/_White/Overlays/ThermalVisionOverlay.cs`).

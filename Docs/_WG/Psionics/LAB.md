@@ -528,6 +528,11 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
      under the water, off to one side and on past the edge of your screen. By itself it's about one visit in seven
      (`wg.psionics.shrine.scout_chance`, or "Chance the scout passes under a shrine" in Null's panel). Too often? Not often enough?
 
+### Beside somebody who has sunk (2026-12-26)
+
+136. **Unheard as well as unseen.** With both windows open, sink a step away from the Handler and walk round them, while they look at Lab
+     Control. Their window stays up, and they hear nothing of you. Rise: your footsteps are back. Another Esper hears you all the while.
+
 ## Later
 
 - **The Astral suit.** Spark, Luminary and Radiant each have a wetsuit (Sounding, Current, Esper Mantle). Astral has none, so its photograph wears the
