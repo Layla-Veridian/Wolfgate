@@ -18,8 +18,12 @@ PURPLE = (0x7B, 0x52, 0xB8, 255)
 WHITE = (255, 255, 255, 255)
 PAPER = (0xF2, 0xEE, 0xFB, 255)
 
-# What the other letters in a glyph draw, on icon and card alike: Rescue's fire axe has a red head and a pale handle.
-COLOURS = {"r": (0xE0, 0x3A, 0x3A, 255), "s": (0xB0, 0x24, 0x3A, 255), "o": (0xC9, 0xBF, 0xE0, 255)}
+# What the other letters in a glyph draw, on icon and card alike: Rescue's fire axe has a red head, a steel edge and a
+# pale handle.
+COLOURS = {
+    "t": (0xBC, 0xC4, 0xD0, 255), "u": (0x93, 0x9D, 0xAF, 255),
+    "r": (0xE0, 0x3A, 0x3A, 255), "s": (0xB0, 0x24, 0x3A, 255), "o": (0xC9, 0xBF, 0xE0, 255),
+}
 
 # State: (6x6 job icon, 5x6 ID card symbol). Roles have no card of their own.
 GLYPHS = {
@@ -40,7 +44,7 @@ GLYPHS = {
     "Cook": (".####.|######|######|.####.|.#..#.|.####.", ".###.|#####|#####|.###.|.#.#.|.###."),
     # Wardens
     "Escort": ("..##..|.####.|##..##|..##..|.####.|##..##", "..#..|.###.|##.##|..#..|.###.|##.##"),
-    "Rescue": ("#..o..|#rrorr|#rsos.|#..o..|...o..|...o..", "#.o..|#rorr|#sos.|#.o..|..o..|..o.."),
+    "Rescue": ("...o..|trrorr|ursos.|...o..|...o..|...o..", "..o..|trorr|usos.|..o..|..o..|..o.."),
 }
 
 
