@@ -41,6 +41,7 @@ public sealed partial class WGSkrellDreamSystem
 
         var grid = _map.CreateGridEntity(mapId);
         _meta.SetEntityName(grid, name);
+        RemComp<ImplicitRoofComponent>(grid); // every new grid gets one, and it shades the garden black
         EnsureComp<CleanupImmuneComponent>(grid);
         RemComp<ImplicitRoofComponent>(grid); // every new grid gets one, and it keeps the light of the map out
         var gravity = EnsureComp<GravityComponent>(grid);
