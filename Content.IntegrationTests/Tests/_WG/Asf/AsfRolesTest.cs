@@ -24,6 +24,11 @@ public sealed class AsfRolesTest
             ("back", "WGAsfClothingBackpack"), ("shoes", "WGAsfClothingShoesBoots"), ("ears", "WGAsfClothingHeadset"),
             ("id", "WGAsfEnvoyPDA"),
         ]),
+        ("WGAsfConcord",
+        [
+            ("jumpsuit", "WGAsfClothingUniformService"), ("back", "WGAsfClothingBackpack"),
+            ("id", "WGAsfWatchOfficerPDA"),
+        ]),
         ("WGAsfEnforcer",
         [
             ("jumpsuit", "WGAsfClothingUniformService"), ("head", "WGAsfClothingHeadBeret"),
