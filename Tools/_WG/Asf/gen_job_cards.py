@@ -18,6 +18,9 @@ PURPLE = (0x7B, 0x52, 0xB8, 255)
 WHITE = (255, 255, 255, 255)
 PAPER = (0xF2, 0xEE, 0xFB, 255)
 
+# What the other letters in a glyph draw, on icon and card alike: Rescue's fire axe has a red head and a pale handle.
+COLOURS = {"r": (0xE0, 0x3A, 0x3A, 255), "s": (0xB0, 0x24, 0x3A, 255), "o": (0xC9, 0xBF, 0xE0, 255)}
+
 # State: (6x6 job icon, 5x6 ID card symbol). Roles have no card of their own.
 GLYPHS = {
     # Roles
@@ -37,7 +40,7 @@ GLYPHS = {
     "Cook": (".####.|######|######|.####.|.#..#.|.####.", ".###.|#####|#####|.###.|.#.#.|.###."),
     # Wardens
     "Escort": ("..##..|.####.|##..##|..##..|.####.|##..##", "..#..|.###.|##.##|..#..|.###.|##.##"),
-    "Rescue": ("###.#.|######|######|###.#.|....#.|....#.", "##.#.|#####|#####|##.#.|...#.|...#."),
+    "Rescue": ("#..o..|#rrorr|#rsos.|#..o..|...o..|...o..", "#.o..|#rorr|#sos.|#.o..|..o..|..o.."),
 }
 
 
@@ -47,7 +50,7 @@ def icon(glyph):
         image.putpixel(corner, (0, 0, 0, 0))
     for y, row in enumerate(glyph.split("|")):
         for x, cell in enumerate(row):
-            image.putpixel((x + 1, y + 1), WHITE if cell == "#" else PURPLE)
+            image.putpixel((x + 1, y + 1), COLOURS.get(cell, WHITE if cell == "#" else PURPLE))
     return image
 
 
@@ -56,7 +59,7 @@ def card(glyph):
     image = Image.open(CARDS / "idasfcolonist.png").convert("RGBA")
     for y, row in enumerate(glyph.split("|")):
         for x, cell in enumerate(row):
-            image.putpixel((x + 10, y + 11), PAPER if cell == "#" else PURPLE)
+            image.putpixel((x + 10, y + 11), COLOURS.get(cell, PAPER if cell == "#" else PURPLE))
     return image
 
 
