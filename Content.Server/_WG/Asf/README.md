@@ -236,6 +236,7 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Content.IntegrationTests/Tests/_WG/Asf/AsfHardsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfHardsuitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Asf/AsfLanternTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfLanternTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Asf/AsfModsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfModsuitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Asf/AsfPillarContractsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfPillarContractsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Asf/AsfRolesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfRolesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Asf/AsfShipWeaponsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfShipWeaponsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Asf/AsfSurveyMothTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfSurveyMothTest.cs)
