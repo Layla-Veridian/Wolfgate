@@ -1,0 +1,15 @@
+# A plain terminal with the ASF's records, for mappers and admins. Any other object can carry WGAsfArchive instead.
+- type: entity
+  parent: BaseComputer
+  id: WGAsfArchiveConsole
+  name: archive terminal
+  description: Holds the reports the ASF has kept from every crew that came before, and takes this round's.
+  components:
+  - type: WGAsfArchive
+    lore: WGAsf
+  - type: ActivatableUI
+    key: enum.WGAsfArchiveUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.WGAsfArchiveUiKey.Key:
+        type: WGAsfArchiveBoundUserInterface
