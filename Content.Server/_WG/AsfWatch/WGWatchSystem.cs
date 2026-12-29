@@ -1,8 +1,10 @@
 using System.Linq;
+using Content.Server._WG.AsfRescue;
 using Content.Server.EUI;
 using Content.Server.Power.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._Mono.Company;
+using Content.Shared._WG.AsfRescue;
 using Content.Shared._WG.AsfWatch;
 using Content.Shared._WG.RoundSetup;
 using Content.Shared.ActionBlocker;
@@ -44,8 +46,11 @@ public sealed partial class WGWatchSystem : EntitySystem
     [Dependency] private IGameTiming _clock = default!;
 
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private WGAsfRescueSystem _rescue = default!;
     private readonly HashSet<WGWatchEui> _open = new();
     private TimeSpan _next;
+    private TimeSpan _nextCalls;
+    private const int AnswerLength = 28;
 
     public override void Initialize()
     {
@@ -58,7 +63,7 @@ public sealed partial class WGWatchSystem : EntitySystem
         {
             foreach (var panel in _open.ToArray())
                 panel.Close();
-            _next = TimeSpan.Zero;
+            _next = _nextCalls = TimeSpan.Zero;
         });
     }
 
@@ -214,6 +219,8 @@ public sealed partial class WGWatchSystem : EntitySystem
 #endif
         state.Desk = GetNetEntity(panel.Desk);
         state.Notice = panel.Notice;
+        state.Calls = panel.Calls = _rescue.Calls(panel.Desk);
+        state.Grants = panel.Grants = _rescue.Owed(panel.Body);
         return state;
     }
 
@@ -231,6 +238,21 @@ public sealed partial class WGWatchSystem : EntitySystem
         }
         var station = Comp<WGWatchStationComponent>(panel.Home);
         CheckDuty(panel.Home, station);
+        if (request.Order == WGWatchOrder.Collect)
+        {
+            _rescue.Collect(panel.Body);
+            panel.StateDirty();
+            return;
+        }
+        if (request.Order == WGWatchOrder.Answer)
+        {
+            var by = request.Text?.Trim() ?? "";
+            if ((who.Envoy || station.Book.Holder?.Id == who.Id) && by.Length <= AnswerLength
+                && !_rescue.Answer(request.Ship, by, panel.Body))
+                panel.Notice = Loc.GetString("wg-watch-sos-gone");
+            Refresh(panel.Home);
+            return;
+        }
         WGWatchOfficer? candidate = null;
         if (request.Order == WGWatchOrder.Offer && who.Envoy)
             candidate = Candidates(panel.Home).FirstOrDefault(x => x.Id == request.Id && x.Id > 0);
@@ -281,6 +303,17 @@ public sealed partial class WGWatchSystem : EntitySystem
         }
     }
 
+    /// <summary>Sends the distress calls again to the desks where they changed, every few seconds as the ships drift.</summary>
+    private void CheckCalls()
+    {
+        if (_open.Count == 0 || _clock.CurTime < _nextCalls)
+            return;
+        _nextCalls = _clock.CurTime + TimeSpan.FromSeconds(5);
+        foreach (var panel in _open)
+            if (!_rescue.Calls(panel.Desk).SequenceEqual(panel.Calls) || _rescue.Owed(panel.Body) != panel.Grants)
+                panel.StateDirty();
+    }
+
     public override void Update(float frameTime)
     {
         if (_clock.CurTime < _next)
@@ -290,6 +323,7 @@ public sealed partial class WGWatchSystem : EntitySystem
             if (!panel.Valid(out _))
                 panel.Close();
         Rejoin();
+        CheckCalls();
         var query = EntityQueryEnumerator<WGWatchStationComponent>();
         while (query.MoveNext(out var uid, out var station))
             CheckDuty(uid, station);
@@ -302,6 +336,10 @@ internal sealed class WGWatchEui(WGWatchSystem system, EntityUid home, EntityUid
 {
     internal EntityUid Home => home;
     internal EntityUid Desk => desk;
+    internal EntityUid Body => body;
+    /// <summary>The distress calls and grants last sent to this viewer.</summary>
+    internal List<WGDistressCall> Calls = new();
+    internal int Grants;
     internal int Selected;
     internal int Page;
     internal int CrewPage;

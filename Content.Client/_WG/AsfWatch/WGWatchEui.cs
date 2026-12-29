@@ -13,7 +13,7 @@ using static Content.Shared._WG.AsfWatch.WGWatchOrder;
 namespace Content.Client._WG.AsfWatch;
 
 /// <summary>Private bridge desk with a passage index, individual accountings and the recent watch log.</summary>
-public sealed class WGWatchEui : BaseEui
+public sealed partial class WGWatchEui : BaseEui
 {
     private static readonly Color Gold = Color.FromHex("#FFD180");
     private static readonly Color Pearl = Color.FromHex("#F1EFFB");
@@ -26,7 +26,7 @@ public sealed class WGWatchEui : BaseEui
     internal readonly ScrollContainer Detail = new();
     private readonly BoxContainer _body = Col(8);
     private WGWatchState _s = new();
-    private enum Mode { Roster, File, Add, Report, Arrange, Duty }
+    private enum Mode { Roster, File, Add, Report, Arrange, Duty, Distress }
     private Mode _mode;
     private int _person;
     private string _ship = "";
@@ -53,6 +53,14 @@ public sealed class WGWatchEui : BaseEui
     internal void Edit(bool duty = false, bool file = false)
     {
         Show(duty ? Mode.Duty : file ? Mode.File : Mode.Roster);
+        Console?.ShowRoster();
+    }
+
+    /// <summary>Opens the distress calls, which every ASF member at the desk may read.</summary>
+    internal void Distress()
+    {
+        _answering = default;
+        Show(Mode.Distress);
         Console?.ShowRoster();
     }
 
@@ -162,7 +170,7 @@ public sealed class WGWatchEui : BaseEui
     {
         if (state is not WGWatchState next)
             return;
-        if (!next.CanEdit || _waiting && next.Notice == "" && _s.Revision != next.Revision)
+        if (_mode != Mode.Distress && !next.CanEdit || _waiting && next.Notice == "" && _s.Revision != next.Revision)
         {
             _mode = Mode.Roster;
             _names = _report = _ship = "";
@@ -208,7 +216,7 @@ public sealed class WGWatchEui : BaseEui
         header.AddChild(Icon("anchor", Gold, 20));
         var station = Col(0);
         station.AddChild(Text(L("station"), Violet, 10, false, true));
-        station.AddChild(Text(L("title"), Pearl, 17));
+        station.AddChild(Text(L(_mode == Mode.Distress ? "sos-title" : "title"), Pearl, 17));
         header.AddChild(station);
         var watch = Col(0);
         watch.AddChild(Text(L("on-duty"), Mist, 10, false, true));
@@ -223,6 +231,11 @@ public sealed class WGWatchEui : BaseEui
         _body.AddChild(Panel(header, "#222039", "#564671", 11));
         if (_s.Notice != "")
             _body.AddChild(Text(_s.Notice, Coral));
+        if (_mode == Mode.Distress)
+        {
+            Calls();
+            return;
+        }
         if (!_s.CanEdit || _mode == Mode.Duty)
         {
             Duty();
