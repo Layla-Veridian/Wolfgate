@@ -13,7 +13,7 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
 - Command, private: the bridge in the forward dome, fire control (gunnery server and a second gunnery console) in the
   raised starboard sensor block, the shipyard hall in the port arm tip, and the envoy office behind the bridge with the
   envoy's cabin and the wardrobe room (`WGAsfDrobe`) off a port hall. The starboard arm holds the post and its armoury:
-  three suit storage units (`WGAsfSuitStoragePathfinder`, ASF security access) each with a charged Pathfinder modsuit,
+  three suit storage units (`WGAsfSuitStoragePathfinder`, ASF security access) each with a Pathfinder hardsuit,
   a breath mask and tanks; a rifle rack (`WGAsfGunRackFilled`, three coil rifles), a sidearm rack
   (`WGAsfPistolRackFilled`, four coil pistols) and a table with four slug boxes and a box each of rifle and pistol
   magazines. Racks and suit units are in `Entities/armory.yml`.
@@ -71,7 +71,7 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
   any artifact or one with a lasting effect (holds liquid, wanders, speed, drill, multitool, lamp, rainbow lamp,
   radiation, gravity well, stealth). Like other bounties, items handed in are
   paid by the reward only. ASF crew spend ARG at the grant kiosk (`WGAsfGrantKiosk`, the MMC requisition kiosk in
-  purple): hull vouchers (civilian 30, escort 60, Lodestar 250), coil arms and ammo, both modsuits and
+  purple): hull vouchers (civilian 30, escort 60, Lodestar 250), coil arms and ammo, both hardsuits and
   xenoarchaeology tools. ARG has no cash payout. Checked by `AsfGrantsTest`.
 - Coda survey fittings (`coda_survey.yml`, `coda_survey.ftl`): the Federation's own answers to the Coda, built on
   bluespace crystal where the sector's take exotic matter, so the post can outfit an expedition from a mining run in
@@ -139,7 +139,20 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
   department. Research `WGAsfCoilArms` and print guns and magazines at `WGAsfLathe`. Wardens start with a pistol
   and a spare magazine.
   Loose slugs come in 60-round boxes (`WGAsfBoxCoilSlug`), printed under the same research.
-- Field modsuits (`Entities/modsuit.yml`), recolours of Goob's Minerva (RD) modsuit with a visor
+- Hardsuits (`Entities/hardsuit.yml`), which replaced the modsuits below in the armoury, research, fabricator and grant
+  kiosk, and which Pathfinders and Wardens can start in (`WGAsfLoadoutHardsuitPathfinder`). Both have a pop-up helmet
+  with ear lamps and lilac dual-tube night vision, and lit parts (`WGGlowPartnerLayers`) that show in the dark. Values
+  follow `Docs/_WG/ArmorBalance`.
+  - Pathfinder (`WGAsfClothingOuterHardsuitPathfinder`, research `WGAsfFieldModsuit`, tier 1): ivory and violet with a
+    honey lantern on the chest. Spends the T2 budget on blunt and heat, takes a fifth of a blast and a quarter of acid and
+    radiation, and has a blast liner and a sealed layer.
+  - Aegis (`WGAsfClothingOuterHardsuitAegis`, research `WGAsfAegisModsuit`, tier 2): the same frame in grey with less
+    blast and acid protection and a built-in hardlight shield (300 charge) on the EnergyShield rules, raised by its action
+    or by alt-clicking the worn suit. It leaves the neck slot free, but only one energy shield can run on a body.
+
+  Harpies (plated wings), vox (room for the beak) and resomi have worn views of their own. The sprites were drawn for
+  the ASF; the layered files are in the team's Aseprite library. Checked by `AsfHardsuitTest`, `AsfHardsuitGlowTest` and `WGEnergyShieldTest`.
+- Field modsuits (`Entities/modsuit.yml`), retired but kept for suits already owned: recolours of Goob's Minerva (RD) modsuit with a visor
   added (the Minerva's face is a plain plate). The Pathfinder
   (`WGAsfClothingModsuitField`, research `WGAsfFieldModsuit`, tier 1) is dark plating with bright violet trim and has the
   TSF M82c's armour (0.65 blunt and slash, 0.6 piercing, 0.95 speed) with better radiation cover; its chestplate takes no
@@ -218,6 +231,8 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Content.IntegrationTests/Tests/_WG/Asf/AsfDiskChuteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfDiskChuteTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Asf/AsfFleetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfFleetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Asf/AsfGrantsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfGrantsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Asf/AsfHardsuitGlowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfHardsuitGlowTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Asf/AsfHardsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfHardsuitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Asf/AsfLanternTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfLanternTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Asf/AsfModsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfModsuitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Asf/AsfRolesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Asf/AsfRolesTest.cs)
@@ -236,6 +251,7 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Resources/Prototypes/_WG/Asf/Entities/devices.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/devices.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/disk_chute.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/disk_chute.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/drobe.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/drobe.yml)
+- [`Resources/Prototypes/_WG/Asf/Entities/hardsuit.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/hardsuit.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/modsuit.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/modsuit.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/ship_weapons.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/ship_weapons.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/vouchers.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/vouchers.yml)
@@ -260,6 +276,7 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Resources/Locale/en-US/_WG/Asf/disk_chute.ftl`](../../../Resources/Locale/en-US/_WG/Asf/disk_chute.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/faction.ftl`](../../../Resources/Locale/en-US/_WG/Asf/faction.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/grants.ftl`](../../../Resources/Locale/en-US/_WG/Asf/grants.ftl)
+- [`Resources/Locale/en-US/_WG/Asf/hardsuit.ftl`](../../../Resources/Locale/en-US/_WG/Asf/hardsuit.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/lab.ftl`](../../../Resources/Locale/en-US/_WG/Asf/lab.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/long_watch.ftl`](../../../Resources/Locale/en-US/_WG/Asf/long_watch.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/modsuit.ftl`](../../../Resources/Locale/en-US/_WG/Asf/modsuit.ftl)
@@ -283,6 +300,8 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Resources/Textures/_WG/Asf/Clothing/Head/cap.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/cap.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/conductor_cap.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/conductor_cap.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/eva.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/eva.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Head/hardsuit_aegis.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hardsuit_aegis.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Head/hardsuit_pathfinder.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hardsuit_pathfinder.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/hat.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hat.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/hood_breakwater.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hood_breakwater.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Head/hood_lantern.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Head/hood_lantern.rsi/)
@@ -304,6 +323,8 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Resources/Textures/_WG/Asf/Clothing/OuterClothing/explorer_labcoat.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/OuterClothing/explorer_labcoat.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/OuterClothing/greatcoat.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/OuterClothing/greatcoat.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/OuterClothing/haori.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/OuterClothing/haori.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/OuterClothing/hardsuit_aegis.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/OuterClothing/hardsuit_aegis.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/OuterClothing/hardsuit_pathfinder.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/OuterClothing/hardsuit_pathfinder.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/OuterClothing/labcoat.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/OuterClothing/labcoat.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/OuterClothing/modsuit.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/OuterClothing/modsuit.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/OuterClothing/modsuit_aegis.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/OuterClothing/modsuit_aegis.rsi/)

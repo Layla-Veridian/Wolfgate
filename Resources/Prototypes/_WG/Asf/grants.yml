@@ -188,16 +188,16 @@
 
 # Gear
 - type: listing
-  id: WGAsfGrantModsuitField
-  productEntity: WGAsfClothingModsuitFieldPowerCell
+  id: WGAsfGrantHardsuitPathfinder
+  productEntity: WGAsfClothingOuterHardsuitPathfinder
   cost:
     WGAsfRewardGrant: 30
   categories:
   - WGAsfGrantGear
 
 - type: listing
-  id: WGAsfGrantModsuitAegis
-  productEntity: WGAsfClothingModsuitAegisPowerCell
+  id: WGAsfGrantHardsuitAegis
+  productEntity: WGAsfClothingOuterHardsuitAegis
   cost:
     WGAsfRewardGrant: 60
   categories:

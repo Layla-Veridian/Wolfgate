@@ -407,6 +407,11 @@
   equipment:
     outerClothing: WGAsfClothingOuterGuardLantern
 
+- type: loadout
+  id: WGAsfLoadoutHardsuitPathfinder
+  equipment:
+    outerClothing: WGAsfClothingOuterHardsuitPathfinder
+
 - type: loadoutGroup
   id: WGAsfOuterEnvoy
   name: loadout-group-contractor-outerclothing
@@ -449,8 +454,9 @@
   fallbacks:
   - WGAsfLoadoutGreatcoat
 
+# The coats Pathfinders and Concord share.
 - type: loadoutGroup
-  id: WGAsfOuter
+  id: WGAsfOuterCoats
   name: loadout-group-contractor-outerclothing
   loadouts:
   - WGAsfLoadoutOuterCoatLab
@@ -494,12 +500,24 @@
   minLimit: 0
   loadouts: []
   subgroups:
-  - WGAsfOuter
+  - WGAsfOuterCoats
+
+# Pathfinders start in one of the coats or in their hardsuit.
+- type: loadoutGroup
+  id: WGAsfOuter
+  name: loadout-group-contractor-outerclothing
+  loadouts:
+  - WGAsfLoadoutHardsuitPathfinder
+  subgroups:
+  - WGAsfOuterCoats
+  fallbacks:
+  - WGAsfLoadoutOuterCoatLab
 
 - type: loadoutGroup
   id: WGAsfOuterEnforcer
   name: loadout-group-contractor-outerclothing
   loadouts:
+  - WGAsfLoadoutHardsuitPathfinder
   - MercenaryVestSlim
   - MercenaryVestNormal
   - MercenaryClothingOuterArmorBPVestLight
