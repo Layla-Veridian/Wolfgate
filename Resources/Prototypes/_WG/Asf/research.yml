@@ -1,4 +1,4 @@
-# ASF ship vouchers, coilguns and hardsuits are researched on Lantern Post's server and printed at its fabricator, like other factions' LPCs.
+# ASF ship vouchers, coilguns, phasers and hardsuits are researched on Lantern Post's server and printed at its fabricator, like other factions' LPCs.
 
 - type: techDiscipline
   id: WGAsf
@@ -69,6 +69,35 @@
   technologyPrerequisites:
   - UniversalMaterialResearchT1
   position: -4, -7
+
+- type: technology
+  id: WGAsfPhaserArms
+  name: wg-asf-research-phaser-arms
+  entityIcon: WGAsfWeaponPhaserMeridian
+  discipline: WGAsf
+  tier: 1
+  cost: 15000
+  recipeUnlocks:
+  - WGAsfWeaponPhaserWisp
+  - WGAsfWeaponPhaserMeridian
+  - WGAsfCometCell
+  technologyPrerequisites:
+  - UniversalMaterialResearchT1
+  position: -7, -7
+
+- type: technology
+  id: WGAsfPhaserVoyager
+  name: wg-asf-research-phaser-voyager
+  entityIcon: WGAsfWeaponPhaserVoyager
+  discipline: WGAsf
+  tier: 2
+  cost: 30000
+  recipeUnlocks:
+  - WGAsfWeaponPhaserVoyager
+  technologyPrerequisites:
+  - WGAsfPhaserArms
+  - UniversalMaterialResearchT2
+  position: -7, -15
 
 - type: technology
   id: WGAsfFieldModsuit # the ID predates the hardsuits
@@ -175,6 +204,62 @@
   result: WGAsfBoxCoilSlug
 
 - type: latheRecipe
+  parent: BaseWeaponRecipe
+  id: WGAsfWeaponPhaserWisp
+  result: WGAsfWeaponPhaserWisp
+  categories:
+  - Sidearms
+  - Energy
+  - Weapons
+  materials:
+    Steel: 300
+    Plastic: 300
+    Glass: 300
+    Gold: 100
+
+- type: latheRecipe
+  parent: BaseWeaponRecipe
+  id: WGAsfWeaponPhaserMeridian
+  result: WGAsfWeaponPhaserMeridian
+  categories:
+  - Sidearms
+  - Energy
+  - Weapons
+  materials:
+    Steel: 600
+    Plastic: 300
+    Glass: 400
+    Gold: 200
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: WGAsfWeaponPhaserVoyager
+  result: WGAsfWeaponPhaserVoyager
+  categories:
+  - Rifles
+  - Energy
+  - Weapons
+  materials:
+    Steel: 1200
+    Plasteel: 1000
+    Plastic: 900
+    Glass: 800
+    Gold: 400
+
+- type: latheRecipe
+  id: WGAsfCometCell
+  result: WGAsfCometCellPrinted
+  categories:
+  - Parts
+  - Energy
+  completetime: 6
+  materials:
+    Steel: 300
+    Glass: 400
+    Plastic: 100
+    Gold: 50
+
+- type: latheRecipe
   parent: MonoHardsuitT1Recipe
   id: WGAsfClothingOuterHardsuitPathfinder
   result: WGAsfClothingOuterHardsuitPathfinder
@@ -212,6 +297,10 @@
   - WGAsfMagazinePistolCoil
   - WGAsfMagazineRifleCoil
   - WGAsfBoxCoilSlug
+  - WGAsfWeaponPhaserWisp
+  - WGAsfWeaponPhaserMeridian
+  - WGAsfWeaponPhaserVoyager
+  - WGAsfCometCell
   - WGAsfClothingOuterHardsuitPathfinder
   - WGAsfClothingOuterHardsuitAegis
   # Coda survey fittings (coda_survey.yml)

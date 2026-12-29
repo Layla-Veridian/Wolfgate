@@ -565,3 +565,28 @@
   - WGMeridianLoadoutClothingGlovesRadio
   fallbacks:
   - WGAsfLoadoutGlovesInsulated
+
+# Sidearms. Wardens are issued theirs, so they don't pick one.
+
+- type: loadout
+  id: WGAsfLoadoutPhaserWisp
+  storage:
+    back:
+    - WGAsfWeaponPhaserWisp
+
+- type: loadout
+  id: WGAsfLoadoutPistolCoil
+  storage:
+    back:
+    - WGAsfWeaponPistolCoil
+    - WGAsfMagazinePistolCoil
+
+- type: loadoutGroup
+  id: WGAsfSidearm
+  name: loadout-group-pistol
+  minLimit: 0
+  loadouts:
+  - WGAsfLoadoutPhaserWisp
+  - WGAsfLoadoutPistolCoil
+  fallbacks:
+  - WGAsfLoadoutPhaserWisp

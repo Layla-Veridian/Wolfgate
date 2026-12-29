@@ -49,6 +49,7 @@
   - WGAsfOuterEnvoy
   - WGAsfGloves
   - WGAsfBackpack
+  - WGAsfSidearm
   - MercenaryGlasses
   - ContractorBelt
   - ContractorEncryptionKey
@@ -160,6 +161,7 @@
   - WGAsfNeck
   - WGAsfGloves
   - WGAsfBackpack
+  - WGAsfSidearm
   - MercenaryGlasses
   - ContractorBelt
   - ContractorEncryptionKey
@@ -224,10 +226,11 @@
     shoes: WGAsfClothingShoesBoots
     ears: WGAsfClothingHeadset
     # outerClothing: ClothingOuterArmorBasic
-    pocket1: WeaponDisabler
+    pocket1: WGAsfWeaponPhaserMeridian
   storage:
     back:
     - RadioHandheldNF
+    - WGAsfCometCell
     - WGAsfWeaponPistolCoil
     - WGAsfMagazinePistolCoil
 
@@ -362,6 +365,7 @@
   - WGAsfNeck
   - WGAsfGloves
   - WGAsfBackpack
+  - WGAsfSidearm
   - MercenaryGlasses
   - ContractorBelt
   - ContractorEncryptionKey
@@ -482,6 +486,7 @@
   - WGAsfNeck
   - WGAsfGlovesColonist
   - WGAsfBackpack
+  - WGAsfSidearm
   - MercenaryGlasses
   - ContractorBelt
   - ContractorEncryptionKey
