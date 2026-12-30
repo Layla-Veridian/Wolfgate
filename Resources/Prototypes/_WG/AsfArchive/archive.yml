@@ -4,7 +4,7 @@
   id: WGAsfArchiveConsole
   components:
   - type: WGAsfArchive
-    lore: WGAsf
+    lore: WGLoreAsfArchive
   - type: ActivatableUI
     key: enum.WGAsfArchiveUiKey.Key
   - type: UserInterface

@@ -16,6 +16,13 @@ Payment is cash on the counter first, then the customer's bank for the rest, wit
 is taken. The shipyard dealer's hosted console counts the counter as its cash slot. An Ironman's account is frozen,
 so only the cash pays for them: a short counter is refused and nothing is taken.
 
+Conversation: an option with `options` of its own is a topic, and the menu shows those with a way back. An option with an
+`id` is remembered for the round once a customer has picked it: it is drawn dimmer, and others can wait for it (`afterHeard`,
+or `afterCount` for a number of them). `showing` (and `notShowing`) is a whitelist for what the customer holds or has set in
+the barter zone; nothing is taken, and the menu follows within a second. `returnGreeting` greets a customer who has been
+here this round, and the action `OpenLore` opens a lore book page. `TraderSystem.Topics.cs` holds all of it. Nothing is saved
+between rounds. The ASF Archivist (`_WG/AsfArchive`) uses every part.
+
 Every living trader wears a question mark status icon in the SSD indicator's spot (`TraderIconSystem`, client).
 Station traders are invulnerable and rooted. A killable trader (the wanderers, `killable: true`) keeps the body
 that dies and runs: the wound system ignores damage totals, so it only kills through blood, breath and the organs,
@@ -71,6 +78,7 @@ A cyborg ID card nobody has used counts as an NPC's once the module it came with
 - [`Content.Server/_WG/Traders/TraderShopSystem.cs`](TraderShopSystem.cs)
 - [`Content.Server/_WG/Traders/TraderShopSystem.Delivery.cs`](TraderShopSystem.Delivery.cs)
 - [`Content.Server/_WG/Traders/TraderSystem.cs`](TraderSystem.cs)
+- [`Content.Server/_WG/Traders/TraderSystem.Topics.cs`](TraderSystem.Topics.cs)
 - [`Content.Server/_WG/Traders/TraderUsedShipsSystem.cs`](TraderUsedShipsSystem.cs)
 - [`Content.Server/_WG/Traders/TraderVehicleRepairSystem.cs`](TraderVehicleRepairSystem.cs)
 
@@ -113,6 +121,7 @@ A cyborg ID card nobody has used counts as an NPC's once the module it came with
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderShipTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderShipTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderStockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderStockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Traders/TraderTopicsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderTopicsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/UsedShipListingReadyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/UsedShipListingReadyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/UsedShipRetaliationSaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/UsedShipRetaliationSaveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/UsedShipSaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/UsedShipSaveTest.cs)

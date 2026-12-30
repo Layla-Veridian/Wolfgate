@@ -1,0 +1,128 @@
+# The ASF Archivist: keeps the archive on Lantern Post and talks to anybody who walks in. The conversation is written with
+# the topics, memory and shown things of a trader's dialogue; every line of it is in Locale/en-US/_WG/AsfArchive/archivist.ftl.
+- type: humanoidProfile
+  id: WGAsfArchivistProfile
+  profile:
+    name: ASF Archivist
+    species: Diona
+    age: 300
+    sex: Unsexed
+    gender: Neuter
+
+- type: startingGear
+  id: WGAsfArchivistGear
+  equipment:
+    jumpsuit: WGAsfClothingUniformResearcher
+    neck: WGAsfLatticePendant
+
+- type: traderDialogue
+  id: WGAsfArchivistDialogue
+  greeting: wg-asf-archivist-greeting
+  returnGreeting: wg-asf-archivist-greeting-return
+  farewell: wg-asf-archivist-farewell
+  options:
+  - id: who
+    prompt: wg-asf-archivist-who
+    response: wg-asf-archivist-who-reply
+    options:
+    - id: reports
+      prompt: wg-asf-archivist-reports
+      response: wg-asf-archivist-reports-reply
+      action: RecallReport
+    - prompt: wg-asf-archivist-read
+      response: wg-asf-archivist-read-reply
+      action: OpenLore
+      argument: WGLoreAsfArchive
+  - id: year
+    prompt: wg-asf-archivist-year
+    response: wg-asf-archivist-year-reply
+    options:
+    - id: lattice
+      prompt: wg-asf-archivist-lattice
+      response: wg-asf-archivist-lattice-reply
+      options:
+      - prompt: wg-asf-archivist-read
+        response: wg-asf-archivist-read-reply
+        action: OpenLore
+        argument: WGLoreAsfPastTheLattice
+    - prompt: wg-asf-archivist-read
+      response: wg-asf-archivist-read-reply
+      action: OpenLore
+      argument: WGLoreAsfCalendars
+  - id: asf
+    prompt: wg-asf-archivist-asf
+    response: wg-asf-archivist-asf-reply
+    options:
+    - id: nations
+      prompt: wg-asf-archivist-nations
+      response: wg-asf-archivist-nations-reply
+      options:
+      - prompt: wg-asf-archivist-read
+        response: wg-asf-archivist-read-reply
+        action: OpenLore
+        argument: WGLoreAsfUnitedNations
+    - prompt: wg-asf-archivist-read
+      response: wg-asf-archivist-read-reply
+      action: OpenLore
+      argument: WGAsf
+  - id: missing
+    prompt: wg-asf-archivist-missing
+    response: wg-asf-archivist-missing-reply
+    afterCount: 2
+    options:
+    - prompt: wg-asf-archivist-read
+      response: wg-asf-archivist-read-reply
+      action: OpenLore
+      argument: WGLoreAsfFallowstone
+  # Things a visitor holds up or sets on the counter. Nothing is taken.
+  - prompt: wg-asf-archivist-show-fallowstone
+    response: wg-asf-archivist-show-fallowstone-reply
+    showing:
+      tags: [ WGFallowstoneRecord ]
+  - prompt: wg-asf-archivist-show-record
+    response: wg-asf-archivist-show-record-reply
+    showing:
+      tags: [ WGLostWorldsRecord ]
+    notShowing:
+      tags: [ WGFallowstoneRecord ]
+  - prompt: wg-asf-archivist-show-plans
+    response: wg-asf-archivist-show-plans-reply
+    showing:
+      tags: [ WGAsfBlueprint ]
+  - prompt: wg-asf-archivist-show-pendant
+    response: wg-asf-archivist-show-pendant-reply
+    showing:
+      tags: [ WGAsfLatticePendant ]
+
+- type: entity
+  parent: WGBaseTrader
+  id: WGAsfArchivist
+  components:
+  - type: HumanoidAppearance
+    species: Diona
+    initial: WGAsfArchivistProfile
+  - type: Body
+    prototype: Diona
+    requiredLegs: 2
+  - type: Speech
+    speechVerb: Plant
+    allowedEmotes: [ 'Chirp' ]
+  - type: TypingIndicator
+    proto: diona
+  - type: Vocal
+    sounds:
+      Male: UnisexDiona
+      Female: UnisexDiona
+      Unsexed: UnisexDiona
+  - type: LanguageKnowledge
+    speaks:
+    - TauCetiBasic
+    - RootSpeak
+    understands:
+    - TauCetiBasic
+    - RootSpeak
+  - type: Loadout
+    prototypes: [ WGAsfArchivistGear ]
+  - type: Trader
+    dialogue: WGAsfArchivistDialogue
+  - type: WGAsfArchivist

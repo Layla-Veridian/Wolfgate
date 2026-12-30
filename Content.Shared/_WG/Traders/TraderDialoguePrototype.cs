@@ -1,3 +1,4 @@
+using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.Traders;
@@ -22,6 +23,12 @@ public sealed partial class TraderDialoguePrototype : IPrototype
     /// </summary>
     [DataField(required: true)]
     public LocId Farewell;
+
+    /// <summary>
+    /// Greeting for a customer the trader has already spoken with this round. The usual one if left out.
+    /// </summary>
+    [DataField]
+    public LocId? ReturnGreeting;
 
     /// <summary>
     /// Menu entries, in the order they are shown.
@@ -68,6 +75,42 @@ public sealed partial class TraderDialogueOption
     /// </summary>
     [DataField]
     public string? Argument;
+
+    /// <summary>
+    /// Names this option, so the trader remembers for the round who has heard it. Heard options are drawn dimmer.
+    /// </summary>
+    [DataField]
+    public string? Id;
+
+    /// <summary>
+    /// Makes this option a topic: after the answer the menu shows these instead, with a way back.
+    /// </summary>
+    [DataField]
+    public List<TraderDialogueOption> Options = new();
+
+    /// <summary>
+    /// Shown only once the customer has heard every option with these ids.
+    /// </summary>
+    [DataField]
+    public List<string> AfterHeard = new();
+
+    /// <summary>
+    /// Shown only once the customer has heard this many options that have an id.
+    /// </summary>
+    [DataField]
+    public int AfterCount;
+
+    /// <summary>
+    /// Shown only while the customer holds, or has put in the barter zone, something that passes this. Nothing is taken.
+    /// </summary>
+    [DataField]
+    public EntityWhitelist? Showing;
+
+    /// <summary>
+    /// What doesn't count for <see cref="Showing"/>, such as things with an option of their own.
+    /// </summary>
+    [DataField]
+    public EntityWhitelist? NotShowing;
 }
 
 /// <summary>
@@ -96,6 +139,12 @@ public enum TraderAction : byte
 
     /// <summary>Argue about the price (<c>Content.Server._WG.RaceGoblin.Haggle</c>). Started from a verb, never from a menu.</summary>
     Haggle,
+
+    /// <summary>Opens the lore book on the customer's screen; the argument is the guide entry.</summary>
+    OpenLore,
+
+    /// <summary>Tells of a report a player left with the ASF (<c>Content.Server._WG.AsfArchive</c>).</summary>
+    RecallReport,
 }
 
 /// <summary>

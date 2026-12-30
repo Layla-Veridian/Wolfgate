@@ -84,6 +84,10 @@
   parent: WGAsfArchiveFurnitureBase
   id: WGAsfArchiveStand
   components:
+  - type: GuideHelp
+    openOnActivation: true
+    guides:
+    - WGLoreAsfCalendars
   - type: Sprite
     sprite: _WG/AsfArchive/stand.rsi
     layers:

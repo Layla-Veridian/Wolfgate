@@ -5,10 +5,12 @@ using Content.Client._WG.AsfArchive;
 using Content.Client._WG.UserInterface.Controls;
 using Content.IntegrationTests.Tests._WG.CombatConsole;
 using Content.Server._WG.AsfArchive;
+using Content.Server._WG.Traders;
 using Content.Server.Database;
 using Content.Server.Power.Components;
 using Content.Shared._Mono.Company;
 using Content.Shared._WG.AsfArchive;
+using Content.Shared._WG.Traders;
 using Content.Shared.Damage.Systems;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
@@ -122,6 +124,7 @@ public sealed class AsfArchiveTest
             Assert.That(archive.Accept(writer, own).GetAwaiter().GetResult(), Is.False, "somebody outside the ASF accepted a report");
             Assert.That(archive.TurnDown(writer, own), Is.False);
             Assert.That(archive.Pick(), Is.Null);
+            Assert.That(ArchivistTells(ent, map.GridCoords), Is.EqualTo(Loc.GetString("wg-asf-archivist-report-none")));
         });
 
         // The member turns the first report down in the window, and its author files again.
@@ -152,6 +155,7 @@ public sealed class AsfArchiveTest
             Assert.That(stored[0].UserId, Is.EqualTo(writerSession.UserId.UserId));
             Assert.That(stored[0].AcceptedById, Is.EqualTo(warden.UserId.UserId));
         });
+        await server.WaitAssertion(() => Assert.That(ArchivistTells(ent, map.GridCoords), Does.Contain("Tobin Reyes").And.Contain("We counted ten lamps.")));
 
         // Searching, by a word nobody wrote and by author.
         await client.WaitPost(() => window.Tabs.CurrentTab = 0);
@@ -196,6 +200,17 @@ public sealed class AsfArchiveTest
         var cut = WGAsfArchiveSystem.Excerpt("The mast at the ridge went dark before we came", 30);
         Assert.That(cut, Is.EqualTo("The mast at the ridge went…"));
         Assert.That(WGAsfArchiveSystem.Excerpt(new string('a', 200), 30), Has.Length.EqualTo(30));
+    }
+
+    /// <summary>What the Archivist answers when somebody asks about the reports.</summary>
+    private static string ArchivistTells(IEntityManager ent, EntityCoordinates at)
+    {
+        var archivist = ent.SpawnAtPosition("WGAsfArchivist", at);
+        var ev = new TraderActionEvent(archivist, archivist, TraderAction.RecallReport, null);
+        ent.EventBus.RaiseLocalEvent(archivist, ref ev);
+        var line = ent.GetComponent<TraderComponent>(archivist).CurrentLine;
+        ent.DeleteEntity(archivist);
+        return line;
     }
 
     private static void Join(IEntityManager ent, EntityUid body)

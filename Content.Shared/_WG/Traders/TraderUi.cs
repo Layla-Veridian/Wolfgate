@@ -128,6 +128,16 @@ public sealed class TraderDialogueState : BoundUserInterfaceState
     /// </summary>
     public int TextMaxLength;
 
+    /// <summary>
+    /// Indices of options the customer has already heard, drawn dimmer.
+    /// </summary>
+    public HashSet<int> Heard = new();
+
+    /// <summary>
+    /// Indices of options that open a topic of their own.
+    /// </summary>
+    public HashSet<int> Topics = new();
+
     public TraderDialogueState(string line, List<string> options, bool confirming, string? textPrompt = null, int textMaxLength = 0)
     {
         Line = line;

@@ -183,4 +183,28 @@ public sealed partial class TraderComponent : Component
     /// </summary>
     [ViewVariables]
     public TimeSpan PendingUntil;
+
+    /// <summary>
+    /// The option behind <see cref="PendingOption"/>, which may sit inside a topic.
+    /// </summary>
+    [ViewVariables]
+    public TraderDialogueOption? PendingChoice;
+
+    /// <summary>
+    /// Topics the customer has gone into, outermost first. Empty is the top menu.
+    /// </summary>
+    [ViewVariables]
+    public List<TraderDialogueOption> MenuPath = new();
+
+    /// <summary>
+    /// What each button in the customer's menu stands for, in order; null is the way back out of a topic.
+    /// </summary>
+    [ViewVariables]
+    public List<TraderDialogueOption?> ShownOptions = new();
+
+    /// <summary>
+    /// Everyone the trader has spoken with this round, and the ids of the options each has heard.
+    /// </summary>
+    [ViewVariables]
+    public Dictionary<EntityUid, HashSet<string>> Heard = new();
 }

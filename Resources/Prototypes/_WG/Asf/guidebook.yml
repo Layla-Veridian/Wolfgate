@@ -3,6 +3,12 @@
   name: guide-entry-wg-asf
   text: "/ServerInfo/_WG/Asf/Guidebook/Factions/Asf.md"
   priority: 13
+  children: # the ASF's chapter of the lore book (AsfArchive)
+  - WGLoreAsfArchive
+  - WGLoreAsfCalendars
+  - WGLoreAsfUnitedNations
+  - WGLoreAsfPastTheLattice
+  - WGLoreAsfFallowstone
 
 - type: guideEntry
   id: WGShipyardAsfRevelation

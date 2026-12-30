@@ -10,6 +10,11 @@ first, with the name the author went by and the round.
 - **Reading room:** `WGAsfArchiveShelf`, `WGAsfArchiveShelfFull`, `WGAsfArchiveShelfGaps` and `WGAsfArchiveStand` go with the
   reader. Using one opens the lore book at the page in its `GuideHelp`, for anyone, whatever their company. None of the furniture is
   on a map yet.
+- **The Archivist:** `WGAsfArchivist`, a trader who sells nothing and talks about the ASF (`archivist.yml`, dialogue options of
+  `_WG/Traders`). `WGAsfArchivistSystem` answers `RecallReport` with a report picked at random. On no map yet.
+- **Lore book:** five pages under the ASF's chapter (`lore.yml`, `Resources/ServerInfo/_WG/AsfArchive`), open to everyone from
+  the start. The reader and the stand each open one of them.
+- **Text still to be written:** every line marked `[PLACEHOLDER]` in `archivist.ftl`, and the five pages.
 - **Other systems:** `WGAsfArchiveSystem.Pick()` returns a random kept report, or null, and `Excerpt` cuts its text to one line. The text
   is a player's: show it as plain text, never as markup.
 - **Staff** (moderator): `asfarchive <player>` lists everything a player filed, `asfarchiveremove <number>` deletes one. A report that
@@ -32,6 +37,8 @@ Rollback: the table `wolfgate_archive_report` is left alone, as what players wro
 - [`Content.Server/_WG/AsfArchive/WGAsfArchiveCommands.cs`](WGAsfArchiveCommands.cs)
 - [`Content.Server/_WG/AsfArchive/WGAsfArchiveComponent.cs`](WGAsfArchiveComponent.cs)
 - [`Content.Server/_WG/AsfArchive/WGAsfArchiveSystem.cs`](WGAsfArchiveSystem.cs)
+- [`Content.Server/_WG/AsfArchive/WGAsfArchivistComponent.cs`](WGAsfArchivistComponent.cs)
+- [`Content.Server/_WG/AsfArchive/WGAsfArchivistSystem.cs`](WGAsfArchivistSystem.cs)
 
 ### Shared
 
@@ -46,15 +53,19 @@ Rollback: the table `wolfgate_archive_report` is left alone, as what players wro
 
 - [`Content.IntegrationTests/Tests/_WG/AsfArchive/AsfArchiveFurnitureTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsfArchive/AsfArchiveFurnitureTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/AsfArchive/AsfArchiveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsfArchive/AsfArchiveTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/AsfArchive/AsfArchivistTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsfArchive/AsfArchivistTest.cs)
 
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/AsfArchive/archive.yml`](../../../Resources/Prototypes/_WG/AsfArchive/archive.yml)
+- [`Resources/Prototypes/_WG/AsfArchive/archivist.yml`](../../../Resources/Prototypes/_WG/AsfArchive/archivist.yml)
 - [`Resources/Prototypes/_WG/AsfArchive/furniture.yml`](../../../Resources/Prototypes/_WG/AsfArchive/furniture.yml)
+- [`Resources/Prototypes/_WG/AsfArchive/lore.yml`](../../../Resources/Prototypes/_WG/AsfArchive/lore.yml)
 
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/AsfArchive/archive.ftl`](../../../Resources/Locale/en-US/_WG/AsfArchive/archive.ftl)
+- [`Resources/Locale/en-US/_WG/AsfArchive/archivist.ftl`](../../../Resources/Locale/en-US/_WG/AsfArchive/archivist.ftl)
 - [`Resources/Locale/en-US/_WG/AsfArchive/furniture.ftl`](../../../Resources/Locale/en-US/_WG/AsfArchive/furniture.ftl)
 
 ### Textures
@@ -62,6 +73,14 @@ Rollback: the table `wolfgate_archive_report` is left alone, as what players wro
 - [`Resources/Textures/_WG/AsfArchive/reader.rsi/`](../../../Resources/Textures/_WG/AsfArchive/reader.rsi/)
 - [`Resources/Textures/_WG/AsfArchive/shelf.rsi/`](../../../Resources/Textures/_WG/AsfArchive/shelf.rsi/)
 - [`Resources/Textures/_WG/AsfArchive/stand.rsi/`](../../../Resources/Textures/_WG/AsfArchive/stand.rsi/)
+
+### Guidebook
+
+- [`Resources/ServerInfo/_WG/AsfArchive/Archive.md`](../../../Resources/ServerInfo/_WG/AsfArchive/Archive.md)
+- [`Resources/ServerInfo/_WG/AsfArchive/Calendars.md`](../../../Resources/ServerInfo/_WG/AsfArchive/Calendars.md)
+- [`Resources/ServerInfo/_WG/AsfArchive/Fallowstone.md`](../../../Resources/ServerInfo/_WG/AsfArchive/Fallowstone.md)
+- [`Resources/ServerInfo/_WG/AsfArchive/PastTheLattice.md`](../../../Resources/ServerInfo/_WG/AsfArchive/PastTheLattice.md)
+- [`Resources/ServerInfo/_WG/AsfArchive/UnitedNations.md`](../../../Resources/ServerInfo/_WG/AsfArchive/UnitedNations.md)
 
 ## Non-modular edits
 

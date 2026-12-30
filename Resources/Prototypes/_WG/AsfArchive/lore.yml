@@ -1,0 +1,25 @@
+# The ASF's chapter of the lore book: these pages stand under WGAsf (_WG/Asf/guidebook.yml), open to every reader.
+- type: guideEntry
+  id: WGLoreAsfArchive
+  name: wg-lore-entry-asf-archive
+  text: "/ServerInfo/_WG/AsfArchive/Archive.md"
+
+- type: guideEntry
+  id: WGLoreAsfCalendars
+  name: wg-lore-entry-asf-calendars
+  text: "/ServerInfo/_WG/AsfArchive/Calendars.md"
+
+- type: guideEntry
+  id: WGLoreAsfUnitedNations
+  name: wg-lore-entry-asf-united-nations
+  text: "/ServerInfo/_WG/AsfArchive/UnitedNations.md"
+
+- type: guideEntry
+  id: WGLoreAsfPastTheLattice
+  name: wg-lore-entry-asf-past-the-lattice
+  text: "/ServerInfo/_WG/AsfArchive/PastTheLattice.md"
+
+- type: guideEntry
+  id: WGLoreAsfFallowstone
+  name: wg-lore-entry-asf-fallowstone
+  text: "/ServerInfo/_WG/AsfArchive/Fallowstone.md"
