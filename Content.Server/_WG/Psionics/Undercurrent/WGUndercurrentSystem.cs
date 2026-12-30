@@ -9,7 +9,6 @@ using Content.Server.EUI;
 using Content.Shared._Common.Consent;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Undercurrent;
-using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.Database;
 using Content.Shared.IdentityManagement;
@@ -44,8 +43,12 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
     /// <summary>"Psions may reach me": the gentle half, and the door to the rest.</summary>
     public static readonly ProtoId<ConsentTogglePrototype> Gentle = "WGPsionicUndercurrent";
 
-    /// <summary>Thoughts, urges and touch. Needs <see cref="Adult"/> as well, for both people.</summary>
-    public static readonly ProtoId<ConsentTogglePrototype> Suggestions = "WGPsionicSuggestions";
+    public static readonly ProtoId<ConsentTogglePrototype> Touches = "WGPsionicTouches";
+    public static readonly ProtoId<ConsentTogglePrototype> Urges = "WGPsionicUrges";
+    public static readonly ProtoId<ConsentTogglePrototype> Thoughts = "WGPsionicThoughts";
+
+    /// <summary>The old combined opt-in is retained solely for adult, player-written thoughts.</summary>
+    public static readonly ProtoId<ConsentTogglePrototype> Written = "WGPsionicSuggestions";
 
     public static readonly ProtoId<ConsentTogglePrototype> AskFirst = "WGPsionicAskFirst";
 
@@ -81,7 +84,7 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
         SubscribeLocalEvent<WGPsionicPowerUsedEvent>(OnPowerUsed);
         SubscribeLocalEvent<WGPsionRemovedEvent>(OnPsionRemoved);
         SubscribeNetworkEvent<WGUndercurrentShakeOffEvent>(OnShakeOff);
-        SubscribeNetworkEvent<WGUndercurrentGoAlongEvent>(OnGoAlong);
+        SubscribeNetworkEvent<WGUndercurrentReplyEvent>(OnReply);
         SubscribeNetworkEvent<WGUndercurrentCutThreadEvent>(OnCutThread);
     }
 
@@ -133,9 +136,11 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
             return false;
         }
 
-        if (Deep(kind) && !Deeper(psion))
+        var presets = Allowed(psion, kind);
+        var written = kind == WGUndercurrentKind.Thought && CanWrite(psion);
+        if (!presets && !written)
         {
-            refusal = Loc.GetString("wg-undercurrent-refuse-closed-suggestions");
+            refusal = Loc.GetString("wg-undercurrent-refuse-disabled");
             return false;
         }
 
@@ -143,7 +148,8 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
             return false;
 
         ClosePicker(psion);
-        var eui = new WGUndercurrentPickEui(this, psion, kind, Identity.Name(reach.Target, EntityManager, psion), psion.Comp.Colour);
+        var eui = new WGUndercurrentPickEui(this, psion, kind, Identity.Name(reach.Target, EntityManager, psion),
+            psion.Comp.Colour, presets, written);
         _pickers[psion] = eui;
         _eui.OpenEui(eui, actor.PlayerSession);
         return true;
@@ -218,27 +224,43 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
                 if (!Option(msg.Option, kind, out var frame))
                     return;
 
-                var words = Clean(msg.Words);
-                if (words.Length == 0)
+                if (frame.Written)
                 {
-                    Tell(psion, "wg-undercurrent-refuse-words");
-                    return;
-                }
+                    if (!CanWrite(psion) || !CanWrite(target))
+                    {
+                        Tell(psion, "wg-psionics-nothing-to-hold");
+                        return;
+                    }
 
-                logged = Loc.GetString(frame.Line, ("words", words), ("psion", name));
+                    var words = Clean(msg.Words);
+                    if (words.Length == 0)
+                    {
+                        Tell(psion, "wg-undercurrent-refuse-words");
+                        return;
+                    }
+
+                    logged = Loc.GetString(frame.Line, ("words", words), ("psion", name));
+                }
+                else
+                {
+                    if (!Allowed(psion, kind) || !Allowed(target, kind) || !string.IsNullOrEmpty(msg.Words))
+                    {
+                        Tell(psion, "wg-psionics-nothing-to-hold");
+                        return;
+                    }
+
+                    logged = Loc.GetString(frame.Line, ("psion", name));
+                }
                 Send(target, comp.Colour, logged);
                 break;
 
             case WGUndercurrentKind.Urge:
-                if (!Option(msg.Option, kind, out var urge))
+            case WGUndercurrentKind.Touch:
+                if (!Option(msg.Option, kind, out var gesture) || !Offer(psion, guard, under, gesture, now))
                     return;
 
-                logged = Loc.GetString(urge.Line, ("psion", name));
+                logged = Loc.GetString(gesture.Line, ("psion", name));
                 Send(target, comp.Colour, logged);
-                under.Urge = urge.ID;
-                under.UrgeFrom = Name(psion);
-                under.UrgeUntil = now + UrgeTime;
-                guard.UrgeFrom = psion;
                 break;
 
             case WGUndercurrentKind.Feeling:
@@ -250,14 +272,6 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
                 under.FeelingColour = (feeling.Colour ?? comp.Colour).WithAlpha(1f);
                 under.FeelingUntil = now + FeelingTime;
                 guard.FeelingFrom = psion;
-                break;
-
-            case WGUndercurrentKind.Touch:
-                if (!Option(msg.Option, kind, out var touch))
-                    return;
-
-                logged = Loc.GetString(touch.Line, ("psion", name));
-                Send(target, comp.Colour, logged);
                 break;
 
             default:
@@ -283,12 +297,12 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
         if (answer != WGUndercurrentAnswer.LetThem)
             return;
 
-        guard.LetIn.Add(psion);
         if (HasComp<WGPsionComponent>(psion)
             && !HasComp<WGPsionicReachComponent>(psion)
             && _consent.HasConsent(psion, Gentle)
             && Open(psion, target, _timing.CurTime))
         {
+            guard.LetIn.Add(psion);
             Settle(psion, target, guard);
         }
     }
@@ -423,6 +437,9 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
         var threads = EntityQueryEnumerator<WGUndercurrentGuardComponent, WGUndercurrentComponent>();
         while (threads.MoveNext(out var uid, out var guard, out var under))
         {
+            if (under.Prompt != null && now >= under.PromptUntil)
+                ClearPrompt(uid, guard, under);
+
             if (guard.ThreadFrom is not { } from)
                 continue;
 
@@ -480,8 +497,22 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
     private void OnConsentChanged(Entity<WGUndercurrentGuardComponent> ent, ref EntityConsentToggleUpdatedEvent args)
     {
         var id = args.ConsentToggleProtoId;
-        if (args.NewState != "on" && (id == Gentle || id == Suggestions || id == Adult))
+        if (id == Gentle && args.NewState != "on")
+        {
             Withdraw(ent);
+            return;
+        }
+
+        if (id != Touches && id != Urges && id != Thoughts && id != Written && id != Adult)
+            return;
+
+        ClosePicker(ent);
+        if (args.NewState == "on")
+            return;
+
+        CancelPrompt(ent, id);
+        if (TryComp<WGPsionicReachComponent>(ent, out var reach))
+            CancelPrompt(reach.Target, id, ent.Owner);
     }
 
     private void OnGuardShutdown(Entity<WGUndercurrentGuardComponent> ent, ref ComponentShutdown args)
@@ -521,14 +552,10 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
             under.FeelingUntil = TimeSpan.Zero;
         }
 
-        if (guard.UrgeFrom == psion)
-        {
-            guard.UrgeFrom = null;
-            under.Urge = null;
-            under.UrgeUntil = TimeSpan.Zero;
-        }
-
-        Dirty(target, under);
+        if (guard.PromptFrom == psion)
+            ClearPrompt(target, guard, under);
+        else
+            Dirty(target, under);
     }
 
     private void OnShakeOff(WGUndercurrentShakeOffEvent msg, EntitySessionEventArgs args)
@@ -541,31 +568,6 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
     {
         if (args.SenderSession.AttachedEntity is { } uid)
             CutThread(uid, null, "wg-undercurrent-thread-cut");
-    }
-
-    private void OnGoAlong(WGUndercurrentGoAlongEvent msg, EntitySessionEventArgs args)
-    {
-        if (args.SenderSession.AttachedEntity is not { } uid
-            || !TryComp<WGUndercurrentComponent>(uid, out var under)
-            || under.Urge is not { } id
-            || _timing.CurTime >= under.UrgeUntil)
-        {
-            return;
-        }
-
-        var from = under.UrgeFrom;
-        under.Urge = null;
-        under.UrgeUntil = TimeSpan.Zero;
-        Dirty(uid, under);
-        if (TryComp<WGUndercurrentGuardComponent>(uid, out var guard))
-            guard.UrgeFrom = null;
-
-        // The ordinary emote path, so it is shown and logged like any emote they typed themselves.
-        if (_proto.TryIndex(id, out var urge) && urge.Emote is { } emote)
-        {
-            _chat.TrySendInGameICMessage(uid, Loc.GetString(emote, ("psion", from)), InGameICChatType.Emote,
-                ChatTransmitRange.Normal, player: args.SenderSession);
-        }
     }
 
     /// <summary>Whether a psion's reach can hold someone. Every reason it can't reads the same to the psion.</summary>
@@ -588,20 +590,29 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
 
     private bool MayUse(EntityUid psion, EntityUid target, WGUndercurrentKind kind, TimeSpan now)
     {
-        return _consent.HasConsent(psion, Gentle)
-            && Open(psion, target, now)
-            && (!Deep(kind) || Deeper(psion) && Deeper(target));
+        return _consent.HasConsent(psion, Gentle) && Open(psion, target, now)
+            && (Allowed(psion, kind) && Allowed(target, kind)
+                || kind == WGUndercurrentKind.Thought && CanWrite(psion) && CanWrite(target));
     }
 
-    /// <summary>The powers that need the second toggle and Adult content, on both sides.</summary>
-    private static bool Deep(WGUndercurrentKind kind)
+    private static ProtoId<ConsentTogglePrototype> Permission(WGUndercurrentKind kind) => kind switch
     {
-        return kind is WGUndercurrentKind.Thought or WGUndercurrentKind.Urge or WGUndercurrentKind.Touch;
+        WGUndercurrentKind.Touch => Touches,
+        WGUndercurrentKind.Urge => Urges,
+        WGUndercurrentKind.Thought => Thoughts,
+        _ => Gentle,
+    };
+
+    private bool Allowed(EntityUid uid, WGUndercurrentKind kind)
+    {
+        var toggle = Permission(kind);
+        // Keep the existing gentle behaviour for unplayed bodies. New permissions require an explicit opt-in.
+        return (toggle == Gentle || HasComp<ConsentComponent>(uid)) && _consent.HasConsent(uid, toggle);
     }
 
-    private bool Deeper(EntityUid uid)
+    private bool CanWrite(EntityUid uid)
     {
-        return _consent.HasConsent(uid, Gentle) && _consent.HasConsent(uid, Suggestions) && _consent.HasConsent(uid, Adult);
+        return HasComp<ConsentComponent>(uid) && _consent.HasConsent(uid, Written) && _consent.HasConsent(uid, Adult);
     }
 
     private static bool Fighting(WGUndercurrentGuardComponent guard, TimeSpan now)
@@ -656,6 +667,9 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
     {
         if (!TryComp<WGUndercurrentGuardComponent>(target, out var guard))
             return;
+
+        foreach (var card in guard.Asking.Values.ToArray())
+            card.Close();
 
         CutThread(target, null, line);
         foreach (var psion in guard.Reachers.ToArray())

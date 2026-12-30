@@ -38,9 +38,14 @@ public static class WGUndercurrentLimits
 [Serializable, NetSerializable]
 public sealed class WGUndercurrentShakeOffEvent : EntityEventArgs;
 
-/// <summary>The reached person goes along with the urge they were sent.</summary>
+/// <summary>A single response to the exact prompt displayed. No client-supplied text or recipient.</summary>
 [Serializable, NetSerializable]
-public sealed class WGUndercurrentGoAlongEvent : EntityEventArgs;
+public sealed class WGUndercurrentReplyEvent(int prompt, int choice) : EntityEventArgs
+{
+    public const int Dismiss = -1;
+    public readonly int Prompt = prompt;
+    public readonly int Choice = choice;
+}
 
 /// <summary>The reached person cuts the thread.</summary>
 [Serializable, NetSerializable]
@@ -48,11 +53,13 @@ public sealed class WGUndercurrentCutThreadEvent : EntityEventArgs;
 
 /// <summary>What the psion's picker shows: which power, on whom, and the psion's own colour.</summary>
 [Serializable, NetSerializable]
-public sealed class WGUndercurrentPickState(WGUndercurrentKind kind, string target, Color colour) : EuiStateBase
+public sealed class WGUndercurrentPickState(WGUndercurrentKind kind, string target, Color colour, bool presets, bool written) : EuiStateBase
 {
     public readonly WGUndercurrentKind Kind = kind;
     public readonly string Target = target;
     public readonly Color Colour = colour;
+    public readonly bool Presets = presets;
+    public readonly bool Written = written;
 }
 
 /// <summary>What the psion picked. Each power reads only the fields it needs.</summary>

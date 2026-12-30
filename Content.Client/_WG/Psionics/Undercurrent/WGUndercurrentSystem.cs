@@ -67,14 +67,9 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
                 ("count", under.Reaching.Count));
         }
 
-        string? urge = null;
-        string? emote = null;
-        if (under.Urge is { } id && now < under.UrgeUntil && _proto.TryIndex(id, out var option))
-        {
-            urge = Loc.GetString(option.Line, ("psion", under.UrgeFrom));
-            if (option.Emote is { } line)
-                emote = Loc.GetString(line, ("psion", under.UrgeFrom));
-        }
+        WGUndercurrentOptionPrototype? prompt = null;
+        if (under.Prompt is { } id && now < under.PromptUntil)
+            _proto.TryIndex(id, out prompt);
 
         var thread = now < under.ThreadUntil
             ? Loc.GetString("wg-undercurrent-panel-thread", ("name", under.ThreadName))
@@ -82,7 +77,7 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
 
         var panel = EnsurePanel();
         panel.Visible = true;
-        panel.Set(who, urge, emote, thread);
+        panel.Set(who, thread, prompt, under.PromptId, under.PromptFrom);
         Position(panel);
     }
 
@@ -116,7 +111,7 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
 
         _panel = new WGUndercurrentPanel();
         _panel.OnShake += () => RaiseNetworkEvent(new WGUndercurrentShakeOffEvent());
-        _panel.OnGoAlong += () => RaiseNetworkEvent(new WGUndercurrentGoAlongEvent());
+        _panel.OnReply += (prompt, choice) => RaiseNetworkEvent(new WGUndercurrentReplyEvent(prompt, choice));
         _panel.OnCut += () => RaiseNetworkEvent(new WGUndercurrentCutThreadEvent());
         _ui.PopupRoot.AddChild(_panel);
         return _panel;

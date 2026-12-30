@@ -221,7 +221,11 @@
   Use **Reach** on someone in sight. Pick them again, or yourself, to let go.
 
   - **Tint** the edge of their sight, send a **Feeling** or give them a **Thread** to follow your direction.
-  - **Thought**, **Urge** and **Touch** also need **Allow thoughts, urges and touch** and **Adult content** on both sides. You can send your own words. They choose what to do with them.
+  - **Playful Touches** lets you share a **Touch**. Tap a nose and you might get a tap back. You have 15 seconds to answer a touch, even if you're not an Esper.
+  - **Suggested Emotes** lets you share an **Urge**. You have 45 seconds to respond. Buttons marked **(Nearby)** act it out in local chat. Other replies only go back to the Esper.
+  - **Preset Thoughts** lets you send a complete **Thought** from a list. For words you type yourself, both of you need **Written Thoughts** and **Adult content**. Staff can read written thoughts in the logs.
+
+  Both players choose each permission separately. Only one gesture or urge can wait for your answer. **Let It Pass** clears it quietly.
 
   You can see who's reaching for you. **Shake It Off** ends their effects and blocks them for the rest of the round. They only see that you're out of reach. Combat breaks contact.
 

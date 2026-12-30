@@ -1,9 +1,10 @@
 # What a psion can pick for each Undercurrent power. name is the picker's label; line is what the reached person
-# reads (a thought's frame takes the psion's words); emote is what an urge has them do, only if they go along.
+# reads. Only written frames take typed words. A reply goes to the Esper (line) or to nearby chat (emote).
 
 - type: wgUndercurrentOption
   id: WGThoughtGoodIdea
   kind: Thought
+  written: true
   order: 1
   name: wg-undercurrent-thought-good-idea
   line: wg-undercurrent-thought-good-idea-line
@@ -11,6 +12,7 @@
 - type: wgUndercurrentOption
   id: WGThoughtCantStop
   kind: Thought
+  written: true
   order: 2
   name: wg-undercurrent-thought-cant-stop
   line: wg-undercurrent-thought-cant-stop-line
@@ -18,6 +20,7 @@
 - type: wgUndercurrentOption
   id: WGThoughtFeelsRight
   kind: Thought
+  written: true
   order: 3
   name: wg-undercurrent-thought-feels-right
   line: wg-undercurrent-thought-feels-right-line
@@ -25,6 +28,7 @@
 - type: wgUndercurrentOption
   id: WGThoughtRemember
   kind: Thought
+  written: true
   order: 4
   name: wg-undercurrent-thought-remember
   line: wg-undercurrent-thought-remember-line
@@ -32,6 +36,7 @@
 - type: wgUndercurrentOption
   id: WGThoughtWanting
   kind: Thought
+  written: true
   order: 5
   name: wg-undercurrent-thought-wanting
   line: wg-undercurrent-thought-wanting-line
@@ -39,6 +44,7 @@
 - type: wgUndercurrentOption
   id: WGThoughtOwn
   kind: Thought
+  written: true
   order: 6
   name: wg-undercurrent-thought-own
   line: wg-undercurrent-thought-own-line
@@ -50,7 +56,9 @@
   order: 1
   name: wg-undercurrent-urge-hum
   line: wg-undercurrent-urge-hum-line
-  emote: wg-undercurrent-urge-hum-emote
+  replies:
+  - name: wg-undercurrent-panel-go-along
+    emote: wg-undercurrent-urge-hum-emote
 
 - type: wgUndercurrentOption
   id: WGUrgeSmile
@@ -58,7 +66,9 @@
   order: 2
   name: wg-undercurrent-urge-smile
   line: wg-undercurrent-urge-smile-line
-  emote: wg-undercurrent-urge-smile-emote
+  replies:
+  - name: wg-undercurrent-panel-go-along
+    emote: wg-undercurrent-urge-smile-emote
 
 - type: wgUndercurrentOption
   id: WGUrgeSit
@@ -66,7 +76,9 @@
   order: 3
   name: wg-undercurrent-urge-sit
   line: wg-undercurrent-urge-sit-line
-  emote: wg-undercurrent-urge-sit-emote
+  replies:
+  - name: wg-undercurrent-panel-go-along
+    emote: wg-undercurrent-urge-sit-emote
 
 - type: wgUndercurrentOption
   id: WGUrgeStretch
@@ -74,7 +86,9 @@
   order: 4
   name: wg-undercurrent-urge-stretch
   line: wg-undercurrent-urge-stretch-line
-  emote: wg-undercurrent-urge-stretch-emote
+  replies:
+  - name: wg-undercurrent-panel-go-along
+    emote: wg-undercurrent-urge-stretch-emote
 
 - type: wgUndercurrentOption
   id: WGUrgeYawn
@@ -82,7 +96,9 @@
   order: 5
   name: wg-undercurrent-urge-yawn
   line: wg-undercurrent-urge-yawn-line
-  emote: wg-undercurrent-urge-yawn-emote
+  replies:
+  - name: wg-undercurrent-panel-go-along
+    emote: wg-undercurrent-urge-yawn-emote
 
 - type: wgUndercurrentOption
   id: WGUrgeBlush
@@ -90,7 +106,9 @@
   order: 6
   name: wg-undercurrent-urge-blush
   line: wg-undercurrent-urge-blush-line
-  emote: wg-undercurrent-urge-blush-emote
+  replies:
+  - name: wg-undercurrent-panel-go-along
+    emote: wg-undercurrent-urge-blush-emote
 
 - type: wgUndercurrentOption
   id: WGUrgeLook
@@ -98,7 +116,9 @@
   order: 7
   name: wg-undercurrent-urge-look
   line: wg-undercurrent-urge-look-line
-  emote: wg-undercurrent-urge-look-emote
+  replies:
+  - name: wg-undercurrent-panel-go-along
+    emote: wg-undercurrent-urge-look-emote
 
 - type: wgUndercurrentOption
   id: WGUrgeFollow
@@ -106,7 +126,9 @@
   order: 8
   name: wg-undercurrent-urge-follow
   line: wg-undercurrent-urge-follow-line
-  emote: wg-undercurrent-urge-follow-emote
+  replies:
+  - name: wg-undercurrent-panel-go-along
+    emote: wg-undercurrent-urge-follow-emote
 
 
 - type: wgUndercurrentOption
@@ -188,6 +210,9 @@
   order: 1
   name: wg-undercurrent-touch-shoulder
   line: wg-undercurrent-touch-shoulder-line
+  replies:
+  - name: wg-undercurrent-touch-shoulder-reply
+    line: wg-undercurrent-touch-shoulder-return
 
 - type: wgUndercurrentOption
   id: WGTouchHair
@@ -195,6 +220,9 @@
   order: 2
   name: wg-undercurrent-touch-hair
   line: wg-undercurrent-touch-hair-line
+  replies:
+  - name: wg-undercurrent-touch-hair-reply
+    line: wg-undercurrent-touch-hair-return
 
 - type: wgUndercurrentOption
   id: WGTouchHand
@@ -202,6 +230,9 @@
   order: 3
   name: wg-undercurrent-touch-hand
   line: wg-undercurrent-touch-hand-line
+  replies:
+  - name: wg-undercurrent-touch-hand-reply
+    line: wg-undercurrent-touch-hand-return
 
 - type: wgUndercurrentOption
   id: WGTouchChill
@@ -209,6 +240,9 @@
   order: 4
   name: wg-undercurrent-touch-chill
   line: wg-undercurrent-touch-chill-line
+  replies:
+  - name: wg-undercurrent-touch-chill-reply
+    line: wg-undercurrent-touch-chill-return
 
 - type: wgUndercurrentOption
   id: WGTouchBack
@@ -216,6 +250,9 @@
   order: 5
   name: wg-undercurrent-touch-back
   line: wg-undercurrent-touch-back-line
+  replies:
+  - name: wg-undercurrent-touch-back-reply
+    line: wg-undercurrent-touch-back-return
 
 - type: wgUndercurrentOption
   id: WGTouchNose
@@ -223,3 +260,155 @@
   order: 6
   name: wg-undercurrent-touch-nose
   line: wg-undercurrent-touch-nose-line
+  replies:
+  - name: wg-undercurrent-touch-nose-reply
+    line: wg-undercurrent-touch-nose-return
+  - name: wg-undercurrent-wrinkle
+    emote: wg-undercurrent-wrinkle-emote
+
+- type: wgUndercurrentOption
+  id: WGFeelingAffection
+  kind: Feeling
+  order: 10
+  name: wg-undercurrent-feeling-affection
+  line: wg-undercurrent-feeling-affection-line
+  colour: "#f398aa"
+
+- type: wgUndercurrentOption
+  id: WGFeelingEmbarrassment
+  kind: Feeling
+  order: 11
+  name: wg-undercurrent-feeling-embarrassment
+  line: wg-undercurrent-feeling-embarrassment-line
+  colour: "#ed837c"
+
+- type: wgUndercurrentOption
+  id: WGFeelingPride
+  kind: Feeling
+  order: 12
+  name: wg-undercurrent-feeling-pride
+  line: wg-undercurrent-feeling-pride-line
+  colour: "#ffd071"
+
+- type: wgUndercurrentOption
+  id: WGFeelingExcitement
+  kind: Feeling
+  order: 13
+  name: wg-undercurrent-feeling-excitement
+  line: wg-undercurrent-feeling-excitement-line
+  colour: "#7ae4dc"
+
+- type: wgUndercurrentOption
+  id: WGThoughtAttention
+  kind: Thought
+  order: 7
+  name: wg-undercurrent-thought-attention
+  line: wg-undercurrent-thought-attention-line
+
+- type: wgUndercurrentOption
+  id: WGThoughtAir
+  kind: Thought
+  order: 8
+  name: wg-undercurrent-thought-air
+  line: wg-undercurrent-thought-air-line
+
+- type: wgUndercurrentOption
+  id: WGThoughtLaughter
+  kind: Thought
+  order: 9
+  name: wg-undercurrent-thought-laughter
+  line: wg-undercurrent-thought-laughter-line
+
+- type: wgUndercurrentOption
+  id: WGThoughtCompany
+  kind: Thought
+  order: 10
+  name: wg-undercurrent-thought-company
+  line: wg-undercurrent-thought-company-line
+
+- type: wgUndercurrentOption
+  id: WGThoughtBreak
+  kind: Thought
+  order: 11
+  name: wg-undercurrent-thought-break
+  line: wg-undercurrent-thought-break-line
+
+- type: wgUndercurrentOption
+  id: WGUrgeWink
+  kind: Urge
+  order: 9
+  name: wg-undercurrent-urge-wink
+  line: wg-undercurrent-urge-wink-line
+  replies:
+  - name: wg-undercurrent-panel-go-along
+    emote: wg-undercurrent-urge-wink-emote
+
+- type: wgUndercurrentOption
+  id: WGUrgeWave
+  kind: Urge
+  order: 10
+  name: wg-undercurrent-urge-wave
+  line: wg-undercurrent-urge-wave-line
+  replies:
+  - name: wg-undercurrent-panel-go-along
+    emote: wg-undercurrent-urge-wave-emote
+
+- type: wgUndercurrentOption
+  id: WGUrgeGiggle
+  kind: Urge
+  order: 11
+  name: wg-undercurrent-urge-giggle
+  line: wg-undercurrent-urge-giggle-line
+  replies:
+  - name: wg-undercurrent-panel-go-along
+    emote: wg-undercurrent-urge-giggle-emote
+
+- type: wgUndercurrentOption
+  id: WGTouchPat
+  kind: Touch
+  order: 7
+  name: wg-undercurrent-touch-pat
+  line: wg-undercurrent-touch-pat-line
+  replies:
+  - name: wg-undercurrent-touch-pat-reply
+    line: wg-undercurrent-touch-pat-return
+
+- type: wgUndercurrentOption
+  id: WGTouchScratch
+  kind: Touch
+  order: 8
+  name: wg-undercurrent-touch-scratch
+  line: wg-undercurrent-touch-scratch-line
+  replies:
+  - name: wg-undercurrent-touch-scratch-reply
+    line: wg-undercurrent-touch-scratch-return
+
+- type: wgUndercurrentOption
+  id: WGTouchHold
+  kind: Touch
+  order: 9
+  name: wg-undercurrent-touch-hold
+  line: wg-undercurrent-touch-hold-line
+  replies:
+  - name: wg-undercurrent-touch-hold-reply
+    line: wg-undercurrent-touch-hold-return
+
+- type: wgUndercurrentOption
+  id: WGTouchHug
+  kind: Touch
+  order: 10
+  name: wg-undercurrent-touch-hug
+  line: wg-undercurrent-touch-hug-line
+  replies:
+  - name: wg-undercurrent-touch-hug-reply
+    line: wg-undercurrent-touch-hug-return
+
+- type: wgUndercurrentOption
+  id: WGTouchTickle
+  kind: Touch
+  order: 11
+  name: wg-undercurrent-touch-tickle
+  line: wg-undercurrent-touch-tickle-line
+  replies:
+  - name: wg-undercurrent-touch-tickle-reply
+    line: wg-undercurrent-touch-tickle-return

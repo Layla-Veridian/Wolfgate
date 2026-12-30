@@ -34,9 +34,13 @@ public sealed partial class WGUndercurrentOptionPrototype : IPrototype
     [DataField(required: true)]
     public LocId Line;
 
-    /// <summary>An urge's emote, performed only if they choose to go along. Takes $psion.</summary>
+    /// <summary>Only explicitly marked Thought templates ever accept typed words.</summary>
     [DataField]
-    public LocId? Emote;
+    public bool Written;
+
+    /// <summary>One-shot responses, offered only to the recipient.</summary>
+    [DataField]
+    public List<WGUndercurrentReply> Replies = new();
 
     /// <summary>A feeling's colour at the edges of their sight.</summary>
     [DataField]
@@ -44,4 +48,18 @@ public sealed partial class WGUndercurrentOptionPrototype : IPrototype
 
     [DataField]
     public int Order;
+}
+
+/// <summary>One labelled response, either a private return to the Esper or an ordinary local emote.</summary>
+[DataDefinition]
+public sealed partial class WGUndercurrentReply
+{
+    [DataField(required: true)]
+    public LocId Name;
+
+    [DataField]
+    public LocId? Line;
+
+    [DataField]
+    public LocId? Emote;
 }
