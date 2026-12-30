@@ -30,10 +30,10 @@ public sealed class AsfPillarContractsTest
         var contracts = entMan.System<WGContractSystem>();
         var xforms = entMan.System<SharedTransformSystem>();
 
-        EntityUid lantern = default, halcyon = default, board = default, mob = default;
+        EntityUid central = default, lantern = default, halcyon = default, board = default, mob = default;
         await server.WaitPost(() =>
         {
-            var central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
+            central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
             // Offers are only posted while a sector board stands.
             entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
             lantern = ContractFlowTest.Station(server, map, new Vector2(4000f, 0f), "WGAsfLantern");
@@ -74,7 +74,8 @@ public sealed class AsfPillarContractsTest
         {
             var envoy = contracts.PostOffer("WGContractAsfEnvoyPassage")!;
             Assert.That(envoy, Is.Not.Null, "The envoy's passage could not be posted.");
-            Assert.That(envoy.Destination, Is.EqualTo(halcyon), "The envoy was not bound for the only other flag's station in the round.");
+            // Caelestinus Central flies another flag too, and either may be drawn.
+            Assert.That(envoy.Destination, Is.EqualTo(halcyon).Or.EqualTo(central), "The envoy was not bound for another flag's station.");
         });
 
         await pair.CleanReturnAsync();

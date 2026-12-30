@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 using Content.IntegrationTests.Tests._WG.Contracts;
 using Content.Server._WG.AsfRescue;
 using Content.Server._WG.Contracts;
@@ -35,6 +36,9 @@ namespace Content.IntegrationTests.Tests._WG.AsfRescue;
 public sealed class AsfRescueTest
 {
     private const string Generator = "PortableGeneratorPacman";
+
+    /// <summary>Standing is saved under a character's name and a reused server keeps it, so every rescuer is somebody new.</summary>
+    private static int _rescuers;
 
     private sealed class Scene
     {
@@ -93,7 +97,7 @@ public sealed class AsfRescueTest
             }
 
             scene.Stranded = Somebody(pair.Player!, ship.Owner, "Test Castaway");
-            scene.Rescuer = Somebody(session, scene.Lantern, "Test Rescuer");
+            scene.Rescuer = Somebody(session, scene.Lantern, $"Test Rescuer {Interlocked.Increment(ref _rescuers)}");
             var company = ent.EnsureComponent<CompanyComponent>(scene.Rescuer);
             company.CompanyName = "WGAsf";
             ent.Dirty(scene.Rescuer, company);
