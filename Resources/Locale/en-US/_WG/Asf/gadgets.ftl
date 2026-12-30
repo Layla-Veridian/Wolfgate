@@ -1,19 +1,19 @@
 # The Long Watch's field gadgets.
 
 ent-WGAsfEphemeris = Ephemeris orrery
-    .desc = A pocket orrery that shows where you are and the way back to Lantern Post. Out of the post's reach, it points to the nearest lit Vesper.
+    .desc = A pocket orrery that displays your location and the way back to Lantern Post. On planets, it points to the nearest lit Vesper lantern.
 ent-WGAsfVesper = Vesper lantern
-    .desc = A lantern that needs no battery. Set down and lit, it guides every Ephemeris nearby back to it.
+    .desc = A self-sufficient lantern. Set it down and light it. It becomes a beacon for every Ephemeris orrery. A light in the dark.
 ent-WGAsfClef = Clef resonance fork
-    .desc = Strike it, and it hums toward the nearest anomaly or artifact. Touch it to an artifact to read its nodes.
+    .desc = Strike it, and it resonates towards the nearest anomaly or artifact. Touch it to an artifact to read its nodes.
 ent-WGAsfCadence = Cadence reader
-    .desc = A folding health analyzer in ASF colours.
+    .desc = An ASF special health analyzer. What's special about it? Purple.
 ent-WGAsfEden = Eden bell
-    .desc = A sealed glass bell for one small specimen, such as a cutting, a seed or an organ. Nothing rots inside it.
+    .desc = A sealed glass bell for one small specimen, such as a plant cutting, seed, or an organ.
 ent-WGAsfFirstSnow = First Snow parcel
-    .desc = A small tree in a gift-wrapped lantern, to wear around the neck. There is room inside for one tiny present.
+    .desc = A festive stocking with a tiny tree. There's space in the bottom for a small gift.
 ent-WGAsfHomewardPendant = Homeward pendant
-    .desc = A bluespace crystal behind a compass needle, on a chain. It keeps a third of the Drift off its wearer, as the lantern pendant does.
+    .desc = A bluespace crystal bound in protective charm. It feels warm like a hearth. A stable light in the dark.
 
 # What the Ephemeris points to, beside its name in your hand
 wg-asf-bearing-position = { $x }, { $y }
