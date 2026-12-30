@@ -166,8 +166,13 @@ public sealed partial class WGWatchWindow : BaseWindow
             _find = _state.Query;
         if (_state.Invited && !before.Invited)
             Toast(L("invited"));
+        // A call that was already standing when the desk opened is on the tab, not news.
+        if (before.Desk == _state.Desk && _state.Calls.FirstOrDefault(c => before.Calls.All(b => b.Ship != c.Ship)) is { } call)
+            Toast(Loc.GetString("wg-watch-sos-new",("ship",call.Name)));
         if (access is { Refusal: not "" })
             Toast(access.Refusal);
+        if (before.Calls.Count != _state.Calls.Count || before.Grants != _state.Grants)
+            Header();
         if (_notes)
             DrawBook();
         RefreshWing();
@@ -219,18 +224,26 @@ public sealed partial class WGWatchWindow : BaseWindow
         void Tab(int x, int w, string caption, string glyph, Action act, bool on = false)
         {
             a.Key(x,0,w,64,act,L(caption),on?"#333044":null);
-            a.Glyph(glyph,x+15,1,21,62,on?Lilac:Grey);
-            a.Type(L(caption),x+44,0,w-45,64,on?White:Grey,11,"PlexBold");
+            a.Glyph(glyph,x+10,1,21,62,on?Lilac:Grey);
+            a.Type(L(caption),x+36,0,w-37,64,on?White:Grey,11,"PlexBold");
             if (on)
                 a.Fill(x,62,w,3,Lilac);
         }
         if (!_table)
-            Tab(264,110,"radar","satellite-dish",()=>Select(false),!IsChart);
-        Tab(374,139,"chart","map",()=>Select(true),IsChart);
-        Tab(513,126,"book","book",OpenLog);
-        Tab(639,135,"roster","users",()=>Edit());
-        Tab(774,137,"public","globe",()=>UserInterfaceManager.GetUIController<WGSectorMapUIController>().OpenWindow());
-        _timeLabel = a.Type("",923,0,125,64,White,13,"Mono",Center);
+            Tab(262,92,"radar","satellite-dish",()=>Select(false),!IsChart);
+        Tab(354,122,"chart","map",()=>Select(true),IsChart);
+        Tab(476,108,"book","book",OpenLog);
+        Tab(584,108,"roster","users",()=>Edit());
+        Tab(692,96,"public","globe",()=>UserInterfaceManager.GetUIController<WGSectorMapUIController>().OpenWindow());
+        Tab(788,148,"sos","life-ring",Distress);
+        if (_state.Calls.Count > 0)
+        {
+            a.Fill(896,20,28,24,"#a13d3d");
+            a.Type(_state.Calls.Count.ToString(),896,20,28,24,White,11,"Mono",Center);
+        }
+        else if (_state.Grants > 0)
+            a.Glyph("gift",896,20,28,24,Brass);
+        _timeLabel = a.Type("",940,0,112,64,White,13,"Mono",Center);
         a.Key(1058,14,38,36, Close,L("close"),"#3a3748");
         a.Glyph("xmark",1058,14,38,36,White,13);
     }
@@ -241,6 +254,23 @@ public sealed partial class WGWatchWindow : BaseWindow
             _access.Edit(duty, file);
         else
             Toast(L("locked"));
+    }
+
+    private void Distress()
+    {
+        if (_access != null)
+            _access.Distress();
+        else
+            Toast(L("sos-locked"));
+    }
+
+    /// <summary>Puts the cursor on a position and shows it on the chart.</summary>
+    internal void ShowOnChart(Vector2 position)
+    {
+        Select(true);
+        _plot.Cursor = position;
+        FocusPoint();
+        RefreshWing();
     }
 
     private void Toast(string text)

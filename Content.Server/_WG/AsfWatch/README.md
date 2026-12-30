@@ -20,6 +20,10 @@ The register belongs to the station for the round. Both the Envoy and the curren
 
 The log retains up to 200 entries in memory. Entries carry their original author and station time across a handover. The most recent four are also visible under **Reports**. Traveller rows keep the previous vessel and last action. A shared revision covers the whole register so a competing edit cannot move someone twice. Reports are manual. There is no crew locator, PDA reporting, scheduled reminder or automatic roll call.
 
+## Distress calls
+
+**Distress** lists every standing SOS with the ship's position, what is wrong with it and how long it has called. A new call shows a notice at each open desk, and the tab counts them. Every ASF member at the desk can read the list, put a ship on the chart and collect the reward grants their rescues earned. The watch holder and the Envoy also write down which ship answers. What a rescue pays is in the `AsfRescue` module.
+
 ## Practice on loopback
 
 Build Content.IntegrationTests in Debug and run `Tools/_WG/AsfWatch/practice.ps1`. Use `-Pair` for Keeper and Relief or `-Capture` to exercise the two clients automatically. The debug-only room creates a fresh station using the Lantern station configuration, with a powered watch desk, chart table, book and spare handset. The first seat starts on a provisional watch. The second seat is the Envoy. No exercise character or entry is added to a normal round.
@@ -59,6 +63,7 @@ The faces were rendered from the supplied Lantern-Watch.html study. The case, bl
 - [`Content.Client/_WG/AsfWatch/WGWatchBookView.cs`](../../../Content.Client/_WG/AsfWatch/WGWatchBookView.cs)
 - [`Content.Client/_WG/AsfWatch/WGWatchCapture.cs`](../../../Content.Client/_WG/AsfWatch/WGWatchCapture.cs)
 - [`Content.Client/_WG/AsfWatch/WGWatchEui.cs`](../../../Content.Client/_WG/AsfWatch/WGWatchEui.cs)
+- [`Content.Client/_WG/AsfWatch/WGWatchEui.Distress.cs`](../../../Content.Client/_WG/AsfWatch/WGWatchEui.Distress.cs)
 - [`Content.Client/_WG/AsfWatch/WGWatchFixList.cs`](../../../Content.Client/_WG/AsfWatch/WGWatchFixList.cs)
 - [`Content.Client/_WG/AsfWatch/WGWatchPaperBoundUserInterface.cs`](../../../Content.Client/_WG/AsfWatch/WGWatchPaperBoundUserInterface.cs)
 - [`Content.Client/_WG/AsfWatch/WGWatchPlot.cs`](../../../Content.Client/_WG/AsfWatch/WGWatchPlot.cs)
@@ -82,6 +87,7 @@ The faces were rendered from the supplied Lantern-Watch.html study. The case, bl
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/AsfWatch/bridge.ftl`](../../../Resources/Locale/en-US/_WG/AsfWatch/bridge.ftl)
+- [`Resources/Locale/en-US/_WG/AsfWatch/distress.ftl`](../../../Resources/Locale/en-US/_WG/AsfWatch/distress.ftl)
 - [`Resources/Locale/en-US/_WG/AsfWatch/equipment.ftl`](../../../Resources/Locale/en-US/_WG/AsfWatch/equipment.ftl)
 - [`Resources/Locale/en-US/_WG/AsfWatch/register.ftl`](../../../Resources/Locale/en-US/_WG/AsfWatch/register.ftl)
 

@@ -1,3 +1,4 @@
+using Content.Shared._WG.AsfRescue;
 using Content.Shared.Eui;
 using Robust.Shared.Configuration;
 using Robust.Shared.Serialization;
@@ -10,6 +11,10 @@ public enum WGWatchOrder : byte
 {
     Browse, TakeWatch, StandDown, Relieve, Offer, Accept, Withdraw,
     File, Add, Arrange, Board, Cancel, Missing, Sighted, Home, Dock, Report, Close, Sign, Fix,
+    /// <summary>Notes who answers a distress call. Kept by the AsfRescue module, not the book.</summary>
+    Answer,
+    /// <summary>Hands over the reward grants earned for rescues.</summary>
+    Collect,
 }
 
 /// <summary>Only the desk session supplies the officer and station.</summary>
@@ -24,6 +29,8 @@ public sealed class WGWatchRequest : EuiMessageBase
     public string Names = "";
     public int Page;
     public int CrewPage;
+    /// <summary>The calling ship an answer is for.</summary>
+    public NetEntity Ship;
 }
 
 /// <summary>A single passage, including docked ships that still have someone outstanding.</summary>
@@ -95,6 +102,10 @@ public sealed class WGWatchState : EuiStateBase
     public int PassageCount;
     public WGWatchEntry[] Journal = Array.Empty<WGWatchEntry>();
     public Dictionary<int, string> Candidates = new();
+    /// <summary>Every standing distress call. Any crew member at the desk sees them.</summary>
+    public List<WGDistressCall> Calls = new();
+    /// <summary>Reward grants this viewer earned for rescues and has not collected.</summary>
+    public int Grants;
 }
 
 #if DEBUG

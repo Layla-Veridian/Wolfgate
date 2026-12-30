@@ -3,10 +3,14 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._WG.AsfWatch;
 using Content.Server._WG.AsfWatch;
+using Content.Server._WG.ShipPa;
+using Content.Server.Shuttles.Components;
 using Content.Shared._WG.AsfWatch;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
@@ -368,5 +372,47 @@ public sealed class AsfWatchOfficerTest : AsfWatchDeskTest
             Assert.That(again.CursorPosition, Is.EqualTo(3));
         });
         await Server.RemoveDummySession(session);
+    }
+
+    /// <summary>The Distress tab lists a calling ship, shows it on the chart and takes down who answers it.</summary>
+    [Test]
+    public async Task DistressCallsAreListedAndAnswered()
+    {
+        await Open(Table, "WGAsfConcord");
+        await TakeTheWatch();
+        await Press(Words("sos"));
+        Assert.That(Shows(Words("sos-none")));
+
+        EntityUid ship = default;
+        await Server.WaitPost(() =>
+        {
+            ship = SEntMan.System<SharedMapSystem>().CreateGridEntity(MapData.MapId).Owner;
+            SEntMan.System<SharedMapSystem>().SetTile(ship, SEntMan.GetComponent<MapGridComponent>(ship), Vector2i.Zero, MapData.Tile.Tile);
+            SEntMan.EnsureComponent<ShuttleComponent>(ship);
+            SEntMan.System<SharedTransformSystem>().SetWorldPosition(ship, new Vector2(6000, 2000));
+            SEntMan.System<MetaDataSystem>().SetEntityName(ship, "Porter");
+            SEntMan.System<ShipAlertSystem>().SetDistress(ship, true);
+        });
+        await Until(() => Shows("Porter"), "The call never reached the desk.");
+        Assert.That(Shows(Words("sos-trouble-engines")), "A ship without engines is said to have none.");
+        Assert.That(Shows(Words("sos-unanswered")));
+        Assert.That(Buttons(Words("sos-collect")), Is.Empty, "There is nothing to collect.");
+
+        await Press(Words("sos-answer"));
+        await Type("sos-ship", "Lamplighter");
+        await Press(Words("sos-save"));
+        await Until(() => Shows(Words("sos-answered", ("ship", "Lamplighter"))), "Mark as Answering did nothing.");
+        await Press(Words("sos-answer"));
+        await Press(Words("sos-clear"));
+        await Until(() => Shows(Words("sos-unanswered")), "Nobody Answers did nothing.");
+        await Press(Words("sos-answer"));
+        await Press(Words("cancel"));
+        Assert.That(Buttons(Words("sos-answer")), Has.Length.EqualTo(1), "Cancel closes the form.");
+
+        await Press(Words("sos-chart"));
+        Assert.That(Desk.Cursor, Is.EqualTo(new Vector2(6000, 2000)), "Show on Chart picks the ship's position.");
+        await Press(Words("sos"));
+        await Server.WaitPost(() => SEntMan.System<ShipAlertSystem>().SetDistress(ship, false));
+        await Until(() => Shows(Words("sos-none")), "A call that ended stayed on the list.");
     }
 }
