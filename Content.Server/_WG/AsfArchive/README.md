@@ -70,6 +70,7 @@ Rollback: the table `wolfgate_archive_report` is left alone, as what players wro
 
 ### Textures
 
+- [`Resources/Textures/_WG/AsfArchive/archivist.rsi/`](../../../Resources/Textures/_WG/AsfArchive/archivist.rsi/)
 - [`Resources/Textures/_WG/AsfArchive/reader.rsi/`](../../../Resources/Textures/_WG/AsfArchive/reader.rsi/)
 - [`Resources/Textures/_WG/AsfArchive/shelf.rsi/`](../../../Resources/Textures/_WG/AsfArchive/shelf.rsi/)
 - [`Resources/Textures/_WG/AsfArchive/stand.rsi/`](../../../Resources/Textures/_WG/AsfArchive/stand.rsi/)

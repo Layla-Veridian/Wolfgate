@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Drawn for Wolfgate by Claude with art direction by Layla-Veridian.",
+  "size": {
+    "x": 48,
+    "y": 48
+  },
+  "states": [
+    {
+      "name": "archivist",
+      "directions": 4
+    },
+    {
+      "name": "archivist-unshaded",
+      "directions": 4
+    }
+  ]
+}

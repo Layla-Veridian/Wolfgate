@@ -1,20 +1,5 @@
 # The ASF Archivist: keeps the archive on Lantern Post and talks to anybody who walks in. The conversation is written with
 # the topics, memory and shown things of a trader's dialogue; every line of it is in Locale/en-US/_WG/AsfArchive/archivist.ftl.
-- type: humanoidProfile
-  id: WGAsfArchivistProfile
-  profile:
-    name: ASF Archivist
-    species: Diona
-    age: 300
-    sex: Unsexed
-    gender: Neuter
-
-- type: startingGear
-  id: WGAsfArchivistGear
-  equipment:
-    jumpsuit: WGAsfClothingUniformResearcher
-    neck: WGAsfLatticePendant
-
 - type: traderDialogue
   id: WGAsfArchivistDialogue
   greeting: wg-asf-archivist-greeting
@@ -94,16 +79,36 @@
     showing:
       tags: [ WGAsfLatticePendant ]
 
+# One drawn figure rather than a dressed body, so nothing here comes from the species. Solid, as every trader is.
 - type: entity
-  parent: WGBaseTrader
+  parent: BaseMob
   id: WGAsfArchivist
+  save: true
   components:
-  - type: HumanoidAppearance
-    species: Diona
-    initial: WGAsfArchivistProfile
-  - type: Body
-    prototype: Diona
-    requiredLegs: 2
+  - type: Sprite
+    sprite: _WG/AsfArchive/archivist.rsi
+    layers:
+    - state: archivist
+    - state: archivist-unshaded
+      shader: unshaded
+  - type: StatusIcon
+  - type: PointLight
+    color: '#FFC46B'
+    radius: 2
+    energy: 0.6
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 185
+        restitution: 0.0
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+        - Impassable
   - type: Speech
     speechVerb: Plant
     allowedEmotes: [ 'Chirp' ]
@@ -111,9 +116,10 @@
     proto: diona
   - type: Vocal
     sounds:
-      Male: UnisexDiona
-      Female: UnisexDiona
       Unsexed: UnisexDiona
+  - type: Grammar
+    attributes:
+      gender: epicene
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
@@ -121,8 +127,11 @@
     understands:
     - TauCetiBasic
     - RootSpeak
-  - type: Loadout
-    prototypes: [ WGAsfArchivistGear ]
+  - type: UserInterface
+    interfaces:
+      enum.TraderUiKey.Dialogue:
+        type: TraderBoundUserInterface
+        interactionRange: 3.5
   - type: Trader
     dialogue: WGAsfArchivistDialogue
   - type: WGAsfArchivist
