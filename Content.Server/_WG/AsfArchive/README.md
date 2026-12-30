@@ -6,7 +6,10 @@ first, with the name the author went by and the round.
 
 - **Objects:** the component `WGAsfArchive` puts the records on any object. It brings its own window and an "Open Records" verb, beside
   whatever window the object already has, and needs power if the object does. `lore` names a lore book page for the window's Lore Book
-  button. `WGAsfArchiveConsole` is a plain terminal that opens straight into it. None is on a map yet.
+  button. `WGAsfArchiveConsole` is the records reader, a computer that opens straight into it.
+- **Reading room:** `WGAsfArchiveShelf`, `WGAsfArchiveShelfFull`, `WGAsfArchiveShelfGaps` and `WGAsfArchiveStand` go with the
+  reader. Using one opens the lore book at the page in its `GuideHelp`, for anyone, whatever their company. None of the furniture is
+  on a map yet.
 - **Other systems:** `WGAsfArchiveSystem.Pick()` returns a random kept report, or null, and `Excerpt` cuts its text to one line. The text
   is a player's: show it as plain text, never as markup.
 - **Staff** (moderator): `asfarchive <player>` lists everything a player filed, `asfarchiveremove <number>` deletes one. A report that
@@ -41,15 +44,24 @@ Rollback: the table `wolfgate_archive_report` is left alone, as what players wro
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/AsfArchive/AsfArchiveFurnitureTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsfArchive/AsfArchiveFurnitureTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/AsfArchive/AsfArchiveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsfArchive/AsfArchiveTest.cs)
 
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/AsfArchive/archive.yml`](../../../Resources/Prototypes/_WG/AsfArchive/archive.yml)
+- [`Resources/Prototypes/_WG/AsfArchive/furniture.yml`](../../../Resources/Prototypes/_WG/AsfArchive/furniture.yml)
 
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/AsfArchive/archive.ftl`](../../../Resources/Locale/en-US/_WG/AsfArchive/archive.ftl)
+- [`Resources/Locale/en-US/_WG/AsfArchive/furniture.ftl`](../../../Resources/Locale/en-US/_WG/AsfArchive/furniture.ftl)
+
+### Textures
+
+- [`Resources/Textures/_WG/AsfArchive/reader.rsi/`](../../../Resources/Textures/_WG/AsfArchive/reader.rsi/)
+- [`Resources/Textures/_WG/AsfArchive/shelf.rsi/`](../../../Resources/Textures/_WG/AsfArchive/shelf.rsi/)
+- [`Resources/Textures/_WG/AsfArchive/stand.rsi/`](../../../Resources/Textures/_WG/AsfArchive/stand.rsi/)
 
 ## Non-modular edits
 
