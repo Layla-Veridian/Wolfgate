@@ -537,6 +537,7 @@ the carrier. The client joins the two through `WGContractInbox`.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractAdminLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractAdminLayoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractAnchorClearanceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractAnchorClearanceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractCallInTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractCallInTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractCashTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractCashTest.cs)
@@ -550,13 +551,16 @@ the carrier. The client joins the two through `WGContractInbox`.
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPadsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPadsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPlanetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPlanetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPrototypeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPrototypeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPushTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPushTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractReputationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractReputationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractRewardCeilingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractRewardCeilingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractRoadSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractRoadSweepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractSignalsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractSignalsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractsPdaTabsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractsPdaTabsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractStandingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractStandingTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractStasisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractStasisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractStoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractStoryTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ShipDirectionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ShipDirectionTest.cs)
 
 ### Unit tests
 
@@ -658,6 +662,7 @@ the carrier. The client joins the two through `WGContractInbox`.
   - one place in each story per character
   - a character's standing with one contractor of the contract board
   - how many chapters of one contract story a character has finished
+- [`Content.Server/_Mono/Shipyard/ShipyardDirectionSystem.cs`](../../_Mono/Shipyard/ShipyardDirectionSystem.cs): the grid they are on, as someone seated has the chair for a parent
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs)
 - [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs)
   - standing and stories follow a renamed character
