@@ -91,6 +91,7 @@
     - WGPhotographer
     - WGPettable
     - WGTouchAverse
+    - WGStillMind
   - name: wg-trait-group-body
     traits:
     - LightweightDrunk

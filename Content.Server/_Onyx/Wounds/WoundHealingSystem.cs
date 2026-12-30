@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._WG.Numob; // WOLFGATE(Numob)
+using Content.Server._WG.Psionics.Mend; // WOLFGATE(Psionics)
 using Content.Shared.NPC; // WOLFGATE(Numob)
 using Robust.Shared.Player; // WOLFGATE(Numob)
 using Content.Shared.Body.Components;
@@ -175,6 +176,13 @@ public sealed partial class WoundHealingSystem : EntitySystem
         // WOLFGATE(Wolfmed) START: a makeshift suture leaves its dirt in the wound it treated.
         if ((applied || stoppedBleeding) && resolve.Part is { } treatedPart)
             ContaminateIfDirty(healing, treatedPart);
+        // WOLFGATE END
+        // WOLFGATE(Psionics) START: Knit closes only what somebody has put something on
+        if ((applied || stoppedBleeding) && resolve.Part is { } tendedPart)
+        {
+            var tended = new WGPartTendedEvent(treatable);
+            RaiseLocalEvent(tendedPart, ref tended);
+        }
         // WOLFGATE END
 
         var after = _damage.GetPositiveDamage((body, bodyDamageable));

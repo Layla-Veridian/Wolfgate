@@ -110,6 +110,18 @@
   text: wg-law-sedition-text
   level: Outlawry
 
+# Espers with no certificate. Being one is no crime, only practising without it; harm done with a power is charged as harm.
+- type: wgLaw
+  id: WGLawUnsanctionedPractice
+  chapter: WGLawChapterReality
+  order: 10
+  name: wg-law-unsanctioned-practice
+  text: wg-law-unsanctioned-practice-text
+  level: Citation
+  fine: 15000
+  minFine: 5000
+  maxFine: 30000
+
 - type: wgLaw
   id: WGLawMurder
   chapter: WGLawChapterPersons

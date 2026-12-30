@@ -221,6 +221,12 @@
   - WGAsfFlatpackSurgeBus
   - WGAsfFlatpackWatchLamp
   - WGAsfFlatpackHullScrubber
+  - WGClothingUniformJumpsuitEsperRiptide
+  - WGClothingUniformJumpsuitEsperNacre
+  - WGClothingHandsEsperRiptide
+  - WGClothingShoesEsperRiptide
+  - WGClothingHandsEsperNacre
+  - WGClothingShoesEsperNacre
 
 - type: entity
   id: WGAsfResearchServer

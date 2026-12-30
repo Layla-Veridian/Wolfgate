@@ -87,6 +87,9 @@ namespace Content.Server.Database
         // WOLFGATE END
         public DbSet<WolfgateShipCommandPreset> WolfgateShipCommandPreset { get; set; } = null!; // WOLFGATE(ShipCommand): players' ship presets
         public DbSet<WolfgateNanoChatNumber> WolfgateNanoChatNumber { get; set; } = null!; // WOLFGATE(NanoChat): each character's number
+        public DbSet<WolfgatePsion> WolfgatePsion { get; set; } = null!; // WOLFGATE(Psionics): each saved character's psionics
+        public DbSet<WolfgatePsionBond> WolfgatePsionBond { get; set; } = null!; // WOLFGATE(Psionics): Coherency between two characters
+        public DbSet<WolfgateEsperFile> WolfgateEsperFile { get; set; } = null!; // WOLFGATE(Psionics): Espers' certificates and the lab's register
         public DbSet<WolfgatePainting> WolfgatePainting { get; set; } = null!; // WOLFGATE(Paintings): the art catalogue
         public DbSet<WolfgatePowderCreation> WolfgatePowderCreation { get; set; } = null!; // WOLFGATE(PowderToy): creations in the shared gallery
         public DbSet<WolfgatePowderLike> WolfgatePowderLike { get; set; } = null!; // WOLFGATE(PowderToy): each player's +1s
@@ -785,6 +788,35 @@ namespace Content.Server.Database
             modelBuilder.Entity<WolfgateNanoChatNumber>()
                 .HasIndex(n => n.Number)
                 .IsUnique();
+            // WOLFGATE END
+
+            // WOLFGATE(Psionics) START: a character's psionics and bonds, gone with them
+            modelBuilder.Entity<WolfgatePsion>()
+                .HasOne(p => p.Profile)
+                .WithMany()
+                .HasForeignKey(p => p.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgatePsionBond>()
+                .HasKey(b => new { b.FirstId, b.SecondId });
+
+            modelBuilder.Entity<WolfgatePsionBond>()
+                .HasOne(b => b.First)
+                .WithMany()
+                .HasForeignKey(b => b.FirstId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgatePsionBond>()
+                .HasOne(b => b.Second)
+                .WithMany()
+                .HasForeignKey(b => b.SecondId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgateEsperFile>()
+                .HasOne(f => f.Profile)
+                .WithMany()
+                .HasForeignKey(f => f.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
             // WOLFGATE END
 
             // WOLFGATE(AdminObserver) START: one observer document per admin
@@ -2973,6 +3005,120 @@ namespace Content.Server.Database
         public Profile Profile { get; set; } = null!;
 
         public int Number { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(Psionics) START: the psion a character stays from round to round
+    /// <summary>A character's psionics: rank, disciplines, experience and Keystones.</summary>
+    public class WolfgatePsion
+    {
+        [Key, DatabaseGenerated(DatabaseGeneratedOption.None)]
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        public int Rank { get; set; }
+
+        /// <summary>The primary discipline's prototype ID.</summary>
+        [MaxLength(64)]
+        public string? PrimaryDiscipline { get; set; }
+
+        /// <summary>The secondary discipline's prototype ID.</summary>
+        [MaxLength(64)]
+        public string? SecondaryDiscipline { get; set; }
+
+        /// <summary>The discipline the character's awakening leaned towards, or null if they were never asked.</summary>
+        [MaxLength(64)]
+        public string? Affinity { get; set; }
+
+        public float Experience { get; set; }
+
+        /// <summary>The psion's colour as hex.</summary>
+        [Required, MaxLength(16)]
+        public string Colour { get; set; } = "";
+
+        /// <summary>Keystone power IDs, comma-separated.</summary>
+        [Required]
+        public string Keystones { get; set; } = "";
+
+        public bool UndercurrentBarred { get; set; }
+
+        /// <summary>Powers still being trained and the uses each needs, as "ID=2,ID=3".</summary>
+        [Required]
+        public string Practice { get; set; } = "";
+
+        /// <summary>An admin has appointed them Astral.</summary>
+        public bool Astral { get; set; }
+    }
+
+    /// <summary>Coherency between two characters, kept once with the lower profile first.</summary>
+    public class WolfgatePsionBond
+    {
+        public int FirstId { get; set; }
+        public Profile First { get; set; } = null!;
+
+        public int SecondId { get; set; }
+        public Profile Second { get; set; } = null!;
+
+        /// <summary>From 0 to 100.</summary>
+        public float Strength { get; set; }
+    }
+
+    /// <summary>What Academy Arxum has on file about an Esper: what the lab has seen, their certificate, and whether it was taken back.</summary>
+    public class WolfgateEsperFile
+    {
+        [Key, DatabaseGenerated(DatabaseGeneratedOption.None)]
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        /// <summary>Their number on the register. 0 for somebody the lab has never read and only a judge has written up.</summary>
+        public int Number { get; set; }
+
+        /// <summary>The character's name and species when the file was last touched.</summary>
+        [Required, MaxLength(256)]
+        public string Name { get; set; } = "";
+
+        [Required, MaxLength(64)]
+        public string Species { get; set; } = "";
+
+        /// <summary>What the lab has seen them do and on which day, as "Reading=2026-12-25,Stillness=2026-12-25".</summary>
+        [Required, MaxLength(256)]
+        public string Seen { get; set; } = "";
+
+        /// <summary>The certificate a Handler last signed.</summary>
+        public int Certificate { get; set; }
+
+        [MaxLength(256)]
+        public string? Signer { get; set; }
+
+        public DateTime? SignedAt { get; set; }
+
+        /// <summary>When their certificate was taken back, by which Handler, and which Envoy agreed.</summary>
+        public DateTime? WithdrawnAt { get; set; }
+
+        [MaxLength(256)]
+        public string? WithdrawnBy { get; set; }
+
+        [MaxLength(256)]
+        public string? WithdrawnWith { get; set; }
+
+        /// <summary>The character, name and reason of a Handler who has asked to take it back and is waiting on the Envoy.</summary>
+        public int? AskedById { get; set; }
+
+        [MaxLength(256)]
+        public string? AskedBy { get; set; }
+
+        [MaxLength(256)]
+        public string? AskedWhy { get; set; }
+
+        /// <summary>A judge has charged them with practising without a certificate.</summary>
+        public bool WrittenUp { get; set; }
+
+        /// <summary>What a Handler wrote in their certificate by hand, and which Handler.</summary>
+        [MaxLength(256)]
+        public string? Entry { get; set; }
+
+        [MaxLength(256)]
+        public string? EntryBy { get; set; }
     }
     // WOLFGATE END
 

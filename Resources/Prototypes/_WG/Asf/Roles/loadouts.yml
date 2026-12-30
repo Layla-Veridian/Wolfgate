@@ -378,6 +378,11 @@
     outerClothing: WGAsfClothingOuterHaori
 
 - type: loadout
+  id: WGAsfLoadoutHandlerMantle
+  equipment:
+    outerClothing: WGEsperMantle
+
+- type: loadout
   id: WGAsfLoadoutCoatFirstLight
   equipment:
     outerClothing: WGAsfClothingOuterCoatFirstLight
@@ -427,7 +432,8 @@
   - WGAsfLoadoutLunaDawn
   - WGAsfLoadoutLunaTide
   - WGAsfLoadoutParkaLongWalk
-  # the lab coats civilian contractors get
+  # the lab coats civilian contractors get, and the Esper lab's handler mantle
+  - WGAsfLoadoutHandlerMantle
   - ContractorClothingOuterCoatLab
   - ContractorClothingOuterCoatLabGene
   - ContractorClothingOuterCoatLabChem
@@ -466,7 +472,8 @@
   - WGAsfLoadoutLunaDawn
   - WGAsfLoadoutLunaTide
   - WGAsfLoadoutParkaLongWalk
-  # the lab coats civilian contractors get
+  # the lab coats civilian contractors get, and the Esper lab's handler mantle
+  - WGAsfLoadoutHandlerMantle
   - ContractorClothingOuterCoatLab
   - ContractorClothingOuterCoatLabGene
   - ContractorClothingOuterCoatLabChem
