@@ -25,14 +25,14 @@ ent-WGActionPsionicExile = Exile
     .desc = Stand still within three tiles of someone to send them to the Deep for ten seconds. Requires Psionic horror.
 
 wg-psionics-power-gate = Gate
-wg-psionics-power-gate-desc = Open a way to your Seam for twenty seconds. Anyone can use it. Running engines and white noise get in the way.
+wg-psionics-power-gate-desc = Open a way to your Seam for twenty seconds. Anyone can use it. It won't open onto running engines, or with interference at 50 or more at either end.
 ent-WGActionPsionicGate = Gate
-    .desc = Open a way to your Seam for twenty seconds. Anyone can use it. Running engines and white noise get in the way.
+    .desc = Open a way to your Seam for twenty seconds. Anyone can use it. It won't open onto running engines, or with interference at 50 or more at either end.
 
 wg-psionics-power-recall = Recall
-wg-psionics-power-recall-desc = Open a way to your Seam on this hull for twenty seconds. Anyone can use it. White noise blocks it.
+wg-psionics-power-recall-desc = Open a way to your Seam on this hull for twenty seconds. Anyone can use it. It won't open with interference at 50 or more at either end.
 ent-WGActionPsionicRecall = Recall
-    .desc = Open a way to your Seam on this hull for twenty seconds. Anyone can use it. White noise blocks it.
+    .desc = Open a way to your Seam on this hull for twenty seconds. Anyone can use it. It won't open with interference at 50 or more at either end.
 
 wg-psionics-power-seam = Seam
 wg-psionics-power-seam-desc = Stand still for three seconds to set your Seam here. Any old one closes.
@@ -66,6 +66,8 @@ wg-psionics-seam-closing = You smooth it over.
 wg-psionics-seam-closed = The Seam is closed.
 wg-psionics-gate-no-seam = Set a Seam first.
 wg-psionics-gate-burning = Engines running at the other end.
-wg-psionics-gate-loud = Too loud at one end.
+# $rating and $limit are out of 100, as on the interference meter in Sense.
+wg-psionics-gate-interference-here = Too much interference here: { $rating }. It has to be under { $limit }.
+wg-psionics-gate-interference-there = Too much interference at your Seam: { $rating }. It has to be under { $limit }.
 wg-psionics-gate-no-room = No room for a rift here.
 wg-psionics-recall-elsewhere = Your Seam's on another hull.

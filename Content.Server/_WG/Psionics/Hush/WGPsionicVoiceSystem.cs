@@ -31,6 +31,7 @@ public sealed partial class WGPsionicVoiceSystem : EntitySystem
     [Dependency] private WGChatStyleBlockSystem _styles = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
     [Dependency] private WGPsionicSilenceSystem _silence = default!;
+    [Dependency] private WGPsionicStolenVoiceSystem _stolen = default!;
 
     private static readonly EntProtoId VoiceProto = "WGPsionicVoice";
 
@@ -91,7 +92,8 @@ public sealed partial class WGPsionicVoiceSystem : EntitySystem
     /// <summary>Gives the voice its psion's name, grammar, mask, verbs, colours and sound.</summary>
     private void SoundLike(EntityUid psion, EntityUid voice)
     {
-        var name = Name(psion);
+        // Somebody else's voice is thrown as readily as their own.
+        var name = _stolen.TryGetName(psion, out var borrowed) ? borrowed : Name(psion);
         _meta.SetEntityName(voice, name);
 
         // The chat colours only a proper name, so without this the trick would show.

@@ -3,7 +3,7 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared._WG.Psionics.Keystones;
 
-/// <summary>A Moyo holding the Lance: where the line of light ends, and its colour. Sent to everyone who can see them.</summary>
+/// <summary>A psion holding the Lance: where the beam ends, and its colour. Sent to everyone who can see them.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class WGPsionicLanceBeamComponent : Component
 {

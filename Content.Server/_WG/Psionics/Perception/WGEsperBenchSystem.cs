@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._WG.Psionics.Pair;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Perception;
 using Content.Shared.Examine;
@@ -78,10 +79,18 @@ public sealed partial class WGEsperBenchSystem : EntitySystem
         return item;
     }
 
-    private bool Available(EntityUid user, EntityUid target)
+    /// <summary>Whether something lies free, near and in sight.</summary>
+    public bool Available(EntityUid user, EntityUid target)
     {
         return !TerminatingOrDeleted(target) && !_containers.IsEntityInContainer(target)
             && _examine.InRangeUnOccluded(user, target, WGPerception.Radius);
+    }
+
+    /// <summary>Somebody with a heat cell in hand who aims at a bench wants the one in the other.</summary>
+    public bool AtBench(EntityUid user, EntityUid target)
+    {
+        return TryComp<WGTestReservoirComponent>(target, out var bench) && !bench.Portable
+            && Held<WGTestReservoirComponent>(user) != null;
     }
 
     /// <summary>Both stores are validated before mutation. No callbacks run between the two writes.</summary>
@@ -164,26 +173,27 @@ public sealed partial class WGEsperBenchSystem : EntitySystem
     }
 }
 
-/// <summary>Spend one Hold on a confirmed positive energy transfer.</summary>
-public sealed partial class WGPsionicExchange : WGPsionicEffect
-{
-    public override bool Cast(WGPsionicCastArgs args)
-    {
-        if (args.Target is { } target && args.EntMan.System<WGEsperBenchSystem>().Exchange(args.User, target))
-            return true;
-        args.Refusal = Loc.GetString("wg-field-transfer-failed");
-        return false;
-    }
-}
-
-/// <summary>Link two test pads without granting access to either carrier.</summary>
+/// <summary>Pair: one thing in two places. Relay pads are made for it, and two of them are linked instead.</summary>
 public sealed partial class WGPsionicPair : WGPsionicEffect
 {
+    /// <summary>How long a thing stays in two places if nobody takes it.</summary>
+    [DataField]
+    public float Seconds = 90f;
+
     public override bool Cast(WGPsionicCastArgs args)
     {
-        if (args.Target is { } target && args.EntMan.System<WGEsperBenchSystem>().Pair(args.User, target))
-            return true;
-        args.Refusal = Loc.GetString("wg-field-pair-failed");
-        return false;
+        if (args.EntMan.HasComponent<WGRelayPadComponent>(args.Target))
+        {
+            if (args.EntMan.System<WGEsperBenchSystem>().Pair(args.User, args.Target!.Value))
+                return true;
+
+            args.Refusal = Loc.GetString("wg-field-pair-failed");
+            return false;
+        }
+
+        var ok = args.EntMan.System<WGPsionicPairSystem>()
+            .Pair(args.User, args.Target, args.Coords, TimeSpan.FromSeconds(Seconds), out var refusal);
+        args.Refusal = refusal;
+        return ok;
     }
 }

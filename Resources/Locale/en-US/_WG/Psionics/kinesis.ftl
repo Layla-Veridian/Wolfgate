@@ -26,20 +26,20 @@ ent-WGActionPsionicLift = Lift
     .desc = Lift someone off their feet for four seconds. Take a hit and down they go.
 
 wg-psionics-power-slam = Slam
-wg-psionics-power-slam-desc = Introduce whoever you're lifting to the floor. Firmly.
+wg-psionics-power-slam-desc = Lift someone and introduce them to the floor. Firmly. Four Focus, or one if you're already lifting them.
 ent-WGActionPsionicSlam = Slam
-    .desc = Introduce whoever you're lifting to the floor. Firmly.
+    .desc = Lift someone and introduce them to the floor. Firmly. Four Focus, or one if you're already lifting them.
 
 wg-psionics-power-throw = Throw
-wg-psionics-power-throw-desc = Pick a landing spot for whoever you're lifting.
+wg-psionics-power-throw-desc = Pick a landing spot for whoever you're lifting. They land on their back. Walls hurt. So do other people.
 ent-WGActionPsionicThrow = Throw
-    .desc = Pick a landing spot for whoever you're lifting.
+    .desc = Pick a landing spot for whoever you're lifting. They land on their back. Walls hurt. So do other people.
 
 # DRAFT (Claude, 29 December). Yours to change.
 wg-psionics-power-surge = Surge
-wg-psionics-power-surge-desc = A wave three tiles wide, straight down the way you point, for eight tiles. People and loose things are knocked down and flung back. Friends too. Seats, bolts and magboots hold. Three Focus.
+wg-psionics-power-surge-desc = A wave three tiles wide, straight down the way you point, for eight tiles. People and loose things are knocked down and flung back. Friends too. Seats and bolts hold. Magboots stay put, whoever's in them doesn't. Three Focus.
 ent-WGActionPsionicSurge = Surge
-    .desc = A wave three tiles wide, straight down the way you point, for eight tiles. People and loose things are knocked down and flung back. Friends too. Seats, bolts and magboots hold. Three Focus.
+    .desc = A wave three tiles wide, straight down the way you point, for eight tiles. People and loose things are knocked down and flung back. Friends too. Seats and bolts hold. Magboots stay put, whoever's in them doesn't. Three Focus.
 ent-WGPsionicSurgeWave = surge
     .desc = The corridor clears its throat.
 
@@ -63,6 +63,7 @@ wg-psionics-kinesis-resists = { CAPITALIZE(THE($target)) } isn't budging.
 wg-psionics-kinesis-unarmed = { CAPITALIZE(THE($target)) } isn't holding a weapon.
 wg-psionics-kinesis-unarmed-spot = No weapons to take.
 wg-psionics-kinesis-no-lift = Lift someone first.
+wg-psionics-kinesis-slam-nobody = Nobody there to slam.
 wg-psionics-kinesis-pulled = Something drags you off your feet.
 wg-psionics-kinesis-wrested = Your weapon slips from your hand!
 wg-psionics-kinesis-lifted = Your feet leave the floor. You can't move.
@@ -72,6 +73,7 @@ wg-psionics-surge-no-way = There's nowhere for it to go.
 wg-psionics-surge-hit = It hits you like a door!
 wg-psionics-ebb-hit = Something drags you off your feet!
 wg-psionics-surge-held = It breaks over you. You hold on.
+wg-psionics-surge-boots = Your boots hold. The rest of you doesn't.
 
 # Phantom Hand
 wg-psionics-phantom-nothing = Nothing's missing.

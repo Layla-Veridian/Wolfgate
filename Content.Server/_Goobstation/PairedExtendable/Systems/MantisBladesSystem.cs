@@ -30,6 +30,7 @@ public sealed class MantisBladesSystem : EntitySystem
         // SubscribeLocalEvent<MantisBladeArmComponent, BodyPartAddedEvent>(OnAttach);
         // SubscribeLocalEvent<MantisBladeArmComponent, BodyPartRemovedEvent>(OnDetach);
         SubscribeLocalEvent<MantisBladeArmComponent, BodyPartComponentsModifyEvent>(OnPartModify);
+        SubscribeLocalEvent<MantisBladeArmComponent, Content.Shared._WG.Augments.WGAugmentPowerLostEvent>(OnPowerLost);
         // WOLFGATE END
         SubscribeLocalEvent<MantisBladeArmComponent, ToggleMantisBladeEvent>(OnToggle);
         SubscribeLocalEvent<MantisBladeArmComponent, ComponentShutdown>(OnShutdown);
@@ -43,11 +44,15 @@ public sealed class MantisBladesSystem : EntitySystem
     private void OnPartModify(Entity<MantisBladeArmComponent> ent, ref BodyPartComponentsModifyEvent args)
     {
         if (args.Add)
-        {
             AddAction(ent);
-            return;
-        }
+        else
+            Revoke(ent);
+    }
 
+    private void OnPowerLost(Entity<MantisBladeArmComponent> ent, ref Content.Shared._WG.Augments.WGAugmentPowerLostEvent args) => Revoke(ent);
+
+    private void Revoke(Entity<MantisBladeArmComponent> ent)
+    {
         // Queued: the arm may be leaving a body that is itself being deleted.
         QueueDel(ent.Comp.BladeUid);
         QueueDel(ent.Comp.ActionUid);

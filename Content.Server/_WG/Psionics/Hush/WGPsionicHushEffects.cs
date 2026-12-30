@@ -9,17 +9,16 @@ public sealed partial class WGPsionicTakeVoice : WGPsionicEffect
 {
     /// <summary>How long the voice is gone, before anything in their body shortens it.</summary>
     [DataField]
-    public float Seconds = 12f;
+    public float Seconds = 30f;
 
     public override bool Cast(WGPsionicCastArgs args)
     {
         if (args.Target is not { } target || target == args.User)
             return false;
 
-        var hush = args.EntMan.System<WGPsionicHushSystem>();
-        hush.Hush(target, args.Seconds(Seconds), args.User);
-        hush.Told(target);
-        return true;
+        var ok = args.EntMan.System<WGPsionicStolenVoiceSystem>().Steal(args.User, target, args.Seconds(Seconds), out var refusal);
+        args.Refusal = refusal;
+        return ok;
     }
 }
 

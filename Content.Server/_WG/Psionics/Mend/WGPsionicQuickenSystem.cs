@@ -1,6 +1,6 @@
+using System.Linq;
 using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Wolfmed.Body;
-using Content.Server._WG.Wolfmed.Life;
 using Content.Server._WG.Wolfmed.Medical;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
@@ -9,6 +9,7 @@ using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.MeridianTraits.Hemophage;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Wounds;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
@@ -22,13 +23,13 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Psionics.Mend;
 
 /// <summary>
-/// Quicken: a body does for a while what it would have done by itself, several times as fast. It makes blood, clears
-/// poison, mends its organs and closes its wounds a little, and it gets hungry and thirsty doing it. Nothing starts that a
-/// body couldn't do alone.
+/// Quicken: a body mends all over for a while, at a rate of its own, however slowly it would by itself or not at all. It
+/// gets blood back, clears poison, mends its organs and closes its wounds a little, and it gets hungry and thirsty doing it.
 /// </summary>
 public sealed partial class WGPsionicQuickenSystem : EntitySystem
 {
     [Dependency] private BloodstreamSystem _blood = default!;
+    [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private HungerSystem _hunger = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -36,16 +37,15 @@ public sealed partial class WGPsionicQuickenSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private ThirstSystem _thirst = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
-    [Dependency] private WolfmedConcussionSystem _concussion = default!;
-    [Dependency] private WolfmedLifeSystem _life = default!;
     [Dependency] private WolfmedOrganRecoverySystem _recovery = default!;
     [Dependency] private WolfmedReagentWoundMendSystem _mend = default!;
-    [Dependency] private WolfmedToxinSystem _toxins = default!;
 
     private const float StepSeconds = 2f;
     private static readonly TimeSpan Step = TimeSpan.FromSeconds(StepSeconds);
 
-    /// <summary>What a body can close by itself, given time: cuts, bruises and burns.</summary>
+    private static readonly ProtoId<DamageTypePrototype> Poison = "Poison";
+
+    /// <summary>What it closes: cuts, bruises and burns.</summary>
     private static readonly string[] Small = { "Blunt", "Slash", "Piercing", "Heat", "Cold", "Shock", "Caustic" };
 
     private static readonly HashSet<TreatmentCapability> Flesh = new() { TreatmentCapability.Biological };
@@ -56,8 +56,8 @@ public sealed partial class WGPsionicQuickenSystem : EntitySystem
         SubscribeLocalEvent<WGPsionicQuickenedComponent, ExaminedEvent>(OnExamined);
     }
 
-    /// <summary>Hurries a living body along, starting its time again if it is hurried already. False if it is dead.</summary>
-    public bool Quicken(EntityUid target, TimeSpan time, float extra, float closes, float appetite)
+    /// <summary>Starts a living body mending, or starts its time again. False if it is dead.</summary>
+    public bool Quicken(EntityUid target, TimeSpan time, WGPsionicQuickenRates rates)
     {
         if (_bodies.IsDead(target))
             return false;
@@ -65,9 +65,7 @@ public sealed partial class WGPsionicQuickenSystem : EntitySystem
         var quickened = EnsureComp<WGPsionicQuickenedComponent>(target);
         quickened.Until = _timing.CurTime + time;
         quickened.Next = _timing.CurTime + Step;
-        quickened.Extra = extra;
-        quickened.Closes = closes;
-        quickened.Appetite = appetite;
+        quickened.Rates = rates;
         _popup.PopupEntity(Loc.GetString("wg-psionics-quicken-felt"), target, target, PopupType.Medium);
         return true;
     }
@@ -89,7 +87,7 @@ public sealed partial class WGPsionicQuickenSystem : EntitySystem
 
             quickened.Next += Step;
             var dead = _bodies.IsDead(uid);
-            if (now < quickened.Until && !dead && Pay(uid, quickened.Appetite * StepSeconds))
+            if (now < quickened.Until && !dead && Pay(uid, quickened.Rates.Appetite * StepSeconds))
             {
                 Hurry((uid, quickened));
                 continue;
@@ -122,33 +120,51 @@ public sealed partial class WGPsionicQuickenSystem : EntitySystem
         return true;
     }
 
-    /// <summary>One step more of everything a body does for itself.</summary>
+    /// <summary>One step of mending, the same for any body.</summary>
     private void Hurry(Entity<WGPsionicQuickenedComponent> ent)
     {
-        var seconds = ent.Comp.Extra * StepSeconds;
+        var rates = ent.Comp.Rates;
 
-        // A hemophage makes no blood, however fast.
+        // A hemophage only ever has somebody else's blood.
         if (TryComp<BloodstreamComponent>(ent, out var blood) && !HasComp<WGHemophageComponent>(ent))
+            _blood.TryModifyBloodLevel(ent, FixedPoint2.New(rates.Blood * StepSeconds), blood);
+
+        var organs = FixedPoint2.New(rates.Organs * StepSeconds);
+        foreach (var organ in _recovery.GetMendable(ent, Math.Clamp(_cfg.GetCVar(WolfmedCVars.OrganRecoveryAbove), 0f, 1f)))
         {
-            var made = blood.BloodRefreshAmount * _life.BloodRegenFactor(ent) * (seconds / (float) blood.UpdateInterval.TotalSeconds);
-            _blood.TryModifyBloodLevel(ent, made, blood);
+            _organs.ChangeHealth(organ, organs);
         }
 
-        _toxins.Clear(ent, seconds);
+        if (!TryComp<DamageableComponent>(ent, out var damageable))
+            return;
 
-        // Organs come back faster lying down, here as anywhere.
-        var rate = _cfg.GetCVar(WolfmedCVars.OrganRecoveryRate) * seconds;
-        if (_concussion.IsResting(ent))
-            rate *= MathF.Max(1f, _cfg.GetCVar(WolfmedCVars.OrganRecoveryRestMultiplier));
+        var heal = new DamageSpecifier();
+        Take(heal, damageable, Poison, FixedPoint2.New(rates.Poison * StepSeconds));
 
-        if (rate > 0f)
+        // Not everything alive has wounds to close. What it has instead comes off its hurts, the worst first.
+        var closes = FixedPoint2.New(rates.Wounds * StepSeconds);
+        if (HasComp<WoundHostComponent>(ent))
+            _mend.Mend(ent, Small, closes, Flesh);
+        else
         {
-            foreach (var organ in _recovery.GetMendable(ent, Math.Clamp(_cfg.GetCVar(WolfmedCVars.OrganRecoveryAbove), 0f, 1f)))
+            foreach (var type in Small.OrderByDescending(type => damageable.Damage.DamageDict.GetValueOrDefault(type)))
             {
-                _organs.ChangeHealth(organ, FixedPoint2.New(rate));
+                closes -= Take(heal, damageable, type, closes);
             }
         }
 
-        _mend.Mend(ent, Small, FixedPoint2.New(ent.Comp.Closes * StepSeconds), Flesh);
+        if (!heal.Empty)
+            _damage.TryChangeDamage(ent, heal, ignoreResistances: true, interruptsDoAfters: false);
+    }
+
+    /// <summary>Puts up to this much healing of one type into a specifier, and says how much there was to heal.</summary>
+    private static FixedPoint2 Take(DamageSpecifier heal, DamageableComponent damageable, string type, FixedPoint2 most)
+    {
+        var amount = FixedPoint2.Min(most, damageable.Damage.DamageDict.GetValueOrDefault(type));
+        if (amount <= FixedPoint2.Zero)
+            return FixedPoint2.Zero;
+
+        heal.DamageDict[type] = -amount;
+        return amount;
     }
 }

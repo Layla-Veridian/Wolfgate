@@ -6,6 +6,8 @@ using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
@@ -13,7 +15,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._WG.Psionics.Keystones;
 
-/// <summary>A Moyo holding the Lance: where it points, what it burns, and when it burns next.</summary>
+/// <summary>A psion holding the Lance: where it points, what it burns, and when it burns next.</summary>
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class WGPsionicLancingComponent : Component
 {
@@ -32,10 +34,14 @@ public sealed partial class WGPsionicLancingComponent : Component
 
     [DataField, AutoPausedField]
     public TimeSpan NextTick;
+
+    /// <summary>What it sounds like while it is held.</summary>
+    [ViewVariables]
+    public EntityUid? Sound;
 }
 
 /// <summary>
-/// The Lance: one line of cold light from a Moyo to where they point, stopped by the first wall, window or closed
+/// The Lance: one wide beam of cold light from a psion to where they point, stopped by the first wall, window or closed
 /// door, burning whatever stands in it for as long as they hold still.
 /// </summary>
 public sealed partial class WGPsionicLanceSystem : EntitySystem
@@ -46,6 +52,7 @@ public sealed partial class WGPsionicLanceSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private WGPsionicFocusSystem _focus = default!;
 
@@ -55,10 +62,13 @@ public sealed partial class WGPsionicLanceSystem : EntitySystem
     private const int BlockMask = (int) CollisionGroup.InteractImpassable;
 
     /// <summary>How far from the line something can stand and still be in it.</summary>
-    private const float Width = 0.2f;
+    private const float Width = 0.35f;
 
     private const float Step = 0.4f;
     private const float RedrawSlack = 0.05f;
+
+    private static readonly SoundSpecifier StartSound = new SoundPathSpecifier("/Audio/Weapons/Guns/Gunshots/laser_cannon.ogg");
+    private static readonly SoundSpecifier HoldSound = new SoundPathSpecifier("/Audio/_WG/TractorBeam/tractorbeam_loop.ogg");
 
     private readonly HashSet<EntityUid> _near = new();
     private readonly HashSet<EntityUid> _hit = new();
@@ -114,6 +124,8 @@ public sealed partial class WGPsionicLanceSystem : EntitySystem
         beam.End = Trace(user, lance, out _, out _, out _);
         Dirty(user, beam);
         SetToggle(user, true);
+        _audio.PlayPvs(StartSound, user, AudioParams.Default.WithVolume(2f).WithPitchScale(0.8f));
+        lance.Sound = _audio.PlayPvs(HoldSound, user, AudioParams.Default.WithVolume(-1f).WithPitchScale(1.5f).WithLoop(true))?.Entity;
         return true;
     }
 
@@ -127,6 +139,9 @@ public sealed partial class WGPsionicLanceSystem : EntitySystem
     {
         if (args.Power != Power)
             return;
+
+        if (TryComp<WGPsionicLancingComponent>(args.Psion, out var lance))
+            _audio.Stop(lance.Sound);
 
         RemComp<WGPsionicLancingComponent>(args.Psion);
         RemComp<WGPsionicLanceBeamComponent>(args.Psion);

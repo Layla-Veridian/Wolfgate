@@ -226,6 +226,50 @@ public sealed class WGPsionicStasisTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Shots fired inside a dome, the psion's and a friend's, fly out of it. It never held them, so Return has none of them.</summary>
+    [Test]
+    public async Task ShotsFromInsideADomeGoOutAndStayOut()
+    {
+        var (pair, map) = await Start();
+        await using var _ = pair;
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        EntityUid mob = default, friend = default, west = default, south = default;
+        Entity<WGPsionComponent> ent = default;
+
+        await server.WaitAssertion(() =>
+        {
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-300f, -300f), map.MapId));
+            friend = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-300f, -301f), map.MapId));
+            west = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-306f, -300f), map.MapId));
+            south = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-300f, -306f), map.MapId));
+            ent = psionics.MakePsion(mob, 6, Stasis).Value;
+            psionics.SetHolds(ent, 6);
+            Assert.That(psionics.TryCast(ent, "WGPsionicStop", null, null), "Stop was refused.");
+            Fire(entMan, mob, west);
+            Fire(entMan, friend, south);
+        });
+
+        await pair.RunTicksSync((int) (server.Timing.TickRate * 0.6f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.Count<WGPsionicCaughtComponent>(), Is.Zero, "the dome held a shot from inside.");
+            Assert.That(Hurt(entMan, west), Is.GreaterThan(0f), "the psion's own shot didn't get out.");
+            Assert.That(Hurt(entMan, south), Is.GreaterThan(0f), "a friend's shot didn't get out.");
+            Assert.That(psionics.TryCast(ent, "WGPsionicReturn", null, null), "Return was refused with a dome up.");
+        });
+
+        await pair.RunTicksSync((int) server.Timing.TickRate);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Hurt(entMan, mob), Is.Zero, "the psion's own shot came back.");
+            Assert.That(Hurt(entMan, friend), Is.Zero, "a friend's shot came back.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task StopHoldsRoundsAndReturnSendsThemBack()
     {

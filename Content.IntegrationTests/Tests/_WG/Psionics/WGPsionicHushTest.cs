@@ -3,13 +3,17 @@ using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Noise;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Hush;
+using Content.Server._WG.ChatFormatting;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Chat.Systems;
 using Content.Server.Radio;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Hush;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Chat;
 using Content.Shared.Movement.Components;
 using Content.Shared.Radio;
+using Content.Shared.Speech;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -55,13 +59,90 @@ public sealed class WGPsionicHushTest
             Assert.That(psionics.TryCast(ent, "WGPsionicHush", victim, null), Is.False, "Hush went through with no Holds.");
         });
 
-        await pair.RunTicksSync((int) (server.Timing.TickRate * 13f));
+        await pair.RunTicksSync((int) (server.Timing.TickRate * 31f));
         await server.WaitAssertion(() =>
         {
-            Assert.That(hush.IsHushed(victim), Is.False, "Hush outlasted its twelve seconds.");
+            Assert.That(hush.IsHushed(victim), Is.False, "Hush outlasted its thirty seconds.");
             Assert.That(blocker.CanSpeak(victim));
             entMan.DeleteEntity(mob);
             entMan.DeleteEntity(victim);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A psion sounds like whoever they took the voice from, on the radio too, holds one voice at a time and gives it back.</summary>
+    [Test]
+    public async Task AStolenVoiceSpeaksForThePsion()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var chat = server.System<ChatSystem>();
+        var meta = server.System<MetaDataSystem>();
+        var psionics = server.System<WGPsionicsSystem>();
+        var hush = server.System<WGPsionicHushSystem>();
+
+        TransformSpeakerNameEvent Heard(EntityUid uid, bool radio)
+        {
+            var heard = new TransformSpeakerNameEvent(uid, entMan.GetComponent<MetaDataComponent>(uid).EntityName) { FromRadio = radio };
+            entMan.EventBus.RaiseLocalEvent(uid, heard);
+            return heard;
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            var mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(300f, 330f), map.MapId));
+            var captain = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(302f, 330f), map.MapId));
+            var other = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(302f, 332f), map.MapId));
+            meta.SetEntityName(mob, "Ann");
+            meta.SetEntityName(captain, "Annabel Reyes");
+            meta.SetEntityName(other, "Tolliver");
+            entMan.EnsureComponent<WGVoiceColorComponent>(captain).Colors = new[] { 0x3366CC };
+            entMan.EnsureComponent<WGVoiceColorComponent>(mob).Colors = new[] { 0xCC3333 };
+            entMan.GetComponent<SpeechComponent>(captain).SpeechVerb = "Skeleton";
+            var usual = entMan.GetComponent<SpeechComponent>(mob).SpeechVerb;
+            var ent = psionics.MakePsion(mob, 2, Discipline)!.Value;
+            psionics.SetHolds(ent, 5);
+
+            Assert.That(psionics.TryCast(ent, "WGPsionicHush", captain, null));
+            foreach (var radio in new[] { false, true })
+            {
+                var heard = Heard(mob, radio);
+                Assert.That(heard.VoiceName, Is.EqualTo("Annabel Reyes"), "the psion still sounds like themself.");
+                Assert.That(heard.WgDisguised, Is.False, "the voice came without its colours.");
+            }
+
+            Assert.That(entMan.GetComponent<WGVoiceColorComponent>(mob).Colors, Is.EqualTo(new[] { 0x3366CC }));
+            Assert.That(entMan.GetComponent<SpeechComponent>(mob).SpeechVerb.Id, Is.EqualTo("Skeleton"));
+            Assert.That(chat.WgOwnVoice(mob), Is.False, "their own face came with the stolen voice.");
+
+            // One voice at a time.
+            Assert.That(psionics.TryCast(ent, "WGPsionicHush", other, null));
+            Assert.That(hush.IsHushed(captain), Is.False, "the first voice never went back.");
+            Assert.That(hush.IsHushed(other));
+            Assert.That(Heard(mob, false).VoiceName, Is.EqualTo("Tolliver"));
+
+            // Nobody can take what isn't there.
+            var second = psionics.MakePsion(captain, 2, Discipline)!.Value;
+            psionics.SetHolds(second, 5);
+            Assert.That(psionics.TryCast(second, "WGPsionicHush", other, null), Is.False, "a voice was taken twice.");
+
+            // Hushed in their turn, they lose their own voice, and the borrowed one goes home.
+            Assert.That(psionics.TryCast(second, "WGPsionicHush", mob, null));
+            Assert.That(hush.IsHushed(other), Is.False, "a borrowed voice was stolen on.");
+            Assert.That(Heard(captain, false).VoiceName, Is.EqualTo("Ann"));
+            Assert.That(Heard(mob, false).VoiceName, Is.EqualTo("Ann"));
+            Assert.That(entMan.GetComponent<WGVoiceColorComponent>(mob).Colors, Is.EqualTo(new[] { 0xCC3333 }), "they never got their own colours back.");
+            Assert.That(entMan.GetComponent<SpeechComponent>(mob).SpeechVerb, Is.EqualTo(usual));
+
+            server.System<WGPsionicStolenVoiceSystem>().Return(captain);
+            Assert.That(hush.IsHushed(mob), Is.False);
+            Assert.That(entMan.GetComponent<SpeechComponent>(captain).SpeechVerb.Id, Is.EqualTo("Skeleton"));
+            entMan.DeleteEntity(mob);
+            entMan.DeleteEntity(captain);
+            entMan.DeleteEntity(other);
         });
 
         await pair.CleanReturnAsync();

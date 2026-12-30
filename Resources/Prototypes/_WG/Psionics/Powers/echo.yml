@@ -1,6 +1,7 @@
 # Echo: the observer. Minds, fear and summoning. Each power is a wgPsionicPower and the action that performs it.
 
-# Depth 1. While Looking, every living mind within ten tiles shows through walls. Spend 1 to mark one person for a minute.
+# Depth 1. What one person means to do, for a minute, and scraps of what they last said and heard. While Looking, every living
+# mind within ten tiles shows through walls as well.
 - type: wgPsionicPower
   id: WGPsionicRead
   context: Person

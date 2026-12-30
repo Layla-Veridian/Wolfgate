@@ -1,8 +1,14 @@
 # Echo: the powers
 wg-psionics-power-read = Read
-wg-psionics-power-read-desc = With Sense on, feel minds through walls within ten tiles. Spend one Focus to follow one of them for a minute.
+wg-psionics-power-read-desc = Feel what somebody means to do. For a minute you know where they are, and their light turns red the moment they mean harm. You also catch scraps of what they last said and heard. With Sense on, every mind within ten tiles shows through walls.
 ent-WGActionPsionicRead = Read
-    .desc = With Sense on, feel minds through walls within ten tiles. Spend one Focus to follow one of them for a minute.
+    .desc = Feel what somebody means to do. For a minute you know where they are, and their light turns red the moment they mean harm. You also catch scraps of what they last said and heard. With Sense on, every mind within ten tiles shows through walls.
+
+wg-psionics-read-felt = Somebody leafs through what you just heard.
+wg-psionics-read-harm = { $name } means harm.
+wg-psionics-read-said = They said, "{ $words }"
+wg-psionics-read-heard = They heard, "{ $words }"
+wg-psionics-read-blank = Nothing they've heard lately has stuck.
 
 wg-psionics-power-vigil = Vigil
 wg-psionics-power-vigil-desc = One person who has said yes. You know which way they are and how badly they're doing. Use it on them again to stop.
@@ -80,6 +86,10 @@ wg-psionics-last-words-lost = You lose the thread of it.
 
 # Dread
 wg-psionics-dread-begin = Something under the floor just noticed you.
+wg-psionics-dread-behind = Behind you.
+wg-psionics-dread-name = { $name }. It knows your name.
+wg-psionics-dread-close = Don't look down.
+wg-psionics-dread-end = It loses interest. Your hands are your own again.
 
 # Summon and the Angler
 wg-psionics-summon-already = Your Angler's already here.

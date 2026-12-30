@@ -1,4 +1,5 @@
 using Content.Shared._WG.Psionics;
+using Content.Shared.Damage;
 
 namespace Content.Server._WG.Psionics.Kinesis;
 
@@ -109,7 +110,7 @@ public sealed partial class WGPsionicLift : WGPsionicEffect
     }
 }
 
-/// <summary>Slam: the lifted person driven into the floor.</summary>
+/// <summary>Slam: a person driven into the floor. Somebody who isn't lifted yet is lifted first.</summary>
 public sealed partial class WGPsionicSlam : WGPsionicEffect
 {
     [DataField]
@@ -118,13 +119,21 @@ public sealed partial class WGPsionicSlam : WGPsionicEffect
     [DataField]
     public float Knockdown = 4f;
 
+    /// <summary>Seconds somebody it had to lift hangs there before coming down.</summary>
+    [DataField]
+    public float Delay = 0.6f;
+
+    /// <summary>How far off, in tiles, it loses hold of them.</summary>
+    [DataField]
+    public float Range = 12f;
+
     public override bool Cast(WGPsionicCastArgs args)
     {
-        return args.EntMan.System<WGPsionicKinesisSystem>().Slam(args, Damage, Knockdown);
+        return args.EntMan.System<WGPsionicKinesisSystem>().Slam(args, this);
     }
 }
 
-/// <summary>Throw: the lifted person thrown at a spot.</summary>
+/// <summary>Throw: the lifted person thrown at a spot, down on their back.</summary>
 public sealed partial class WGPsionicThrow : WGPsionicEffect
 {
     [DataField]
@@ -134,9 +143,17 @@ public sealed partial class WGPsionicThrow : WGPsionicEffect
     [DataField]
     public float Distance = 8f;
 
+    /// <summary>How long they stay down, and whoever they hit with them.</summary>
+    [DataField]
+    public float Knockdown = 2.5f;
+
+    /// <summary>What hitting something solid does to them. Hitting somebody does it to both.</summary>
+    [DataField]
+    public DamageSpecifier Collision = new();
+
     public override bool Cast(WGPsionicCastArgs args)
     {
-        return args.EntMan.System<WGPsionicKinesisSystem>().Throw(args, Speed, Distance);
+        return args.EntMan.System<WGPsionicKinesisSystem>().Throw(args, this);
     }
 }
 

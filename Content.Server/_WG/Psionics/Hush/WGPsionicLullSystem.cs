@@ -3,6 +3,7 @@ using Content.Shared._Shitmed.Medical.Surgery;
 using Content.Shared._WG.Psionics;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Popups;
@@ -19,6 +20,7 @@ namespace Content.Server._WG.Psionics.Hush;
 public sealed partial class WGPsionicLullSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SleepingSystem _sleeping = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
@@ -27,8 +29,14 @@ public sealed partial class WGPsionicLullSystem : EntitySystem
 
     private static readonly ProtoId<StatusEffectPrototype> Asleep = "ForcedSleep";
 
+    /// <summary>What wakes them: blows, cuts and burns. Losing blood or breath on the table doesn't.</summary>
+    private static readonly ProtoId<DamageGroupPrototype>[] Harm = { "Brute", "Burn" };
+
     /// <summary>Less harm than this at once is a bad dream.</summary>
     private const float WakeDamage = 3f;
+
+    /// <summary>They stay this deep for at least this long after every step of an operation, however late it gets.</summary>
+    private static readonly TimeSpan Operating = TimeSpan.FromSeconds(90);
 
     public override void Initialize()
     {
@@ -73,10 +81,12 @@ public sealed partial class WGPsionicLullSystem : EntitySystem
         return true;
     }
 
-    /// <summary>What a surgeon does lands in this same tick, right after this.</summary>
+    /// <summary>What a surgeon does lands in this same tick, right after this. While they work, the sleep doesn't lighten.</summary>
     private void OnSurgery(Entity<WGPsionicLulledComponent> ent, ref SurgeryDoAfterEvent args)
     {
         ent.Comp.Worked = _timing.CurTick;
+        if (!_status.TryGetTime(ent, Asleep, out var time) || time.Value.Item2 - _timing.CurTime < Operating)
+            _status.TryAddStatusEffect<ForcedSleepingComponent>(ent, Asleep, Operating, true);
     }
 
     private void OnDamaged(Entity<WGPsionicLulledComponent> ent, ref DamageChangedEvent args)
@@ -85,9 +95,10 @@ public sealed partial class WGPsionicLullSystem : EntitySystem
             return;
 
         var harm = FixedPoint2.Zero;
-        foreach (var amount in delta.DamageDict.Values)
+        foreach (var group in Harm)
         {
-            harm += FixedPoint2.Max(FixedPoint2.Zero, amount);
+            if (delta.TryGetDamageInGroup(_proto.Index(group), out var amount))
+                harm += amount;
         }
 
         if (harm < WakeDamage)

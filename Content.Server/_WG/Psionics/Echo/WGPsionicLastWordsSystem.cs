@@ -51,6 +51,9 @@ public sealed partial class WGPsionicLastWordsSystem : EntitySystem
     private const int MostMarks = 64;
 
     private static readonly TimeSpan Memory = TimeSpan.FromSeconds(60);
+
+    /// <summary>How long anything said is kept at all. A mind has it for longer than a place.</summary>
+    private static readonly TimeSpan Kept = TimeSpan.FromMinutes(3);
     private static readonly TimeSpan Pause = TimeSpan.FromSeconds(1.8);
 
     private readonly Queue<WGPsionicSaid> _said = new();
@@ -78,7 +81,7 @@ public sealed partial class WGPsionicLastWordsSystem : EntitySystem
             return;
 
         var now = _timing.CurTime;
-        while (_said.TryPeek(out var old) && now - old.At > Memory)
+        while (_said.TryPeek(out var old) && now - old.At > Kept)
         {
             _said.Dequeue();
         }
@@ -115,11 +118,16 @@ public sealed partial class WGPsionicLastWordsSystem : EntitySystem
             || _minds.TryGetMind(body, out _, out var mind) && (mind.UserId ?? mind.OriginalOwnerUserId) != null;
     }
 
-    /// <summary>What was said near a body in the last minute, oldest first.</summary>
     private List<WGPsionicSaid> Heard(EntityUid body)
     {
+        return HeardBy(body, Memory);
+    }
+
+    /// <summary>What was said near a body of late, oldest first. Three minutes back at the most.</summary>
+    public List<WGPsionicSaid> HeardBy(EntityUid body, TimeSpan back)
+    {
         var here = _transform.GetMoverCoordinates(body);
-        var since = _timing.CurTime - Memory;
+        var since = _timing.CurTime - back;
         return _said.Where(said => said.At >= since
             && said.Where.IsValid(EntityManager)
             && _transform.InRange(said.Where, here, said.Whisper ? NearWhisper : Near)).ToList();

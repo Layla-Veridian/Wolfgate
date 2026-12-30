@@ -224,7 +224,8 @@
     event: !type:WGPsionicEntityActionEvent
       power: WGPsionicLift
 
-# Slam, a mode of Lift: the lifted person into the floor. 15 Blunt and 4 s down.
+# Slam, a mode of Lift: somebody up and into the floor in one go. 15 Blunt and 4 s down. The price has Lift's in it, which comes
+# off for somebody already lifted.
 - type: wgPsionicPower
   id: WGPsionicSlam
   name: wg-psionics-power-slam
@@ -232,10 +233,12 @@
   discipline: WGPsionicKinesis
   parent: WGPsionicLift
   depth: 3
-  cost: 1
+  cost: 4
   order: 4
   action: WGActionPsionicSlam
   hostile: true
+  syntheticImmune: true
+  needsMind: true
   shimmer: false
   icon:
     sprite: _WG/Psionics/Interface/powers.rsi
@@ -244,23 +247,28 @@
   - !type:WGPsionicSlam
     damage: 15
     knockdown: 4
+    delay: 0.6
+    range: 12
 
 - type: entity
   id: WGActionPsionicSlam
   categories: [ HideSpawnMenu ]
   components:
-  - type: InstantAction
+  - type: EntityWorldTargetAction
     autoPopulate: false
     useDelay: 1
+    range: 12
     itemIconStyle: NoItem
+    checkCanAccess: false
     checkCanInteract: false
     icon:
       sprite: _WG/Psionics/Interface/powers.rsi
       state: slam
-    event: !type:WGPsionicInstantActionEvent
+    event: !type:WGPsionicEntityWorldActionEvent
       power: WGPsionicSlam
 
-# Throw, a mode of Lift: the lifted person thrown at a spot, up to 8 tiles.
+# Throw, a mode of Lift: the lifted person thrown at a spot, up to 8 tiles, and down for 2.5 s. Something solid does them the
+# collision, once. Somebody in the way takes it with them and goes down as well.
 - type: wgPsionicPower
   id: WGPsionicThrow
   context: Point
@@ -281,6 +289,10 @@
   - !type:WGPsionicThrow
     speed: 12
     distance: 8
+    knockdown: 2.5
+    collision:
+      types:
+        Blunt: 15
 
 - type: entity
   id: WGActionPsionicThrow

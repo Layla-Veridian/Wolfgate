@@ -1,15 +1,14 @@
 # Keystones: earned only through events and story. A storyteller grants one, and the Esper panel can hold each
 # back. The core hides a Keystone from anyone it wasn't granted to and from every other species.
 
-# The Lance, for Moyo only: a held line of cold light towards the chosen spot, burning what stands in it while the
-# Moyo stands still and unhurt.
+# The Lance: a held beam of cold light towards the chosen spot, burning what stands in it while the psion stands still
+# and unhurt.
 - type: wgPsionicPower
   id: WGPsionicLance
   context: Point
   name: wg-psionics-power-lance
   description: wg-psionics-power-lance-desc
   page: Keystone
-  species: WGMoyo
   order: 0
   cost: 6
   tell: Capstone

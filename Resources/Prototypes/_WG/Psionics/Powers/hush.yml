@@ -1,6 +1,6 @@
 # Hush: silence. Each power is a wgPsionicPower and the action that performs it.
 
-# Depth 1. One person in sight loses their voice.
+# Depth 1. The psion speaks with somebody else's voice, and that person has none until it goes back.
 - type: wgPsionicPower
   id: WGPsionicHush
   context: Person
@@ -20,7 +20,7 @@
     state: hush
   effects:
   - !type:WGPsionicTakeVoice
-    seconds: 12
+    seconds: 30
 
 - type: entity
   id: WGActionPsionicHush

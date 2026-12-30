@@ -13,6 +13,10 @@ public sealed partial class WGPsionicSnuffedComponent : Component
     /// <summary>What was turned off, and so what to bring back.</summary>
     [DataField]
     public WGPsionicDeadParts Parts;
+
+    /// <summary>What the abilities of a body still had to wait for when an augment in it was turned off.</summary>
+    [ViewVariables]
+    public Dictionary<string, TimeSpan>? Cooldowns;
 }
 
 /// <summary>The parts of a machine that can be killed.</summary>
@@ -25,6 +29,6 @@ public enum WGPsionicDeadParts : byte
     Camera = 1 << 1,
     /// <summary>Sends and hears nothing.</summary>
     Radio = 1 << 2,
-    /// <summary>A powered implant, seized as an EMP seizes it.</summary>
+    /// <summary>An augment: a cybernetic limb or organ, or what is fitted in a limb.</summary>
     Implant = 1 << 3,
 }

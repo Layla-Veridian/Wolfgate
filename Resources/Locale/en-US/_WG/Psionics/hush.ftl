@@ -1,13 +1,13 @@
 # Hush: the powers
 wg-psionics-power-hush = Hush
-wg-psionics-power-hush-desc = Borrow someone's voice. No talking, whispering or headset. They can still sign, emote and write.
+wg-psionics-power-hush-desc = Borrow someone's voice for thirty seconds. Everything you say, out loud or over the radio, sounds like them. They have no voice until it goes back, but they can still sign, emote and write.
 ent-WGActionPsionicHush = Hush
-    .desc = Borrow someone's voice. No talking, whispering or headset. They can still sign, emote and write.
+    .desc = Borrow someone's voice for thirty seconds. Everything you say, out loud or over the radio, sounds like them. They have no voice until it goes back, but they can still sign, emote and write.
 
 wg-psionics-power-lull = Lull
-wg-psionics-power-lull-desc = Ask somebody to sleep, deeply enough to be operated on. Being hurt wakes them. So does wanting to.
+wg-psionics-power-lull-desc = Ask somebody to sleep, for as long as it takes to operate on them. Surgery won't wake them. Being hurt any other way will, and so will wanting to.
 ent-WGActionPsionicLull = Lull
-    .desc = Ask somebody to sleep, deeply enough to be operated on. Being hurt wakes them. So does wanting to.
+    .desc = Ask somebody to sleep, for as long as it takes to operate on them. Surgery won't wake them. Being hurt any other way will, and so will wanting to.
 
 wg-psionics-power-stillwater = Stillwater
 wg-psionics-power-stillwater-desc = Draw faster in a pocket of quiet. No sound or radio gets out. Shots and blasts can break it.
@@ -30,7 +30,10 @@ ent-WGActionPsionicDeadAir = Dead Air
     .desc = No sound, no voices, no radio. Espers draw at full speed. Everyone else slows down.
 
 # Hush: what the hushed feel
-wg-psionics-hushed-begin = You try to speak. Nothing.
+wg-psionics-hush-stolen = Your voice goes out of you, and doesn't come back.
+wg-psionics-hush-taken = You have { $name }'s voice. What you say, they said.
+wg-psionics-hush-returned = Your own voice settles back in.
+wg-psionics-hush-none = There's no voice there to take.
 
 # Lull
 wg-psionics-ask-lull-title = Lull

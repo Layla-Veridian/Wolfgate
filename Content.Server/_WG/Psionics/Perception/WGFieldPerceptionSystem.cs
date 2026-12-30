@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server._WG.Noise;
 using Content.Server._WG.Lattice;
+using Content.Server._WG.Psionics.Counters;
 using Content.Server._WG.Psionics.Lab;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Destructible;
@@ -48,9 +49,11 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
     [Dependency] private AtmosphereSystem _air = default!;
     [Dependency] private DestructibleSystem _destruction = default!;
     [Dependency] private PainSystem _pain = default!;
+    [Dependency] private WGEsperInterferenceSystem _interference = default!;
     [Dependency] private WGFieldSignatureSystem _signature = default!;
     [Dependency] private WGMeditationChamberSystem _chambers = default!;
     [Dependency] private WGNoiseSystem _noise = default!;
+    [Dependency] private WGPsionicCountersSystem _counters = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -61,6 +64,7 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
     private const LookupFlags Fixtures = LookupFlags.Static | LookupFlags.Sundries;
     private readonly HashSet<EntityUid> _near = new();
     private readonly List<(EntityUid Target, WGFieldBand Bands, byte Strength, float Distance)> _candidates = new();
+    private readonly List<WGFieldContact> _contacts = new();
 
     public override void Initialize()
     {
@@ -216,6 +220,54 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
 
         sample.Airborne = Percent(_noise.LoudnessFor(uid));
         sample.Radio = look.RadioMap == map && look.RadioUntil > _timing.CurTime;
+        Survey(uid, at, sample.Contacts);
+        return Finish(uid, sample, look, map);
+    }
+
+    /// <summary>
+    /// The interference where somebody or something is, 0 to 100, as the meter of an Esper looking from there would show it,
+    /// without what their own pain adds.
+    /// </summary>
+    public int Interference(EntityUid uid)
+    {
+        if (Shelter(uid) > 0)
+            return Floor(uid);
+
+        int? radiation = TryComp<RadiationReceiverComponent>(uid, out var rads)
+            ? (int) GeigerSystem.RadsToLevel(rads.CurrentRadiation)
+            : null;
+        var radio = TryComp<WGPsionicLookingComponent>(uid, out var look) && look.RadioMap == Transform(uid).MapUid
+            && look.RadioUntil > _timing.CurTime;
+        _contacts.Clear();
+        Survey(uid, _transform.GetMapCoordinates(uid), _contacts);
+        return Rating(uid, Percent(_noise.LoudnessFor(uid)), radiation, radio, _contacts);
+    }
+
+    /// <summary>The least the meter can show there: what a generator makes, or white noise anywhere on the hull.</summary>
+    private int Floor(EntityUid uid)
+    {
+        var jammed = WGEsperInterference.Floor(_interference.At(uid, out _));
+        return Transform(uid).GridUid is { } grid && _counters.WhiteNoiseOn(grid)
+            ? Math.Max(jammed, WGPsionicCountersSystem.WhiteNoiseRating)
+            : jammed;
+    }
+
+    private int Rating(EntityUid uid, int airborne, int? radiation, bool radio, List<WGFieldContact> contacts)
+    {
+        var bands = WGFieldBand.None;
+        byte strength = 0;
+        foreach (var contact in contacts)
+        {
+            bands |= contact.Bands;
+            strength = Math.Max(strength, contact.Strength);
+        }
+
+        return Math.Max(Floor(uid), WGPerception.Background(airborne, radiation, radio, bands, strength));
+    }
+
+    /// <summary>The fixtures in sight of a place that show in the field, the ones that matter most first.</summary>
+    private void Survey(EntityUid uid, MapCoordinates at, List<WGFieldContact> contacts)
+    {
         _near.Clear();
         _candidates.Clear();
         _lookup.GetEntitiesInRange(at.MapId, at.Position, WGPerception.Radius, _near, Fixtures);
@@ -262,27 +314,15 @@ public sealed partial class WGFieldPerceptionSystem : EntitySystem
             if (!_examine.InRangeUnOccluded(uid, target, WGPerception.Radius))
                 continue;
 
-            sample.Contacts.Add(new WGFieldContact(GetNetEntity(target), bands, strength));
-            if (sample.Contacts.Count >= WGPerception.ContactLimit)
+            contacts.Add(new WGFieldContact(GetNetEntity(target), bands, strength));
+            if (contacts.Count >= WGPerception.ContactLimit)
                 break;
         }
-
-        return Finish(uid, sample, look, map);
     }
 
     private WGFieldSample Finish(EntityUid uid, WGFieldSample sample, WGPsionicLookingComponent look, EntityUid map)
     {
-        var bands = WGFieldBand.None;
-        byte strength = 0;
-        foreach (var contact in sample.Contacts)
-        {
-            bands |= contact.Bands;
-            strength = Math.Max(strength, contact.Strength);
-        }
-
-        var jammed = WGEsperInterference.Floor(CompOrNull<WGPsionComponent>(uid)?.Interference ?? WGEsperInterferenceLevel.Off);
-        sample.Background = Math.Max(jammed, WGPerception.Background(sample.Airborne, sample.Radiation, sample.Radio, bands,
-            strength));
+        sample.Background = Rating(uid, sample.Airborne, sample.Radiation, sample.Radio, sample.Contacts);
         sample.Interference = WGPerception.Personal(sample.Background, sample.Pain);
         look.Background = sample.Background;
         look.SampleMap = map;

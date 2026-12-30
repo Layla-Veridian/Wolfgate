@@ -26,7 +26,7 @@ public sealed partial class WGPsionicEchoSystem : EntitySystem
     private const string DreadKey = "psionics-dread";
 
     /// <summary>How much of the mix is left under Dread: the heartbeat, and little else.</summary>
-    private const float DreadGain = 0.25f;
+    private const float DreadGain = 0.5f;
 
     /// <summary>Minds older than this are not drawn.</summary>
     private static readonly TimeSpan Stale = TimeSpan.FromSeconds(1.5);
@@ -40,6 +40,7 @@ public sealed partial class WGPsionicEchoSystem : EntitySystem
     private TimeSpan _heard;
     private WGPsionicDreadOverlay _dread = default!;
     private WGPsionicVigilOverlay _vigil = default!;
+    private WGPsionicReadOverlay _read = default!;
 
     /// <summary>The minds Read finds now, or none once the server has stopped saying.</summary>
     internal IReadOnlyList<WGPsionicMindLight> Minds
@@ -71,6 +72,8 @@ public sealed partial class WGPsionicEchoSystem : EntitySystem
         _dread = new WGPsionicDreadOverlay();
         _vigil = new WGPsionicVigilOverlay();
         _overlays.AddOverlay(_vigil);
+        _read = new WGPsionicReadOverlay(this);
+        _overlays.AddOverlay(_read);
     }
 
     public override void Shutdown()
@@ -79,6 +82,7 @@ public sealed partial class WGPsionicEchoSystem : EntitySystem
         _look.DrawExtra -= DrawMinds;
         _overlays.RemoveOverlay(_dread);
         _overlays.RemoveOverlay(_vigil);
+        _overlays.RemoveOverlay(_read);
         _gain.Clear(DreadKey);
     }
 
@@ -99,6 +103,10 @@ public sealed partial class WGPsionicEchoSystem : EntitySystem
                 || mapXform.MapID != map)
                 continue;
 
+            // The one they are reading has a light of its own, whether they look or not.
+            if (mind.Marked)
+                continue;
+
             var colour = Light(mind.State);
 
             // A dying light flickers; the rest breathe.
@@ -107,8 +115,6 @@ public sealed partial class WGPsionicEchoSystem : EntitySystem
                 : 0.8f + 0.2f * MathF.Sin(time * 2f + mind.Position.X);
             handle.DrawCircle(mind.Position, 0.45f, colour.WithAlpha(0.18f * pulse));
             handle.DrawCircle(mind.Position, 0.18f, colour.WithAlpha(0.85f * pulse));
-            if (mind.Marked)
-                handle.DrawCircle(mind.Position, 0.6f + 0.1f * MathF.Sin(time * 3f), colour.WithAlpha(0.7f), false);
         }
     }
 

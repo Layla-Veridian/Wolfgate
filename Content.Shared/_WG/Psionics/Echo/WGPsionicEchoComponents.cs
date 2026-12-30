@@ -27,6 +27,10 @@ public sealed partial class WGPsionicDreadComponent : Component
     /// <summary>The heartbeat only they hear.</summary>
     [ViewVariables]
     public EntityUid? Heartbeat;
+
+    /// <summary>How many of the things that come to them have come.</summary>
+    [ViewVariables]
+    public int Moment;
 }
 
 /// <summary>An Angler: called up out of the Undertow and bound to one psion. Its eye is drawn in their colour.</summary>
@@ -81,11 +85,14 @@ public enum WGPsionicMindState : byte
     Dying,
 }
 
-/// <summary>One mind as a reading psion sees it. <see cref="Marked"/> is the one they marked, wherever it is.</summary>
+/// <summary>
+/// One mind as a reading psion sees it. <see cref="Marked"/> is the one they are reading, wherever it is: <see cref="Harm"/>
+/// while it means harm, and <see cref="Meant"/> where the one it struck at is, or its own place if it has struck at nobody.
+/// </summary>
 [Serializable, NetSerializable]
-public readonly record struct WGPsionicMindLight(NetEntity Map, Vector2 Position, WGPsionicMindState State, bool Marked);
+public readonly record struct WGPsionicMindLight(NetEntity Map, Vector2 Position, WGPsionicMindState State, bool Marked, bool Harm, Vector2 Meant);
 
-/// <summary>The minds a reading psion sees, sent to them alone about twice a second while they Look.</summary>
+/// <summary>The minds a psion sees, sent to them alone a few times a second: all of them while they Look, or else the one they read.</summary>
 [Serializable, NetSerializable]
 public sealed class WGPsionicReadSightEvent(List<WGPsionicMindLight> minds) : EntityEventArgs
 {

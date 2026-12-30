@@ -55,6 +55,7 @@ public sealed partial class WGDeployableImplantSystem : EntitySystem
             else
                 Revoke(ent.Comp);
         });
+        SubscribeLocalEvent<T, WGAugmentPowerLostEvent>((Entity<T> ent, ref WGAugmentPowerLostEvent _) => Revoke(ent.Comp));
         SubscribeLocalEvent<T, WGToggleDeployableImplantEvent>((Entity<T> ent, ref WGToggleDeployableImplantEvent args) => Toggle(ent, ent.Comp, args));
         SubscribeLocalEvent<T, EmpPulseEvent>((Entity<T> ent, ref EmpPulseEvent args) =>
         {

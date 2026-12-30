@@ -247,8 +247,8 @@ wg-awakening-star-WGPsionicEase = It still hurts. Only not here.
 wg-awakening-star-WGPsionicEase-plain = Moves somebody's pain a long way off. It walks back over a minute and a half.
 wg-awakening-star-WGPsionicQuicken = It knows the way. Walk a little faster.
 wg-awakening-star-WGPsionicQuicken-plain = For two minutes a body heals itself faster, and gets hungry doing it.
-wg-awakening-star-WGPsionicKnit = Half of this is yours now. That's all right.
-wg-awakening-star-WGPsionicKnit-plain = Closes one dressed wound, or a set bone, for good. You feel some of it.
+wg-awakening-star-WGPsionicTransference = Half of this is yours now. That's all right.
+wg-awakening-star-WGPsionicTransference-plain = Closes one wound, or a broken bone. You take half of it on yourself.
 wg-awakening-star-WGPsionicHarbour = Not here. Not while you're standing.
 wg-awakening-star-WGPsionicHarbour-plain = Nobody near you dies for thirty seconds. You can't move, and the wounds stay.
 

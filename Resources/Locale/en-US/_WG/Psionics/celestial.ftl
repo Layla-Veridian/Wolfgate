@@ -7,9 +7,9 @@ ent-WGPsionicTempestStorm = tempest
     .desc = The rain's going the wrong way..
 
 wg-psionics-power-king-tide = King Tide
-wg-psionics-power-king-tide-desc = Push people and loose objects in a wave seven tiles long, widening to five across. Seats and magboots hold. Walls hurt. Six Focus.
+wg-psionics-power-king-tide-desc = Push people and loose objects in a wave seven tiles long, widening to five across. Seats hold. Magboots stay put, whoever's in them doesn't. Walls hurt. Six Focus.
 ent-WGActionPsionicKingTide = King Tide
-    .desc = Push people and loose objects in a wave seven tiles long, widening to five across. Seats and magboots hold. Walls hurt. Six Focus.
+    .desc = Push people and loose objects in a wave seven tiles long, widening to five across. Seats hold. Magboots stay put, whoever's in them doesn't. Walls hurt. Six Focus.
 ent-WGPsionicKingTideWave = king tide
     .desc = The room leans, all at once.
 

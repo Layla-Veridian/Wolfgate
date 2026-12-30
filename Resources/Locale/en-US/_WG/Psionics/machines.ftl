@@ -20,9 +20,12 @@ ent-WGActionPsionicOverride = Override
     .desc = Work a door, a switch or a console from across the room, if you could have worked it by hand. A console stays open while you can see it.
 
 wg-psionics-power-blackout = Blackout
-wg-psionics-power-blackout-desc = Cut the power around you. Implants seize up and synthetics stagger.
+wg-psionics-power-blackout-desc = Cut the power around you. Augments shut off and synthetics stagger. An augmented heart keeps beating, but does nothing more.
 ent-WGActionPsionicBlackout = Blackout
-    .desc = Cut the power around you. Implants seize up and synthetics stagger.
+    .desc = Cut the power around you. Augments shut off and synthetics stagger. An augmented heart keeps beating, but does nothing more.
+
+wg-psionics-augments-off = Your augments go dead.
+wg-psionics-augments-back = Your augments start up again.
 
 wg-psionics-power-dead-ship = Dead Ship
 wg-psionics-power-dead-ship-desc = Touch a machine aboard a ship to shut the whole thing down. Engines must be idle. Stations are a bit ambitious.

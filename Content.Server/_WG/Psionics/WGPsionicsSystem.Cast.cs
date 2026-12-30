@@ -50,8 +50,9 @@ public sealed partial class WGPsionicsSystem
 
     private void OnEntityWorld(Entity<WGPsionComponent> ent, ref WGPsionicEntityWorldActionEvent args)
     {
+        // A click on bare floor names nobody, and not null.
         if (!args.Handled)
-            args.Handled = TryCast(ent, args.Power, args.Entity, args.Coords);
+            args.Handled = TryCast(ent, args.Power, args.Entity is { Valid: true } entity ? entity : null, args.Coords);
     }
 
     /// <summary>
@@ -89,6 +90,7 @@ public sealed partial class WGPsionicsSystem
         if (attempt.Cancelled)
             return Refuse(user, attempt.Reason ?? "wg-psionics-nothing-to-hold");
 
+        target = attempt.Target;
         var scale = 1f;
         if (target is { } aimed && aimed != user)
         {
@@ -115,8 +117,9 @@ public sealed partial class WGPsionicsSystem
         }
 
         var all = power.SpendsAll || power.SpendsAllOnSpot && target == null;
-        var extra = power.Cost > 0 ? attempt.ExtraCost : 0;
-        var cost = all ? Math.Max(power.Cost + extra, psion.Holds) : power.Cost + extra;
+        var price = attempt.Price ?? power.Cost;
+        var extra = price > 0 ? attempt.ExtraCost : 0;
+        var cost = all && price > 0 ? Math.Max(price + extra, psion.Holds) : price + extra;
         var holds = psion.Holds;
         var debt = psion.Debt;
         var maxDebt = _cfg.GetCVar(WGPsionicsCVars.OverdrawMax);
@@ -307,7 +310,8 @@ public sealed partial class WGPsionicsSystem
 }
 
 /// <summary>
-/// Raised on a psion, and broadcast, before a power is used. Anything in the module that forbids it cancels here.
+/// Raised on a psion, and broadcast, before a power is used. Anything in the module that forbids it cancels here, and a
+/// power that already has hold of somebody can put them in <see cref="Target"/>.
 /// </summary>
 [ByRefEvent]
 public record struct WGPsionicCastAttemptEvent(EntityUid Psion, WGPsionicPowerPrototype Power, EntityUid? Target)
@@ -319,6 +323,9 @@ public record struct WGPsionicCastAttemptEvent(EntityUid Psion, WGPsionicPowerPr
 
     /// <summary>Holds it costs on top of its own price, which buy nothing. Free powers stay free.</summary>
     public int ExtraCost;
+
+    /// <summary>What this use costs in place of the power's own price, when part of it has been paid already.</summary>
+    public int? Price;
 
     /// <summary>Overdraw can't pay for this one.</summary>
     public bool NoBorrow;

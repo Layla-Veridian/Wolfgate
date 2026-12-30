@@ -116,9 +116,13 @@ public sealed partial class WGPsionicOpenGate : WGPsionicEffect
     [DataField]
     public bool SameGrid;
 
+    /// <summary>The interference, out of 100, that keeps it shut at either end.</summary>
+    [DataField]
+    public int Interference = WGPsionicFoldSystem.GateInterference;
+
     public override bool Cast(WGPsionicCastArgs args)
     {
-        var ok = args.EntMan.System<WGPsionicFoldSystem>().OpenGate(args.User, TimeSpan.FromSeconds(Seconds), SameGrid, out var refusal);
+        var ok = args.EntMan.System<WGPsionicFoldSystem>().OpenGate(args.User, TimeSpan.FromSeconds(Seconds), SameGrid, out var refusal, Interference);
         args.Refusal = refusal;
         return ok;
     }

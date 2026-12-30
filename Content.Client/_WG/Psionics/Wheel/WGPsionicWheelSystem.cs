@@ -2,6 +2,8 @@ using Content.Client._WG.Psionics.Mind;
 using Content.Client.Actions;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Carried;
+using Content.Shared._WG.Psionics.Heat;
+using Content.Shared._WG.Psionics.Kinesis;
 using Content.Shared._WG.Psionics.Wheel;
 using Content.Shared._WG.Psionics.Perception;
 using Content.Shared.ActionBlocker;
@@ -156,6 +158,19 @@ public sealed partial class WGPsionicWheelSystem : EntitySystem
     /// <summary>Whether somebody carries the local player, so that nothing would answer them.</summary>
     internal bool Carried => _player.LocalEntity is { } local && _carried.IsCarried(local);
 
+    /// <summary>Whoever the local player is holding up with Lift.</summary>
+    private EntityUid? Lifting()
+    {
+        var lifted = EntityQueryEnumerator<WGPsionicLiftedComponent>();
+        while (lifted.MoveNext(out var uid, out var lift))
+        {
+            if (lift.Psion is { } psion && psion == _player.LocalEntity)
+                return uid;
+        }
+
+        return null;
+    }
+
     /// <summary>The local player's psion component, if they are one.</summary>
     public WGPsionComponent? LocalPsion()
     {
@@ -171,6 +186,10 @@ public sealed partial class WGPsionicWheelSystem : EntitySystem
         view.Enabled = _cfg.GetCVar(WGPsionicsCVars.Enabled);
         view.ReducedMotion = _cfg.GetCVar(CCVars.ReducedMotion);
         view.Carried = Carried;
+        view.HasHeat = HasComp<WGPsionicCarriedHeatComponent>(_player.LocalEntity);
+        view.SlamPrice = Lifting() != null && _proto.TryIndex<WGPsionicPowerPrototype>(WGPsionics.Slam, out var slam)
+            ? WGPsionics.SlamPrice(slam, _proto)
+            : null;
         view.Hidden = 0;
         if (view.Psion is not { } psion)
             return;
@@ -235,9 +254,12 @@ public sealed partial class WGPsionicWheelSystem : EntitySystem
         if (power != null && _proto.TryIndex<WGPsionicPowerPrototype>(power, out var proto))
         {
             // Filter after layout so a learned gesture always points to the same slot.
-            if (_hidden.Contains(proto.ID) || !WGPerception.Matches(proto.Context, _context))
+            if (_hidden.Contains(proto.ID))
                 return;
-            if (_context != WGCursorKind.Empty && proto.ContextPrototype is { } required
+            var hinted = proto.ContextFreeRank <= 0 || (view.Psion?.Rank ?? 0) < proto.ContextFreeRank;
+            if (hinted && !WGPerception.Matches(proto.Context, _context))
+                return;
+            if (hinted && _context != WGCursorKind.Empty && proto.ContextPrototype is { } required
                 && (_cursorTarget is not { } uid || !TryComp(uid, out MetaDataComponent? metadata)
                     || metadata.EntityPrototype?.ID != required.Id))
                 return;

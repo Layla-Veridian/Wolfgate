@@ -3,7 +3,7 @@ using Content.Shared.Damage;
 
 namespace Content.Server._WG.Psionics.Keystones;
 
-/// <summary>The Lance: a held line of cold light towards the chosen spot, burning what stands in it.</summary>
+/// <summary>The Lance: a held beam of cold light towards the chosen spot, burning what stands in it.</summary>
 public sealed partial class WGPsionicLanceLine : WGPsionicEffect
 {
     /// <summary>The longest it can be held.</summary>

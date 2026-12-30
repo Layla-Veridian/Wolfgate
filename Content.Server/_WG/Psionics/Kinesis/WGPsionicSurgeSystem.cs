@@ -179,9 +179,15 @@ public sealed partial class WGPsionicSurgeSystem : EntitySystem
 
     private void Fling(WGPsionicSurgeComponent wave, EntityUid hit, Vector2 origin, Vector2 ahead, Vector2 side, float across, float along)
     {
-        if (_kinesis.Resists(hit))
+        if (_kinesis.Rooted(hit))
         {
             _popup.PopupEntity(Loc.GetString("wg-psionics-surge-held"), hit, hit, PopupType.Medium);
+            return;
+        }
+
+        if (_kinesis.Topple(hit, TimeSpan.FromSeconds(wave.Knockdown)))
+        {
+            _recoil.KickCamera(hit, (wave.Ebb ? -ahead : ahead) * Kick);
             return;
         }
 

@@ -10,6 +10,11 @@ using Content.Shared._WG.Psionics.Echo;
 using Content.Shared.Humanoid;
 using Content.Shared.Preferences;
 using Content.Shared.Stunnable;
+using System.Linq;
+using Content.Shared.ActionBlocker;
+using Content.Shared.CombatMode;
+using Content.Server.Chat.Systems;
+using Content.Shared.Chat;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -35,6 +40,61 @@ public sealed class WGPsionicEchoTest
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
         });
         return (pair, map);
+    }
+
+    /// <summary>Read says when somebody goes into harm mode, who they then strike at, and what they last heard.</summary>
+    [Test]
+    public async Task ReadFeelsWhatSomebodyMeansToDo()
+    {
+        var (pair, map) = await Start(1);
+        await using var _ = pair;
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var read = server.System<WGPsionicReadSystem>();
+        var combat = server.System<SharedCombatModeSystem>();
+        EntityUid mob = default, target = default, victim = default;
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(200f, 260f), map.MapId));
+            target = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(204f, 260f), map.MapId));
+            victim = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(205f, 260f), map.MapId));
+            var psionics = server.System<WGPsionicsSystem>();
+            var ent = psionics.MakePsion(mob, 2, Echo).Value;
+            psionics.SetHolds(ent, 3);
+
+            Assert.That(read.Scraps(mob, target), Has.Count.EqualTo(1), "there was nothing to remember.");
+            var chat = server.System<ChatSystem>();
+            chat.TrySendInGameICMessage(victim, "the crate goes out through the back door tonight", InGameICChatType.Speak, ChatTransmitRange.Normal);
+            chat.TrySendInGameICMessage(target, "nobody tells the captain", InGameICChatType.Speak, ChatTransmitRange.Normal);
+            var scraps = read.Scraps(mob, target);
+            Assert.That(scraps, Has.Count.EqualTo(2));
+            Assert.That(scraps[0], Does.StartWith("They heard"));
+            Assert.That(scraps[1], Does.StartWith("They said"));
+
+            Assert.That(psionics.TryCast(ent, "WGPsionicRead", target, null));
+            Assert.That(Marked().Harm, Is.False, "somebody standing about means harm.");
+            combat.SetInCombatMode(target, true);
+            Assert.That(Marked().Harm, "they mean harm and it doesn't show.");
+            Assert.That(Marked().Meant, Is.EqualTo(Marked().Position), "it knew who before anybody could.");
+
+            Assert.That(server.System<ActionBlockerSystem>().CanAttack(target, victim));
+            Assert.That(read.Means(target), Is.EqualTo(victim));
+            Assert.That(Marked().Meant.X, Is.EqualTo(205f).Within(0.1f));
+            combat.SetInCombatMode(target, false);
+            Assert.That(Marked().Harm, Is.False, "they calmed down and it didn't show.");
+            entMan.RemoveComponent<WGPsionicReadMarkComponent>(mob);
+            Assert.That(entMan.HasComponent<WGPsionicReadUponComponent>(target), Is.False);
+            entMan.DeleteEntity(mob);
+            entMan.DeleteEntity(target);
+            entMan.DeleteEntity(victim);
+        });
+
+        await pair.CleanReturnAsync();
+        return;
+
+        WGPsionicMindLight Marked() => read.Minds(mob).Single(light => light.Marked);
     }
 
     [Test]

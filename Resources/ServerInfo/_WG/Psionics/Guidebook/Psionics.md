@@ -52,7 +52,7 @@
 
   - **Resonance** (1). Check a wall for damage or a machine for power. Try it on a sealed cradle if you're curious.
   - **Thermal Exchange** (1). Hold a heat cell and pick a warmer, anchored reservoir bench. Up to 20 kJ moves into the cell. Check both temperatures.
-  - **Pair** (1). One free relay pad in hand, another on the floor. Give one to a friend. Use yours in hand and have them examine theirs. Twelve tiles, 90 seconds.
+  - **Pair** (1). Put one thing in two places. Pick something lying about, or hold it and pick a spot within six tiles. Both look the same. Whoever takes one first has the real one, and the other is gone, even out of your own hand. It lasts 90 seconds, or until they're twelve tiles apart. Two relay pads link up instead: use yours in hand and have a friend examine theirs.
 
   - **The scanning chair**. Buckle in and Be Still for a whole minute. The record's worth something at a research console. Rest five minutes before the next. A Handler can start you again sooner, and that one burns.
 
@@ -123,8 +123,8 @@
 
   ### Hush
 
-  - **Hush** (1). Twelve seconds without a voice, whispers or headset. They can still sign, emote and write.
-  - **Lull** (1). Ask someone if they'd like to sleep. A yes puts them under for up to five minutes, deep enough for surgery. Being hurt wakes them. So does wanting to.
+  - **Hush** (1). Take someone's voice for thirty seconds. Everything you say sounds like them, out loud, whispered or over the radio, and they have no voice until it goes back. They can still sign, emote and write. Your accent is still your own, and you can only hold one voice at a time.
+  - **Lull** (1). Ask someone if they'd like to sleep. A yes puts them under for up to five minutes, or for as long as somebody is operating. Surgery won't wake them. Being hurt any other way will. So does wanting to.
   - **Stillwater** (2). Fifteen seconds of quiet. Draw faster inside. No sound or radio gets out. Gunfire and blasts can break it.
   - **Throw Voice** (1). Pick a spot you can see. For twenty seconds, whatever you say out loud comes from there. It's still your voice. Whispers and your headset stay with you.
   - **Severance** (3). Cut a person or group off from radio, messages and comms consoles for 45 seconds.
@@ -136,7 +136,7 @@
   - **Rouse** (1). The opposite. A dead machine wakes and runs on you for thirty seconds. Stay close to it.
   - **Jam** (2). Pick a spot. Nearby guns jam or lose power briefly.
   - **Override** (1). Work a door, a switch or a console from across the room. It has to be one that would open for you anyway. A console stays open while you can see it.
-  - **Blackout** (3). Cut power around you. Implants seize and synthetics stagger.
+  - **Blackout** (3). Cut power around you for twenty seconds. Augments shut off and synthetics stagger. An augmented heart keeps beating without its extras, and grown mutations aren't touched.
   - **Dead Ship** (6). Touch a machine aboard a ship. Twenty seconds in the dark, engines and shields included. Engines must be idle. Stations are safe.
 
   ### Stasis
@@ -147,7 +147,7 @@
   - **Not Yet** (free). Ask your Barrier for one more hit after it should have broken. If it has to give you that, you'll burn as badly as anyone can.
   - **Ward** (2). A pane across a doorway or a breach, up to five tiles wide, for two minutes. It needs a wall at both ends and a floor to stand on. People walk through. Air doesn't. Blasts break it.
   - **Hold** (3). Freeze and protect someone or something for four seconds. A full minute for someone dying. Even the bleeding waits.
-  - **Stop** (6). A four-tile dome catches rounds and thrown objects for ten seconds. Beams fizzle. Wait and it all drops, or use **Return** for free to send the rounds back.
+  - **Stop** (6). A four-tile dome catches rounds and thrown objects for ten seconds. Beams fizzle. Shots from inside fly out freely. Wait and it all drops, or use **Return** for free to send the rounds back.
 
   ### Kinesis
 
@@ -156,8 +156,8 @@
   - **Phantom Hand** (1, then 1 every twenty seconds). A missing arm or leg works again while you hold it. Theirs or yours.
   - **Pull** (2). Bring someone to your feet. Buckles, bolts and magboots hold.
   - **Wrest** (3). Take a weapon from someone's hand. Aim at the floor to spend all your Focus disarming those nearby, one per point past two.
-  - **Lift** (3). Four seconds off the floor. **Slam** or **Throw** for one more Focus. Take a hit and down they go.
-  - **Surge** (3). A wave three tiles wide and eight long, straight down the way you point. People go down and get flung back, loose things with them, your friends included. **Ebb** (3) is the same wave coming home, and brings them to your feet. Walls and shut doors stop it. Seats, bolts and magboots hold.
+  - **Lift** (3). Four seconds off the floor. Take a hit and down they go. **Throw** (1) sends them where you point, flat on their back. Walls hurt them, and people in the way hurt them both. **Slam** (4) lifts somebody and brings them down in one go. It's 1 if you're already lifting them.
+  - **Surge** (3). A wave three tiles wide and eight long, straight down the way you point. People go down and get flung back, loose things with them, your friends included. **Ebb** (3) is the same wave coming home, and brings them to your feet. Walls and shut doors stop it. Seats and bolts hold. Magboots stay where they are, but whoever's in them goes over.
   - **Crush** (6). Pin someone for up to eight seconds. Heavier by the second. Moving or taking a hit breaks it.
 
   ### Fold
@@ -166,15 +166,15 @@
   - **Fetch** (2). Somebody who's down is at your side, from anywhere you can see them. Glass only gives way for the dying, the dead and the unconscious.
   - **Entangle** (free). Mark a person or loose object within six tiles for ten minutes. **Swap** (2) trades places within twelve tiles and uses the mark.
   - **Exile** (3). Stand still to send someone within three tiles to the Deep for ten seconds. They can step away before it takes hold. Requires **Psionic horror**.
-  - **Gate** (6). Stand still for three seconds to set a **Seam** for free. Gate opens a two-way path to it for twenty seconds. Anyone can use it. Running engines and white noise can block it. Any Esper can close a Seam.
+  - **Gate** (6). Stand still for three seconds to set a **Seam** for free. Gate opens a two-way path to it for twenty seconds. Anyone can use it. It won't open onto a ship with its engines running, or while the interference in Sense reads 50 or more at either end. Any Esper can close a Seam.
 
   ### Echo
 
-  - **Read** (1). With Sense on, feel nearby minds through walls within ten tiles. Spend one Focus to follow a particular one for a minute.
+  - **Read** (1). Feel what one person means to do. For a minute you see where they are, through any wall, and their light turns red the moment they go into harm mode. If they strike or shoot at somebody, a thread shows you who. You also catch scraps of what they've said and heard in the last three minutes. They'll feel you looking. With Sense on, every mind within ten tiles shows through walls, for nothing.
   - **Vigil** (1). Ask someone if you may keep an eye on them. You'll know which way they are and how badly they're doing, for as long as you both like.
   - **Unobserved** (1). Slip up to eight tiles along a clear route with no doors. Nobody can be watching either end.
   - **Echo of the Dead** (2). Hear the last words spoken where somebody died. Sense shows you the places. A Judge would pay for that.
-  - **Dread** (3). Twenty seconds of fear. Their aim shakes and they drop what they're holding. Requires **Psionic horror**.
+  - **Dread** (3). Twenty seconds of fear, with things only they can hear. Their aim shakes and they drop what they're holding. Requires **Psionic horror**.
   - **Summon** (6). An Angler keeps you company for three minutes. Only Espers see it until it strikes. Its touch chills and silences. A ghost may take the role. Otherwise it follows you and goes after anyone who hurts you.
 
   ### Mend
@@ -184,9 +184,9 @@
   - **Sounding** (1). A health analyzer's report on anybody within eight tiles, yourself included. They'll feel you looking.
   - **Staunch** (1, then 1 every twenty seconds). Hold one bleed shut, inside or out. Aim at a part, or you'll get the worst one. Let go and it bleeds again.
   - **Ease** (1). As much pain gone as a strong painkiller takes. It comes back over a minute and a half.
-  - **Quicken** (2). Two minutes of a body healing four times as fast as it would by itself. Blood, organs, poison, small wounds. It makes people hungry.
-  - **Knit** (3). Close one wound somebody has dressed, or a bone they've set. Never your own. You'll feel some of it.
-  - **Harbour** (6). For thirty seconds nobody dies within six tiles of you, whoever's side they're on. Stand still, do nothing else and don't get hurt. The wounds are all there afterwards.
+  - **Quicken** (2). Two minutes of a body mending all over, even one that never heals by itself. About thirty damage of wounds, plus blood, poison and organs. It makes people hungry.
+  - **Transference** (3). Take somebody's worst wound on yourself. It closes on them and opens on you at half the size, in the same place. Aim at a part to choose which. It takes broken bones too, but nothing that needs a surgeon. A cut artery has to be held shut first.
+  - **Harbour** (6). For thirty seconds nobody dies within six tiles of you and nothing hurts them, whoever's side they're on. Stand still, do nothing else and don't get hurt. The wounds are all there afterwards, and the pain comes back at once.
 
   If ship-wide powers are off, **Dead Calm** takes the place of Dead Ship. It cuts power within twelve tiles, sparing engines, shields and gyros. **Recall** replaces Gate and reaches a Seam on your own hull.
 
@@ -194,9 +194,9 @@
 
   These are given in play. Power alone won't do it. Overdraw works on them too. Look on the outer ring of the wheel. A Keystone can go quiet for a while and still be yours.
 
-  - **Lance** (6). Moyo only. A line of cold light from your antennae, up to twelve tiles for six seconds. Walls, windows and shut doors stop it. Move, take a hit or use it again to let go.
+  - **Lance** (6). A wide beam of cold light from your hands, up to twelve tiles for six seconds. Walls, windows and shut doors stop it. Move, take a hit or use it again to let go.
   - **Tempest** (6, level 6). Six strikes over five by five tiles. One every half second. Only the last knocks you down. Step outside the square or take cover behind a wall or window. Puts out fires. **Flashing lightning.**
-  - **King Tide** (6, level 6). A shove seven tiles long, widening to five across. Loose things and people go with it. Magboots and seats hold. Walls make for a rather abrupt stop.
+  - **King Tide** (6, level 6). A shove seven tiles long, widening to five across. Loose things and people go with it. Seats hold. Magboots stay where they are, but whoever's in them goes over. Walls make for a rather abrupt stop.
 
   ## Afloat
 

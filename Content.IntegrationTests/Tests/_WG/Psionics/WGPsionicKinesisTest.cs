@@ -299,7 +299,7 @@ public sealed class WGPsionicKinesisTest
     }
 
     [Test]
-    public async Task LiftHoldsThenLetsDownAndSlamNeedsIt()
+    public async Task LiftHoldsThenLetsDownAndSlamCutsItShort()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -339,7 +339,7 @@ public sealed class WGPsionicKinesisTest
             psionics.SetHolds(ent, 4);
             Assert.That(psionics.TryCast(ent, "WGPsionicLift", target, null));
             Assert.That(psionics.TryCast(ent, "WGPsionicSlam", null, null), "Slam was refused while lifting.");
-            Assert.That(ent.Comp.Holds, Is.Zero);
+            Assert.That(ent.Comp.Holds, Is.Zero, "Slam charged for a Lift that was already paid.");
             Assert.That(entMan.HasComponent<WGPsionicLiftedComponent>(target), Is.False, "Slam didn't end the Lift.");
             Assert.That(entMan.HasComponent<KnockedDownComponent>(target), "Slam didn't knock them down.");
             entMan.DeleteEntity(mob);
@@ -347,6 +347,99 @@ public sealed class WGPsionicKinesisTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SlamLiftsWhoeverIsStandingAndBringsThemDown()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        EntityUid mob = default, target = default;
+        Entity<WGPsionComponent> ent = default;
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-500f, -600f), map.MapId));
+            target = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(-497f, -600f), map.MapId));
+            ent = psionics.MakePsion(mob, 4, Kinesis).Value;
+            psionics.SetHolds(ent, 3);
+            Assert.That(psionics.TryCast(ent, "WGPsionicSlam", target, null), Is.False, "a Slam from standing costs a Lift as well.");
+            psionics.SetHolds(ent, 4);
+            Assert.That(psionics.TryCast(ent, "WGPsionicSlam", target, null), "Slam didn't lift them first.");
+            Assert.That(ent.Comp.Holds, Is.Zero);
+            Assert.That(entMan.HasComponent<WGPsionicLiftedComponent>(target), "They never left the floor.");
+            Assert.That(entMan.GetComponent<DamageableComponent>(target).TotalDamage.Float(), Is.Zero);
+        });
+
+        await PoolManager.WaitUntil(server, () => entMan.HasComponent<KnockedDownComponent>(target), maxTicks: 120);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<WGPsionicLiftedComponent>(target), Is.False, "Slam let them hang.");
+            Assert.That(entMan.GetComponent<DamageableComponent>(target).TotalDamage.Float(), Is.GreaterThan(5f), "The floor didn't hurt.");
+            entMan.DeleteEntity(mob);
+            entMan.DeleteEntity(target);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ThrowPutsThemDownAndHurtsWhoeverAndWhateverTheyHit()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var transforms = server.System<SharedTransformSystem>();
+        EntityUid clear = default, walled = default, thrown = default, bystander = default;
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            clear = Throw(600f, out _);
+            walled = Throw(620f, out var wall);
+            entMan.Spawn("WallSolid", wall);
+            thrown = Throw(640f, out var way);
+            bystander = entMan.Spawn("MobHuman", way);
+            Assert.That(entMan.HasComponent<KnockedDownComponent>(clear), "Throw left them on their feet.");
+        });
+
+        await pair.RunTicksSync((int) (server.Timing.TickRate * 1.5f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(transforms.GetWorldPosition(clear).X, Is.InRange(506.5f, 509.5f), "They didn't land where they were thrown.");
+                Assert.That(Hurt(clear), Is.LessThan(2f), "An empty floor shouldn't hurt like a wall.");
+                Assert.That(Hurt(walled), Is.GreaterThan(5f), "The wall didn't hurt.");
+                Assert.That(Hurt(thrown), Is.GreaterThan(5f), "Hitting somebody didn't hurt them.");
+                Assert.That(Hurt(bystander), Is.GreaterThan(5f), "Being hit by somebody didn't hurt.");
+                Assert.That(entMan.HasComponent<KnockedDownComponent>(bystander), "Whoever they hit stayed standing.");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+        return;
+
+        float Hurt(EntityUid uid) => entMan.GetComponent<DamageableComponent>(uid).TotalDamage.Float();
+
+        // Somebody lifted two tiles from the Esper and thrown six further on. Something can stand three tiles along the way.
+        EntityUid Throw(float y, out MapCoordinates way)
+        {
+            var mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(500f, y), map.MapId));
+            var target = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(502f, y), map.MapId));
+            way = new MapCoordinates(new Vector2(505f, y), map.MapId);
+            var ent = psionics.MakePsion(mob, 4, Kinesis).Value;
+            psionics.SetHolds(ent, 4);
+            Assert.That(psionics.TryCast(ent, "WGPsionicLift", target, null));
+            Assert.That(psionics.TryCast(ent, "WGPsionicThrow", null, transforms.ToCoordinates(new MapCoordinates(new Vector2(508f, y), map.MapId))));
+            return target;
+        }
     }
 
     [Test]

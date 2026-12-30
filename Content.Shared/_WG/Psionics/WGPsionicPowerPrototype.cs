@@ -92,6 +92,10 @@ public sealed partial class WGPsionicPowerPrototype : IPrototype
     [DataField]
     public EntProtoId? ContextPrototype;
 
+    /// <summary>From this power level on, neither hint counts any more: the power works on anything. 0 for never.</summary>
+    [DataField]
+    public int ContextFreeRank;
+
     /// <summary>Allow a deliberate shortcut over a loose item to submit a target.</summary>
     [DataField]
     public bool QuickItem;

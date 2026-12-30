@@ -9,7 +9,7 @@ wg-psionics-refuse-restrained = You can feel the hum in your teeth. No drawing o
 
 # The white-noise generator
 ent-WGPsionicWhiteNoiseGenerator = white-noise generator
-    .desc = A faint hiss across the entire hull. Stops Espers drawing. Rather hungry for power.
+    .desc = A faint hiss across the entire hull. Stops Espers drawing, and keeps interference at 60 or more. Rather hungry for power.
 
 # Forced out of the Undertow
 wg-psionics-forced-up = The scream drags you back up.

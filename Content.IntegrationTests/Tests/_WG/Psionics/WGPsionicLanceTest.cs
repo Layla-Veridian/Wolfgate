@@ -17,7 +17,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Psionics;
 
-/// <summary>The Lance: only a Moyo granted it has it, and it burns what stands in the line and nothing behind a wall.</summary>
+/// <summary>The Lance: anyone granted it has it, whatever their species, and it burns what stands in the line and nothing behind a wall.</summary>
 [TestFixture]
 [TestOf(typeof(WGPsionicLanceSystem))]
 public sealed class WGPsionicLanceTest
@@ -26,7 +26,7 @@ public sealed class WGPsionicLanceTest
     private static readonly ProtoId<WGPsionicPowerPrototype> Lance = WGPsionicLanceSystem.Power;
 
     [Test]
-    public async Task OnlyAGrantedMoyoHasTheLance()
+    public async Task OnlyAGrantedPsionHasTheLance()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -40,10 +40,11 @@ public sealed class WGPsionicLanceTest
             var human = psionics.MakePsion(entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(300f, 300f), map.MapId)), 6, Hush).Value;
             var moyo = psionics.MakePsion(entMan.Spawn("WGMobMoyo", new MapCoordinates(new Vector2(305f, 300f), map.MapId)), 6, Hush).Value;
             Assert.That(moyo.Comp.Powers, Does.Not.Contain(Lance), "a Moyo has the Lance without being granted it.");
+            Assert.That(human.Comp.Powers, Does.Not.Contain(Lance), "a human has the Lance without being granted it.");
 
             Assert.That(psionics.GrantKeystone(human, Lance));
             Assert.That(psionics.GrantKeystone(moyo, Lance));
-            Assert.That(human.Comp.Powers, Does.Not.Contain(Lance), "a human was given the Lance.");
+            Assert.That(human.Comp.Powers, Does.Contain(Lance), "a granted human doesn't have the Lance.");
             Assert.That(moyo.Comp.Powers, Does.Contain(Lance), "a granted Moyo doesn't have the Lance.");
             Assert.That(moyo.Comp.Actions.ContainsKey(Lance.Id), "the Lance has no action behind it.");
 
@@ -75,7 +76,7 @@ public sealed class WGPsionicLanceTest
         var entMan = server.EntMan;
         var psionics = server.System<WGPsionicsSystem>();
         var focus = server.System<WGPsionicFocusSystem>();
-        var moyo = EntityUid.Invalid;
+        var lancer = EntityUid.Invalid;
         var victim = EntityUid.Invalid;
         var hidden = EntityUid.Invalid;
         WGPsionComponent psion = default!;
@@ -84,12 +85,12 @@ public sealed class WGPsionicLanceTest
         {
             // Out in the open, where the map's air is: a grid made here would be a vacuum, and the cold would hurt.
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            moyo = entMan.Spawn("WGMobMoyo", At(map, 1.5f));
+            lancer = entMan.Spawn("MobHuman", At(map, 1.5f));
             victim = entMan.Spawn("MobHuman", At(map, 3.5f));
             entMan.Spawn("WallSolid", At(map, 5.5f));
             hidden = entMan.Spawn("MobHuman", At(map, 7.5f));
 
-            var ent = psionics.MakePsion(moyo, 6, Hush).Value;
+            var ent = psionics.MakePsion(lancer, 6, Hush).Value;
             psion = ent.Comp;
             Assert.That(psionics.GrantKeystone(ent, Lance));
             psionics.SetHolds(ent, 6);
@@ -99,8 +100,8 @@ public sealed class WGPsionicLanceTest
             // Keep a response to a capstone from breaking the focus during the test.
             psion.Attention = 0f;
             Assert.That(psion.Holds, Is.Zero, "the Lance should take the full hex.");
-            Assert.That(focus.IsFocused(moyo, Lance), "the Lance isn't held.");
-            Assert.That(entMan.TryGetComponent<WGPsionicLanceBeamComponent>(moyo, out var beam), "nobody can see the Lance.");
+            Assert.That(focus.IsFocused(lancer, Lance), "the Lance isn't held.");
+            Assert.That(entMan.TryGetComponent<WGPsionicLanceBeamComponent>(lancer, out var beam), "nobody can see the Lance.");
             Assert.That(beam!.Colour, Is.EqualTo(psion.Colour));
         });
 
@@ -109,14 +110,14 @@ public sealed class WGPsionicLanceTest
         {
             Assert.That(Heat(entMan, victim), Is.GreaterThan(0f), "the Lance didn't burn who stood in the line.");
             Assert.That(Heat(entMan, hidden), Is.Zero, "the Lance burned through a wall.");
-            Assert.That(Heat(entMan, moyo), Is.Zero, "the Lance burned the Moyo.");
-            var beam = entMan.GetComponent<WGPsionicLanceBeamComponent>(moyo);
+            Assert.That(Heat(entMan, lancer), Is.Zero, "the Lance burned the psion.");
+            var beam = entMan.GetComponent<WGPsionicLanceBeamComponent>(lancer);
             var end = At(map, 5f).Position;
             Assert.That(Vector2.Distance(beam.End, end), Is.LessThan(0.15f), $"the line ended at {beam.End}, not at the wall's face.");
 
-            Assert.That(focus.End(moyo), "the Lance couldn't be let go.");
-            Assert.That(entMan.HasComponent<WGPsionicLanceBeamComponent>(moyo), Is.False, "the light outlived the Lance.");
-            Assert.That(entMan.HasComponent<WGPsionicLancingComponent>(moyo), Is.False);
+            Assert.That(focus.End(lancer), "the Lance couldn't be let go.");
+            Assert.That(entMan.HasComponent<WGPsionicLanceBeamComponent>(lancer), Is.False, "the light outlived the Lance.");
+            Assert.That(entMan.HasComponent<WGPsionicLancingComponent>(lancer), Is.False);
         });
 
         var before = 0f;
@@ -125,7 +126,7 @@ public sealed class WGPsionicLanceTest
         await server.WaitAssertion(() =>
         {
             Assert.That(Heat(entMan, victim), Is.EqualTo(before), "the Lance burned after it was let go.");
-            entMan.DeleteEntity(moyo);
+            entMan.DeleteEntity(lancer);
             entMan.DeleteEntity(victim);
             entMan.DeleteEntity(hidden);
         });

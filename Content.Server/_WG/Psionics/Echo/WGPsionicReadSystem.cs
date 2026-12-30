@@ -16,8 +16,9 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Psionics.Echo;
 
 /// <summary>
-/// Read: a looking psion who has it sees every living mind near them, through walls, as a light coloured by how it
-/// is, and the one they marked wherever it goes. Only positions and states are sent, never the entities.
+/// Read: a looking psion who has it sees every living mind near them, through walls, as a light coloured by how it is. The one
+/// they use it on they see wherever it goes, whether they look or not, and what it means to do. Only positions and states are
+/// sent, never the entities.
 /// </summary>
 public sealed partial class WGPsionicReadSystem : EntitySystem
 {
@@ -35,7 +36,7 @@ public sealed partial class WGPsionicReadSystem : EntitySystem
 
     /// <summary>How long after being hurt or stunned a mind still reads as afraid.</summary>
     private static readonly TimeSpan AfraidFor = TimeSpan.FromSeconds(4);
-    private static readonly TimeSpan Period = TimeSpan.FromSeconds(0.5);
+    private static readonly TimeSpan Period = TimeSpan.FromSeconds(0.25);
 
     private readonly Dictionary<EntityUid, (FixedPoint2 Damage, TimeSpan? Rose, TimeSpan Seen)> _seen = new();
     private readonly HashSet<Entity<MobStateComponent>> _near = new();
@@ -45,22 +46,7 @@ public sealed partial class WGPsionicReadSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<WGPsionicReadMarkComponent, ComponentShutdown>(OnMarkShutdown);
-    }
-
-    /// <summary>Marks one person for the psion, for this long, and shows Read toggled while it lasts.</summary>
-    public void Mark(EntityUid psion, EntityUid target, TimeSpan time)
-    {
-        var mark = EnsureComp<WGPsionicReadMarkComponent>(psion);
-        mark.Target = target;
-        mark.Until = _timing.CurTime + time;
-        SetToggled(psion, true);
-    }
-
-    /// <summary>Who the psion has marked, if anyone.</summary>
-    public EntityUid? Marked(EntityUid psion)
-    {
-        return TryComp<WGPsionicReadMarkComponent>(psion, out var mark) ? mark.Target : null;
+        InitializeMark();
     }
 
     /// <summary>The minds a psion reads right now, as they would be sent; empty unless they have Read.</summary>
@@ -86,19 +72,26 @@ public sealed partial class WGPsionicReadSystem : EntitySystem
                 || TryComp<OrganComponent>(mob, out var organ) && organ.Body != null)
                 continue;
 
-            minds.Add(new WGPsionicMindLight(netMap, _transform.GetWorldPosition(mob), StateOf(mob, now), false));
+            minds.Add(new WGPsionicMindLight(netMap, _transform.GetWorldPosition(mob), StateOf(mob, now), false, false, default));
         }
 
-        if (marked is { } target
-            && !TerminatingOrDeleted(target)
-            && Transform(target).MapUid == map
-            && TryComp<MobStateComponent>(target, out var state)
-            && !_mobState.IsDead(target, state))
-        {
-            minds.Add(new WGPsionicMindLight(netMap, _transform.GetWorldPosition(target), StateOf((target, state), now), true));
-        }
+        if (MarkedLight(psion, now) is { } light)
+            minds.Add(light);
 
         return minds;
+    }
+
+    /// <summary>The one mind they are reading, while it lives and is on the same map.</summary>
+    private WGPsionicMindLight? MarkedLight(EntityUid psion, TimeSpan now)
+    {
+        if (Marked(psion) is not { } target || TerminatingOrDeleted(target) || Transform(psion).MapUid is not { } map
+            || Transform(target).MapUid != map || !TryComp<MobStateComponent>(target, out var state) || _mobState.IsDead(target, state))
+            return null;
+
+        var at = _transform.GetWorldPosition(target);
+        var harm = MeansHarm(target);
+        var meant = harm && Means(target) is { } victim && Transform(victim).MapUid == map ? _transform.GetWorldPosition(victim) : at;
+        return new WGPsionicMindLight(GetNetEntity(map), at, StateOf((target, state), now), true, harm, meant);
     }
 
     /// <summary>How a mind reads: dying, afraid, hurt or calm.</summary>
@@ -136,8 +129,15 @@ public sealed partial class WGPsionicReadSystem : EntitySystem
         var marks = EntityQueryEnumerator<WGPsionicReadMarkComponent>();
         while (marks.MoveNext(out var uid, out var mark))
         {
-            if (now >= mark.Until || TerminatingOrDeleted(mark.Target))
+            if (now >= mark.Until || TerminatingOrDeleted(mark.Target) || _mobState.IsDead(mark.Target))
+            {
                 _ending.Add(uid);
+                continue;
+            }
+
+            Watch((uid, mark));
+            if (!HasComp<WGPsionicLookingComponent>(uid) && TryComp<ActorComponent>(uid, out var reader) && MarkedLight(uid, now) is { } light)
+                RaiseNetworkEvent(new WGPsionicReadSightEvent(new List<WGPsionicMindLight> { light }), reader.PlayerSession);
         }
 
         foreach (var uid in _ending)
@@ -167,25 +167,9 @@ public sealed partial class WGPsionicReadSystem : EntitySystem
         }
     }
 
-    private void OnMarkShutdown(Entity<WGPsionicReadMarkComponent> ent, ref ComponentShutdown args)
-    {
-        SetToggled(ent, false);
-    }
-
     private void SetToggled(EntityUid psion, bool on)
     {
         if (TryComp<WGPsionComponent>(psion, out var comp) && comp.Actions.TryGetValue(Read, out var action))
             _actions.SetToggled(action, on);
     }
-}
-
-/// <summary>The one person a psion has marked with Read, and until when.</summary>
-[RegisterComponent]
-public sealed partial class WGPsionicReadMarkComponent : Component
-{
-    [ViewVariables]
-    public EntityUid Target;
-
-    [ViewVariables]
-    public TimeSpan Until;
 }

@@ -27,6 +27,7 @@ public sealed partial class WGSmartlinkSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<WGSmartlinkComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<WGSmartlinkComponent, BodyPartComponentsModifyEvent>(OnPartModify);
+        SubscribeLocalEvent<WGSmartlinkComponent, WGAugmentPowerLostEvent>(OnPowerLost);
         SubscribeLocalEvent<WGSmartlinkComponent, EmpPulseEvent>(OnEmpPulse);
         SubscribeLocalEvent<WGSmartlinkComponent, EmpDisabledRemovedEvent>(OnEmpOver);
         SubscribeLocalEvent<WGSmartlinkUserComponent, GunRefreshModifiersEvent>(OnRefresh);
@@ -45,6 +46,11 @@ public sealed partial class WGSmartlinkSystem : EntitySystem
     private void OnPartModify(Entity<WGSmartlinkComponent> ent, ref BodyPartComponentsModifyEvent args)
     {
         Mark(args.Body, ent, args.Add);
+    }
+
+    private void OnPowerLost(Entity<WGSmartlinkComponent> ent, ref WGAugmentPowerLostEvent args)
+    {
+        Mark(args.Body, ent, false);
     }
 
     private void OnEmpPulse(Entity<WGSmartlinkComponent> ent, ref EmpPulseEvent args)

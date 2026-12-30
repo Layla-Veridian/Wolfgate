@@ -116,7 +116,7 @@ public static class WGAwakeningSky
             Star("WGPsionicStaunch", 1, 0.61f, 0.59f),
             Star("WGPsionicEase", 2, -0.61f, 0.15f),
             Star("WGPsionicQuicken", 2, 0.61f, 0f),
-            Star("WGPsionicKnit", 3, -0.61f, -0.45f),
+            Star("WGPsionicTransference", 3, -0.61f, -0.45f),
             Star("WGPsionicHarbour", 4, 0f, -0.84f),
         },
     };

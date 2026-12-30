@@ -1,8 +1,10 @@
 using Content.Server._WG.Psionics.Focus;
 using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Wolfmed.Life;
+using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Mend;
+using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -13,14 +15,16 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Psionics.Mend;
 
 /// <summary>
-/// Harbour: while a psion holds it open nobody of flesh and blood dies near them, whoever's side they are on. Their wounds
-/// stay as they are and the brain's clock stands still. When it closes, whoever should be dead by then is.
+/// Harbour: while a psion holds it open nobody of flesh and blood dies near them and nothing hurts them, whoever's side they
+/// are on. Their wounds stay as they are and the brain's clock stands still. When it closes the pain comes back all at once,
+/// and whoever should be dead by then is.
 /// </summary>
 public sealed partial class WGPsionicHarbourSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private PainSystem _pain = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
     [Dependency] private WGPsionicFocusSystem _focus = default!;
@@ -29,6 +33,10 @@ public sealed partial class WGPsionicHarbourSystem : EntitySystem
     public static readonly ProtoId<WGPsionicPowerPrototype> Power = "WGPsionicHarbour";
 
     private static readonly TimeSpan CheckEvery = TimeSpan.FromSeconds(0.25);
+
+    /// <summary>What Harbour goes by among everything else that dulls a body's pain, and more than any body can feel.</summary>
+    private const string ReliefId = "WGPsionicHarbour";
+    private const float Relief = 5000f;
 
     private readonly HashSet<Entity<MobStateComponent>> _inside = new();
     private readonly List<Entity<WGPsionicHarbouredComponent>> _gone = new();
@@ -118,6 +126,12 @@ public sealed partial class WGPsionicHarbourSystem : EntitySystem
         }
 
         harboured.Psions.Add(ent);
+
+        // It fades by itself, so it is topped up long before any of the pain shows through.
+        if (TryComp<PainComponent>(body, out var pain)
+            && (!pain.SuppressionModifiers.TryGetValue(ReliefId, out var held) || held.Amount < Relief / 2f))
+            _pain.WgHoldRelief((body, pain), ReliefId, Relief);
+
         if (ent.Comp.Told.Add(body))
             _popup.PopupEntity(Loc.GetString("wg-psionics-harbour-felt"), body, body, PopupType.Medium);
     }
@@ -154,7 +168,11 @@ public sealed partial class WGPsionicHarbourSystem : EntitySystem
     /// <summary>Gives a body its death back, and the death itself if it was owed one.</summary>
     private void OnReleased(Entity<WGPsionicHarbouredComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent) || !_mobState.SetCanDie(ent.Owner, true))
+        if (TerminatingOrDeleted(ent))
+            return;
+
+        _pain.WgHoldRelief(ent.Owner, ReliefId, FixedPoint2.Zero);
+        if (!_mobState.SetCanDie(ent.Owner, true))
             return;
 
         if (!_life.OwnsDeath(ent))

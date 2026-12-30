@@ -12,6 +12,18 @@ using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Machines;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
+using System.Linq;
+using Content.Shared.Ninja.Components;
+using Content.Shared._Goobstation.Autosurgeon;
+using Content.Shared._WG.Augments;
+using Content.Shared.Actions;
+using Content.Shared.Body.Part;
+using Content.Shared.Body.Systems;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Preferences;
+using Content.Shared._Mono.Traits.Physical;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -186,6 +198,104 @@ public sealed class WGPsionicMachinesTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Augments go off and come back: a limb, what is fitted in flesh, and what a heart does besides beating. Nothing is hurt, and
+    /// nobody gets an ability back sooner for it.
+    /// </summary>
+    [Test]
+    public async Task BlackoutTurnsAugmentsOffAndLeavesTheHeartBeating()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var machines = server.System<WGPsionicMachinesSystem>();
+        var actions = server.System<SharedActionsSystem>();
+        var mobState = server.System<MobStateSystem>();
+        EntityUid mob = default, dying = default, arm = default, hand = default;
+        TimeSpan ready = default;
+        var hurt = 0f;
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(500f, -560f), map.MapId));
+            dying = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(500f, -558f), map.MapId));
+            Fit(mob, new()
+            {
+                [WGAugmentSlot.Heart] = new("WGAugmentShuntHeart", null),
+                [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", null),
+            });
+            Fit(dying, new() { [WGAugmentSlot.Heart] = new("WGAugmentPDVHeart", null) });
+            foreach (var kit in new[]
+                     {
+                         "WGAutosurgeonLeftArmLaser", "AutosurgeonDermalArmorPDV", "WGAutosurgeonPainEditor", "WGAutosurgeonHaloBurst",
+                         "WGAutosurgeonRightFingerLighter", "WGAutosurgeonOpticalCamo",
+                     })
+            {
+                Assert.That(server.ProtoMan.Index<EntityPrototype>(kit).TryComp<AutoSurgeonComponent>(out var surgeon, server.ResolveDependency<IComponentFactory>()));
+                Assert.That(server.System<AutoSurgeonSystem>().WgApplyUpgrade(mob, surgeon), $"{kit} didn't fit.");
+            }
+
+            arm = server.System<SharedBodySystem>().GetBodyChildrenOfType(mob, BodyPartType.Arm, symmetry: BodyPartSymmetry.Left).Single().Id;
+            hand = server.System<SharedBodySystem>().GetBodyChildrenOfType(mob, BodyPartType.Hand, symmetry: BodyPartSymmetry.Right).Single().Id;
+            AssertOn(true);
+            ready = server.Timing.CurTime + TimeSpan.FromSeconds(40);
+            actions.SetCooldown(Action("ActionEnergyCyberneticsShuntTSF"), server.Timing.CurTime, ready);
+            hurt = entMan.GetComponent<DamageableComponent>(mob).TotalDamage.Float();
+
+            Assert.That(machines.KillAround(server.System<SharedTransformSystem>().GetMapCoordinates(mob), 4f, TimeSpan.FromSeconds(3), TimeSpan.Zero), Is.GreaterThan(0));
+            AssertOn(false);
+            Assert.That(entMan.HasComponent<WGHaloBurstComponent>(mob), "an augment that keeps count of its charges was taken out.");
+            Assert.That(entMan.HasComponent<WGAugmentsOffComponent>(mob));
+            Assert.That(entMan.HasComponent<WillToLiveComponent>(dying), "Blackout took what keeps somebody alive.");
+        });
+
+        await pair.RunTicksSync((int) server.Timing.TickRate);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<DamageableComponent>(mob).TotalDamage.Float(), Is.EqualTo(hurt).Within(0.01f), "Blackout hurt somebody with augments.");
+            Assert.That(mobState.IsAlive(mob) && mobState.IsAlive(dying), "Blackout stopped a heart.");
+        });
+
+        await pair.RunTicksSync((int) (server.Timing.TickRate * 2.5f));
+        await server.WaitAssertion(() =>
+        {
+            AssertOn(true);
+            Assert.That(entMan.HasComponent<WGAugmentsOffComponent>(mob), Is.False);
+            Assert.That(actions.TryGetActionData(Action("ActionEnergyCyberneticsShuntTSF"), out var shunt));
+            Assert.That(shunt.Cooldown?.End.TotalSeconds, Is.EqualTo(ready.TotalSeconds).Within(0.2), "an ability came back sooner for having been off.");
+            entMan.DeleteEntity(mob);
+            entMan.DeleteEntity(dying);
+        });
+
+        await pair.CleanReturnAsync();
+        return;
+
+        void Fit(EntityUid body, Dictionary<WGAugmentPlace, WGAugmentChoice> augments)
+        {
+            var ev = new WGApplyAugmentsEvent(HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugments(augments));
+            entMan.EventBus.RaiseLocalEvent(body, ref ev);
+        }
+
+        EntityUid Action(string id) => actions.GetActions(mob).Single(action => entMan.GetComponent<MetaDataComponent>(action.Id).EntityPrototype?.ID == id).Id;
+
+        void AssertOn(bool on)
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.GetComponent<BodyPartComponent>(arm).Enabled, Is.EqualTo(on), "the arm.");
+                Assert.That(entMan.GetComponent<WGArmLaserComponent>(arm).ActionEntity.HasValue, Is.EqualTo(on), "the laser in the arm.");
+                Assert.That(entMan.GetComponent<WGFingerLighterComponent>(hand).ActionEntity.HasValue, Is.EqualTo(on), "the lighter in a finger of flesh.");
+                Assert.That(actions.TryGetActionData(entMan.GetComponent<WGOpticalCamoComponent>(mob).ActionEntity, out var camo));
+                Assert.That(camo.Cooldown is { } wait && wait.End > server.Timing.CurTime, Is.Not.EqualTo(on), "the camouflage.");
+                Assert.That(entMan.HasComponent<DashAbilityComponent>(mob), Is.EqualTo(on), "what the heart does.");
+                Assert.That(entMan.HasComponent<DamageProtectionBuffComponent>(mob), Is.EqualTo(on), "the plates under the skin.");
+                Assert.That(entMan.HasComponent<WGPainEditorComponent>(mob), Is.EqualTo(on), "the pain editor.");
+            });
+        }
     }
 
     [Test]

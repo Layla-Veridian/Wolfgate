@@ -10,6 +10,7 @@ using Content.Shared.Bed.Sleep;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Mind;
+using Content.Shared.StatusEffect;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -65,8 +66,25 @@ public sealed class WGPsionicLullTest
         await pair.RunTicksSync(5);
         await server.WaitAssertion(() =>
         {
+            // A long operation: the time runs out, and the next step still finds them under.
+            var status = server.System<StatusEffectsSystem>();
+            status.TrySetTime(friend, "ForcedSleep", System.TimeSpan.FromSeconds(5));
+            var step = new SurgeryDoAfterEvent("WGSurgeryStopBleeding", "WGSurgeryStepSutureBleeding");
+            Assert.That(server.System<SharedDoAfterSystem>()
+                .TryStartDoAfter(new DoAfterArgs(entMan, mob, System.TimeSpan.Zero, step, friend, friend)));
+            Assert.That(status.TryGetTime(friend, "ForcedSleep", out var left));
+            Assert.That((left.Value.Item2 - server.Timing.CurTime).TotalSeconds, Is.GreaterThan(60), "they would have woken on the table.");
+
+            damage.TryChangeDamage(friend, WolfmedScenario.Spec("Bloodloss", 12), true);
+            Assert.That(entMan.HasComponent<SleepingComponent>(friend), "losing blood woke them.");
             damage.TryChangeDamage(friend, WolfmedScenario.Spec("Blunt", 1), true);
             Assert.That(entMan.HasComponent<SleepingComponent>(friend), "a knock woke them.");
+        });
+
+        // Whatever lands in the same tick as a step is the surgeon's doing.
+        await pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+        {
             damage.TryChangeDamage(friend, WolfmedScenario.Spec("Blunt", 12), true);
             Assert.That(entMan.HasComponent<SleepingComponent>(friend), Is.False, "they slept through being hurt.");
             Assert.That(entMan.HasComponent<ForcedSleepingComponent>(friend), Is.False);

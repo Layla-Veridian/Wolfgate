@@ -72,34 +72,57 @@ public sealed partial class WGPsionicQuickenBody : WGPsionicEffect
     [DataField]
     public float Seconds = 120f;
 
-    /// <summary>How many times over the body does what it would do anyway: 3 makes it four times as fast.</summary>
     [DataField]
-    public float Extra = 3f;
-
-    /// <summary>How much severity it takes off wounds each second.</summary>
-    [DataField]
-    public float Closes = 0.125f;
-
-    /// <summary>What each second costs the body, in food and in water.</summary>
-    [DataField]
-    public float Appetite = 0.25f;
+    public WGPsionicQuickenRates Rates = new();
 
     public override bool Cast(WGPsionicCastArgs args)
     {
         return args.Target is { } target
-            && args.EntMan.System<WGPsionicQuickenSystem>().Quicken(target, TimeSpan.FromSeconds(Seconds), Extra, Closes, Appetite);
+            && args.EntMan.System<WGPsionicQuickenSystem>().Quicken(target, TimeSpan.FromSeconds(Seconds), Rates);
     }
 }
 
-/// <summary>Knit: closes one wound a doctor has dressed, or a bone they have set. The psion feels some of it.</summary>
-public sealed partial class WGPsionicKnitWound : WGPsionicEffect
+/// <summary>What Quicken gives a body each second, the same for everybody of flesh.</summary>
+[DataDefinition]
+public sealed partial class WGPsionicQuickenRates
 {
+    /// <summary>What it takes off cuts, bruises and burns.</summary>
+    [DataField]
+    public float Wounds = 0.25f;
+
+    /// <summary>Units of blood.</summary>
+    [DataField]
+    public float Blood = 1f;
+
+    /// <summary>Poison it clears.</summary>
+    [DataField]
+    public float Poison = 0.25f;
+
+    /// <summary>What it gives back to every organ that isn't past saving.</summary>
+    [DataField]
+    public float Organs = 0.03f;
+
+    /// <summary>What it costs, in food and in water.</summary>
+    [DataField]
+    public float Appetite = 0.25f;
+}
+
+/// <summary>Transference: somebody's worst wound closes, and opens on the psion at half the size.</summary>
+public sealed partial class WGPsionicTakeWound : WGPsionicEffect
+{
+    /// <summary>How much of the wound the psion takes, and the most of it they can.</summary>
+    [DataField]
+    public float Share = 0.5f;
+
+    [DataField]
+    public float Most = 40f;
+
     public override bool Cast(WGPsionicCastArgs args)
     {
         if (args.Target is not { } target)
             return false;
 
-        var ok = args.EntMan.System<WGPsionicMendSystem>().Knit(args.User, target, out var refusal);
+        var ok = args.EntMan.System<WGPsionicMendSystem>().Transfer(args.User, target, Share, Most, out var refusal);
         args.Refusal = refusal;
         return ok;
     }

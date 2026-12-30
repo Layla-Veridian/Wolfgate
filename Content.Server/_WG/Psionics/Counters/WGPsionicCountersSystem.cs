@@ -100,6 +100,9 @@ public sealed partial class WGPsionicCountersSystem : EntitySystem
         return false;
     }
 
+    /// <summary>What the interference meter shows at least, anywhere on a hull full of white noise.</summary>
+    public const int WhiteNoiseRating = 60;
+
     /// <summary>Whether a running white-noise generator stands on this grid.</summary>
     public bool WhiteNoiseOn(EntityUid grid)
     {

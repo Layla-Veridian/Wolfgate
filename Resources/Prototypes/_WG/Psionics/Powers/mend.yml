@@ -128,7 +128,8 @@
     event: !type:WGPsionicEntityActionEvent
       power: WGPsionicEase
 
-# Depth 2. For two minutes a body does what it does by itself four times as fast, and takes the food and water for it.
+# Depth 2. For two minutes a body mends all over, whatever it could do by itself, and takes the food and water for it. About
+# thirty of its wounds, a hundred and twenty units of blood and thirty of poison in all.
 - type: wgPsionicPower
   id: WGPsionicQuicken
   context: Person
@@ -146,9 +147,12 @@
   effects:
   - !type:WGPsionicQuickenBody
     seconds: 120
-    extra: 3
-    closes: 0.125
-    appetite: 0.25
+    rates:
+      wounds: 0.25
+      blood: 1
+      poison: 0.25
+      organs: 0.03
+      appetite: 0.25
 
 - type: entity
   id: WGActionPsionicQuicken
@@ -171,27 +175,29 @@
     event: !type:WGPsionicEntityActionEvent
       power: WGPsionicQuicken
 
-# Depth 3. One wound somebody has dressed, or a bone they have set, closes for good. The psion feels half of it. The part
-# they aim at comes first. Nothing that needs a surgeon, and never their own.
+# Depth 3. Somebody's worst wound, or the worst on the part the psion aims at, closes for good and opens on the psion at
+# half the size. A broken bone too, a grade less badly. Nothing that needs a surgeon, and never their own.
 - type: wgPsionicPower
-  id: WGPsionicKnit
+  id: WGPsionicTransference
   context: Person
-  name: wg-psionics-power-knit
-  description: wg-psionics-power-knit-desc
+  name: wg-psionics-power-transference
+  description: wg-psionics-power-transference-desc
   discipline: WGPsionicMend
   depth: 3
   cost: 3
   order: 4
   syntheticImmune: true
-  action: WGActionPsionicKnit
+  action: WGActionPsionicTransference
   icon:
     sprite: _WG/Psionics/Interface/powers.rsi
-    state: knit
+    state: transference
   effects:
-  - !type:WGPsionicKnitWound {}
+  - !type:WGPsionicTakeWound
+    share: 0.5
+    most: 40
 
 - type: entity
-  id: WGActionPsionicKnit
+  id: WGActionPsionicTransference
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
@@ -207,9 +213,9 @@
       - MobState
     icon:
       sprite: _WG/Psionics/Interface/powers.rsi
-      state: knit
+      state: transference
     event: !type:WGPsionicEntityActionEvent
-      power: WGPsionicKnit
+      power: WGPsionicTransference
 
 # Depth 4. Nobody of flesh within six tiles dies for thirty seconds, friend or not, while the psion stands still, unhurt,
 # and does nothing else. Their wounds are all there afterwards.

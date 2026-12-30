@@ -16,6 +16,7 @@ public sealed partial class WGMagSoleFootSystem : EntitySystem
         SubscribeLocalEvent<WGMagSoleFootComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<WGMagSoleFootComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<WGMagSoleFootComponent, BodyPartComponentsModifyEvent>(OnPartModify);
+        SubscribeLocalEvent<WGMagSoleFootComponent, WGAugmentPowerLostEvent>(OnPowerLost);
     }
 
     private void OnStartup(Entity<WGMagSoleFootComponent> ent, ref ComponentStartup args)
@@ -33,6 +34,11 @@ public sealed partial class WGMagSoleFootSystem : EntitySystem
     private void OnPartModify(Entity<WGMagSoleFootComponent> ent, ref BodyPartComponentsModifyEvent args)
     {
         SetBody(ent, args.Add ? args.Body : null);
+    }
+
+    private void OnPowerLost(Entity<WGMagSoleFootComponent> ent, ref WGAugmentPowerLostEvent args)
+    {
+        SetBody(ent, null);
     }
 
     private void SetBody(Entity<WGMagSoleFootComponent> ent, EntityUid? body)

@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._WG.Psionics.Focus;
 using Content.Server._WG.Psionics.Hooks;
+using Content.Server._WG.Psionics.Keystones;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Kinesis;
@@ -78,12 +79,27 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
 
     private readonly List<(Entity<WGPsionicCrushedComponent> Target, EntityUid Psion, float Amount)> _beats = new();
     private readonly List<Entity<WGPsionicCrushedComponent>> _lost = new();
+    private readonly List<Entity<WGPsionicSlammingComponent>> _slams = new();
 
     public override void Initialize()
     {
         base.Initialize();
         InitializeGrip();
         SubscribeLocalEvent<WGPsionicFocusEndedEvent>(OnFocusEnded);
+        SubscribeLocalEvent<WGPsionicCastAttemptEvent>(OnCastAttempt);
+    }
+
+    /// <summary>
+    /// A Slam lands on whoever is lifted, wherever it is aimed, and the Lift they are in is already paid for. On anybody
+    /// else it does the lifting as well.
+    /// </summary>
+    private void OnCastAttempt(ref WGPsionicCastAttemptEvent args)
+    {
+        if (args.Cancelled || args.Power.ID != WGPsionics.Slam || Lifting(args.Psion) is not { } lifted)
+            return;
+
+        args.Target = lifted;
+        args.Price = WGPsionics.SlamPrice(args.Power, _proto);
     }
 
     private void OnFocusEnded(ref WGPsionicFocusEndedEvent args)
@@ -129,12 +145,32 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
     /// <summary>Buckled, anchored or magbooted: held to the deck against a pull.</summary>
     public bool Resists(EntityUid uid)
     {
-        if (Transform(uid).Anchored || TryComp<BuckleComponent>(uid, out var buckle) && buckle.Buckled)
-            return true;
+        return Rooted(uid) || Magbooted(uid);
+    }
 
+    /// <summary>Buckled or anchored: no wave moves them or puts them down.</summary>
+    public bool Rooted(EntityUid uid)
+    {
+        return Transform(uid).Anchored || TryComp<BuckleComponent>(uid, out var buckle) && buckle.Buckled;
+    }
+
+    /// <summary>Their boots are held to the deck, whatever the rest of them does.</summary>
+    public bool Magbooted(EntityUid uid)
+    {
         return _inventory.TryGetSlotEntity(uid, "shoes", out var shoes)
                && HasComp<MagbootsComponent>(shoes)
                && _toggle.IsActivated(shoes.Value);
+    }
+
+    /// <summary>A wave breaks over somebody in magboots: the boots stay where they are, and they go over. False without boots.</summary>
+    public bool Topple(EntityUid uid, TimeSpan time)
+    {
+        if (!Magbooted(uid))
+            return false;
+
+        _stun.TryKnockdown(uid, time, true);
+        _popup.PopupEntity(Loc.GetString("wg-psionics-surge-boots"), uid, uid, PopupType.LargeCaution);
+        return true;
     }
 
     #region Pull
@@ -291,7 +327,7 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
             return false;
 
         StopBeingPulled(target);
-        _focus.Begin(args.User, args.Power.ID, target, time, true, range);
+        _focus.Begin(args.User, LiftPower, target, time, true, range);
         var lifted = EnsureComp<WGPsionicLiftedComponent>(target);
         lifted.Psion = args.User;
         lifted.Colour = args.Colour;
@@ -324,27 +360,77 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
 
         // The hold goes first, so what follows cuts straight in with no letting down between them.
         RemComp<WGPsionicLiftedComponent>(target);
+        RemComp<WGPsionicSlammingComponent>(target);
         _focus.End(args.User);
         args.Target = target;
         args.Coords = Transform(target).Coordinates;
         return true;
     }
 
-    /// <summary>Slam: the lifted person into the floor, hurt and knocked down.</summary>
-    public bool Slam(WGPsionicCastArgs args, float damage, float knockdown)
+    /// <summary>Slam: the lifted person into the floor, hurt and knocked down. Anybody else is lifted first, and it comes down by itself.</summary>
+    public bool Slam(WGPsionicCastArgs args, WGPsionicSlam slam)
     {
-        if (!TakeLifted(args, out var target))
+        if (Lifting(args.User) != null)
+        {
+            if (!TakeLifted(args, out var target))
+                return false;
+
+            Drop(target, args.User, args.Colour, slam.Damage, slam.Knockdown);
+            return true;
+        }
+
+        if (args.Target is not { } standing)
+            return Refuse(args, "wg-psionics-kinesis-slam-nobody");
+
+        var delay = TimeSpan.FromSeconds(slam.Delay);
+        if (!Lift(args, delay + Beat, slam.Range))
             return false;
 
-        var scale = _bodies.HasChrome(target) ? _cfg.GetCVar(WGPsionicsCVars.ChromeFactor) : 1f;
-        Hurt(target, damage, args.User);
-        Show(target, WGPsionicKinesisMoment.Slam, args.Colour);
-        _stun.TryKnockdown(target, TimeSpan.FromSeconds(knockdown * scale), true);
+        var coming = EnsureComp<WGPsionicSlammingComponent>(standing);
+        coming.At = _timing.CurTime + delay;
+        coming.Damage = slam.Damage;
+        coming.Knockdown = slam.Knockdown;
         return true;
     }
 
-    /// <summary>Throw: the lifted person thrown at a spot, through the game's own throw.</summary>
-    public bool Throw(WGPsionicCastArgs args, float speed, float distance)
+    /// <summary>Somebody meets the floor.</summary>
+    private void Drop(EntityUid target, EntityUid psion, Color colour, float damage, float knockdown)
+    {
+        var scale = _bodies.HasChrome(target) ? _cfg.GetCVar(WGPsionicsCVars.ChromeFactor) : 1f;
+        Hurt(target, damage, psion);
+        Show(target, WGPsionicKinesisMoment.Slam, colour);
+        _stun.TryKnockdown(target, TimeSpan.FromSeconds(knockdown * scale), true);
+    }
+
+    /// <summary>Brings down whoever a Slam lifted, once they have hung there long enough, unless the Esper lost hold of them.</summary>
+    private void UpdateSlams(TimeSpan now)
+    {
+        _slams.Clear();
+        var slams = EntityQueryEnumerator<WGPsionicSlammingComponent>();
+        while (slams.MoveNext(out var uid, out var slam))
+        {
+            if (now >= slam.At || !HasComp<WGPsionicLiftedComponent>(uid))
+                _slams.Add((uid, slam));
+        }
+
+        foreach (var (target, slam) in _slams)
+        {
+            RemComp<WGPsionicSlammingComponent>(target);
+            if (!TryComp<WGPsionicLiftedComponent>(target, out var lifted) || lifted.Psion is not { } psion)
+                continue;
+
+            var colour = lifted.Colour;
+            RemComp<WGPsionicLiftedComponent>(target);
+            _focus.End(psion);
+            Drop(target, psion, colour, slam.Damage, slam.Knockdown);
+        }
+    }
+
+    /// <summary>
+    /// Throw: the lifted person thrown at a spot, through the game's own throw. They land flat. A wall hurts them, and
+    /// somebody in the way hurts them both.
+    /// </summary>
+    public bool Throw(WGPsionicCastArgs args, WGPsionicThrow effect)
     {
         var spot = _transform.ToMapCoordinates(args.Coords);
         if (!TakeLifted(args, out var target))
@@ -358,10 +444,18 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
             return true;
         }
 
-        if (vector.Length() > distance)
-            vector = vector.Normalized() * distance;
+        if (vector.Length() > effect.Distance)
+            vector = vector.Normalized() * effect.Distance;
 
-        _throwing.TryThrow(target, vector, speed, args.User, pushbackRatio: 0f, recoil: false);
+        var flight = TimeSpan.FromSeconds(vector.Length() / effect.Speed);
+        var tided = EnsureComp<WGPsionicTidedComponent>(target);
+        tided.Psion = args.User;
+        tided.Until = _timing.CurTime + flight + TimeSpan.FromSeconds(0.3);
+        tided.Damage = effect.Collision;
+        tided.Strikes = TimeSpan.FromSeconds(effect.Knockdown);
+        _stun.TryKnockdown(target, TimeSpan.FromSeconds(effect.Knockdown), true);
+        _throwing.TryThrow(target, vector, effect.Speed, args.User, pushbackRatio: 0f, recoil: false, doSpin: false);
+        EnsureComp<WGPsionicYankedComponent>(target).Until = _timing.CurTime + flight + TimeSpan.FromSeconds(0.05);
         Show(target, WGPsionicKinesisMoment.Throw, args.Colour, new Angle(vector));
         return true;
     }
@@ -404,6 +498,7 @@ public sealed partial class WGPsionicKinesisSystem : EntitySystem
     {
         base.Update(frameTime);
         var now = _timing.CurTime;
+        UpdateSlams(now);
 
         var yanked = EntityQueryEnumerator<WGPsionicYankedComponent, PhysicsComponent>();
         while (yanked.MoveNext(out var uid, out var yank, out var body))

@@ -9,6 +9,8 @@ using Content.Shared._WG.Psionics.Kinesis;
 using Content.Shared.Buckle;
 using Content.Shared.Damage;
 using Content.Shared.Gravity;
+using Content.Shared.Inventory;
+using Content.Shared.Item.ItemToggle;
 using Content.Shared.Standing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -37,8 +39,9 @@ public sealed class WGPsionicSurgeTest
         var psionics = server.System<WGPsionicsSystem>();
         var transform = server.System<SharedTransformSystem>();
         EntityUid esper = default, near = default, far = default, machine = default, item = default, seated = default;
-        EntityUid beside = default, behind = default, sheltered = default;
+        EntityUid beside = default, behind = default, sheltered = default, booted = default;
         var fallen = false;
+        var toppled = false;
         await server.WaitAssertion(() =>
         {
             Floor(server, map);
@@ -52,6 +55,10 @@ public sealed class WGPsionicSurgeTest
             var chair = entMan.Spawn("Chair", At(map, 5f));
             seated = entMan.Spawn("MobHuman", At(map, 5f));
             Assert.That(server.System<SharedBuckleSystem>().TryBuckle(seated, seated, chair));
+            booted = entMan.Spawn("MobHuman", At(map, 2f, 1f));
+            var boots = entMan.Spawn("ClothingShoesBootsMag", At(map, 2f, 1f));
+            Assert.That(server.System<InventorySystem>().TryEquip(booted, boots, "shoes", force: true));
+            Assert.That(server.System<ItemToggleSystem>().TryActivate(boots));
             beside = entMan.Spawn("MobHuman", At(map, 3f, 3f));
             behind = entMan.Spawn("MobHuman", At(map, -2f));
 
@@ -63,13 +70,19 @@ public sealed class WGPsionicSurgeTest
             Assert.That(ent.Comp.Holds, Is.EqualTo(1), "Three Focus.");
         });
         await pair.RunTicksSync((int) (server.Timing.TickRate * 0.6f));
-        await server.WaitPost(() => fallen = server.System<StandingStateSystem>().IsDown(near));
+        await server.WaitPost(() =>
+        {
+            fallen = server.System<StandingStateSystem>().IsDown(near);
+            toppled = server.System<StandingStateSystem>().IsDown(booted);
+        });
         await pair.RunTicksSync((int) (server.Timing.TickRate * 1.4f));
         await server.WaitAssertion(() =>
         {
             Assert.Multiple(() =>
             {
                 Assert.That(fallen, "It didn't put anyone down.");
+                Assert.That(toppled, "Magboots kept somebody on their feet.");
+                Assert.That(X(booted), Is.EqualTo(2f).Within(0.2f), "Magboots let go of the deck.");
                 Assert.That(X(near), Is.InRange(3.5f, 5.6f), "Near the Esper it throws four tiles.");
                 Assert.That(X(far), Is.InRange(8.2f, 10.2f), "At the far end it throws two.");
                 Assert.That(X(machine), Is.GreaterThan(5f), "A machine is as loose as anybody.");

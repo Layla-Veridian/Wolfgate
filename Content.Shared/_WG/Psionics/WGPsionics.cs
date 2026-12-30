@@ -1,3 +1,5 @@
+using Robust.Shared.Prototypes;
+
 namespace Content.Shared._WG.Psionics;
 
 /// <summary>Constants the whole module shares.</summary>
@@ -21,6 +23,18 @@ public static class WGPsionics
     public const string BeStill = "WGPsionicBeStill";
 
     public const string Overdraw = "WGPsionicOverdraw";
+
+    /// <summary>Thermal Exchange. Putting down what it carries is free.</summary>
+    public const string Exchange = "WGPsionicExchange";
+
+    /// <summary>Slam. On somebody already lifted, the Lift is off its price.</summary>
+    public const string Slam = "WGPsionicSlam";
+
+    /// <summary>What Slam costs on somebody already lifted.</summary>
+    public static int SlamPrice(WGPsionicPowerPrototype slam, IPrototypeManager proto)
+    {
+        return slam.Parent is { } lift && proto.TryIndex(lift, out var parent) ? Math.Max(0, slam.Cost - parent.Cost) : slam.Cost;
+    }
 }
 
 /// <summary>Mastery ranks and the depths that come with each.</summary>

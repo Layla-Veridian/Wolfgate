@@ -65,6 +65,7 @@ public sealed partial class WGPsionicCelestialSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<WGPsionicTidedComponent, StartCollideEvent>(OnTidedCollide);
+        SubscribeLocalEvent<WGPsionicTidedComponent, ThrowDoHitEvent>(OnTidedStrike);
     }
 
     /// <summary>Tempest: the storm over the tile that was chosen, or a refusal if that is open space.</summary>
@@ -234,11 +235,14 @@ public sealed partial class WGPsionicCelestialSystem : EntitySystem
 
     private void Shove(WGPsionicKingTideComponent wave, EntityUid hit, Vector2 origin, Vector2 ahead)
     {
-        if (_kinesis.Resists(hit))
+        if (_kinesis.Rooted(hit))
         {
             _popup.PopupEntity(Loc.GetString("wg-psionics-king-tide-held"), hit, hit, PopupType.Medium);
             return;
         }
+
+        if (_kinesis.Topple(hit, TimeSpan.FromSeconds(wave.Knockdown)))
+            return;
 
         if (TryComp<PullableComponent>(hit, out var pullable) && pullable.BeingPulled)
             _pulling.TryStopPull(hit, pullable);
@@ -275,6 +279,25 @@ public sealed partial class WGPsionicCelestialSystem : EntitySystem
         RemCompDeferred<WGPsionicTidedComponent>(ent);
         _damage.TryChangeDamage(ent.Owner, damage, origin: Exists(psion) ? psion : null, canSever: false);
         _audio.PlayPvs(ent.Comp.Sound, ent);
+    }
+
+    /// <summary>Thrown into somebody: it hurts them both, once, and both are down.</summary>
+    private void OnTidedStrike(Entity<WGPsionicTidedComponent> ent, ref ThrowDoHitEvent args)
+    {
+        var (comp, other) = (ent.Comp, args.Target);
+        if (comp.Strikes <= TimeSpan.Zero || _timing.CurTime > comp.Until || other == comp.Psion || !HasComp<MobStateComponent>(other))
+            return;
+
+        EntityUid? origin = Exists(comp.Psion) ? comp.Psion : null;
+        comp.Until = TimeSpan.Zero;
+        RemCompDeferred<WGPsionicTidedComponent>(ent);
+        _damage.TryChangeDamage(ent.Owner, comp.Damage, origin: origin, canSever: false);
+        _damage.TryChangeDamage(other, comp.Damage, origin: origin, canSever: false);
+        if (!_kinesis.Rooted(other))
+            _stun.TryKnockdown(other, comp.Strikes, true);
+        _audio.PlayPvs(comp.Impact, other);
+        if (TryComp<PhysicsComponent>(ent, out var body))
+            _physics.SetLinearVelocity(ent, body.LinearVelocity * 0.2f, body: body);
     }
 
     /// <summary>Whether nothing solid stands between a point and something.</summary>
@@ -372,4 +395,12 @@ public sealed partial class WGPsionicTidedComponent : Component
 
     [DataField]
     public SoundSpecifier Sound = new SoundCollectionSpecifier("MetalThud");
+
+    /// <summary>How long somebody they are thrown into goes down for. Zero passes over people.</summary>
+    [DataField]
+    public TimeSpan Strikes;
+
+    /// <summary>What hitting somebody sounds like.</summary>
+    [DataField]
+    public SoundSpecifier Impact = new SoundCollectionSpecifier("GenericHit");
 }

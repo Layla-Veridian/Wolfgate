@@ -222,6 +222,10 @@ public sealed partial class WGPsionicWheelSystem
                     && !HasComp<WGPsionicGripperComponent>(owner))
                     item = target;
 
+                // Whoever they are lifting is who a Slam is for. There is nothing to aim.
+                if (id == WGPsionics.Slam)
+                    item = Lifting();
+
                 _ui.GetUIController<ActionUIController>().WGPsionicsUse(action, item);
                 return true;
             }

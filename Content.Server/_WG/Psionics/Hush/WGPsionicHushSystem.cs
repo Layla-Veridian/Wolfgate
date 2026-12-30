@@ -52,6 +52,13 @@ public sealed partial class WGPsionicHushSystem : EntitySystem
         RemComp<WGPsionicHushedComponent>(uid);
     }
 
+    /// <summary>Gives a voice back at once, and tells whoever it belongs to.</summary>
+    public void Release(EntityUid uid)
+    {
+        if (RemComp<WGPsionicHushedComponent>(uid))
+            _popup.PopupEntity(Loc.GetString("wg-psionics-hushed-end"), uid, uid, PopupType.Small);
+    }
+
     public bool IsHushed(EntityUid uid)
     {
         return HasComp<WGPsionicHushedComponent>(uid);

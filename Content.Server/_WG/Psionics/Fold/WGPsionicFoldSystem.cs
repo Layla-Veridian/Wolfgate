@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server._WG.Psionics.Focus;
 using Content.Server._WG.Psionics.Hooks;
+using Content.Server._WG.Psionics.Perception;
 using Content.Server._WG.Psionics.Undertow;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Fold;
@@ -43,12 +44,16 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private LinkedEntitySystem _links = default!;
+    [Dependency] private WGFieldPerceptionSystem _perception = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
     [Dependency] private WGPsionicFocusSystem _focus = default!;
     [Dependency] private WGPsionicDeepSystem _deep = default!;
     [Dependency] private WGPsionicUndertowSystem _undertow = default!;
     [Dependency] private WGPsionicShipHooks _ships = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
+
+    /// <summary>The interference at which no Gate opens, out of 100.</summary>
+    public const int GateInterference = 50;
 
     public const string Entangle = "WGPsionicEntangle";
     public const string Exile = "WGPsionicExile";
@@ -327,9 +332,10 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
 
     /// <summary>
     /// Opens a pair of linked rifts for <paramref name="time"/>, at the psion's feet and at their Seam.
-    /// <paramref name="sameGrid"/> is Recall: only to a Seam on the grid they stand on.
+    /// <paramref name="sameGrid"/> is Recall: only to a Seam on the grid they stand on. Interference of <paramref name="limit"/>
+    /// or more at either end keeps it shut.
     /// </summary>
-    public bool OpenGate(EntityUid user, TimeSpan time, bool sameGrid, out string? refusal)
+    public bool OpenGate(EntityUid user, TimeSpan time, bool sameGrid, out string? refusal, int limit = GateInterference)
     {
         refusal = null;
         if (SeamOf(user) is not { } seam)
@@ -351,10 +357,17 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
             return false;
         }
 
-        // A hull kept loud is closed to the field at either end.
-        if (seamGrid is { } far && _psionics.GridIsLoud(far) || Transform(user).GridUid is { } near && _psionics.GridIsLoud(near))
+        var near = _perception.Interference(user);
+        if (near >= limit)
         {
-            refusal = Loc.GetString("wg-psionics-gate-loud");
+            refusal = Loc.GetString("wg-psionics-gate-interference-here", ("rating", near), ("limit", limit));
+            return false;
+        }
+
+        var far = _perception.Interference(seam);
+        if (far >= limit)
+        {
+            refusal = Loc.GetString("wg-psionics-gate-interference-there", ("rating", far), ("limit", limit));
             return false;
         }
 

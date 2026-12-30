@@ -16,19 +16,19 @@ ent-WGActionPsionicEase = Ease
     .desc = Move somebody's pain a long way off. It walks back over a minute and a half.
 
 wg-psionics-power-quicken = Quicken
-wg-psionics-power-quicken-desc = For two minutes a body heals the way it always would, only faster. It'll want feeding.
+wg-psionics-power-quicken-desc = For two minutes a body mends all over, even one that never heals by itself. Wounds, blood, organs, poison. It'll want feeding.
 ent-WGActionPsionicQuicken = Quicken
-    .desc = For two minutes a body heals the way it always would, only faster. It'll want feeding.
+    .desc = For two minutes a body mends all over, even one that never heals by itself. Wounds, blood, organs, poison. It'll want feeding.
 
-wg-psionics-power-knit = Knit
-wg-psionics-power-knit-desc = Close one wound a doctor has already dressed, or a bone they've set. Never your own. You'll feel some of it.
-ent-WGActionPsionicKnit = Knit
-    .desc = Close one wound a doctor has already dressed, or a bone they've set. Never your own. You'll feel some of it.
+wg-psionics-power-transference = Transference
+wg-psionics-power-transference-desc = Take somebody's worst wound on yourself. It closes on them, and opens on you at half the size. Aim at a part to choose. Broken bones count.
+ent-WGActionPsionicTransference = Transference
+    .desc = Take somebody's worst wound on yourself. It closes on them, and opens on you at half the size. Aim at a part to choose. Broken bones count.
 
 wg-psionics-power-harbour = Harbour
-wg-psionics-power-harbour-desc = Nobody dies within six tiles of you for thirty seconds. Stand still. It doesn't choose sides, and the wounds are all there afterwards.
+wg-psionics-power-harbour-desc = Nobody dies within six tiles of you for thirty seconds, and nothing hurts them. Stand still. It doesn't choose sides, and the wounds are all there afterwards. So is the pain.
 ent-WGActionPsionicHarbour = Harbour
-    .desc = Nobody dies within six tiles of you for thirty seconds. Stand still. It doesn't choose sides, and the wounds are all there afterwards.
+    .desc = Nobody dies within six tiles of you for thirty seconds, and nothing hurts them. Stand still. It doesn't choose sides, and the wounds are all there afterwards. So is the pain.
 
 ## What it feels like, and why it won't
 
@@ -48,9 +48,9 @@ wg-psionics-quicken-felt = Your heart picks up. The rest of you follows.
 wg-psionics-quicken-gone = Your body settles back to its own pace.
 wg-psionics-quicken-examine = { CAPITALIZE(SUBJECT($who)) } { CONJUGATE-BE($who) } healing faster than anybody should.
 
-wg-psionics-knit-nothing = There's nothing here you can close.
-wg-psionics-knit-undressed = Not yet. The { $part } has to be dressed first, or set.
-wg-psionics-knit-closed = Your { $part } remembers how it was.
-wg-psionics-knit-shared = Your own { $part } aches, with nothing there to show for it.
+wg-psionics-transference-nothing = There's no wound here you can take.
+wg-psionics-transference-pumping = It's bleeding too fast to take. Hold it shut first.
+wg-psionics-transference-closed = Your { $part } remembers how it was.
+wg-psionics-transference-taken = It opens on your own { $part }, half the size.
 
-wg-psionics-harbour-felt = It goes very still. Nobody dies here.
+wg-psionics-harbour-felt = It goes very still. Nothing hurts. Nobody dies here.

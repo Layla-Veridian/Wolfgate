@@ -38,6 +38,12 @@ public sealed class WGPsionicWheelView
     /// <summary>Somebody carries the psion, and nothing answers.</summary>
     public bool Carried;
 
+    /// <summary>Whether they carry heat that Thermal Exchange puts down for nothing.</summary>
+    public bool HasHeat;
+
+    /// <summary>What Slam costs on whoever they are lifting, or null if they lift nobody.</summary>
+    public int? SlamPrice;
+
     /// <summary>Reduced motion: nothing moves, and the pages change at once.</summary>
     public bool ReducedMotion;
 
@@ -91,7 +97,11 @@ public sealed class WGPsionicWheelView
     /// <summary>A power's price here and now, with what interference adds to it.</summary>
     public int Cost(WGPsionicPowerPrototype power)
     {
-        return power.Cost + WGEsperInterference.ExtraCost(Psion?.Interference ?? WGEsperInterferenceLevel.Off, power);
+        if (HasHeat && power.ID == WGPsionics.Exchange)
+            return 0;
+
+        var price = power.ID == WGPsionics.Slam && SlamPrice is { } rest ? rest : power.Cost;
+        return price + WGEsperInterference.ExtraCost(Psion?.Interference ?? WGEsperInterferenceLevel.Off, power);
     }
 
     /// <summary>Whether interference shuts this power out where the psion stands.</summary>

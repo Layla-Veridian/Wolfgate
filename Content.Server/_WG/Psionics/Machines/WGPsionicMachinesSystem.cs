@@ -33,6 +33,7 @@ public sealed partial class WGPsionicMachinesSystem : EntitySystem
     [Dependency] private SurveillanceCameraSystem _camera = default!;
     [Dependency] private WGPsionicJamSystem _jam = default!;
     [Dependency] private SharedBodySystem _body = default!;
+    [Dependency] private WGPsionicAugmentsSystem _augments = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
     [Dependency] private SharedStunSystem _stun = default!;
 
@@ -82,17 +83,9 @@ public sealed partial class WGPsionicMachinesSystem : EntitySystem
             parts |= WGPsionicDeadParts.Radio;
         }
 
-        if (!emp && (had & WGPsionicDeadParts.Implant) == 0 && HasComp<CyberneticsComponent>(uid))
-        {
-            var attempt = new EmpAttemptEvent();
-            RaiseLocalEvent(uid, ref attempt);
-            if (!attempt.Cancelled)
-            {
-                var pulse = new EmpPulseEvent(0f, false, false, time, null);
-                RaiseLocalEvent(uid, ref pulse);
-                parts |= WGPsionicDeadParts.Implant;
-            }
-        }
+        Dictionary<string, TimeSpan>? cooldowns = null;
+        if (!emp && (had & WGPsionicDeadParts.Implant) == 0 && _augments.TurnOff(uid, time, out cooldowns))
+            parts |= WGPsionicDeadParts.Implant;
 
         var gun = IsPoweredGun(uid);
         if (gun)
@@ -103,6 +96,7 @@ public sealed partial class WGPsionicMachinesSystem : EntitySystem
 
         snuffed ??= EnsureComp<WGPsionicSnuffedComponent>(uid);
         snuffed.Parts |= parts;
+        snuffed.Cooldowns ??= cooldowns;
         var until = _timing.CurTime + time;
         if (until > snuffed.Until)
             snuffed.Until = until;
@@ -135,7 +129,7 @@ public sealed partial class WGPsionicMachinesSystem : EntitySystem
         return count;
     }
 
-    /// <summary>Every powered implant in one body seizes for this long. Returns how many.</summary>
+    /// <summary>Every augment in one body turns off for this long, all but the beat of a heart. Returns how many.</summary>
     public int Seize(EntityUid body, TimeSpan time)
     {
         if (!TryComp<BodyComponent>(body, out var bodyComp))
@@ -144,13 +138,13 @@ public sealed partial class WGPsionicMachinesSystem : EntitySystem
         _parts.Clear();
         foreach (var (organ, _) in _body.GetBodyOrgans(body, bodyComp))
         {
-            if (HasComp<CyberneticsComponent>(organ))
+            if (_augments.HasAny(organ))
                 _parts.Add(organ);
         }
 
         foreach (var (part, _) in _body.GetBodyChildren(body, bodyComp))
         {
-            if (HasComp<CyberneticsComponent>(part))
+            if (_augments.HasAny(part))
                 _parts.Add(part);
         }
 
@@ -266,10 +260,7 @@ public sealed partial class WGPsionicMachinesSystem : EntitySystem
             _camera.SetActive(uid, true, camera);
 
         if ((parts & WGPsionicDeadParts.Implant) != 0)
-        {
-            var ev = new EmpDisabledRemovedEvent();
-            RaiseLocalEvent(uid, ref ev);
-        }
+            _augments.TurnOn(uid, ent.Comp.Cooldowns);
     }
 
     private void OnRadioSend(Entity<WGPsionicSnuffedComponent> ent, ref RadioSendAttemptEvent args)

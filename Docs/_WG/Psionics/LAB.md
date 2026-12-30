@@ -232,7 +232,7 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
     apart, ending at three seconds. Only the sixth knocks down. Check entry, escape, cover and extinguishing fires.
     It is on the wheel wherever the pointer is when you open it, over a person, an item, a wall or open floor.
 29. **King Tide.** Six Holds, aimed. The wave crosses seven tiles and widens to five. Loose bodies and items are thrown
-    once; hitting something solid hurts. Magboots, buckles and anchors hold. Walls stop it.
+    once; hitting something solid hurts. Buckles and anchors hold. Magboots stay put and whoever's in them goes over. Walls stop it.
 30. **The flash.** Reach severe strain for the first time. The view breaks for under half a second. Watch it slowly
     with `wg_psion_flash 10`. With Reduced Motion on it is one still picture.
 31. **Perhaps.** The lab's cat. Leave her alone and quiet for 15 seconds and she is in two places, half dark and half
@@ -329,7 +329,7 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 65. **All eight.** With a second person to aim at, use Grip, Manifest, Pull, Wrest, Lift, Slam, Throw and Crush. Each has its own
     picture in your colour, on the body or the hand it touches. A refused cast shows and plays nothing.
 66. **Chains.** Lift then Slam, and Lift then Throw: the second cuts straight in, with no letting down between them. Throw
-    to the left, up and down: the wake always trails behind.
+    to the left, up and down: the wake always trails behind. Slam by itself lifts first (step 164).
 67. **Crush.** It gets heavier every two seconds, with a lower beat each second. Have somebody hit you in the middle of it: the
     weight lifts at once and nothing more lands.
 68. **What others see.** The Handler sees all of it through the glass, and nothing on it says whose it is. A Wrest on the floor
@@ -431,8 +431,8 @@ them. Steps 98 to 104 need the powers named; 105 to 111 are Mend's.
      are and how badly they're doing, through walls. They see that you're watching, and either of you can end it.
 102. **Echo of the Dead** (Echo, 2). Have somebody speak and then kill them. In Sense there's a mark where they fell. Use the power on it:
      you hear the last words they spoke, in their name. Somebody who said nothing leaves no mark. Is it the right length of quiet?
-103. **Lull** (Hush, 1). Ask somebody to sleep. A yes puts them under deeply enough for surgery without pain. Hurt them: they wake. Let them
-     try to wake by themselves too.
+103. **Lull** (Hush, 1). Ask somebody to sleep. A yes puts them under deeply enough for surgery without pain. Operate on them: they sleep on
+     (step 169). Hurt them any other way: they wake. Let them try to wake by themselves too.
 104. **Keep** (Stasis, 1). Take an arm off, use Keep on it, wait ten minutes and sew it back on. Do the same with a body and the smell.
 
 ### Mend
@@ -443,10 +443,10 @@ It's meant to buy a doctor time, never to take their place. The question for eve
      that somebody is looking. Try it on yourself, and on a chassis: it's refused.
 106. **Staunch** (1, then 1 every twenty seconds). Cut somebody and aim at the part. It stops. Let go: it starts again. Try an internal bleed.
 107. **Ease** (1). Break somebody's arm and ease it. It comes back over ninety seconds, and it isn't enough for surgery.
-108. **Quicken** (2). Small wounds close while you watch, and blood comes back. They get hungry. A deep cut doesn't close.
-109. **Knit** (3). It refuses a wound nobody has dressed, and says where it is. Put gauze, a bruise pack or ointment on it, or set the
-     bone, and use it again. You ache in the same place. A cut artery or tendon stays the surgeon's.
-110. **Harbour** (6). Stand among people who are badly hurt, on both sides of a fight. Nobody within six tiles dies for thirty seconds. Move, cast
+108. **Quicken** (2). Wounds close while you watch, and blood comes back, poison goes and organs mend. They get hungry.
+109. **Transference** (3). Their worst wound closes and opens on you at half the size, in the same place. Aim at a part to choose which.
+     A broken bone comes over a grade lighter. A cut artery has to be held shut first, by Staunch or a tourniquet. A cut tendon stays the surgeon's.
+110. **Harbour** (6). Stand among people who are badly hurt, on both sides of a fight. Nobody within six tiles dies or feels pain for thirty seconds. Move, cast
      or get hurt and it ends early. Whoever should have died by then does. Can a crew win a fight with it that they shouldn't?
 111. **Choosing it.** Do the awakening again and answer as somebody who'd want to help. Does Mend lean towards you? Its words, the new question
      and every new star's line are Claude's drafts for Kiki to change.
@@ -579,7 +579,8 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
 152. **The floating hands.** Esper window, settings, "Let What I Hold Float off My Hands". Look at both hands from all four sides.
 153. **Surge.** Kinesis at level 4 or more. Stand in a corridor with people, tools and a crate ahead and point down it. Three tiles wide, eight
      long, three Focus. People fall and fly, further when they are close to you. A wall at the end hurts a little.
-154. **What holds.** Somebody in a seat, somebody in magboots, anything bolted down, and everyone behind a wall or a shut door.
+154. **What holds.** Somebody in a seat, anything bolted down, and everyone behind a wall or a shut door. Magboots stay where
+     they are, and whoever's in them goes over.
 155. **Ebb.** Beside Surge on the wheel. The same wave comes from the far end and leaves them at your feet.
 156. **Numbers to judge.** Length, width, Focus, how far it flings and how hard a wall is are all in `kinesis.yml`, under Surge.
 
@@ -587,7 +588,7 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
 
 157. **Shoot at a dome** (Stasis, 4). Have somebody fire a full magazine at an Esper inside Stop. On the shooter's screen, the Esper's and
      everyone else's, each round stops just inside the edge and hangs there with a hex behind it. None is seen reaching the Esper.
-158. **Return.** The rounds fly back with fresh tracers, and hit whoever fired them.
+158. **Return.** The rounds fly back with fresh tracers, and hit whoever fired them. Shots fired from inside the dome fly out freely and are no part of it.
 159. **Shoot at a Barrier and a Catch.** On the shooter's screen the rounds stop at the shell. Catch takes one round of a burst and the next goes through.
 
 ### Edges you can see (2026-12-30)
@@ -595,6 +596,29 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
 160. **The edges of your sight.** Have somebody send you a Tint, a Feeling and a Thread, in a wide window and in a tall one. The colour follows every
     edge of the window. The same goes for the border while you're held by Hold and for the light Vigil keeps at the edge of the view.
 161. **Shake It Off.** While somebody is reaching for you, the panel stands beside the action buttons and covers none of them, in both chat layouts.
+
+### After the showcase (2026-12-30)
+
+162. **Thermal Exchange** (any path, level 3). Use it on something near you, then on something else: a generator, a canister, a beaker, a hot floor. The heat goes
+     across. From level 4, people too. Keep it more than ten seconds and it goes into you. Put a lot of it into a full oxygen tank from far off.
+163. **Pair.** Use it on a crowbar on the floor, or hold one and pick a spot. There are two of it, fading in and out. Have somebody take either one. That one
+     is real and the other is gone. Two relay pads still link up as before.
+164. **Slam** on somebody standing. They go up and come down in one go, for 4 Focus. Somebody you're already lifting: 1.
+165. **Throw** somebody at a wall, at a locker and at another person. They land on their back every time. The other person goes down as well.
+166. **Gate and interference.** The meter in Sense decides. At 50 or more at either end it refuses, says which end and gives the number. A white-noise
+     generator holds its hull at 60 or more.
+167. **Hush** takes a voice. For thirty seconds you speak as them: name, sound, colour, over the radio too. They can't speak. Does your own accent give
+     you away? Have somebody listen who doesn't know. Take a second voice: the first goes home.
+168. **Read** (Echo, 1) on somebody calm. Their light is the colour of how they are, through walls, without Sense. They go into harm mode: it turns red
+     and you're told. They hit or shoot at somebody: a thread runs to that person for a few seconds. You catch up to three scraps of what they said
+     or heard in the last three minutes.
+169. **Lull and surgery.** A whole operation on somebody asleep, long enough that the five minutes would have run out. They sleep through it.
+170. **Quicken** on somebody whose body doesn't heal by itself, a Diona or a synthetic excepted. It should do for them what it does for anybody.
+171. **Harbour and pain.** Somebody screaming in pain crit gets up inside it. When it ends, the pain is back.
+172. **Dread.** Be the victim, with headphones on. Five moments over twenty seconds that only you see and hear. Is it enough? Too much?
+173. **Blackout and augments** (Null, 3). Mantis blades, eyes, a laser in the arm, dermal plates, a Sandevistan: all off for twenty seconds, and back after.
+     An augmented heart beats on with none of its extras. Grown mutations don't notice. No ability is ready any sooner for it.
+174. **Lance** (Keystone). Grant it to a human. Is the beam wide enough, and loud enough?
 
 ## Later
 

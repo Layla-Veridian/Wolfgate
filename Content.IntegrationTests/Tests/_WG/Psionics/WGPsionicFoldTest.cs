@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Fold;
+using Content.Server._WG.Psionics.Perception;
 using Content.Server._WG.Psionics.Undertow;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._Common.Consent;
@@ -258,7 +259,7 @@ public sealed class WGPsionicFoldTest
     }
 
     [Test]
-    public async Task GateWillNotOpenOntoALoudHull()
+    public async Task GateGoesByTheInterferenceAtBothEnds()
     {
         var (pair, map) = await Start(12);
         await using var _ = pair;
@@ -268,14 +269,17 @@ public sealed class WGPsionicFoldTest
         var fold = server.System<WGPsionicFoldSystem>();
         var xforms = server.System<SharedTransformSystem>();
         var grid = map.Grid.Owner;
-        EntityUid mob = default, generator = default;
+        var perception = server.System<WGFieldPerceptionSystem>();
+        EntityUid mob = default, seam = default, generator = default;
 
         await server.WaitAssertion(() =>
         {
             mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
             psionics.MakePsion(mob, 6, Fold);
-            fold.PressSeam(mob);
+            seam = fold.PressSeam(mob);
             xforms.SetCoordinates(mob, new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
+            Assert.That(perception.Interference(mob), Is.LessThan(50));
+            Assert.That(perception.Interference(seam), Is.LessThan(50));
             generator = entMan.SpawnAttachedTo("WGPsionicWhiteNoiseGenerator", new EntityCoordinates(grid, new Vector2(5.5f, 0.5f)));
             xforms.AnchorEntity(generator);
             server.System<SharedPowerReceiverSystem>().SetNeedsPower(generator, false);
@@ -284,10 +288,15 @@ public sealed class WGPsionicFoldTest
         await pair.RunTicksSync((int) (server.Timing.TickRate * 2f));
         await server.WaitAssertion(() =>
         {
-            Assert.That(psionics.GridIsLoud(grid), "the generator isn't keeping the grid loud.");
+            var rating = perception.Interference(seam);
+            Assert.That(rating, Is.GreaterThanOrEqualTo(50), "white noise doesn't show on the meter.");
+            Assert.That(perception.Interference(mob), Is.GreaterThanOrEqualTo(50));
             Assert.That(fold.OpenGate(mob, TimeSpan.FromSeconds(20), false, out var refusal), Is.False, "a Gate opened onto a loud hull.");
-            Assert.That(refusal, Is.Not.Null, "a Gate refused for noise said nothing.");
+            Assert.That(refusal, Does.Contain(perception.Interference(mob).ToString()), "It should say how much there is.");
             Assert.That(entMan.Count<WGPsionicRiftComponent>(), Is.Zero, "a refused Gate left a rift.");
+
+            // Just under the limit it opens: only the number counts.
+            Assert.That(fold.OpenGate(mob, TimeSpan.FromSeconds(20), false, out var _, Math.Max(rating, perception.Interference(mob)) + 1));
             entMan.DeleteEntity(mob);
             entMan.DeleteEntity(generator);
         });

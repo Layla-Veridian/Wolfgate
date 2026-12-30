@@ -67,13 +67,18 @@
   order: 9
   context: Fixture
   contextPrototype: WGEsperThermalBench
+  contextFreeRank: 3
   cost: 1
   action: WGActionPsionicExchange
   icon:
     sprite: _WG/Psionics/Interface/powers.rsi
     state: exchange
   effects:
-  - !type:WGPsionicExchange {}
+  - !type:WGPsionicExchange
+    # Joules by power level. A body takes about 3 kJ for a degree; 100 kJ makes a full oxygen tank explode.
+    joules: [ 0, 0, 20000, 30000, 45000, 60000 ]
+    livingRank: 4
+    seconds: 10
 
 - type: entity
   id: WGActionPsionicExchange
@@ -99,32 +104,41 @@
   description: wg-field-pair-desc
   page: Core
   order: 10
-  context: Instrument
-  contextPrototype: WGEsperRelayPad
   cost: 1
   action: WGActionPsionicPair
   icon:
     sprite: _WG/Psionics/Interface/powers.rsi
     state: pair
   effects:
-  - !type:WGPsionicPair {}
+  - !type:WGPsionicPair
+    seconds: 90
+
+# What stands where a paired thing might be as well. It looks like the thing itself, and taking it brings that over.
+- type: entity
+  id: WGPsionicPairEcho
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Sprite
+    drawdepth: Items
+  - type: Clickable
+  - type: InteractionOutline
 
 - type: entity
   id: WGActionPsionicPair
   categories: [ HideSpawnMenu ]
   components:
-  - type: EntityTargetAction
+  - type: EntityWorldTargetAction
     autoPopulate: false
     range: 6
     useDelay: 2
     itemIconStyle: NoItem
-    canTargetSelf: false
     checkCanInteract: false
     checkCanAccess: false
     icon:
       sprite: _WG/Psionics/Interface/powers.rsi
       state: pair
-    event: !type:WGPsionicEntityActionEvent
+    event: !type:WGPsionicEntityWorldActionEvent
       power: WGPsionicPair
 
 # The chamber, coil, reservoir bench, heat cell and relay pads now live with the rest of the lab in Lab/.

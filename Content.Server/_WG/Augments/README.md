@@ -131,6 +131,10 @@ predict a step, and their own blasts pass them by. Each model is its own compone
 two bursts as charges and a spent one comes back every three minutes; the button's cooldown sweep shows the fuse, then
 the wait for the next charge when it is empty. `Tools/_WG/Augments/build_halo_sprites.py` draws the shield and orb.
 
+Something other than an EMP can take the power from every augment in a body for a while and hurt nothing
+(`WGPsionicAugmentsSystem` in the Psionics module). `WGAugmentsOffComponent` marks the body meanwhile: the ones that keep a
+charge or a wait stay fitted and refuse, the rest come off and go back on.
+
 Three implants bring back the combat traits Monolith removed (#5023), paid for and losable: the adrenal booster
 gives Monolith's `Vigor` stamina bonus, the threat-sense sole its `TrapAvoider` (not sold to Tajarans, Felinids and
 Harpies, whose `WGNaturalTrapAvoider` covers only the traps `WGNaturalTrapAvoiderSystem` lists), and the pain editor
@@ -335,6 +339,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Shared/_WG/Augments/WGAugmentSelector.cs`](../../../Content.Shared/_WG/Augments/WGAugmentSelector.cs)
 - [`Content.Shared/_WG/Augments/WGAugmentShapePrototype.cs`](../../../Content.Shared/_WG/Augments/WGAugmentShapePrototype.cs)
 - [`Content.Shared/_WG/Augments/WGAugmentSlot.cs`](../../../Content.Shared/_WG/Augments/WGAugmentSlot.cs)
+- [`Content.Shared/_WG/Augments/WGAugmentsOffComponent.cs`](../../../Content.Shared/_WG/Augments/WGAugmentsOffComponent.cs)
 - [`Content.Shared/_WG/Augments/WGAugmentStylePrototype.cs`](../../../Content.Shared/_WG/Augments/WGAugmentStylePrototype.cs)
 - [`Content.Shared/_WG/Augments/WGAugmentTraitSlotsPrototype.cs`](../../../Content.Shared/_WG/Augments/WGAugmentTraitSlotsPrototype.cs)
 - [`Content.Shared/_WG/Augments/WGBurstLauncherComponent.cs`](../../../Content.Shared/_WG/Augments/WGBurstLauncherComponent.cs)

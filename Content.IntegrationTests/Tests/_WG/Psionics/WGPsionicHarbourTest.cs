@@ -5,8 +5,10 @@ using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.IntegrationTests.Tests._WG.Wolfmed.Scenarios;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Mend;
+using Content.Server._WG.Wolfmed.Consciousness;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Body.Systems;
+using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Mend;
 using Content.Shared.Damage;
@@ -26,7 +28,7 @@ public sealed class WGPsionicHarbourTest : WolfmedGameTest
     {
         var map = await CreateTestMap();
         Entity<WGPsionComponent> psion = default;
-        EntityUid friend = default, enemy = default, stranger = default, machine = default, starved = default;
+        EntityUid friend = default, enemy = default, stranger = default, machine = default, starved = default, hurting = default;
 
         await Server.WaitAssertion(() =>
         {
@@ -38,6 +40,7 @@ public sealed class WGPsionicHarbourTest : WolfmedGameTest
             starved = Spawn(map, "MobHuman", 3f);
             machine = Spawn(map, "MobIPC", -2f);
             stranger = Spawn(map, "MobHuman", 12f);
+            hurting = Spawn(map, "MobHuman", -4f);
             Assert.That(psionics.TryCast(psion, "WGPsionicHarbour", null, null));
             Assert.That(psion.Comp.Holds, Is.Zero);
             Assert.That(SEntMan.HasComponent<WGPsionicHarbourComponent>(psion));
@@ -57,6 +60,9 @@ public sealed class WGPsionicHarbourTest : WolfmedGameTest
             Assert.That(State(friend), Is.Not.EqualTo(MobState.Dead), "somebody died in a Harbour.");
             Assert.That(State(enemy), Is.Not.EqualTo(MobState.Dead), "it took sides.");
 
+            // Enough pain to drop anybody, and none of it felt.
+            SEntMan.System<DamageableSystem>().TryChangeDamage(hurting, WolfmedScenario.Spec("Heat", 150), true);
+
             SEntMan.System<BodySystem>().GibBody(friend);
             Assert.That(SEntMan.EntityExists(friend) && !SEntMan.IsQueuedForDeletion(friend), "it was blown to pieces.");
         });
@@ -69,6 +75,10 @@ public sealed class WGPsionicHarbourTest : WolfmedGameTest
         {
             Assert.That(SEntMan.HasComponent<WGPsionicHarbourComponent>(psion), "it closed by itself.");
             Assert.That(SEntMan.System<WolfmedLifeSystem>().GetBrainActivity(starved), Is.EqualTo(brain).Within(0.001f), "the brain went on dying.");
+            var senses = SEntMan.System<WolfmedConsciousnessSystem>();
+            Assert.That(SEntMan.System<PainSystem>().GetRawPain(hurting).Float(), Is.GreaterThan(30f), "there was nothing to hold off.");
+            Assert.That(senses.GetUncappedPain(hurting), Is.Zero, "it still hurts in there.");
+            Assert.That(senses.IsFainted(hurting), Is.False, "the pain put them down.");
             SEntMan.System<SharedTransformSystem>().SetCoordinates(psion, map.GridCoords.Offset(new Vector2(0f, 3f)));
         });
 
@@ -78,6 +88,7 @@ public sealed class WGPsionicHarbourTest : WolfmedGameTest
             Assert.That(SEntMan.HasComponent<WGPsionicHarbourComponent>(psion), Is.False, "they walked off and it stayed open.");
             Assert.That(SEntMan.HasComponent<WGPsionicHarbouredComponent>(friend), Is.False);
             Assert.That(State(enemy), Is.EqualTo(MobState.Dead), "it was owed a death and never had it.");
+            Assert.That(SEntMan.System<WolfmedConsciousnessSystem>().GetUncappedPain(hurting), Is.GreaterThan(30f), "the pain never came back.");
             Assert.That(State(starved), Is.Not.EqualTo(MobState.Dead), "it closed on somebody who had time left.");
             SEntMan.System<WolfmedLifeSystem>().Kill(friend);
             Assert.That(State(friend), Is.EqualTo(MobState.Dead), "they can't die any more.");
