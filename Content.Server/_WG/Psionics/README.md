@@ -11,7 +11,13 @@ and [the lab checklist](../../../Docs/_WG/Psionics/LAB.md) for playtesting.
   (N by default) leaves out the powers that can't be cast on what the pointer was over: a person, an item, a machine or
   a wall. One aimed at a spot, or with no target, is always there, and open floor shows every selected power. Its second
   page is the Undercurrent, the consent-gated roleplay powers, whose toggles sit straight after adult content in the
-  consent settings.
+  consent settings. Playful Touches, Suggested Emotes and Preset Thoughts are independent opt-ins. The saved
+  `WGPsionicSuggestions` switch now covers only Written Thoughts and still requires Adult content. All six
+  typed frames use that gate, including the five with built-in wording.
+- **Replies** live in `Undercurrent/options.yml`. An option with replies offers one choice at a time, including to
+  non-Espers. A reply supplies a label and either a private line or a nearby emote. The server binds a delivery
+  number to the recipient and originating Reach, then rechecks consent and consumes it once. Pending replies expire,
+  cannot replace one another and never generate new prompts.
 - **Becoming a psion** has five ways in, all of which start a latent: the Still Mind trait, the quiescent lobe (a
   rare find in medical salvage, set into the head by surgery), an artifact effect, an invitation for people who
   roleplay and carry no augments, and a storyteller. A latent grows by stillness, careful use and company, is pulled to a
@@ -566,6 +572,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Undercurrent/WGUndercurrentEffects.cs`](Undercurrent/WGUndercurrentEffects.cs)
 - [`Content.Server/_WG/Psionics/Undercurrent/WGUndercurrentEuis.cs`](Undercurrent/WGUndercurrentEuis.cs)
 - [`Content.Server/_WG/Psionics/Undercurrent/WGUndercurrentSystem.cs`](Undercurrent/WGUndercurrentSystem.cs)
+- [`Content.Server/_WG/Psionics/Undercurrent/WGUndercurrentSystem.Replies.cs`](Undercurrent/WGUndercurrentSystem.Replies.cs)
 - [`Content.Server/_WG/Psionics/Undertow/WGPsionicDeepSystem.cs`](Undertow/WGPsionicDeepSystem.cs)
 - [`Content.Server/_WG/Psionics/Undertow/WGPsionicUndertowEffects.cs`](Undertow/WGPsionicUndertowEffects.cs)
 - [`Content.Server/_WG/Psionics/Undertow/WGPsionicUndertowSystem.cs`](Undertow/WGPsionicUndertowSystem.cs)
@@ -1168,7 +1175,9 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 ### Docs
 
 - [`Docs/_WG/Psionics/LAB.md`](../../../Docs/_WG/Psionics/LAB.md)
+- [`Docs/_WG/Psionics/Reply.png`](../../../Docs/_WG/Psionics/Reply.png)
 - [`Docs/_WG/Psionics/STAFF.md`](../../../Docs/_WG/Psionics/STAFF.md)
+- [`Docs/_WG/Psionics/Touch.png`](../../../Docs/_WG/Psionics/Touch.png)
 
 ## Non-modular edits
 

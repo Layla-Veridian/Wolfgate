@@ -89,6 +89,10 @@ public sealed partial class WGPsionicsSystem
         if (attempt.Cancelled)
             return Refuse(user, attempt.Reason ?? "wg-psionics-nothing-to-hold");
 
+        // A Reach card may still be awaiting an answer. Give no hint of the other player's settings.
+        var noContact = power.Page == WGPsionicPage.Undercurrent && target != null
+            ? "wg-undercurrent-attempt"
+            : "wg-psionics-nothing-to-hold";
         var scale = 1f;
         if (target is { } aimed && aimed != user)
         {
@@ -98,7 +102,7 @@ public sealed partial class WGPsionicsSystem
             // Every refusal that would tell a psion something about the other player reads the same.
             if (power.NeedsMind && !_bodies.IsLivingMind(aimed)
                 || power.Consent is { } consent && !_consent.HasConsent(aimed, consent))
-                return Refuse(user, "wg-psionics-nothing-to-hold");
+                return Refuse(user, noContact);
 
             if (power.SyntheticImmune && _bodies.IsSynthetic(aimed))
                 return Refuse(user, "wg-psionics-refuse-synthetic");
@@ -135,7 +139,7 @@ public sealed partial class WGPsionicsSystem
         for (var i = 0; i < power.Effects.Count; i++)
         {
             if (!power.Effects[i].Cast(cast) && i == 0)
-                return RefuseText(user, cast.Refusal ?? Loc.GetString("wg-psionics-nothing-to-hold"));
+                return RefuseText(user, cast.Refusal ?? Loc.GetString(noContact));
         }
 
         psion.Holds = holds;

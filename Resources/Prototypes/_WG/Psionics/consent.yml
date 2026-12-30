@@ -1,6 +1,4 @@
-# Psionic consent. The Undercurrent set sits together straight after the Adult content block in the Consent tab; the
-# gentle half needs nothing else, the thoughts, urges and touch need Adult content for both people. Psionic horror lets
-# a player opt out of Dread and Exile. Names and descriptions are overridden from Fluent (consent-<id>).
+# The old WGPsionicSuggestions key retains only its adult written permission.
 - type: consentToggle
   id: WGPsionicUndercurrent
   name: Let Espers reach me
@@ -16,10 +14,31 @@
   defaultOn: true
 
 - type: consentToggle
-  id: WGPsionicSuggestions
-  name: Allow thoughts, urges and touch
-  description: Allow written thoughts, optional urges and phantom touches. Both of you need this, Adult content and “Let Espers reach me”.
+  id: WGPsionicTouches
+  name: Playful Touches
+  description: Share a gesture such as a headpat or a hug. You can answer privately or let it pass.
   sortKey: 0-psionic-2
+  requires: WGPsionicUndercurrent
+
+- type: consentToggle
+  id: WGPsionicUrges
+  name: Suggested Emotes
+  description: Receive a suggestion. Only you can choose to act it out in nearby chat.
+  sortKey: 0-psionic-3
+  requires: WGPsionicUndercurrent
+
+- type: consentToggle
+  id: WGPsionicThoughts
+  name: Preset Thoughts
+  description: Share thoughts picked from a fixed list. These contain no player-written words.
+  sortKey: 0-psionic-4
+  requires: WGPsionicUndercurrent
+
+- type: consentToggle
+  id: WGPsionicSuggestions
+  name: Written Thoughts
+  description: Allow words typed by another player. Both of you need Adult content and Let Espers reach me. Staff can read these messages in the logs.
+  sortKey: 0-psionic-5
   requires: GenitalMarkings
 
 - type: consentToggle

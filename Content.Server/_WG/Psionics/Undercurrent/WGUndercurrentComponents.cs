@@ -43,5 +43,5 @@ public sealed partial class WGUndercurrentGuardComponent : Component
     public EntityUid? TintFrom;
     public EntityUid? FeelingFrom;
     public EntityUid? ThreadFrom;
-    public EntityUid? UrgeFrom;
+    public EntityUid? PromptFrom;
 }

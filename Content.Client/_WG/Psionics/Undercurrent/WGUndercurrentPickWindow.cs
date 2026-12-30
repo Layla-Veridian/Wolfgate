@@ -54,7 +54,10 @@ public sealed partial class WGUndercurrentPickWindow : DefaultWindow
                 BuildThread();
                 break;
             case WGUndercurrentKind.Thought:
-                BuildThought(state.Colour);
+                if (state.Presets)
+                    BuildList(state.Kind);
+                if (state.Written)
+                    BuildThought(state.Colour);
                 break;
             default:
                 BuildList(state.Kind);
@@ -62,10 +65,10 @@ public sealed partial class WGUndercurrentPickWindow : DefaultWindow
         }
     }
 
-    private List<WGUndercurrentOptionPrototype> Options(WGUndercurrentKind kind)
+    private List<WGUndercurrentOptionPrototype> Options(WGUndercurrentKind kind, bool written = false)
     {
         return _proto.EnumeratePrototypes<WGUndercurrentOptionPrototype>()
-            .Where(option => option.Kind == kind)
+            .Where(option => option.Kind == kind && option.Written == written)
             .OrderBy(option => option.Order)
             .ThenBy(option => option.ID)
             .ToList();
@@ -88,7 +91,8 @@ public sealed partial class WGUndercurrentPickWindow : DefaultWindow
 
     private void BuildThought(Color colour)
     {
-        var frames = Options(WGUndercurrentKind.Thought);
+        _body.AddChild(new Label { Text = Loc.GetString("wg-undercurrent-written") });
+        var frames = Options(WGUndercurrentKind.Thought, written: true);
         var frame = new OptionButton();
         for (var i = 0; i < frames.Count; i++)
         {

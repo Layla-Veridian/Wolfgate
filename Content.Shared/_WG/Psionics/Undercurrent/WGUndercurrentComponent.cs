@@ -6,7 +6,7 @@ namespace Content.Shared._WG.Psionics.Undercurrent;
 
 /// <summary>
 /// What the Undercurrent is doing to someone right now, for their own screen: who is reaching them, a tint, a
-/// feeling, a thread, an urge they may go along with. Sent to its owner only, so no other client learns any of it.
+/// feeling, a thread, a prompt they may answer. Sent to its owner only, so no other client learns any of it.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class WGUndercurrentComponent : Component
@@ -53,19 +53,23 @@ public sealed partial class WGUndercurrentComponent : Component
     [DataField, AutoNetworkedField, AutoPausedField]
     public TimeSpan ThreadUntil;
 
-    /// <summary>An urge they may go along with, or ignore.</summary>
+    /// <summary>Identifies this delivery, even if two Espers pick the same gesture.</summary>
     [DataField, AutoNetworkedField]
-    public ProtoId<WGUndercurrentOptionPrototype>? Urge;
+    public int PromptId;
+
+    /// <summary>One outstanding interaction at a time.</summary>
+    [DataField, AutoNetworkedField]
+    public ProtoId<WGUndercurrentOptionPrototype>? Prompt;
 
     [DataField, AutoNetworkedField]
-    public string UrgeFrom = string.Empty;
+    public string PromptFrom = string.Empty;
 
     [DataField, AutoNetworkedField, AutoPausedField]
-    public TimeSpan UrgeUntil;
+    public TimeSpan PromptUntil;
 
     /// <summary>Whether anything is showing at this moment.</summary>
     public bool Active(TimeSpan now)
     {
-        return Reaching.Count > 0 || now < TintUntil || now < FeelingUntil || now < ThreadUntil || Urge != null && now < UrgeUntil;
+        return Reaching.Count > 0 || now < TintUntil || now < FeelingUntil || now < ThreadUntil || Prompt != null && now < PromptUntil;
     }
 }

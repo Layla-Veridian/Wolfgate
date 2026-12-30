@@ -5,7 +5,8 @@ using Content.Shared.Eui;
 namespace Content.Server._WG.Psionics.Undercurrent;
 
 /// <summary>The psion's picker for one Undercurrent power. Everything it sends is checked by the system.</summary>
-public sealed class WGUndercurrentPickEui(WGUndercurrentSystem system, EntityUid psion, WGUndercurrentKind kind, string target, Color colour)
+public sealed class WGUndercurrentPickEui(WGUndercurrentSystem system, EntityUid psion, WGUndercurrentKind kind, string target, Color colour,
+    bool presets, bool written)
     : BaseEui
 {
     public override void Opened()
@@ -20,7 +21,7 @@ public sealed class WGUndercurrentPickEui(WGUndercurrentSystem system, EntityUid
 
     public override EuiStateBase GetNewState()
     {
-        return new WGUndercurrentPickState(kind, target, colour);
+        return new WGUndercurrentPickState(kind, target, colour, presets, written);
     }
 
     public override void HandleMessage(EuiMessageBase msg)
