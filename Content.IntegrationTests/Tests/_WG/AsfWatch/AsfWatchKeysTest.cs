@@ -209,6 +209,57 @@ public sealed class AsfWatchKeysTest : AsfWatchDeskTest
         await Until(() => !TryFindWindow<WGWatchWindow>(out _), "The desk didn't close.");
     }
 
+    /// <summary>The Vanguard's desk keeps its course and its fixes beside both instruments, and nothing of the ASF's.</summary>
+    [Test]
+    public async Task PlotterKeysDoWhatTheySay()
+    {
+        await Open(Plotter, "WGAsfEnvoy");
+        await RunTicks(30);
+        foreach (var asf in new[] { "book", "roster", "sos", "duty", "reports-tab" })
+            Assert.That(Buttons(Words(asf)), Is.Empty, $"Even the Envoy finds no {asf} at a Vanguard desk.");
+        await Press(Words("pdv-chart"));
+        Assert.That(Desk.IsChart);
+        await Press(Words("radar"));
+        Assert.That(Desk.IsChart, Is.False);
+
+        var home = Desk.Middle;
+        await ClickAt(Desk.Scanner!, new Vector2(400, 200));
+        var first = Desk.Cursor;
+        await Press(Words("pdv-mark-tip"));
+        await Press(Words("leg"));
+        await ClickAt(Desk.Scanner!, new Vector2(300, 300));
+        var second = Desk.Cursor;
+        await Press(Words("pdv-mark"));
+        await Press(Words("leg"));
+        Assert.That(Desk.Fixes, Is.EqualTo(new[] { 1, 2 }), "Both MARK keys mark the cursor.");
+        await Press(Words("leg"));
+        Assert.That(Desk.Legs, Is.EqualTo(2), "The same position twice is one leg.");
+        Assert.That(Shows(Words("leg-repeat")));
+
+        string Course(Vector2 run) => Words("position",
+            ("bearing", ((int) MathF.Round(MathF.Atan2(run.X, run.Y) * 180 / MathF.PI + 360) % 360).ToString("000")),
+            ("km", (run.Length() / 1000).ToString("0.00")));
+        Assert.That(Shows(Course(second - first)), "A leg is measured from the turn before it.");
+        await Press(Course(first - home));
+        Assert.That(Desk.Cursor, Is.EqualTo(first), "A line on the strip picks its turn.");
+
+        await Press(Words("focus"));
+        Assert.That(Desk.IsChart, "FOCUS shows the point on the paper plot.");
+        Assert.That(Desk.Middle, Is.EqualTo(first));
+        await Press(Words("fix-delete", ("fix", Words("fix", ("n", 1)))));
+        Assert.That(Desk.Fixes, Is.EqualTo(new[] { 2 }));
+        await Press(Words("pdv-home"));
+        Assert.That(Desk.Cursor, Is.EqualTo(home));
+        await Press(Words("undo"));
+        await Press(Words("undo-tip"));
+        Assert.That(Desk.Legs, Is.Zero, "UNDO on the strip and on the deck each take one leg.");
+        await Press(Words("undo"));
+        Assert.That(Shows(Words("no-legs")));
+        Assert.That(Desk.Fixes, Is.EqualTo(new[] { 2 }), "UNDO never touches a fix.");
+        await Press(Words("fix-clear-tip"));
+        Assert.That(Desk.Fixes, Is.Empty);
+    }
+
     /// <summary>The portable book is written and stamped on the ordinary paper under its pages.</summary>
     [Test]
     public async Task TheLooseBookOpensItsPaper()

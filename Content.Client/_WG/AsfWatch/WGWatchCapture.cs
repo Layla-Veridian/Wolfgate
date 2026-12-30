@@ -21,6 +21,7 @@ public sealed partial class WGWatchCapture : EntitySystem
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IResourceManager _files = default!;
     private WGWatchEui? _desk;
+    private WGWatchWindow? _plotter;
     private float _delay;
     private int _last = -1;
     private bool _selected;
@@ -33,6 +34,33 @@ public sealed partial class WGWatchCapture : EntitySystem
             return;
         _desk = desk;
         _delay = 10f;
+    }
+
+    internal void ObservePlotter(WGWatchWindow window)
+    {
+        if (!_cfg.GetCVar(WGWatchCVars.Capture) || _desk != null || _finished)
+            return;
+        _plotter = window;
+        _delay = 8f;
+        _step = 0;
+    }
+
+    private void CapturePlotter(WGWatchWindow window)
+    {
+        switch (_step++)
+        {
+            case 0: window.Visible = false; break;
+            case 1: Shoot("PdvBridge"); break;
+            case 2: window.Visible = true; break;
+            case 3: Shoot("PdvRadar"); break;
+            case 4: window.ExerciseChart(); break;
+            case 5:
+                Shoot("PdvChart");
+                _finished = true;
+                _plotter = null;
+                break;
+        }
+        _delay = 1.2f;
     }
 
     private void Shoot(string name)
@@ -48,12 +76,19 @@ public sealed partial class WGWatchCapture : EntitySystem
 
     public override void FrameUpdate(float frameTime)
     {
-        if (_finished || _desk == null)
+        if (_finished || (_desk == null && _plotter == null))
             return;
         _ui.GetUIController<WGLoreBookUIController>().Window?.Close();
         if (_ui.ActiveScreen is InGameScreen screen)
             screen.ChatBox.Visible = false;
         if ((_delay -= frameTime) > 0)
+            return;
+        if (_plotter != null)
+        {
+            CapturePlotter(_plotter);
+            return;
+        }
+        if (_desk == null)
             return;
         var view = _desk.ExerciseView;
         if (!view.Exercise || view.Revision == _last || view.Revision < 3)
@@ -77,14 +112,17 @@ public sealed partial class WGWatchCapture : EntitySystem
         }
         if (_desk.Console is not { } window)
             return;
-        if (!view.Envoy && _step < 4)
+        if (!view.Envoy && _step < 7)
         {
             switch (_step++)
             {
-                case 0: Shoot("Radar"); break;
-                case 1: window.ExerciseChart(); break;
-                case 2: Shoot("Chart"); break;
-                case 3: window.Select(false); break;
+                case 0: window.Visible = false; break;
+                case 1: Shoot("AsfBridge"); break;
+                case 2: window.Visible = true; break;
+                case 3: Shoot("Radar"); break;
+                case 4: window.ExerciseChart(); break;
+                case 5: Shoot("Chart"); break;
+                case 6: window.Select(false); break;
             }
             _delay = 1.1f;
             return;

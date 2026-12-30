@@ -30,6 +30,8 @@ public abstract class AsfWatchDeskTest : InteractionTest
 {
     protected const string Radar = "WGAsfWatchConsole";
     protected const string Table = "WGAsfWatchChartTable";
+    protected const string Corner = "WGAsfWatchDesk";
+    protected const string Plotter = "WGPdvWatchDesk";
 
     /// <summary>The station the desk belongs to, when the player is one of its crew.</summary>
     protected EntityUid Home;
