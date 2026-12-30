@@ -828,6 +828,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicRouseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicRouseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicsCoreTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicsCoreTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicShrineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicShrineTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStasisPredictionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStasisPredictionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStasisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStasisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStrainTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStrainTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicSurgeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicSurgeTest.cs)

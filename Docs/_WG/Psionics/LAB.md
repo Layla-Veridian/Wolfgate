@@ -583,6 +583,13 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
 155. **Ebb.** Beside Surge on the wheel. The same wave comes from the far end and leaves them at your feet.
 156. **Numbers to judge.** Length, width, Focus, how far it flings and how hard a wall is are all in `kinesis.yml`, under Surge.
 
+### Shots you can see stop (2026-12-30)
+
+157. **Shoot at a dome** (Stasis, 4). Have somebody fire a full magazine at an Esper inside Stop. On the shooter's screen, the Esper's and
+     everyone else's, each round stops just inside the edge and hangs there with a hex behind it. None is seen reaching the Esper.
+158. **Return.** The rounds fly back with fresh tracers, and hit whoever fired them.
+159. **Shoot at a Barrier and a Catch.** On the shooter's screen the rounds stop at the shell. Catch takes one round of a burst and the next goes through.
+
 ## Later
 
 - **The Astral suit.** Spark, Luminary and Radiant each have a wetsuit (Sounding, Current, Esper Mantle). Astral has none, so its photograph wears the

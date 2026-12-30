@@ -15,8 +15,11 @@ using Content.Shared.Standing;
 using Content.Shared.Throwing;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Events;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
+using PhysicsTransform = Robust.Shared.Physics.Transform;
 
 namespace Content.Shared._WG.Psionics.Stasis;
 
@@ -43,7 +46,7 @@ public readonly record struct WGPsionicStasisField(
 }
 
 /// <summary>
-/// Stasis on both sides: the fields beams are cut short on, so a predicted beam stops where the server's does, the
+/// Stasis on both sides: the fields and where a beam or round meets them, so a predicted one stops where the server's does, the
 /// held body's frozen state, and caught rounds that can no longer hit.
 /// </summary>
 public abstract partial class SharedWGPsionicStasisSystem : EntitySystem
@@ -51,7 +54,14 @@ public abstract partial class SharedWGPsionicStasisSystem : EntitySystem
     [Dependency] protected IGameTiming Timing = default!;
     [Dependency] protected INetManager Net = default!;
     [Dependency] protected SharedTransformSystem Xforms = default!;
+    [Dependency] protected SharedPhysicsSystem Physics = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
+
+    /// <summary>How far past a dome's edge a round may sink before it stops.</summary>
+    private const float Sink = 0.6f;
+
+    /// <summary>How far to either side of its path a round in a dome may hang.</summary>
+    private const float Drift = 0.2f;
 
     private readonly List<WGPsionicStasisField> _traceFields = new();
 
@@ -149,6 +159,88 @@ public abstract partial class SharedWGPsionicStasisSystem : EntitySystem
             return null;
 
         return -b - MathF.Sqrt(disc);
+    }
+
+    /// <summary>How far ahead of its own middle a round's fixture reaches along its flight.</summary>
+    protected float Reach(EntityUid uid, TransformComponent xform, Vector2 velocity)
+    {
+        if (!TryComp<FixturesComponent>(uid, out var fixtures) ||
+            !fixtures.Fixtures.TryGetValue(SharedProjectileSystem.ProjectileFixture, out var fixture))
+            return 0f;
+
+        var ahead = (-Xforms.GetWorldRotation(xform)).RotateVec(Vector2.Normalize(velocity));
+        var box = fixture.Shape.ComputeAABB(PhysicsTransform.Empty, 0);
+        return MathF.Max(0f, MathF.Max(ahead.X * box.Left, ahead.X * box.Right) + MathF.Max(ahead.Y * box.Bottom, ahead.Y * box.Top));
+    }
+
+    /// <summary>
+    /// The first field a thing moving at this velocity crosses into this tick, and where. Something that reaches ahead
+    /// of its own middle is taken that much sooner, before it can touch the body inside.
+    /// </summary>
+    protected (WGPsionicStasisField Field, MapCoordinates At)? FirstField(List<WGPsionicStasisField> fields, MapCoordinates from,
+        Vector2 velocity, float dt, EntityUid? source, bool thrown, float reach = 0f)
+    {
+        (WGPsionicStasisField, MapCoordinates)? first = null;
+        var soonest = float.MaxValue;
+        foreach (var field in fields)
+        {
+            if (field.Centre.MapId != from.MapId || source != null && field.Owner == source)
+                continue;
+
+            if (thrown && field.Kind is not (WGPsionicStasisFieldKind.Barrier or WGPsionicStasisFieldKind.Stop))
+                continue;
+
+            var relative = velocity - Physics.GetMapLinearVelocity(field.Uid);
+            var speed = relative.Length();
+            if (speed < 1e-3f)
+                continue;
+
+            float time;
+            if (Entry(from.Position, relative / speed, field.Centre.Position, field.Radius) is { } distance)
+            {
+                if (distance - reach > speed * dt)
+                    continue;
+
+                time = distance / speed;
+            }
+            else if (field.Personal && (from.Position - field.Centre.Position).Length() <= field.Radius &&
+                     Vector2.Dot(relative, field.Centre.Position - from.Position) > 0f)
+            {
+                time = 0f;
+            }
+            else
+            {
+                continue;
+            }
+
+            if (time >= soonest)
+                continue;
+
+            soonest = time;
+            first = (field, from.Offset(velocity * time));
+        }
+
+        return first;
+    }
+
+    /// <summary>
+    /// Where a round that crossed into a field comes to rest. In a dome each hangs a little past the edge and to one
+    /// side, by its id, so a burst down one line shows as separate rounds and not as one spot.
+    /// </summary>
+    protected static MapCoordinates Settle(WGPsionicStasisField field, MapCoordinates at, Vector2 velocity, int id)
+    {
+        if (field.Kind != WGPsionicStasisFieldKind.Stop || velocity.LengthSquared() < 1e-4f)
+            return at;
+
+        var direction = Vector2.Normalize(velocity);
+        // Never past the middle of its path, so a grazing round doesn't come out the other side.
+        var middle = MathF.Max(0f, Vector2.Dot(field.Centre.Position - at.Position, direction));
+        // Neighbouring ids have to land far apart, so their bits are mixed first.
+        var mixed = unchecked((uint) id * 0x9E3779B1u);
+        mixed = unchecked((mixed ^ (mixed >> 15)) * 0x85EBCA77u);
+        var depth = (mixed >> 24) / 255f * Sink;
+        var side = ((mixed >> 16 & 0xFF) / 255f * 2f - 1f) * Drift;
+        return at.Offset(direction * MathF.Min(depth, middle) + new Vector2(-direction.Y, direction.X) * side);
     }
 
     /// <summary>Cuts a beam short where it meets a field, on both sides, as the ship shields do.</summary>

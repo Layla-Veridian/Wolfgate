@@ -254,7 +254,7 @@ public sealed class WGPsionicStasisTest
             Assert.That(entMan.TryGetComponent<WGPsionicCaughtComponent>(round, out var caught), "the dome didn't stop the round.");
             Assert.That(caught!.Field, Is.Not.Null);
             var gap = (server.System<SharedTransformSystem>().GetMapCoordinates(round).Position - new Vector2(-300f, -300f)).Length();
-            Assert.That(gap, Is.InRange(1.5f, 2.5f), "the round didn't stop at the dome's edge.");
+            Assert.That(gap, Is.InRange(1.3f, 2.1f), "the round didn't stop just inside the dome's edge.");
             Assert.That(psionics.TryCast(ent, "WGPsionicReturn", null, null), "Return was refused with a dome up.");
             Assert.That(entMan.HasComponent<WGPsionicCaughtComponent>(round), Is.False);
             Assert.That(entMan.GetComponent<ProjectileComponent>(round).Shooter, Is.EqualTo(mob), "a returned round isn't the psion's.");

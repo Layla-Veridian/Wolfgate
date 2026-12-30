@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared._WG.Psionics.Stasis;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
+using Robust.Shared.Map;
 using Robust.Shared.Timing;
 
 namespace Content.Client._WG.Psionics.Stasis;
@@ -15,11 +16,13 @@ public sealed partial class WGPsionicStasisOverlay : Overlay
     private readonly SharedTransformSystem _xforms;
     private readonly Vector2[] _corners = new Vector2[6];
     private readonly Vector2[] _quad = new Vector2[4];
+    private readonly List<Vector2> _rims = new();
 
     /// <summary>True with reduced motion: nothing pulses, flickers or opens.</summary>
     public bool Still;
 
-    public override OverlaySpace Space => OverlaySpace.WorldSpace;
+    /// <summary>The rims of caught rounds go under the rounds, everything else over the world.</summary>
+    public override OverlaySpace Space => OverlaySpace.WorldSpace | OverlaySpace.WorldSpaceBelowEntities;
 
     public WGPsionicStasisOverlay()
     {
@@ -32,6 +35,11 @@ public sealed partial class WGPsionicStasisOverlay : Overlay
         var handle = args.WorldHandle;
         var now = _timing.CurTime;
         var pulse = Still ? 1f : 0.85f + 0.15f * MathF.Sin((float) _timing.RealTime.TotalSeconds * 4f);
+        if (args.Space == OverlaySpace.WorldSpaceBelowEntities)
+        {
+            Rims(handle, args.MapId, pulse);
+            return;
+        }
 
         var domes = _entMan.EntityQueryEnumerator<WGPsionicStopFieldComponent, TransformComponent>();
         while (domes.MoveNext(out var uid, out var dome, out var xform))
@@ -93,17 +101,37 @@ public sealed partial class WGPsionicStasisOverlay : Overlay
             Hex(handle, centre, comp.Radius, comp.Colour.WithAlpha(0.8f * pulse));
             Hex(handle, centre, comp.Radius * 0.8f, comp.Colour.WithAlpha(0.35f * pulse));
         }
+    }
 
+    /// <summary>A hex behind each caught round. Rounds that hang close together share one, or the light would bury them.</summary>
+    private void Rims(DrawingHandleWorld handle, MapId map, float pulse)
+    {
+        _rims.Clear();
         var caught = _entMan.EntityQueryEnumerator<WGPsionicCaughtComponent, TransformComponent>();
-        while (caught.MoveNext(out var uid, out var comp, out var xform))
+        while (caught.MoveNext(out _, out var comp, out var xform))
         {
-            if (xform.MapID != args.MapId)
+            if (xform.MapID != map)
                 continue;
 
             var centre = _xforms.GetWorldPosition(xform);
+            if (Shared(centre))
+                continue;
+
+            _rims.Add(centre);
             Hex(handle, centre, 0.2f, comp.Colour.WithAlpha(0.85f * pulse));
-            handle.DrawCircle(centre, 0.16f, comp.Colour.WithAlpha(0.15f));
+            handle.DrawCircle(centre, 0.16f, comp.Colour.WithAlpha(0.2f));
         }
+    }
+
+    private bool Shared(Vector2 centre)
+    {
+        foreach (var rim in _rims)
+        {
+            if ((rim - centre).LengthSquared() < 0.15f * 0.15f)
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>One tile of a pane seen on edge: two courses of hexes between two lines, along <paramref name="along"/>.</summary>

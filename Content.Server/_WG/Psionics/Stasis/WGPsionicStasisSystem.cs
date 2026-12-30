@@ -22,7 +22,6 @@ using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
-using PhysicsTransform = Robust.Shared.Physics.Transform;
 
 namespace Content.Server._WG.Psionics.Stasis;
 
@@ -32,7 +31,6 @@ namespace Content.Server._WG.Psionics.Stasis;
 /// </summary>
 public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
 {
-    [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedProjectileSystem _projectile = default!;
     [Dependency] private ThrownItemSystem _thrown = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
@@ -114,7 +112,7 @@ public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
         comp.Dying |= dying;
         Dirty(target, comp);
         if (TryComp<PhysicsComponent>(target, out var body))
-            _physics.SetLinearVelocity(target, Vector2.Zero, body: body);
+            Physics.SetLinearVelocity(target, Vector2.Zero, body: body);
 
         _popup.PopupEntity(Loc.GetString(dying ? "wg-psionics-stasis-held-dying" : "wg-psionics-stasis-held"), target, target, PopupType.MediumCaution);
     }
@@ -213,9 +211,9 @@ public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
         }
 
         var parent = TryComp<PhysicsComponent>(xform.ParentUid, out var parentBody)
-            ? _physics.GetMapLinearVelocity(xform.ParentUid, parentBody)
+            ? Physics.GetMapLinearVelocity(xform.ParentUid, parentBody)
             : Vector2.Zero;
-        _physics.SetLinearVelocity(uid, velocity - parent, body: body);
+        Physics.SetLinearVelocity(uid, velocity - parent, body: body);
     }
 
     /// <summary>Lets a held round fall spent, or a frozen thrown thing land.</summary>
@@ -224,13 +222,13 @@ public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
         Release(uid);
         TryComp<PhysicsComponent>(uid, out var body);
         if (body != null)
-            _physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
+            Physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
 
         if (TryComp<ProjectileComponent>(uid, out var projectile))
         {
             projectile.ProjectileSpent = true;
             if (body != null)
-                _physics.SetCanCollide(uid, false, body: body);
+                Physics.SetCanCollide(uid, false, body: body);
 
             EnsureComp<TimedDespawnComponent>(uid).Lifetime = DropSeconds;
         }
@@ -340,8 +338,8 @@ public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
                 continue;
             }
 
-            _physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
-            _physics.SetAngularVelocity(uid, 0f, body: body);
+            Physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
+            Physics.SetAngularVelocity(uid, 0f, body: body);
             if (TryComp<TimedDespawnComponent>(uid, out var despawn))
                 despawn.Lifetime = Math.Max(despawn.Lifetime, (float) (comp.Release - now).TotalSeconds + 1f);
         }
@@ -356,7 +354,7 @@ public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
         while (held.MoveNext(out var uid, out _, out var body))
         {
             if (body.LinearVelocity != Vector2.Zero)
-                _physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
+                Physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
         }
     }
 
@@ -370,12 +368,12 @@ public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
                 HasComp<WGPsionicCaughtComponent>(uid) || _container.IsEntityInContainer(uid))
                 continue;
 
-            var velocity = projectile.RaycastResetVelocity ?? _physics.GetMapLinearVelocity(uid, body, xform);
+            var velocity = projectile.RaycastResetVelocity ?? Physics.GetMapLinearVelocity(uid, body, xform);
             if (velocity.LengthSquared() < 0.01f)
                 continue;
 
             var at = Xforms.GetMapCoordinates(uid, xform);
-            if (FirstField(at, velocity, dt, projectile.Shooter, false, Reach(uid, xform, velocity)) is { } hit)
+            if (FirstField(_fields, at, velocity, dt, projectile.Shooter, false, Reach(uid, xform, velocity)) is { } hit)
                 _entering.Add((uid, hit.Field, hit.At, velocity));
         }
 
@@ -398,11 +396,11 @@ public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
                 _container.IsEntityInContainer(uid))
                 continue;
 
-            var velocity = _physics.GetMapLinearVelocity(uid, body, xform);
+            var velocity = Physics.GetMapLinearVelocity(uid, body, xform);
             if (velocity.LengthSquared() < 0.01f)
                 continue;
 
-            if (FirstField(Xforms.GetMapCoordinates(uid, xform), velocity, dt, thrown.Thrower, true) is { } hit)
+            if (FirstField(_fields, Xforms.GetMapCoordinates(uid, xform), velocity, dt, thrown.Thrower, true) is { } hit)
                 _entering.Add((uid, hit.Field, hit.At, velocity));
         }
 
@@ -425,68 +423,6 @@ public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
         }
 
         _entering.Clear();
-    }
-
-    /// <summary>How far ahead of its own middle a round's fixture reaches along its flight.</summary>
-    private float Reach(EntityUid uid, TransformComponent xform, Vector2 velocity)
-    {
-        if (!TryComp<FixturesComponent>(uid, out var fixtures) ||
-            !fixtures.Fixtures.TryGetValue(SharedProjectileSystem.ProjectileFixture, out var fixture))
-            return 0f;
-
-        var ahead = (-Xforms.GetWorldRotation(xform)).RotateVec(Vector2.Normalize(velocity));
-        var box = fixture.Shape.ComputeAABB(PhysicsTransform.Empty, 0);
-        return MathF.Max(0f, MathF.Max(ahead.X * box.Left, ahead.X * box.Right) + MathF.Max(ahead.Y * box.Bottom, ahead.Y * box.Top));
-    }
-
-    /// <summary>
-    /// The first field a thing moving at this velocity crosses into this tick, and where. Something that reaches ahead
-    /// of its own middle is taken that much sooner, before it can touch the body inside.
-    /// </summary>
-    private (WGPsionicStasisField Field, MapCoordinates At)? FirstField(MapCoordinates from, Vector2 velocity, float dt,
-        EntityUid? source, bool thrown, float reach = 0f)
-    {
-        (WGPsionicStasisField, MapCoordinates)? first = null;
-        var soonest = float.MaxValue;
-        foreach (var field in _fields)
-        {
-            if (field.Centre.MapId != from.MapId || source != null && field.Owner == source)
-                continue;
-
-            if (thrown && field.Kind is not (WGPsionicStasisFieldKind.Barrier or WGPsionicStasisFieldKind.Stop))
-                continue;
-
-            var relative = velocity - _physics.GetMapLinearVelocity(field.Uid);
-            var speed = relative.Length();
-            if (speed < 1e-3f)
-                continue;
-
-            float time;
-            if (Entry(from.Position, relative / speed, field.Centre.Position, field.Radius) is { } distance)
-            {
-                if (distance - reach > speed * dt)
-                    continue;
-
-                time = distance / speed;
-            }
-            else if (field.Personal && (from.Position - field.Centre.Position).Length() <= field.Radius &&
-                     Vector2.Dot(relative, field.Centre.Position - from.Position) > 0f)
-            {
-                time = 0f;
-            }
-            else
-            {
-                continue;
-            }
-
-            if (time >= soonest)
-                continue;
-
-            soonest = time;
-            first = (field, from.Offset(velocity * time));
-        }
-
-        return first;
     }
 
     private void RoundEntered(WGPsionicStasisField field, EntityUid round, ProjectileComponent projectile, MapCoordinates at, Vector2 velocity)
@@ -533,14 +469,16 @@ public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
 
         // The shooter's client hides this round and flies its own copy; letting go of the prediction drops the copy
         // and shows everyone the real round, hanging where it stopped.
+        // Both settle by the copy's id, so the real round shows up exactly where the copy hung.
+        var id = CompOrNull<PredictedProjectileServerComponent>(uid)?.ClientId ?? uid.Id;
         RemComp<WGSweepHoldComponent>(uid);
         RemComp<PredictedProjectileServerComponent>(uid);
 
-        Xforms.SetMapCoordinates(uid, at);
+        Xforms.SetMapCoordinates(uid, projectile != null ? Settle(field, at, velocity, id) : at);
         if (TryComp<PhysicsComponent>(uid, out var body))
         {
-            _physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
-            _physics.SetAngularVelocity(uid, 0f, body: body);
+            Physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
+            Physics.SetAngularVelocity(uid, 0f, body: body);
         }
     }
 
@@ -599,7 +537,7 @@ public sealed partial class WGPsionicStasisSystem : SharedWGPsionicStasisSystem
             ? new MapCoordinates(field.Centre.Position + Vector2.Normalize(offset) * field.Radius, field.Centre.MapId)
             : from;
         var velocity = projectile.RaycastResetVelocity ??
-                       (TryComp<PhysicsComponent>(round, out var body) ? _physics.GetMapLinearVelocity(round, body) : Vector2.Zero);
+                       (TryComp<PhysicsComponent>(round, out var body) ? Physics.GetMapLinearVelocity(round, body) : Vector2.Zero);
         RoundEntered(field, round, projectile, at, velocity);
     }
 
