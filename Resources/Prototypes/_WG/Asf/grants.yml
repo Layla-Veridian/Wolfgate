@@ -186,6 +186,38 @@
   categories:
   - WGAsfGrantArms
 
+- type: listing
+  id: WGAsfGrantPhaserWisp
+  productEntity: WGAsfWeaponPhaserWisp
+  cost:
+    WGAsfRewardGrant: 6
+  categories:
+  - WGAsfGrantArms
+
+- type: listing
+  id: WGAsfGrantPhaserMeridian
+  productEntity: WGAsfWeaponPhaserMeridian
+  cost:
+    WGAsfRewardGrant: 8
+  categories:
+  - WGAsfGrantArms
+
+- type: listing
+  id: WGAsfGrantPhaserVoyager
+  productEntity: WGAsfWeaponPhaserVoyager
+  cost:
+    WGAsfRewardGrant: 15
+  categories:
+  - WGAsfGrantArms
+
+- type: listing
+  id: WGAsfGrantCometCell
+  productEntity: WGAsfCometCell
+  cost:
+    WGAsfRewardGrant: 2
+  categories:
+  - WGAsfGrantArms
+
 # Gear
 - type: listing
   id: WGAsfGrantHardsuitPathfinder

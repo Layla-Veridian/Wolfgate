@@ -30,6 +30,11 @@ public sealed partial class WGWatchWindow
     {
         var p = _wing;
         p.RemoveAllChildren();
+        if (IsVanguard)
+        {
+            CourseRoll(p);
+            return;
+        }
         var s = _state;
         void Tab(int n,string name,string icon)
         {
@@ -69,17 +74,8 @@ public sealed partial class WGWatchWindow
             Passage(p);
         else
             Register(p);
-        _notice = Array.Empty<Control>();
-        if (_toast.Length!=0)
-        {
-            // On the plan it lies above LOG FIX, so the key that wrote it can still be read.
-            var y = plan ? 495 : 539;
-            _notice = new Control[]
-            {
-                p.Put(new WGWatchPlate { Tint = C("#302d40") },17,y,304,53),
-                p.Type(_toast,23,y+3,293,46,Brass,10,"PlexBold",Center),
-            };
-        }
+        // On the plan it lies above LOG FIX, so the key that wrote it can still be read.
+        Notice(p,plan ? 495 : 539,"#302d40");
         p.Key(6,631,232,45,()=>Edit(true),L("duty"),s.Invited?"#493c34":null);
         p.Glyph("right-left",12,631,28,45,Brass);
         p.Type(L(s.OnWatch && !s.Envoy?"provisional":"on-duty"),46,632,163,18,Brass,8,"Mono");
@@ -88,6 +84,15 @@ public sealed partial class WGWatchWindow
         p.Key(249,631,83,45,OpenLog,L("book"));
         p.Glyph("book",256,631,27,45,White);
         p.Type(L("short-log"),285,631,42,45,White,11,"Barlow");
+    }
+
+    private void Notice(WGWatchSurface p, int y, string plate)
+    {
+        _notice = _toast.Length == 0 ? Array.Empty<Control>() : new Control[]
+        {
+            p.Put(new WGWatchPlate { Tint = C(plate) },17,y,304,53),
+            p.Type(_toast,23,y+3,293,46,Brass,10,"PlexBold",Center),
+        };
     }
 
     private void Register(WGWatchSurface p)

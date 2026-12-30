@@ -49,6 +49,7 @@
   - WGAsfOuterEnvoy
   - WGAsfGloves
   - WGAsfBackpack
+  - WGAsfSidearm
   - MercenaryGlasses
   - ContractorBelt
   - ContractorEncryptionKey
@@ -59,6 +60,7 @@
   - ContractorUtility
   - ContractorFun
   - ContractorTrinkets
+  - WGAsfLantern
   - ContractorBureaucracy
   - NFSpeciesSpecific
 
@@ -160,6 +162,7 @@
   - WGAsfNeck
   - WGAsfGloves
   - WGAsfBackpack
+  - WGAsfSidearm
   - MercenaryGlasses
   - ContractorBelt
   - ContractorEncryptionKey
@@ -170,6 +173,7 @@
   - ContractorUtility
   - ContractorFun
   - ContractorTrinkets
+  - WGAsfLantern
   - ContractorBureaucracy
   - NFSpeciesSpecific
 
@@ -224,10 +228,11 @@
     shoes: WGAsfClothingShoesBoots
     ears: WGAsfClothingHeadset
     # outerClothing: ClothingOuterArmorBasic
-    pocket1: WeaponDisabler
+    pocket1: WGAsfWeaponPhaserMeridian
   storage:
     back:
     - RadioHandheldNF
+    - WGAsfCometCell
     - WGAsfWeaponPistolCoil
     - WGAsfMagazinePistolCoil
 
@@ -251,6 +256,7 @@
   - ContractorUtility
   - ContractorFun
   - ContractorTrinkets
+  - WGAsfLantern
   - ContractorBureaucracy
   - NFSpeciesSpecific
 
@@ -362,6 +368,7 @@
   - WGAsfNeck
   - WGAsfGloves
   - WGAsfBackpack
+  - WGAsfSidearm
   - MercenaryGlasses
   - ContractorBelt
   - ContractorEncryptionKey
@@ -372,6 +379,7 @@
   - ContractorUtility
   - ContractorFun
   - ContractorTrinkets
+  - WGAsfLantern
   - ContractorBureaucracy
   - NFSpeciesSpecific
 
@@ -482,6 +490,7 @@
   - WGAsfNeck
   - WGAsfGlovesColonist
   - WGAsfBackpack
+  - WGAsfSidearm
   - MercenaryGlasses
   - ContractorBelt
   - ContractorEncryptionKey
@@ -492,6 +501,7 @@
   - ContractorUtility
   - ContractorFun
   - ContractorTrinkets
+  - WGAsfLantern
   - ContractorBureaucracy
   - NFSpeciesSpecific
 

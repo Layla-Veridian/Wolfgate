@@ -160,6 +160,18 @@ public sealed class AsfWatchOfficerTest : AsfWatchDeskTest
         await Until(() => !Desk.ShowingRegister, "The register stays open without the watch.");
     }
 
+    /// <summary>The corner desk is as much a watch desk as the console.</summary>
+    [Test]
+    public async Task TheCornerDeskKeepsTheRegister()
+    {
+        await Open(Corner, "WGAsfColonist");
+        await TakeTheWatch();
+        await File("Porter", "Iri");
+        await Press(Words("return-desk"));
+        await Press(Words("book"));
+        Assert.That(Desk.ShowingBook, "Logbook opens the journal.");
+    }
+
     /// <summary>The Envoy takes and leaves the watch, offers it to whoever waits at the desk and relieves who holds it.</summary>
     [Test]
     public async Task EnvoyButtonsDoWhatTheySay()

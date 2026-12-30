@@ -32,7 +32,7 @@ public sealed partial class WGWatchWindow : BaseWindow
     private readonly WGWatchSurface _modal = new();
     private readonly WGWatchSurface _paper = new();
     private readonly WGWatchPlot _plot = new();
-    private readonly WGWatchFixList _fixes;
+    private WGWatchFixList _fixes = default!;
     private readonly Control _scanner = new();
     private readonly WGWatchBookView _book = new();
     private readonly IGameTiming _time = IoCManager.Resolve<IGameTiming>();
@@ -79,8 +79,13 @@ public sealed partial class WGWatchWindow : BaseWindow
         AddChild(scroll);
         _face.SetSize = _face.MinSize = design;
         scroll.AddChild(_face);
-        _face.Fill(0,0,1116,790,"#1c1d26");
-        _face.Print("housing",8,68,1100,714);
+    }
+
+    /// <summary>Mounts the instruments in the case of the fleet this desk belongs to.</summary>
+    private void Fit()
+    {
+        _face.Fill(0,0,1116,790,IsVanguard ? "#201814" : "#1c1d26");
+        _face.Print(IsVanguard ? "housing-pdv" : "housing",8,68,1100,714);
         _face.Put(_bar,0,0,1116,65);
         _face.Put(_deck,8,68,1100,714);
         _face.Put(_scanner,36,118,690,500);
@@ -93,7 +98,7 @@ public sealed partial class WGWatchWindow : BaseWindow
             else
                 RefreshWing();
         });
-        _face.Put(_fixes,776,357,289,163);
+        _face.Put(_fixes,776,IsVanguard ? 461 : 357,289,163);
         _modal.Visible = _paper.Visible = false;
         _face.Put(_modal,0,66,1116,724);
         _face.Put(_paper,0,0,1116,790);
@@ -102,10 +107,15 @@ public sealed partial class WGWatchWindow : BaseWindow
 
     protected override DragMode GetDragModeFor(Vector2 pos) => pos.Y < 65 ? DragMode.Move : DragMode.None;
 
-    internal void Start(EntityUid desk, bool table)
+    /// <summary>True for a Vanguard instrument with a local paper plot.</summary>
+    public bool IsVanguard => _plot.Vanguard;
+
+    internal void Start(EntityUid desk, bool table, bool vanguard = false)
     {
+        _plot.Vanguard = vanguard;
         _desk = desk;
         _table = table;
+        Fit();
         if (!table)
         {
             var radar = new ShuttleNavControl { WgFitInstrument = true, WatchFace = _plot.Scope };
@@ -151,6 +161,8 @@ public sealed partial class WGWatchWindow : BaseWindow
 
     internal void RefreshDesk(WGWatchEui? access)
     {
+        if (IsVanguard)
+            return;
         var before = _state;
         _access = access;
         _state = access?.Snapshot ?? new WGWatchState();
@@ -216,26 +228,33 @@ public sealed partial class WGWatchWindow : BaseWindow
     {
         var a = _bar;
         a.RemoveAllChildren();
-        a.Fill(0,0,1116,65,"#252631");
-        a.Fill(0,64,1116,1,"#74697e");
-        a.Print("crest",23,11,42,42);
-        a.Type(L("post"),76,5,195,32,White,16,"Barlow");
-        a.Type(L("brand"),76,34,198,19,Lilac,8,"Mono");
+        var accent = IsVanguard ? Brass : Lilac;
+        a.Fill(0,0,1116,65,IsVanguard ? "#2e221d" : "#252631");
+        a.Fill(0,64,1116,1,IsVanguard ? "#996133" : "#74697e");
+        if (IsVanguard)
+            a.Glyph("sun",23,11,42,42,Brass,20);
+        else
+            a.Print("crest",23,11,42,42);
+        a.Type(L(IsVanguard ? "pdv-post" : "post"),76,5,195,32,White,16,"Barlow");
+        a.Type(L(IsVanguard ? "pdv-brand" : "brand"),76,34,198,19,accent,8,"Mono");
         void Tab(int x, int w, string caption, string glyph, Action act, bool on = false)
         {
-            a.Key(x,0,w,64,act,L(caption),on?"#333044":null);
-            a.Glyph(glyph,x+10,1,21,62,on?Lilac:Grey);
+            a.Key(x,0,w,64,act,L(caption),on ? IsVanguard ? "#513724" : "#333044" : null);
+            a.Glyph(glyph,x+10,1,21,62,on?accent:Grey);
             a.Type(L(caption),x+36,0,w-37,64,on?White:Grey,11,"PlexBold");
             if (on)
-                a.Fill(x,62,w,3,Lilac);
+                a.Fill(x,62,w,3,accent);
         }
         if (!_table)
             Tab(262,92,"radar","satellite-dish",()=>Select(false),!IsChart);
-        Tab(354,122,"chart","map",()=>Select(true),IsChart);
-        Tab(476,108,"book","book",OpenLog);
-        Tab(584,108,"roster","users",()=>Edit());
-        Tab(692,96,"public","globe",()=>UserInterfaceManager.GetUIController<WGSectorMapUIController>().OpenWindow());
-        Tab(788,148,"sos","life-ring",Distress);
+        Tab(354,122,IsVanguard ? "pdv-chart" : "chart","map",()=>Select(true),IsChart);
+        if (!IsVanguard)
+        {
+            Tab(476,108,"book","book",OpenLog);
+            Tab(584,108,"roster","users",()=>Edit());
+            Tab(788,148,"sos","life-ring",Distress);
+        }
+        Tab(IsVanguard ? 476 : 692,96,"public","globe",()=>UserInterfaceManager.GetUIController<WGSectorMapUIController>().OpenWindow());
         if (_state.Calls.Count > 0)
         {
             a.Fill(896,20,28,24,"#a13d3d");
@@ -244,7 +263,7 @@ public sealed partial class WGWatchWindow : BaseWindow
         else if (_state.Grants > 0)
             a.Glyph("gift",896,20,28,24,Brass);
         _timeLabel = a.Type("",940,0,112,64,White,13,"Mono",Center);
-        a.Key(1058,14,38,36, Close,L("close"),"#3a3748");
+        a.Key(1058,14,38,36, Close,L("close"),IsVanguard ? "#4b3525" : "#3a3748");
         a.Glyph("xmark",1058,14,38,36,White,13);
     }
 
@@ -285,7 +304,7 @@ public sealed partial class WGWatchWindow : BaseWindow
         var d = _deck;
         d.RemoveAllChildren();
         d.Type(L(IsChart ? "plate-chart" : "plate-radar"),82,1,377,38,"#44454c",12,"Barlow");
-        d.Type(L("desk"),806,1,145,38,"#44454c",12,"Barlow");
+        d.Type(L(IsVanguard ? "pdv-wing" : "desk"),806,1,145,38,"#44454c",12,"Barlow");
         d.Type(L("pan"),24,660,95,24,Ink,9,"Barlow",Center);
         d.Type(L("pick"),623,660,105,24,Ink,9,"Barlow",Center);
         d.Put(new WGWatchHandle(v=>_plot.Drag(v,false),()=>_plot.Centre()) { MouseFilter=MouseFilterMode.Stop },28,581,84,80);
@@ -293,6 +312,8 @@ public sealed partial class WGWatchWindow : BaseWindow
         _lamps.Clear();
         void K(int n,string name,Action press,bool? lit=null)
         {
+            if (IsVanguard && name == "plot-fix")
+                name = "pdv-mark";
             var x=136+94*(n%5);
             var y=585+44*(n/5);
             var hue=lit==true ? White:Ink;
@@ -372,6 +393,8 @@ public sealed partial class WGWatchWindow : BaseWindow
         AddLeg();
         _plot.Pick(new Vector2(514,114));
         _plot.AddFix();
+        if (IsVanguard)
+            AddLeg();
         _plot.Fan=true;
         Keys();
         RefreshWing();
@@ -387,6 +410,11 @@ public sealed partial class WGWatchWindow : BaseWindow
     /// <summary>Show the most recent spread of an authorized journal.</summary>
     public void OpenLog()
     {
+        if (IsVanguard)
+        {
+            Toast(L("pdv-paper"));
+            return;
+        }
         if (!_state.CanEdit)
         {
             Toast(L("locked"));

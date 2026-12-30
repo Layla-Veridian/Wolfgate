@@ -41,6 +41,10 @@ internal sealed class WGWatchPlot : Control
     internal readonly List<WGWatchFix> Fixes = new();
     internal Action? Changed;
     internal bool Tools;
+    /// <summary>The Vanguard plotter draws the public chart on paper and the radar in amber.</summary>
+    internal bool Vanguard;
+    private Vector2 _pen = Mid;
+    private TimeSpan _lastStroke;
     /// <summary>Metres from the middle of the screen to its edge.</summary>
     internal float Range => Chart ? _range : Radar?.WorldRange ?? 256f;
     /// <summary>The position in the middle of the screen.</summary>
@@ -80,7 +84,7 @@ internal sealed class WGWatchPlot : Control
         if (ball)
         {
             Cursor += Flip(delta) / Scale;
-            if (Chart)
+            if (Chart || Vanguard)
                 Changed?.Invoke();
         }
         else if (Chart)
@@ -193,8 +197,11 @@ internal sealed class WGWatchPlot : Control
     internal void Scope(DrawingHandleScreen h)
     {
         const float r = 216;
-        h.DrawTextureRect(_phosphor, new UIBox2(Vector2.Zero, Mid * (2 * UIScale)));
-        var mint = C("#79d4ac");
+        if (Vanguard)
+            h.DrawRect(PixelSizeBox, C("#21150e"));
+        else
+            h.DrawTextureRect(_phosphor, new UIBox2(Vector2.Zero, Mid * (2 * UIScale)));
+        var mint = C(Vanguard ? "#ffa743" : "#79d4ac");
         var faint = mint.WithAlpha(.035f);
         for (var i = -6; i <= 6; i++)
         {
@@ -216,7 +223,7 @@ internal sealed class WGWatchPlot : Control
             if (i%90 == 0)
             {
                 Line(h,Mid,tip,mint.WithAlpha(.48f));
-                Text(h,L("cardinal-"+i),p.X-4,p.Y+4,C("#d9f6df"));
+                Text(h,L("cardinal-"+i),p.X-4,p.Y+4,C(Vanguard ? "#ffebbc" : "#d9f6df"));
             }
             else
             {
@@ -228,6 +235,7 @@ internal sealed class WGWatchPlot : Control
         h.DrawCircle(Mid*UIScale,r*UIScale,mint.WithAlpha(.83f),false);
         if (Sweep)
         {
+            var beam = Vanguard ? C("#ff982b") : C("#36ff91");
             _angle = (float)(_time.RealTime.TotalSeconds * .62 % Math.Tau);
             _wedge[0] = Mid * UIScale;
             _wedge[1] = (Mid + Unit(_angle) * r) * UIScale;
@@ -235,18 +243,19 @@ internal sealed class WGWatchPlot : Control
             {
                 _wedge[2] = (Mid + Unit(_angle - i * .012f) * r) * UIScale;
                 h.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _wedge,
-                    new Color(54,255,145,(byte)(55 * MathF.Pow(1 - i / 49f,2))));
+                    beam.WithAlpha(.216f * MathF.Pow(1 - i / 49f, 2)));
                 _wedge[1] = _wedge[2];
             }
-            Line(h,Mid,Mid+Unit(_angle)*r,C("#99ffb9"));
+            Line(h,Mid,Mid+Unit(_angle)*r,C(Vanguard ? "#ffdb88" : "#99ffb9"));
         }
     }
 
     private void ChartFace(DrawingHandleScreen h)
     {
-        h.DrawRect(PixelSizeBox, C("#0c1e30"));
-        var blue = C("#99d2f3");
-        var gold = C(Brass);
+        h.DrawRect(PixelSizeBox, C(Vanguard ? "#e3cda4" : "#0c1e30"));
+        var blue = C(Vanguard ? "#443125" : "#99d2f3");
+        var gold = C(Vanguard ? "#a52b20" : Brass);
+        var home = C(Vanguard ? "#264d45" : Jade);
         var centre = Pixel(Vector2.Zero);
         var step = 100f;
         while (step*Scale < 78)
@@ -256,12 +265,12 @@ internal sealed class WGWatchPlot : Control
             var dx = step*Scale;
             for (var x = centre.X % dx; x<690; x+=dx)
             {
-                Line(h,new(x,0),new(x,500),blue.WithAlpha(.09f));
+                Line(h,new(x,0),new(x,500),blue.WithAlpha(Vanguard ? .21f : .09f));
                 if (x<635) Text(h,Axis(World(new(x,0)).X),x+4,456,blue.WithAlpha(.68f));
             }
             for (var y = centre.Y % dx; y<500; y+=dx)
             {
-                Line(h,new(0,y),new(690,y),blue.WithAlpha(.09f));
+                Line(h,new(0,y),new(690,y),blue.WithAlpha(Vanguard ? .21f : .09f));
                 if (y<455) Text(h,Axis(World(new(0,y)).Y),649,y-4,blue.WithAlpha(.68f));
             }
         }
@@ -295,9 +304,9 @@ internal sealed class WGWatchPlot : Control
                 Text(h,blip.Name,pos.X+8,pos.Y-6,blue);
         }
         var start = Pixel(Home);
-        Cross(h,start,C(Jade),6);
+        Cross(h,start,home,6);
         if (Names && Inside(start))
-            Text(h,L("lantern"),start.X+11,start.Y+18,C(Jade));
+            Text(h,L(Vanguard ? "pdv-home" : "lantern"),start.X+11,start.Y+18,home);
         for (var i=0;i<Legs.Count;i++)
         {
             var end = Pixel(Legs[i]);
@@ -314,10 +323,33 @@ internal sealed class WGWatchPlot : Control
             if (Names && Inside(mark))
                 Text(h,fix.Name,mark.X-17,mark.Y-18,gold);
         }
+        if (Vanguard)
+            PlotterHead(h);
         Text(h,L("overview"),18,27,blue);
         Text(h,L("reports"),18,46,blue);
         Line(h,new(14,480),new(14+step*Scale,480),blue);
         Text(h,Loc.GetString("wg-watch-km", ("n",(step/1000).ToString("0.##"))),21+step*Scale,484,blue);
+    }
+
+    // The carriage chases the selected point, never a contact from the private roster.
+    private void PlotterHead(DrawingHandleScreen h)
+    {
+        var target = Vector2.Clamp(Pixel(Cursor), new Vector2(10, 45), new Vector2(680, 458));
+        var now = _time.RealTime;
+        var elapsed = Math.Clamp((float)(now - _lastStroke).TotalSeconds, 0f, .08f);
+        _lastStroke = now;
+        var delta = target - _pen;
+        var travel = 490f * elapsed;
+        _pen = delta.LengthSquared() <= travel * travel ? target : _pen + Vector2.Normalize(delta) * travel;
+
+        var x = _pen.X;
+        var rail = C("#503b2c");
+        Line(h, new(0, 4), new(690, 4), rail);
+        Line(h, new(0, 7), new(690, 7), rail);
+        Line(h, new(x, 9), _pen - new Vector2(0, 9), rail.WithAlpha(.56f));
+        h.DrawRect(new UIBox2(new Vector2(x - 14, 1) * UIScale, new Vector2(x + 14, 12) * UIScale), rail);
+        h.DrawCircle(new Vector2(x, 6) * UIScale, 3 * UIScale, C(Brass));
+        h.DrawCircle(_pen * UIScale, 5 * UIScale, C("#ab3626"), false);
     }
 
     protected override void Draw(DrawingHandleScreen h)
@@ -326,9 +358,9 @@ internal sealed class WGWatchPlot : Control
             ChartFace(h);
         else if (Radar is { } radar)
         {
-            var mint = C(Jade);
+            var mint = C(Vanguard ? Brass : Jade);
             Text(h,L("north"),18,26,mint);
-            Text(h,Loc.GetString("wg-watch-km", ("n",(216/Scale/1000).ToString("0.00"))),18,55,C("#dcf8e5"),true);
+            Text(h,Loc.GetString("wg-watch-km", ("n",(216/Scale/1000).ToString("0.00"))),18,55,C(Vanguard ? "#ffe1a0" : "#dcf8e5"),true);
             Text(h,Loc.GetString("wg-watch-ring", ("n",(54/Scale).ToString("0.#"))),18,78,mint);
             if (!Tools)
                 Text(h,L(radar.ShowIFF ? "iff-on" : "iff-off"),590,24,mint);
@@ -345,9 +377,11 @@ internal sealed class WGWatchPlot : Control
             }
         }
         if (Cursor != Home || Chart)
-            Cross(h,Pixel(Cursor),C(Brass));
+            Cross(h,Pixel(Cursor),C(Vanguard && Chart ? "#962519" : Brass));
         if (Chart || !Tools)
-            Text(h,PositionText(Chart ? Cursor : Cursor-Home),548,480,C("#daeee6"));
+            Text(h,PositionText(Chart ? Cursor : Cursor-Home),548,480,C(Vanguard ? (Chart ? "#362515" : "#ffe1a0") : "#daeee6"));
+        if (Vanguard && Chart)
+            return;
         var stripe = new Color(0,0,0,14);
         for (var y=1;y<500;y+=4)
             Line(h,new(0,y),new(690,y),stripe);

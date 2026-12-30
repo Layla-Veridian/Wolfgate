@@ -37,7 +37,7 @@
   The Federation builds its own fittings for flying out past the Lattice. They run on bluespace crystal, which can be mined in safe space. The sector's own fittings run on exotic matter from the Coda. Research them on the lab's server and print them at the fabricator. Each machine comes as a flatpack, so it can be handed to any crew that docks.
 
   - [color=#A66BE0]Lantern-pattern stabiliser[/color]: keeps three fifths of the Drift off the ship. An exotic matter stabiliser keeps all of it off, so bring shards home when you find them.
-  - [color=#A66BE0]Lantern pendant[/color] and [color=#A66BE0]lodestar pens[/color]: for the surveyor's own head.
+  - [color=#A66BE0]Lantern pendant[/color] and [color=#A66BE0]Mooring pens[/color]: for the surveyor's own head.
   - [color=#A66BE0]Surge bus[/color]: the Coda can no longer trip the ship's breakers or make its power stutter.
   - [color=#A66BE0]Watch lamp[/color]: nothing comes aboard within its light, and it sounds when something comes aboard elsewhere.
   - [color=#A66BE0]Hull scrubber[/color]: bleeds off the Drift a hull has soaked in, once the ship is back out of the Coda.

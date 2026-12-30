@@ -32,7 +32,7 @@ public sealed class AsfRolesTest
         ("WGAsfEnforcer",
         [
             ("jumpsuit", "WGAsfClothingUniformService"), ("head", "WGAsfClothingHeadBeret"),
-            ("back", "WGAsfClothingBackpack"), ("pocket1", "WeaponDisabler"),
+            ("back", "WGAsfClothingBackpack"), ("pocket1", "WGAsfWeaponPhaserMeridian"),
             ("id", "WGAsfEnforcerPDA"),
         ]),
         ("WGAsfFieldResearcher",

@@ -1,6 +1,7 @@
 #if DEBUG
 using System.Linq;
 using System.Numerics;
+using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Systems;
 using Robust.Server.GameObjects;
 using Content.Server._Mono.Cleanup;
@@ -26,7 +27,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.AsfWatch;
 
-/// <summary>Opt-in local practice bridge with two actual player seats and a fresh station every round.</summary>
+/// <summary>Opt-in local practice bridge with actual player seats at both desks and a fresh station every round.</summary>
 public sealed partial class WGWatchExercise : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -42,12 +43,15 @@ public sealed partial class WGWatchExercise : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private SharedShuttleSystem _shuttles = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
     private readonly HashSet<NetUserId> _seated = new();
     private float _scan;
     private readonly Dictionary<EntityUid, float> _seats = new();
     private static readonly ProtoId<GameMapPrototype> Lantern = "WGAsfLantern";
     private EntityUid _grid;
     private EntityUid _desk;
+    private EntityUid _plotter;
+    private EntityUid? _navigator;
     private EntityUid _home;
 
     public override void Initialize()
@@ -57,6 +61,7 @@ public sealed partial class WGWatchExercise : EntitySystem
         {
             _seated.Clear();
             _seats.Clear();
+            _navigator = null;
             _scan = 0;
         });
     }
@@ -100,12 +105,17 @@ public sealed partial class WGWatchExercise : EntitySystem
         var config = _prototypes.Index(Lantern);
         _home = _stations.InitializeNewStation(config.Stations.Values.First(), new[] { _grid }, config.MapName);
         Comp<WGWatchStationComponent>(_home).Exercise = true;
-        _desk = SpawnAttachedTo("WGAsfWatchConsole", new EntityCoordinates(_grid, .5f, 1.5f));
+        _desk = SpawnAttachedTo("WGAsfWatchDesk", new EntityCoordinates(_grid, .5f, 1.5f));
         Comp<ApcPowerReceiverComponent>(_desk).NeedsPower = false;
         var chart = SpawnAttachedTo("WGAsfWatchChartTable", new EntityCoordinates(_grid, -3.5f, 1.5f));
         Comp<ApcPowerReceiverComponent>(chart).NeedsPower = false;
-        SpawnAttachedTo("WGAsfWatchPDA", new EntityCoordinates(_grid, 2.5f, 1.5f));
-        SpawnAttachedTo("WGAsfWatchLogbook", new EntityCoordinates(_grid, 3.5f, 1.5f));
+        _plotter = SpawnAttachedTo("WGPdvWatchDesk", new EntityCoordinates(_grid, 3.5f, 1.5f));
+        Comp<ApcPowerReceiverComponent>(_plotter).NeedsPower = false;
+        SpawnAttachedTo("ChairOfficeLight", new EntityCoordinates(_grid, 1.5f, 1.5f));
+        SpawnAttachedTo("ChairOfficeDark", new EntityCoordinates(_grid, 4.5f, 1.5f));
+        SpawnAttachedTo("WGAsfWatchPDA", new EntityCoordinates(_grid, -1.5f, 1.5f));
+        SpawnAttachedTo("WGAsfWatchLogbook", new EntityCoordinates(_grid, -.5f, 1.5f));
+        SpawnAttachedTo("Pen", new EntityCoordinates(_grid, 2.5f, 1.5f));
     }
 
     // A late join can start as an observer without raising PlayerSpawnCompleteEvent.
@@ -117,13 +127,23 @@ public sealed partial class WGWatchExercise : EntitySystem
         {
             var player = actor.PlayerSession;
             var login = player.Name.Replace("localhost@", "");
-            if (login is not ("Keeper" or "Relief") || player.AttachedEntity != original ||
+            if (login is not ("Keeper" or "Relief" or "Plotter") || player.AttachedEntity != original ||
                 !_minds.TryGetMind(original, out var mind, out _) || !_seated.Add(player.UserId))
                 continue;
 
             var envoy = login == "Relief";
             if (!Exists(_grid))
                 Bridge();
+            // The plotting seat has no ASF role, private session or register membership.
+            if (login == "Plotter")
+            {
+                var navigator = SpawnAttachedTo("MobHuman", new EntityCoordinates(_grid, 3.5f, .5f));
+                _minds.TransferTo(mind, navigator);
+                _navigator = navigator;
+                _seats[navigator] = 4f;
+                return;
+            }
+
             var body = SpawnAttachedTo("MobHuman", new EntityCoordinates(_grid, envoy ? 1.5f : .5f, .5f));
             _minds.TransferTo(mind, body);
             _roles.MindTryRemoveRole<JobRoleComponent>(mind);
@@ -154,6 +174,12 @@ public sealed partial class WGWatchExercise : EntitySystem
             if ((_seats[body] -= frameTime) > 0)
                 continue;
             _seats.Remove(body);
+            if (body == _navigator)
+            {
+                if (Exists(body) && Exists(_plotter) && HasComp<ActorComponent>(body))
+                    _ui.OpenUi(_plotter, RadarConsoleUiKey.Key, body);
+                continue;
+            }
             if (!_watch.Access(_desk, body, _home, out var officer))
             {
                 Log.Warning("Practice desk unavailable.");
