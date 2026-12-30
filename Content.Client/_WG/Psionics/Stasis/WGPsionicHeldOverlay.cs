@@ -36,7 +36,7 @@ public sealed partial class WGPsionicHeldOverlay : Overlay
             return;
 
         var handle = args.ScreenHandle;
-        var box = args.ViewportBounds;
+        var box = WGPsionicScreen.Seen(args);
         var alpha = Still ? 0.5f : 0.4f + 0.15f * MathF.Sin((float) _timing.RealTime.TotalSeconds * 3f);
         var colour = held.Colour.WithAlpha(alpha);
         handle.DrawRect(new UIBox2(box.Left, box.Top, box.Right, box.Top + Thickness), colour);

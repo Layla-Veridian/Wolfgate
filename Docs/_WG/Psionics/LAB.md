@@ -590,6 +590,12 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
 158. **Return.** The rounds fly back with fresh tracers, and hit whoever fired them.
 159. **Shoot at a Barrier and a Catch.** On the shooter's screen the rounds stop at the shell. Catch takes one round of a burst and the next goes through.
 
+### Edges you can see (2026-12-30)
+
+160. **The edges of your sight.** Have somebody send you a Tint, a Feeling and a Thread, in a wide window and in a tall one. The colour follows every
+    edge of the window. The same goes for the border while you're held by Hold and for the light Vigil keeps at the edge of the view.
+161. **Shake It Off.** While somebody is reaching for you, the panel stands beside the action buttons and covers none of them, in both chat layouts.
+
 ## Later
 
 - **The Astral suit.** Spark, Luminary and Radiant each have a wetsuit (Sounding, Current, Esper Mantle). Astral has none, so its photograph wears the

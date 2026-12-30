@@ -771,6 +771,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Client/_WG/Psionics/Undertow/WGPsionicLookOverlay.cs`](../../../Content.Client/_WG/Psionics/Undertow/WGPsionicLookOverlay.cs)
 - [`Content.Client/_WG/Psionics/Undertow/WGPsionicLookSystem.cs`](../../../Content.Client/_WG/Psionics/Undertow/WGPsionicLookSystem.cs)
 - [`Content.Client/_WG/Psionics/Undertow/WGPsionicLookSystem.Fields.cs`](../../../Content.Client/_WG/Psionics/Undertow/WGPsionicLookSystem.Fields.cs)
+- [`Content.Client/_WG/Psionics/WGPsionicScreen.cs`](../../../Content.Client/_WG/Psionics/WGPsionicScreen.cs)
 - [`Content.Client/_WG/Psionics/Wheel/ActionUIController.Psionics.cs`](../../../Content.Client/_WG/Psionics/Wheel/ActionUIController.Psionics.cs)
 - [`Content.Client/_WG/Psionics/Wheel/WGEsperWindow.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGEsperWindow.cs)
 - [`Content.Client/_WG/Psionics/Wheel/WGFieldPlot.cs`](../../../Content.Client/_WG/Psionics/Wheel/WGFieldPlot.cs)
@@ -855,6 +856,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Tests/_WG/Psionics/WGPsionicHoldsTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicHoldsTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicMindTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicMindTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicRelicPuzzleTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicRelicPuzzleTest.cs)
+- [`Content.Tests/_WG/Psionics/WGPsionicScreenTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicScreenTest.cs)
 - [`Content.Tests/_WG/Psionics/WGPsionicWheelLayoutTest.cs`](../../../Content.Tests/_WG/Psionics/WGPsionicWheelLayoutTest.cs)
 - [`Content.Tests/_WG/Psionics/WGSilenceCodeTest.cs`](../../../Content.Tests/_WG/Psionics/WGSilenceCodeTest.cs)
 

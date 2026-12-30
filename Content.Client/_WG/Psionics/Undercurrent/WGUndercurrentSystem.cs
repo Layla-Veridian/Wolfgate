@@ -1,3 +1,6 @@
+using System.Numerics;
+using Content.Client.UserInterface.Controls;
+using Content.Client.UserInterface.Systems.Actions.Widgets;
 using Content.Shared._WG.Psionics.Undercurrent;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -20,8 +23,12 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
 
+    /// <summary>Between the panel and the edge of the view or the action buttons.</summary>
+    private const float Gap = 12f;
+
     private WGUndercurrentOverlay _overlay = default!;
     private WGUndercurrentPanel? _panel;
+    private readonly List<UIBox2> _buttons = new();
 
     public override void Initialize()
     {
@@ -76,6 +83,30 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
         var panel = EnsurePanel();
         panel.Visible = true;
         panel.Set(who, urge, emote, thread);
+        Position(panel);
+    }
+
+    /// <summary>At the middle of the game view's left side, clear of the action buttons.</summary>
+    private void Position(WGUndercurrentPanel panel)
+    {
+        var root = _ui.PopupRoot;
+        var area = UIBox2.FromDimensions(Vector2.Zero, root.Size);
+        if (_ui.ActiveScreen?.GetWidget<MainViewport>() is { Visible: true, Width: > 0, Height: > 0 } viewport)
+            area = UIBox2.FromDimensions(viewport.GlobalPosition - root.GlobalPosition, viewport.Size);
+
+        // Not the whole bar: it keeps a column for an empty slot.
+        _buttons.Clear();
+        if (_ui.GetActiveUIWidgetOrNull<ActionsBar>() is { Visible: true } bar)
+        {
+            foreach (var button in bar.ActionsContainer.GetButtons())
+            {
+                if (button.ActionId != null)
+                    _buttons.Add(UIBox2.FromDimensions(button.GlobalPosition - root.GlobalPosition, button.Size));
+            }
+        }
+
+        _buttons.Sort(static (a, b) => a.Left.CompareTo(b.Left));
+        LayoutContainer.SetPosition(panel, WGPsionicScreen.LeftOf(area, panel.DesiredSize, _buttons, Gap));
     }
 
     private WGUndercurrentPanel EnsurePanel()
@@ -88,9 +119,6 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
         _panel.OnGoAlong += () => RaiseNetworkEvent(new WGUndercurrentGoAlongEvent());
         _panel.OnCut += () => RaiseNetworkEvent(new WGUndercurrentCutThreadEvent());
         _ui.PopupRoot.AddChild(_panel);
-        LayoutContainer.SetAnchorPreset(_panel, LayoutContainer.LayoutPreset.CenterLeft);
-        LayoutContainer.SetGrowVertical(_panel, LayoutContainer.GrowDirection.Both);
-        LayoutContainer.SetMarginLeft(_panel, 12);
         return _panel;
     }
 }

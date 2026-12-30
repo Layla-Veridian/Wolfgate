@@ -92,7 +92,7 @@ public sealed partial class WGUndercurrentOverlay : Overlay
         _shader.SetParameter("threadDir", facing);
         var handle = args.ScreenHandle;
         handle.UseShader(_shader);
-        handle.DrawRect(args.ViewportBounds, Color.White);
+        handle.DrawRect(WGPsionicScreen.Seen(args), Color.White);
         handle.UseShader(null);
     }
 

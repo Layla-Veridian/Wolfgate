@@ -65,11 +65,12 @@ public sealed partial class WGPsionicVigilOverlay : Overlay
         var here = vigil.Map == eye.Position.MapId;
         var scale = args.Viewport.RenderScale.X;
         var size = (Vector2) args.Viewport.Size;
-        var screen = here ? args.Viewport.WorldToLocal(_at) : new Vector2(size.X / 2f, Inset * scale);
         var bounds = args.ViewportBounds;
         var toBounds = new Vector2(bounds.Width / size.X, bounds.Height / size.Y);
 
-        var half = size / 2f - new Vector2(Inset * scale);
+        // Both boxes share a centre. The light keeps to the part of the view that is on screen.
+        var half = (Vector2) WGPsionicScreen.Seen(args).Size / toBounds / 2f - new Vector2(Inset * scale);
+        var screen = here ? args.Viewport.WorldToLocal(_at) : size / 2f - new Vector2(0f, half.Y);
         var offset = screen - size / 2f;
         var outside = here && (MathF.Abs(offset.X) > half.X || MathF.Abs(offset.Y) > half.Y);
         var way = offset.LengthSquared() > 1f ? Vector2.Normalize(offset) : -Vector2.UnitY;
