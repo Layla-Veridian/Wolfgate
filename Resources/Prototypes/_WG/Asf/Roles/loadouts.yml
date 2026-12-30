@@ -590,3 +590,18 @@
   - WGAsfLoadoutPistolCoil
   fallbacks:
   - WGAsfLoadoutPhaserWisp
+
+# A Vesper for anyone who wants one.
+
+- type: loadout
+  id: WGAsfLoadoutVesper
+  storage:
+    back:
+    - WGAsfVesper
+
+- type: loadoutGroup
+  id: WGAsfLantern
+  name: loadout-group-wg-asf-lantern
+  minLimit: 0
+  loadouts:
+  - WGAsfLoadoutVesper

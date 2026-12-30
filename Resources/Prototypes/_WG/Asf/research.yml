@@ -287,6 +287,23 @@
     Gold: 1000
     Plasma: 1000
 
+- type: latheRecipe
+  id: WGAsfEden
+  result: WGAsfEden
+  categories:
+  - Tools
+  completetime: 4
+  materials:
+    Steel: 100
+    Glass: 400
+    Silver: 50
+
+# Needs no research.
+- type: latheRecipePack
+  id: WGAsfGadgets
+  recipes:
+  - WGAsfEden
+
 - type: latheRecipePack
   id: WGAsfResearch
   recipes:
@@ -307,6 +324,7 @@
   # Coda survey fittings (coda_survey.yml)
   - WGAsfFlatpackLatticeStabiliser
   - WGAsfLatticePendant
+  - WGAsfHomewardPendant
   - WGAsfLodestarPen
   - WGAsfFlatpackSurgeBus
   - WGAsfFlatpackWatchLamp
@@ -357,6 +375,7 @@
     runningState: icon
     staticPacks:
     - RoundstartShipgunAmmo
+    - WGAsfGadgets
     dynamicPacks:
     - WGAsfResearch
     # universal shipgun ammo, as on every faction lathe
