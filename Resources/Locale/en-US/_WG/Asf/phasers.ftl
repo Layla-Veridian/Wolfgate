@@ -1,11 +1,11 @@
 ent-WGAsfWeaponPhaserWisp = Wisp phaser
-    .desc = A pocket-sized ASF phaser with two settings, stun and kill. It slowly recharges itself.
+    .desc = A holdout ASF phaser with two modes, stun and kill. It slowly recharges itself.
 ent-WGAsfWeaponPhaserMeridian = Meridian phaser
-    .desc = The ASF service phaser, with a stun bolt and a kill beam. Runs on a Comet cell.
+    .desc = The true ASF service phaser, with a stun bolt and a kill beam. Requires a Comet power cell.
 ent-WGAsfWeaponPhaserVoyager = Voyager phaser carbine
-    .desc = A two-handed ASF phaser. Stuns, kills, or sweeps a crowd with a fan of weak bolts. Runs on a Comet cell.
+    .desc = The ASF phaser-carbine. Stuns, kills, or shotguns a crowd with a fan of weak bolts. Requires a Comet power cell.
 ent-WGAsfCometCell = Comet cell
-    .desc = A power cell for ASF phasers. Four windows show its charge, and it refills in an ordinary recharger.
+    .desc = The workhorse power cell of ASF phasers. Refills in an ordinary charger. Has increased capacity.
 ent-WGAsfCometCellPrinted = { ent-WGAsfCometCell }
     .desc = { ent-WGAsfCometCell.desc }
 

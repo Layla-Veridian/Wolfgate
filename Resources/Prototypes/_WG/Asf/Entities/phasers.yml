@@ -158,10 +158,13 @@
   - type: WGGlowPartnerLayers
     suffix: -glow
   - type: Battery
-    maxCharge: 1200
-    startingCharge: 1200
-  - type: Tag # not PowerCell: it fits phasers and nothing else
+    maxCharge: 1500 # between the high (1080) and hyper (1800) cells
+    startingCharge: 1500
+  - type: EmpResistance # keeps over half its charge through a standard EMP; a combat cell keeps three quarters
+    coefficient: 0.00025
+  - type: Tag # phasers take only a Comet, but a Comet runs anything a power cell does
     tags:
+    - PowerCell
     - WGAsfCometCell
 
 - type: entity
@@ -172,7 +175,7 @@
   - type: Battery
     startingCharge: 0
 
-# Phasers
+# Phasers. The sprites are placeholders until Cephalo's own are ready.
 
 - type: entity
   id: WGAsfWeaponPhaserWisp
@@ -327,13 +330,13 @@
     fireRate: 2
   - type: ProjectileBatteryAmmoProvider
     proto: WGAsfPhaserStun
-    fireCost: 60
+    fireCost: 75
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: WGAsfPhaserStun
-      fireCost: 60
+      fireCost: 75
     - proto: WGAsfPhaserKill
-      fireCost: 80
+      fireCost: 100
   - type: StaticPrice
     price: 800
 
@@ -377,14 +380,14 @@
         pitch: 0.85
   - type: ProjectileBatteryAmmoProvider
     proto: WGAsfPhaserStun
-    fireCost: 30
+    fireCost: 37.5
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: WGAsfPhaserStun
-      fireCost: 30
+      fireCost: 37.5
     - proto: WGAsfPhaserKillVoyager
-      fireCost: 48
-    - proto: WGAsfPhaserSweep
       fireCost: 60
+    - proto: WGAsfPhaserSweep
+      fireCost: 75
   - type: StaticPrice
     price: 3000

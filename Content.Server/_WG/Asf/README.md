@@ -151,15 +151,28 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
   | Kill beam, heat | 22 | 28 | 32 |
   | Shots a second | 1.4 | 2 | 2.75 |
   | Full charge, stun or kill | 12 or 8 | 20 or 15 | 40 or 25 |
-  | Power | its own, full again in 100 s | Comet cell | Comet cell |
+  | Power | its own, full again in 100 s | Comet power cell | Comet power cell |
   | Strength in the BalanceClasses arena, stun and kill | 0.8 and 0.5 (class 2) | 1.3 and 0.9 (class 3) | 1.6 and 1.2 (class 4), the coil rifle 1.6 |
 
   The Voyager's third setting, sweep, is a fan of seven weak stun bolts, 20 to a charge, for
-  crowds up close. The light cells along each phaser go dark from the nose as it drains. The Comet (`WGAsfCometCell`) fits phasers and nothing else, shows its charge
-  in four windows and refills in any gun recharger. Research `WGAsfPhaserArms` (tier 1) and `WGAsfPhaserVoyager` (tier 2),
+  crowds up close. The light cells along each phaser go dark from the nose as it drains.
+
+  The Meridian and Voyager take only the Comet (`WGAsfCometCell`), but the Comet runs anything an ordinary power cell
+  does and refills in the same chargers, so it is worth having outside the ASF. It is a workhorse and not the best at
+  any one thing:
+
+  | Cell | Charge | A standard EMP leaves | |
+  |---|---|---|---|
+  | High-capacity | 1080 | nothing | |
+  | Combat | 1080 | three quarters | the toughest |
+  | **Comet** | **1500** | **over half** | the only one a phaser takes; printed by the ASF alone |
+  | Hyper-capacity | 1800 | nothing | holds the most |
+  | Microreactor | 720 | nothing | refills itself |
+
+  Research `WGAsfPhaserArms` (tier 1) and `WGAsfPhaserVoyager` (tier 2),
   printed at `WGAsfLathe`, or bought with ARG. Wardens start with a Meridian and a spare Comet in place of a disabler,
-  beside their coil pistol; every other role can pick a Wisp, a coil pistol or neither (`WGAsfSidearm`). The sprites are
-  the Long Watch's, after a pistol by Toriate and Cephalo; the beam and bolts are recoloured from the game's own.
+  beside their coil pistol; every other role can pick a Wisp, a coil pistol or neither (`WGAsfSidearm`). The phaser sprites are
+  placeholders until Cephalo's own are ready: the Long Watch's, after a pistol by Toriate and Cephalo; the beam and bolts are recoloured from the game's own.
   Checked by `AsfPhaserTest`. Rollback: nothing is saved.
 - Hardsuits (`Entities/hardsuit.yml`), which replaced the modsuits below in the armoury, research, fabricator and grant
   kiosk, and which Pathfinders and Wardens can start in (`WGAsfLoadoutHardsuitPathfinder`). Both have a pop-up helmet
@@ -467,6 +480,7 @@ showing. The social partial handles light sources, idle taps and paired greeting
   - whose crew can't be picked as a contract's target
   - ASF crew have a record at their station and on ships they buy, but aren't listed as targets
 - [`Content.Shared/Disposal/Unit/SharedDisposalUnitSystem.cs`](../../../Content.Shared/Disposal/Unit/SharedDisposalUnitSystem.cs): a dumped bag keeps what the unit doesn't take
+- [`Content.Shared/Power/EntitySystems/SharedBatterySystem.cs`](../../../Content.Shared/Power/EntitySystems/SharedBatterySystem.cs): resistance has to lower the drain before the battery pays it, or a combat cell and a Comet lose everything
 - [`Resources/Prototypes/_Mono/Entities/Objects/Misc/loot.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Misc/loot.yml): ASF crystal bounties
 - [`Resources/Prototypes/_Mono/Guidebook/factions.yml`](../../../Resources/Prototypes/_Mono/Guidebook/factions.yml)
 - [`Resources/Prototypes/_Mono/Guidebook/shipyard.yml`](../../../Resources/Prototypes/_Mono/Guidebook/shipyard.yml)

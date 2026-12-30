@@ -6,7 +6,9 @@ using Content.Server.Power.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
+using Content.Shared.Emp;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Power.Components;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
@@ -136,7 +138,7 @@ public sealed class AsfPhaserTest
             Assert.That(ammo.Count, Is.Zero, "A phaser without its cell is empty.");
 
             Assert.That(slots.CanInsert(gun, em.SpawnAttachedTo("PowerCellHigh", map.GridCoords), null, slot!), Is.False);
-            em.System<BatterySystem>().SetCharge(cell!.Value, 600);
+            em.System<BatterySystem>().SetCharge(cell!.Value, 750);
             Assert.That(slots.TryInsert(gun, slot!, cell.Value, null), Is.True);
             ammo = new GetAmmoCountEvent();
             em.EventBus.RaiseLocalEvent(gun, ref ammo);
@@ -146,6 +148,53 @@ public sealed class AsfPhaserTest
             var comet = em.SpawnAttachedTo(Comet, map.GridCoords);
             Assert.That(slots.TryGetSlot(recharger, "charger_slot", out var charger), Is.True);
             Assert.That(slots.CanInsert(recharger, comet, null, charger!), Is.True, "A gun recharger takes a Comet.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A Comet runs what a common cell does, and sits between them: more charge than a high-capacity cell, less than a
+    /// hyper one, and through an EMP it keeps more than either and less than a combat cell.
+    /// </summary>
+    [Test]
+    public async Task ACometIsAWorkhorse()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            // The strength most EMP grenades and implants share.
+            const float pulse = 2_700_000f;
+            (float Full, float Kept) Measure(string id)
+            {
+                var cell = em.SpawnAttachedTo(id, map.GridCoords);
+                var battery = em.GetComponent<BatteryComponent>(cell);
+                var full = battery.CurrentCharge;
+                em.System<SharedEmpSystem>().TryEmpEffects(cell, pulse, TimeSpan.Zero);
+                return (full, battery.CurrentCharge / full);
+            }
+
+            var comet = Measure(Comet);
+            var high = Measure("PowerCellHigh");
+            var hyper = Measure("PowerCellHyper");
+            var combat = Measure("PowerCellCombat");
+            Assert.That(comet.Full, Is.GreaterThan(high.Full).And.LessThan(hyper.Full), "charge");
+            Assert.That(comet.Kept, Is.GreaterThan(0.5f).And.LessThan(combat.Kept), "charge kept through an EMP");
+            Assert.That(high.Kept, Is.Zero, "Precondition: the pulse empties a common cell.");
+
+            var slots = em.System<ItemSlotsSystem>();
+            var spare = em.SpawnAttachedTo(Comet, map.GridCoords);
+            foreach (var (holder, slotId) in new[] { ("PowerCellRecharger", "charger_slot"), ("FlashlightLantern", "cell_slot") })
+            {
+                var uid = em.SpawnAttachedTo(holder, map.GridCoords);
+                Assert.That(slots.TryGetSlot(uid, slotId, out var slot), Is.True, holder);
+                if (slot!.Item != null)
+                    Assert.That(slots.TryEject(uid, slot, null, out _), Is.True, holder);
+                Assert.That(slots.CanInsert(uid, spare, null, slot), Is.True, $"{holder} takes a Comet.");
+            }
         });
 
         await pair.CleanReturnAsync();
