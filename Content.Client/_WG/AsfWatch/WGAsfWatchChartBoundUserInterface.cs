@@ -63,17 +63,25 @@ public sealed class WGAsfWatchChartBoundUserInterface(EntityUid owner, Enum uiKe
 }
 
 /// <summary>Lantern mass scanner, using the normal navigation state and the radar waypoint channel.</summary>
-[UsedImplicitly]
-public sealed class WGWatchRadarBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+[UsedImplicitly, Virtual]
+public class WGWatchRadarBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     private WGWatchWindow? _window;
+
+    /// <summary>The Vanguard variant has only public navigation data.</summary>
+    protected virtual bool Vanguard => false;
 
     protected override void Open()
     {
         base.Open();
         _window = this.CreateWindow<WGWatchWindow>();
-        _window.Start(Owner, false);
-        EntMan.System<WGWatchLink>().Attach(Owner, _window);
+        _window.Start(Owner, false, Vanguard);
+        if (!Vanguard)
+            EntMan.System<WGWatchLink>().Attach(Owner, _window);
+#if DEBUG
+        else
+            EntMan.System<WGWatchCapture>().ObservePlotter(_window);
+#endif
         if (State is NavBoundUserInterfaceState data)
             _window.UpdateRadar(data.State);
     }
@@ -84,4 +92,12 @@ public sealed class WGWatchRadarBoundUserInterface(EntityUid owner, Enum uiKey) 
         if (state is NavBoundUserInterfaceState data)
             _window?.UpdateRadar(data.State);
     }
+}
+
+/// <summary>Uses the scanner and local course plot without a Lantern journal session.</summary>
+[UsedImplicitly]
+public sealed class WGPdvWatchRadarBoundUserInterface(EntityUid owner, Enum uiKey)
+    : WGWatchRadarBoundUserInterface(owner, uiKey)
+{
+    protected override bool Vanguard => true;
 }

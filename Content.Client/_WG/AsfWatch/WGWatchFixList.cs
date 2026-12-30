@@ -19,7 +19,7 @@ namespace Content.Client._WG.AsfWatch;
 internal sealed class WGWatchFixList : Control
 {
     private const int Wide = 289, Pitch = 34, Shown = 3;
-    private const string Idle = "#242531", Picked = "#493c34";
+    private readonly string _idle, _picked, _hover;
     private readonly WGWatchPlot _plot;
     private readonly Action<string> _changed;
     private readonly WGWatchSurface _rows = new();
@@ -38,17 +38,19 @@ internal sealed class WGWatchFixList : Control
     {
         _plot = plot;
         _changed = changed;
+        (_idle, _picked, _hover) = plot.Vanguard ? ("#3a2a20", "#684424", "#533b28") : ("#242531", "#493c34", "#48382a");
         var face = new WGWatchSurface();
         AddChild(face);
-        face.Type(L("fixes"),0,0,112,24,Lilac,9,"Mono");
+        face.Type(L("fixes"),0,0,112,24,plot.Vanguard ? Brass : Lilac,9,"Mono");
         _count = face.Type("",112,0,70,24,Grey,9,"Mono",Right);
         _clear = face.Put(Delete(L("fix-clear"), Face("PlexBold",9), L("fix-clear-tip"), () =>
         {
             _plot.Fixes.Clear();
             _changed(L("fix-cleared"));
         }),203,0,86,24);
-        _homeKey = face.Key(0,29,Wide,32,()=>Pick(_plot.Home),L("lantern"),Idle);
-        _homeName = face.Type(L("lantern"),10,29,121,32,White,10,"PlexBold");
+        var home = L(plot.Vanguard ? "pdv-home" : "lantern");
+        _homeKey = face.Key(0,29,Wide,32,()=>Pick(_plot.Home),home,_idle);
+        _homeName = face.Type(home,10,29,121,32,White,10,"PlexBold");
         _homePosition = face.Type("",117,29,162,32,Grey,9,"Mono",Right);
         face.Put(_view,0,29+Pitch,Wide,Shown*Pitch-2);
         _view.AddChild(_rows);
@@ -76,7 +78,7 @@ internal sealed class WGWatchFixList : Control
     private void Mark(WGWatchKey key, Label name, Vector2 position)
     {
         var picked = position == _plot.Cursor;
-        key.Fill = C(picked ? Picked : Idle);
+        key.Fill = C(picked ? _picked : _idle);
         name.FontColorOverride = C(picked ? Brass : White);
     }
 
@@ -91,7 +93,7 @@ internal sealed class WGWatchFixList : Control
         var y = 0;
         foreach (var fix in fixes)
         {
-            var key = _rows.Key(0,y,wide-34,32,()=>Pick(fix.Position),fix.Name,Idle);
+            var key = _rows.Key(0,y,wide-34,32,()=>Pick(fix.Position),fix.Name,_idle);
             var name = _rows.Type(fix.Name,10,y,82,32,White,10,"PlexBold");
             _rows.Type(WGWatchPlot.PositionText(fix.Position),92,y,wide-134,32,Grey,9,"Mono",Right);
             var delete = _rows.Put(Delete("",WGFontAwesome.Font(WGFontAwesomeStyle.Solid,10),
@@ -101,26 +103,29 @@ internal sealed class WGWatchFixList : Control
                     _changed(Loc.GetString("wg-watch-fix-deleted",("fix",fix.Name)));
                 }),wide-32,y,32,32);
             WGFontAwesome.SetIcon(delete.Label,"trash-can",10);
-            delete.Warning = Loc.GetString("wg-watch-fix-delete-warn",("fix",fix.Name));
+            delete.Warning = Loc.GetString(Warning("delete"),("fix",fix.Name));
             _listed.Add((fix,key,name));
             y += Pitch;
         }
         _rows.MinSize = new Vector2(wide,Math.Max(0,y-2));
         _clear.Visible = fixes.Count > 0;
-        _clear.Warning = Loc.GetString("wg-watch-fix-clear-warn",("count",fixes.Count));
+        _clear.Warning = Loc.GetString(Warning("clear"),("count",fixes.Count));
     }
 
+    /// <summary>Only the ASF's warnings speak of a watch log.</summary>
+    private string Warning(string key) => (_plot.Vanguard ? "wg-watch-pdv-fix-" : "wg-watch-fix-") + key + "-warn";
+
     /// <summary>The usual delete, which asks for a second press, in this desk's colours.</summary>
-    private static WGWarnButton Delete(string text, Font font, string tip, Action act)
+    private WGWarnButton Delete(string text, Font font, string tip, Action act)
     {
         var button = new WGWarnButton
         {
             Text = text, ToolTip = tip, TextAlign = Center,
             Stylesheet = new Stylesheet(new StyleRule[]
             {
-                Element<WGWarnButton>().Prop(ContainerButton.StylePropertyStyleBox,new StyleBoxFlat(C(Idle))),
+                Element<WGWarnButton>().Prop(ContainerButton.StylePropertyStyleBox,new StyleBoxFlat(C(_idle))),
                 Element<WGWarnButton>().Pseudo(ContainerButton.StylePseudoClassHover)
-                    .Prop(ContainerButton.StylePropertyStyleBox,new StyleBoxFlat(C("#48382a"))),
+                    .Prop(ContainerButton.StylePropertyStyleBox,new StyleBoxFlat(C(_hover))),
                 Element<Label>().Prop(Label.StylePropertyFont,font).Prop(Label.StylePropertyFontColor,C(Grey)),
             }),
         };

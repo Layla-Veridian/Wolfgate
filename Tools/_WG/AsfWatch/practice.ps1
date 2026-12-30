@@ -1,9 +1,11 @@
 [CmdletBinding()]
-param([switch]$Pair, [switch]$Capture, [ValidateRange(1025,65534)][int]$Port=18384)
+param([switch]$Pair, [switch]$Capture, [switch]$Vanguard, [ValidateRange(1025,65534)][int]$Port=18384)
 $ErrorActionPreference='Stop'
+if ($Pair -and $Vanguard) {throw 'Choose the two-person Lantern watch or the single Vanguard plotting seat.'}
+$frames = if ($Vanguard) { @('PdvBridge','PdvRadar','PdvChart') } else { @('AsfBridge','Radar','Chart','Departure','Relief','Folio','Note','Home') }
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $exe=(Get-Command dotnet.exe).Source
-$logs=Join-Path $root ('bin\WatchTrials\'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
+$logs=Join-Path $root ('bin\WatchTrials\'+(Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
 $null=New-Item -ItemType Directory -Force -Path $logs
 if ([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveUdpListeners().Port -contains $Port) {
     throw "UDP port $Port is busy."
@@ -26,7 +28,7 @@ try {
         Start-Sleep -Seconds 1
     }
     $extra=if ($Capture) {' --cvar wg.watch.capture=true --cvar audio.mastervolume=0'} else {''}
-    $seats=if ($Capture -or $Pair) {@('Keeper','Relief')} else {@('Keeper')}
+    $seats=if ($Vanguard) {@('Plotter')} elseif ($Capture -or $Pair) {@('Keeper','Relief')} else {@('Keeper')}
     foreach ($name in $seats) {
         $clients+=Start-BridgeProcess $name "bin\Content.Client\Content.Client.dll --self-contained --username $name --connect --connect-address udp://127.0.0.1:$Port --cvar display.width=1400 --cvar display.height=900 --cvar display.uiScale=1 --cvar display.max_fps=60 --cvar discord.enabled=false$extra"
         if ($name -eq 'Keeper' -and ($Pair -or $Capture)) {
@@ -37,23 +39,34 @@ try {
             }
         }
     }
-    Write-Host 'Close both game windows to finish. Use the alternate action on the scanner to reopen the register.'
+    Write-Host 'Close the client windows to finish. Use a desk to reopen its instruments.'
     $timer.Restart()
     while (!$server.HasExited -and ($clients | Where-Object { !$_.HasExited })) {
         if ($Capture) {
-            if ((Select-String -LiteralPath (Join-Path $logs 'Relief.log') -SimpleMatch 'Watch frame Home saved.' -Quiet) -and (Select-String -LiteralPath (Join-Path $logs 'Keeper.log') -SimpleMatch 'Outgoing watch lost access.' -Quiet)) {
+            $done = if ($Vanguard) {
+                Select-String -LiteralPath (Join-Path $logs 'Plotter.log') -SimpleMatch 'Watch frame PdvChart saved.' -Quiet
+            } else {
+                (Select-String -LiteralPath (Join-Path $logs 'Relief.log') -SimpleMatch 'Watch frame Home saved.' -Quiet) -and
+                (Select-String -LiteralPath (Join-Path $logs 'Keeper.log') -SimpleMatch 'Outgoing watch lost access.' -Quiet)
+            }
+            if ($done) {
                 Start-Sleep -Seconds 1
-                foreach ($frame in 'Radar','Chart','Departure','Relief','Folio','Note','Home') {
-                    Copy-Item -LiteralPath (Join-Path $root "bin\Content.Client\user_data\$frame.png") -Destination $logs
+                foreach ($frame in $frames) {
+                    $shot = Join-Path $root "bin\Content.Client\user_data\$frame.png"
+                    $author = if ($Vanguard) { 'Plotter' } elseif ($frame -in @('AsfBridge','Radar','Chart','Departure')) { 'Keeper' } else { 'Relief' }
+                    if (!(Select-String -LiteralPath (Join-Path $logs "$author.log") -SimpleMatch "Watch frame $frame saved." -Quiet)) {
+                        throw "No new capture of $frame. See $logs"
+                    }
+                    Copy-Item -LiteralPath $shot -Destination $logs
                 }
-                Write-Host "Iri accounted for. Saved the instrument views in $logs"
+                Write-Host "Saved the bridge and instrument views in $logs"
                 break
             }
-            if ($timer.Elapsed.TotalSeconds -gt 220) {throw "Relief timed out. See $logs"}
+            if ($timer.Elapsed.TotalSeconds -gt 220) {throw "Practice capture timed out. See $logs"}
         }
         Start-Sleep -Seconds 1
     }
-    if ($server.HasExited -or ($Capture -and !(Test-Path (Join-Path $logs 'Home.png')))) {throw "Practice failed. See $logs"}
+    if ($server.HasExited -or ($Capture -and !(Test-Path (Join-Path $logs ($frames[-1]+'.png'))))) {throw "Practice failed. See $logs"}
 }
 finally {
     foreach ($proc in $clients) {
