@@ -68,7 +68,7 @@ public sealed class WGEsperWetsuitTest
         await server.WaitAssertion(() =>
         {
             Assert.That(server.ProtoMan.Index<EntityPrototype>("WGAsfDrobe")
-                .TryGetComponent<VendingMachineComponent>(out var vendor, server.EntMan.ComponentFactory), Is.True);
+                .TryComp<VendingMachineComponent>(out var vendor, server.EntMan.ComponentFactory), Is.True);
             Assert.That(vendor!.CanRecolor, Is.True);
 
             var stock = server.ProtoMan.Index<VendingMachineInventoryPrototype>(vendor.PackPrototypeId).StartingInventory.Keys

@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._WG.Psionics.Hooks;
+using Content.Server._WG.SideServer;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Progression;
 using Content.Shared.Popups;
@@ -11,7 +12,7 @@ namespace Content.Server._WG.Psionics.Progression;
 
 /// <summary>
 /// A power somebody has just learned burns until it is trained. Each use puts a grade of resonance burn on them, short of
-/// harm, and one use in every couple of minutes teaches them something.
+/// harm, and one use in every couple of minutes teaches them something. On a side server neither happens.
 /// </summary>
 public sealed partial class WGPsionicPracticeSystem : EntitySystem
 {
@@ -21,6 +22,7 @@ public sealed partial class WGPsionicPracticeSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private WGPsionicChatHooks _chat = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
+    [Dependency] private WGSideServerManager _side = default!;
 
     public override void Initialize()
     {
@@ -32,7 +34,7 @@ public sealed partial class WGPsionicPracticeSystem : EntitySystem
     public void Learn(Entity<WGPsionComponent> ent, IReadOnlyCollection<ProtoId<WGPsionicPowerPrototype>> before, bool tell = true)
     {
         var uses = Math.Clamp(_cfg.GetCVar(WGPsionicsCVars.PracticeUses), 0, WGPsionicPractice.Most);
-        if (uses == 0)
+        if (uses == 0 || _side.IsSide)
             return;
 
         var names = new List<string>();
@@ -69,7 +71,7 @@ public sealed partial class WGPsionicPracticeSystem : EntitySystem
     private void OnPowerUsed(ref WGPsionicPowerUsedEvent args)
     {
         // Whoever borrowed for it has already paid worse, and learned nothing.
-        if (args.Cost <= 0 || args.Borrowed > 0 || !TryComp<WGPsionComponent>(args.Psion, out var psion)
+        if (_side.IsSide || args.Cost <= 0 || args.Borrowed > 0 || !TryComp<WGPsionComponent>(args.Psion, out var psion)
             || !psion.Practice.TryGetValue(args.Power.ID, out var left))
             return;
 

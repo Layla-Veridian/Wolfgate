@@ -9,6 +9,7 @@ using Content.Client.UserInterface.Screens;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Lab;
 using Content.Server._WG.Psionics.Progression;
+using Content.Server._WG.SideServer;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Lab;
@@ -272,6 +273,17 @@ public sealed class WGPsionicAwakeningTest
         {
             var card = em.SpawnAttachedTo("WGAsfFieldResearcherIDCard", At(2f));
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(handler, card));
+            WGPsionicSideServerTest.SetRole(server, WGSideRole.Side);
+            try
+            {
+                em.EventBus.RaiseLocalEvent(monitor, new WGPatientGuideMessage { Actor = handler });
+                Assert.That(em.GetComponent<WGPatientMonitorComponent>(monitor).NextGuide, Is.EqualTo(TimeSpan.Zero), "a side server let them choose what it can't keep.");
+            }
+            finally
+            {
+                WGPsionicSideServerTest.SetRole(server, WGSideRole.Off);
+            }
+
             em.EventBus.RaiseLocalEvent(monitor, new WGPatientGuideMessage { Actor = handler });
         });
         await pair.RunTicksSync(20);

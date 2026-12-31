@@ -4,6 +4,7 @@ using Content.Server._WG.Lattice;
 using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Psionics.Lab;
 using Content.Server._WG.Psionics.Response;
+using Content.Server._WG.SideServer;
 using Content.Server.Administration.Logs;
 using Content.Server.EUI;
 using Content.Server.GameTicking;
@@ -52,6 +53,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     [Dependency] private WGPsionicChatHooks _chat = default!;
     [Dependency] private WGPsionicPracticeSystem _practice = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
+    [Dependency] private WGSideServerManager _side = default!;
 
     public static readonly EntProtoId RelicShrine = "WGPsionicShrineRelic";
     public static readonly EntProtoId PhantomShrine = "WGPsionicShrinePhantom";
@@ -233,7 +235,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
                 at = shrine.Position;
             }
 
-            var pulled = at != null && CallingOf(psion) != Calling.Nothing;
+            var pulled = at != null && !_side.IsSide && CallingOf(psion) != Calling.Nothing;
             if (pulled && nearest <= HearRange * HearRange)
                 Hear(uid);
 
@@ -301,11 +303,14 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
 
         switch (CallingOf(psion))
         {
-            case Calling.Nothing when HasPath(psion):
-                return OfferOwn((user, psion), shrine);
-            case Calling.Nothing:
+            case Calling.Nothing when !HasPath(psion):
                 _popup.PopupEntity(Loc.GetString("wg-psionics-shrine-nothing"), shrine, user);
                 return false;
+            case var _ when _side.IsSide:
+                _popup.PopupEntity(Loc.GetString("wg-side-only-main"), shrine, user);
+                return false;
+            case Calling.Nothing:
+                return OfferOwn((user, psion), shrine);
             case Calling.Primary:
             case Calling.Secondary:
                 return OfferChoice((user, psion), shrine);

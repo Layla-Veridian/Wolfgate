@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.SideServer;
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
 using Content.Shared._WG.Psionics.Academy;
@@ -17,6 +18,7 @@ public sealed partial class WGEsperFileCommand : LocalizedEntityCommands
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private WGEsperRegisterSystem _register = default!;
+    [Dependency] private WGSideServerManager _side = default!;
 
     private static readonly string[] Verbs = { "show", "see", "entry", "forget" };
 
@@ -41,6 +43,9 @@ public sealed partial class WGEsperFileCommand : LocalizedEntityCommands
         {
             case "show":
                 break;
+            case var _ when _side.IsSide:
+                shell.WriteError(Loc.GetString("wg-side-only-main"));
+                return;
             case "see" when args.Length >= 3 && Enum.TryParse<WGEsperProof>(args[2], true, out var proof) && proof != WGEsperProof.Pin:
                 _register.Saw(mob, proof);
                 _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{shell.Player?.Name ?? "The console"} put {proof} on the Esper file of {EntityManager.ToPrettyString(mob):player}");

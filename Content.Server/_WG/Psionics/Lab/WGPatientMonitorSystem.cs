@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._WG.Psionics.Perception;
 using Content.Server._WG.Psionics.Progression;
+using Content.Server._WG.SideServer;
 using Content.Server.Medical;
 using Content.Server.Popups;
 using Content.Server.Power.EntitySystems;
@@ -70,6 +71,7 @@ public sealed partial class WGPatientMonitorSystem : EntitySystem
     [Dependency] private WGFieldPerceptionSystem _fields = default!;
     [Dependency] private WGPsionicShrineSystem _shrines = default!;
     [Dependency] private WGCoherencySystem _coherency = default!;
+    [Dependency] private WGSideServerManager _side = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private PopupSystem _popup = default!;
@@ -318,6 +320,12 @@ public sealed partial class WGPatientMonitorSystem : EntitySystem
         if (!_access.IsAllowed(args.Actor, ent))
         {
             _popup.PopupEntity(Loc.GetString("wg-esper-control-not-cleared"), ent, args.Actor, PopupType.SmallCaution);
+            return;
+        }
+
+        if (_side.IsSide)
+        {
+            _popup.PopupEntity(Loc.GetString("wg-side-only-main"), ent, args.Actor, PopupType.SmallCaution);
             return;
         }
 

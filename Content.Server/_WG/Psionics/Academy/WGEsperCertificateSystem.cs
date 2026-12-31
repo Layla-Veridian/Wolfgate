@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Psionics.Persistence;
+using Content.Server._WG.SideServer;
 using Content.Server.Administration.Logs;
 using Content.Shared._WG.JobCards;
 using Content.Shared._WG.Lattice;
@@ -64,6 +65,7 @@ public sealed partial class WGEsperCertificateSystem : EntitySystem
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
     [Dependency] private WGPsionicChatHooks _chat = default!;
     [Dependency] private WGPsionicPersistenceSystem _persistence = default!;
+    [Dependency] private WGSideServerManager _side = default!;
 
     private static readonly EntProtoId Card = "WGEsperCertificate";
     private static readonly ProtoId<TagPrototype> Pen = "Write";
@@ -171,6 +173,8 @@ public sealed partial class WGEsperCertificateSystem : EntitySystem
             why = "wg-esper-certificate-no-handler";
         else if (_register.Character(user) == ent.Comp.ProfileId)
             why = "wg-esper-certificate-no-own";
+        else if (_side.IsSide)
+            why = "wg-side-only-main";
         else if (!attempt.Cancelled)
             return true;
 

@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server._WG.Bench;
 using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Psionics.Persistence;
+using Content.Server._WG.SideServer;
 using Content.Server.Administration.Logs;
 using Content.Server.Database;
 using Content.Server.GameTicking;
@@ -39,7 +40,7 @@ public enum WGEsperSeenResult : byte
 /// <summary>
 /// Academy Arxum's register of Espers: what the lab has seen each of them do, the certificate they hold, and whether it
 /// was taken back. A file belongs to the saved character, so it outlives the round and their time with the ASF. Only a
-/// full reading in the scanner chair opens one, so nobody is on it who didn't sit down to be read.
+/// full reading in the scanner chair opens one, so nobody is on it who didn't sit down to be read. A side server only reads it.
 /// </summary>
 public sealed partial class WGEsperRegisterSystem : EntitySystem
 {
@@ -50,6 +51,7 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
     [Dependency] private SharedHumanoidAppearanceSystem _humanoid = default!;
     [Dependency] private WGJobCardSystem _cards = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
+    [Dependency] private WGSideServerManager _side = default!;
 
     public static readonly ProtoId<WGJobCardPrototype> Handler = "WGAsfHandler";
     public static readonly ProtoId<WGJobCardPrototype> Envoy = "WGAsfEnvoy";
@@ -171,7 +173,7 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
     /// </summary>
     public WGEsperSeenResult Saw(EntityUid esper, WGEsperProof proof)
     {
-        if (!Ready || !TryComp<WGPsionComponent>(esper, out var psion) || psion.Rank < 1 || Character(esper) is not { } id)
+        if (!Ready || _side.IsSide || !TryComp<WGPsionComponent>(esper, out var psion) || psion.Rank < 1 || Character(esper) is not { } id)
             return WGEsperSeenResult.Nothing;
 
         if (!Shows(esper))
@@ -227,6 +229,9 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
 
     #region Certificates
 
+    /// <summary>Why nothing on the register can be changed on this server, or null if it can.</summary>
+    private string? SideRefusal() => _side.IsSide ? Loc.GetString("wg-side-only-main") : null;
+
     /// <summary>What somebody could be signed for now, if it is more than they hold.</summary>
     public WGEsperCertificate Next(WGEsperFile file)
     {
@@ -239,6 +244,9 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
     /// </summary>
     public string? NoSign(WGEsperFile file, EntityUid user, EntityUid? bearer)
     {
+        if (SideRefusal() is { } refusal)
+            return refusal;
+
         if (file.Astral)
             return Loc.GetString("wg-esper-register-no-astral");
 
@@ -302,6 +310,9 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
     /// <summary>Why somebody can't ask for a certificate back now, or null if they can.</summary>
     public string? NoAsk(WGEsperFile file, EntityUid user)
     {
+        if (SideRefusal() is { } refusal)
+            return refusal;
+
         if (file.Astral)
             return Loc.GetString("wg-esper-register-no-astral-back");
 
@@ -330,6 +341,9 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
     /// <summary>Why somebody can't answer a Handler's request, or null if they can. Whoever asked can only call it off.</summary>
     public string? NoAnswer(WGEsperFile file, EntityUid user, bool agree)
     {
+        if (SideRefusal() is { } refusal)
+            return refusal;
+
         if (file.Asked is not { } asked)
             return Loc.GetString("wg-esper-register-no-request");
 
@@ -368,7 +382,7 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
     /// <summary>However somebody came to be Astral, it is on the register.</summary>
     private void OnAstral(ref WGPsionAstralEvent args)
     {
-        if (!Ready || Character(args.Psion) is not { } id || (Find(id)?.Astral ?? false) == args.Astral)
+        if (!Ready || _side.IsSide || Character(args.Psion) is not { } id || (Find(id)?.Astral ?? false) == args.Astral)
             return;
 
         var file = Open(id, args.Psion);
@@ -416,7 +430,7 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
     /// <summary>Whoever is charged goes on file, Esper or not, so a charge can't be used to find out which they are.</summary>
     private void OnTicket(ref WGBenchTicketIssuedEvent args)
     {
-        if (!Ready || args.Requests.All(r => r.Law != Law.Id) || Character(args.Ticket.Body) is not { } id)
+        if (!Ready || _side.IsSide || args.Requests.All(r => r.Law != Law.Id) || Character(args.Ticket.Body) is not { } id)
             return;
 
         _charged[args.Ticket.Number] = id;
@@ -440,6 +454,9 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
     /// <summary>Why somebody can't strike the charge off a file now, or null if they can.</summary>
     public string? NoStrike(WGEsperFile file, EntityUid user)
     {
+        if (SideRefusal() is { } refusal)
+            return refusal;
+
         if (!file.WrittenUp)
             return Loc.GetString("wg-esper-register-no-charge");
 

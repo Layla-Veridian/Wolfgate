@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server._WG.Psionics.Progression;
+using Content.Server._WG.SideServer;
 using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Server.Preferences.Managers;
@@ -32,6 +33,7 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
     [Dependency] private WGPsionicPathwaysSystem _pathways = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
     [Dependency] private WGPsionicProgressionSystem _progression = default!;
+    [Dependency] private WGSideServerManager _side = default!;
 
     private static readonly TimeSpan SaveInterval = TimeSpan.FromSeconds(30);
 
@@ -337,9 +339,12 @@ public sealed partial class WGPsionicPersistenceSystem : EntitySystem
         return id != null && _proto.HasIndex<WGPsionicDisciplinePrototype>(id) ? id : null;
     }
 
-    /// <summary>Runs a write after the character's last one.</summary>
+    /// <summary>Runs a write after the character's last one. A side server writes none: the record is the main server's.</summary>
     private Task Queue(int profileId, Func<Task> write)
     {
+        if (_side.IsSide)
+            return Task.CompletedTask;
+
         _writes.TryGetValue(profileId, out var previous);
         var task = Chain(previous, write);
         _writes[profileId] = task;

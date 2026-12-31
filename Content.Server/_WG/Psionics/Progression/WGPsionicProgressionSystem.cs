@@ -1,4 +1,5 @@
 using Content.Server._WG.Psionics.Hooks;
+using Content.Server._WG.SideServer;
 using Content.Shared._WG.Psionics;
 using Content.Shared.Popups;
 using Robust.Shared.Configuration;
@@ -14,6 +15,7 @@ public sealed partial class WGPsionicProgressionSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private WGPsionicChatHooks _chatHooks = default!;
+    [Dependency] private WGSideServerManager _side = default!;
 
     /// <summary>Experience for each second spent drawing.</summary>
     private const float StillnessExperience = 0.1f;
@@ -47,10 +49,10 @@ public sealed partial class WGPsionicProgressionSystem : EntitySystem
         Earn(ent, amount, ref ent.Comp.EarnedCompany, _cfg.GetCVar(WGPsionicsCVars.CompanyCap));
     }
 
-    /// <summary>Experience from one source, which gives no more than its cap in a round.</summary>
+    /// <summary>Experience from one source, which gives no more than its cap in a round, and nothing on a side server.</summary>
     private void Earn(Entity<WGPsionComponent> ent, float amount, ref float earned, float cap)
     {
-        if (amount <= 0f || !_cfg.GetCVar(WGPsionicsCVars.Progression))
+        if (amount <= 0f || _side.IsSide || !_cfg.GetCVar(WGPsionicsCVars.Progression))
             return;
 
         amount = Math.Min(amount, cap - earned);
@@ -85,7 +87,8 @@ public sealed partial class WGPsionicProgressionSystem : EntitySystem
             Dirty(ent);
         }
 
-        if (psion.TrialReady || psion.Experience < needed)
+        // A side server holds no trials, so it sends nobody off to look for one.
+        if (psion.TrialReady || psion.Experience < needed || _side.IsSide)
             return;
 
         psion.TrialReady = true;

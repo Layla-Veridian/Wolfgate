@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Psionics.Persistence;
+using Content.Server._WG.SideServer;
 using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Shared._WG.Psionics;
@@ -31,6 +32,7 @@ public sealed partial class WGCoherencySystem : EntitySystem
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
     [Dependency] private WGPsionicChatHooks _chat = default!;
+    [Dependency] private WGSideServerManager _side = default!;
 
     private static readonly TimeSpan SaveInterval = TimeSpan.FromSeconds(30);
 
@@ -122,7 +124,7 @@ public sealed partial class WGCoherencySystem : EntitySystem
 
     private bool Grow(EntityUid one, EntityUid other, float amount)
     {
-        if (amount <= 0f || !_cfg.GetCVar(WGPsionicsCVars.Enabled) || !_cfg.GetCVar(WGPsionicsCVars.Progression)
+        if (amount <= 0f || _side.IsSide || !_cfg.GetCVar(WGPsionicsCVars.Enabled) || !_cfg.GetCVar(WGPsionicsCVars.Progression)
             || !HasComp<WGPsionComponent>(one) && !HasComp<WGPsionComponent>(other)
             || Make(one, other) is not { } bond || _timing.CurTime < bond.Next)
             return false;
@@ -238,7 +240,8 @@ public sealed partial class WGCoherencySystem : EntitySystem
             foreach (var row in rows)
             {
                 var pair = WGCoherency.Pair(row.FirstId, row.SecondId);
-                if (!_bonds.ContainsKey(pair))
+                // On a side server the main one may have saved a newer one since.
+                if (_side.IsSide || !_bonds.ContainsKey(pair))
                     Add(pair, Math.Clamp(row.Strength, 0f, WGCoherency.Max));
             }
 
@@ -272,7 +275,7 @@ public sealed partial class WGCoherencySystem : EntitySystem
     /// <summary>Queues a write of every bond that has changed, after the last one.</summary>
     public Task SaveAll()
     {
-        if (!_cfg.GetCVar(WGPsionicPersistenceCVars.Persistence))
+        if (_side.IsSide || !_cfg.GetCVar(WGPsionicPersistenceCVars.Persistence))
             return Task.CompletedTask;
 
         var rows = _bonds.Where(b => b.Value.Unsaved)

@@ -1,5 +1,6 @@
 #nullable enable
 using System.Linq;
+using Content.Server._Mono.Persistence;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Persistence;
 using Content.Server._WG.Psionics.Progression;
@@ -51,6 +52,13 @@ public sealed class WGAstralPinTest
             psionics.MakePsion(other, 6, "WGPsionicHush");
             Assert.That(inventory.TryEquip(other, pin, "neck"), Is.False, "somebody else put it on.");
             Assert.That(inventory.TryEquip(esper, pin, "neck"), "it doesn't know them any more.");
+
+            // As a deposit box keeps it.
+            var store = server.System<PersistentProfileSystem>();
+            Assert.That(store.TrySerializeEntity(pin, out var data));
+            Assert.That(store.TryDeserializeEntity(data, out var stored));
+            server.System<SharedTransformSystem>().SetCoordinates(stored, map.GridCoords);
+            Assert.That(inventory.TryEquip(other, stored, "neck"), Is.False, "it forgot in a deposit box whose it is.");
             psionics.SetAstral((esper, psion), false);
         });
 

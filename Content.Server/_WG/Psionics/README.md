@@ -55,6 +55,13 @@ Rollback: an Esper's power level, training, Keystones, Coherency and certificate
 They are three tables, `wolfgate_psion`, `wolfgate_psion_bond` and `wolfgate_esper_file`, with rows keyed by the character's profile ID
 (a bond by both). The panel doesn't know them yet, and only whoever keeps it can teach it, so `RollbackCoverageTest` fails until then.
 
+Side server: where two servers share one database (`Content.Server/_WG/SideServer`), an Esper comes aboard the side server as the main one
+last saved them, with their certificate, and every power works. Nothing about them is written there, so nothing is earned there either: no
+experience, training, Coherency or trial, no call from a shrine, no new Esper by the lobe, the relic or an invitation, no Astral pin, and at
+the desk no signature, request, charge or entry. What a storyteller changes lasts for the round, and so does a new colour.
+`WGSideWriteGuard` doesn't know the three tables yet: its test wants them there and under `RolledBack` at the same time, so both wait for the
+panel. `WGPsionicSideServerTest` covers it.
+
 ## Esper controls and perception
 
 An Esper has two interfaces, each with a hotbar button of its own. No other psionic action places itself there. Each button opens and
@@ -846,6 +853,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicRouseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicRouseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicsCoreTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicsCoreTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicShrineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicShrineTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicSideServerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicSideServerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStasisPredictionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStasisPredictionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStasisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStasisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStrainTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicStrainTest.cs)

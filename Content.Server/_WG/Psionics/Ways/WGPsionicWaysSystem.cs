@@ -1,5 +1,6 @@
 using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Psionics.Persistence;
+using Content.Server._WG.SideServer;
 using Content.Server.Administration.Logs;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Ways;
@@ -18,7 +19,8 @@ namespace Content.Server._WG.Psionics.Ways;
 
 /// <summary>
 /// The ways in that need no storyteller: the Still Mind trait, the quiescent lobe and the relic. Each leaves someone a
-/// latent, and none works on a synthetic, on a body with powered implants, or on someone who is a psion already.
+/// latent, and none works on a synthetic, on a body with powered implants, or on someone who is a psion already. A side
+/// server wouldn't keep it, so there the lobe and the relic wake nobody.
 /// </summary>
 public sealed partial class WGPsionicWaysSystem : EntitySystem
 {
@@ -28,6 +30,7 @@ public sealed partial class WGPsionicWaysSystem : EntitySystem
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private WGSideServerManager _side = default!;
 
     public override void Initialize()
     {
@@ -95,7 +98,7 @@ public sealed partial class WGPsionicWaysSystem : EntitySystem
 
     private void OnLobeAdded(Entity<WGPsionicLobeComponent> ent, ref OrganAddedToBodyEvent args)
     {
-        if (ent.Comp.Spent || !TryWake(args.Body, $"the quiescent lobe {ToPrettyString(ent)}"))
+        if (ent.Comp.Spent || _side.IsSide || !TryWake(args.Body, $"the quiescent lobe {ToPrettyString(ent)}"))
             return;
 
         Spend(ent);
@@ -121,6 +124,7 @@ public sealed partial class WGXAEStillnessSystem : BaseXAESystem<WGXAEStillnessC
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
     [Dependency] private WGPsionicWaysSystem _ways = default!;
+    [Dependency] private WGSideServerManager _side = default!;
 
     private const float TellSeconds = 1f;
 
@@ -138,6 +142,9 @@ public sealed partial class WGXAEStillnessSystem : BaseXAESystem<WGXAEStillnessC
             return 0;
 
         _psionics.Tell(at, _cfg.GetCVar(WGPsionicsCVars.TellCapstoneRadius), TellSeconds, WGPsionics.FieldBlue, WGPsionicTellKind.Capstone);
+        if (_side.IsSide)
+            return 0;
+
         _mobs.Clear();
         _lookup.GetEntitiesInRange(at, range, _mobs);
         var woken = 0;

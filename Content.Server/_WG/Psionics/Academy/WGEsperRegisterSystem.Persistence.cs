@@ -7,7 +7,10 @@ using Content.Shared.GameTicking;
 
 namespace Content.Server._WG.Psionics.Academy;
 
-/// <summary>The register between rounds: read once when the server starts, then written as files change.</summary>
+/// <summary>
+/// The register between rounds: read once when the server starts, then written as files change. A side server writes nothing,
+/// and reads it again as people come aboard, for what the main server has put on it since.
+/// </summary>
 public sealed partial class WGEsperRegisterSystem
 {
     private static readonly TimeSpan SaveInterval = TimeSpan.FromSeconds(30);
@@ -41,11 +44,14 @@ public sealed partial class WGEsperRegisterSystem
         SaveAll();
     }
 
-    private async void ReadAll()
+    /// <summary>Reads every file, then greets whoever is aboard, or only the one who has just come.</summary>
+    private async void ReadAll(int? arrived = null)
     {
         try
         {
-            foreach (var row in await _db.GetEsperFilesAsync())
+            var rows = await _db.GetEsperFilesAsync();
+            _files.Clear();
+            foreach (var row in rows)
             {
                 _files[row.ProfileId] = WGEsperFile.From(row);
             }
@@ -53,7 +59,7 @@ public sealed partial class WGEsperRegisterSystem
             Ready = true;
             foreach (var (id, body) in _present)
             {
-                if (!TerminatingOrDeleted(body))
+                if ((arrived ?? id) == id && !TerminatingOrDeleted(body))
                     Arrive(body, id);
             }
         }
@@ -66,7 +72,12 @@ public sealed partial class WGEsperRegisterSystem
     private void OnLoaded(ref WGPsionicCharacterLoadedEvent args)
     {
         _present[args.ProfileId] = args.Mob;
-        if (Ready && args.Arrived)
+        if (!Ready || !args.Arrived)
+            return;
+
+        if (_side.IsSide)
+            ReadAll(args.ProfileId);
+        else
             Arrive(args.Mob, args.ProfileId);
     }
 
@@ -102,7 +113,7 @@ public sealed partial class WGEsperRegisterSystem
     /// <summary>Queues a write of every file that has changed, after the last one.</summary>
     public Task SaveAll()
     {
-        if (!_cfg.GetCVar(WGPsionicPersistenceCVars.Persistence) || _unsaved.Count == 0 && _gone.Count == 0)
+        if (_side.IsSide || !_cfg.GetCVar(WGPsionicPersistenceCVars.Persistence) || _unsaved.Count == 0 && _gone.Count == 0)
             return _writes;
 
         var rows = _unsaved.Where(_files.ContainsKey).Select(id => _files[id].Row()).ToList();

@@ -1,4 +1,5 @@
 using Content.Server._WG.Psionics.Persistence;
+using Content.Server._WG.SideServer;
 using Content.Shared._WG.Psionics;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
@@ -14,12 +15,12 @@ namespace Content.Server._WG.Psionics.Progression;
 [RegisterComponent, Access(typeof(WGAstralPinSystem))]
 public sealed partial class WGAstralPinComponent : Component
 {
-    /// <summary>The name it was pinned on under. Null while it is nobody's.</summary>
-    [ViewVariables]
+    /// <summary>The name it was pinned on under. Null while it is nobody's. Kept with the pin, or a deposit box would free it.</summary>
+    [DataField]
     public string? Name;
 
     /// <summary>Their saved character, or 0 for a body without one.</summary>
-    [ViewVariables]
+    [DataField]
     public int ProfileId;
 
     [ViewVariables]
@@ -37,6 +38,7 @@ public sealed partial class WGAstralPinSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedStorageSystem _storage = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
+    [Dependency] private WGSideServerManager _side = default!;
 
     private static readonly EntProtoId Pin = "WGEsperAstralPin";
 
@@ -63,6 +65,12 @@ public sealed partial class WGAstralPinSystem : EntitySystem
         if (ent.Comp.Name != null || !args.SlotFlags.HasFlag(SlotFlags.NECK)
             || !TryComp<WGPsionComponent>(args.Equipee, out var psion) || psion.Rank < WGPsionicRanks.Max)
             return;
+
+        if (_side.IsSide)
+        {
+            _popup.PopupEntity(Loc.GetString("wg-side-only-main"), args.Equipee, args.Equipee, PopupType.SmallCaution);
+            return;
+        }
 
         Bind(ent, args.Equipee);
         _psionics.SetAstral((args.Equipee, psion), true);

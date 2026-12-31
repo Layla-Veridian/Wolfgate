@@ -1,3 +1,4 @@
+using Content.Server._WG.SideServer;
 using Content.Server.EUI;
 using Content.Server.GameTicking;
 using Content.Shared._WG.Psionics;
@@ -16,6 +17,7 @@ public sealed partial class WGFieldResponseSystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private EuiManager _eui = default!;
     [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private WGSideServerManager _side = default!;
 
     /// <summary>Delay automatic offers at round start.</summary>
     private static readonly TimeSpan OfferAfter = TimeSpan.FromMinutes(30);
@@ -70,7 +72,8 @@ public sealed partial class WGFieldResponseSystem
     /// <summary>Check for one automatic offer per minute.</summary>
     private void OfferToSomeone()
     {
-        if (!_cfg.GetCVar(WGPsionicsCVars.Enabled)
+        if (_side.IsSide
+            || !_cfg.GetCVar(WGPsionicsCVars.Enabled)
             || !_cfg.GetCVar(WGPsionicsCVars.AutomaticResponses)
             || !_cfg.GetCVar(WGPsionicsCVars.AutomaticOffers)
             || _offersMade >= _cfg.GetCVar(WGPsionicsCVars.OfferLimit)

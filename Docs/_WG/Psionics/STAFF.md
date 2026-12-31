@@ -16,6 +16,12 @@ Open the Esper Panel in the Wolfgate admin tab or run `wg_esperpanel`. Both need
 Automatic responses and offers are off by default. `wg.psionics.response.autonomy` turns the responses on, and offers
 need `wg.psionics.response.offers` as well. Neither gets round consent or who can be an Esper.
 
+## On a side server
+
+A side server shares the main server's characters and saves nothing of value but money. An Esper arrives as they are and their powers work.
+They don't grow there, a Handler can't sign for them, no shrine calls or takes them, and neither the quiescent lobe nor a relic wakes anybody.
+What you change with the Esper Panel or `wg_psion` lasts until the round ends.
+
 ## A server's own lines
 
 The server reads `psionics-stories.json` from the root of its writable user data directory, once, as it starts. Without
