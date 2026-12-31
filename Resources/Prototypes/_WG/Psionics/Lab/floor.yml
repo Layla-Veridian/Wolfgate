@@ -30,6 +30,7 @@
   - type: Construction
     graph: WGEsperLabCell
     node: burnt
+    deconstructionTarget: null
 
 - type: entity
   parent: WGEsperLabCellBase
@@ -49,6 +50,7 @@
   - type: Construction
     graph: WGEsperLabCell
     node: mended
+    deconstructionTarget: null
 
 - type: constructionGraph
   id: WGEsperLabCell

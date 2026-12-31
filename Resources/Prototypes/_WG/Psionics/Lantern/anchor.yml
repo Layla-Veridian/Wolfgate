@@ -114,6 +114,7 @@
         acts: [ "Destruction" ]
   - type: Construction
     graph: WGAsfLanternAnchor
+    deconstructionTarget: null
   - type: WGLanternAnchor
 
 # What the site lays once it is researched: the footing drawn in light, with nothing standing on it yet.
@@ -140,6 +141,7 @@
   - type: Construction
     graph: WGAsfLanternAnchor
     node: plan
+    deconstructionTarget: null
   - type: WGLanternAnchor
 
 - type: entity
