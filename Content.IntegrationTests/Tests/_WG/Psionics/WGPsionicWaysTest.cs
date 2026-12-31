@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Reflection;
@@ -11,7 +12,9 @@ using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Mind;
 using Content.Shared.Standing;
+using Content.Shared.Traits;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
@@ -67,6 +70,103 @@ public sealed class WGPsionicWaysTest
 
             entMan.DeleteEntity(human);
             entMan.DeleteEntity(synth);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A latent with the trait has nothing in their head to be found. The lobe grows as they awaken, once, for them alone.</summary>
+    [Test]
+    public async Task AStillMindGrowsTheLobeAsTheyAwaken()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var body = server.System<SharedBodySystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var still = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            entMan.AddComponent<WGStillMindComponent>(still);
+            Assert.That(Lobes(still), Is.Empty, "a latent has a lobe already.");
+
+            psionics.MakePsion(still, 1);
+            var lobe = Lobes(still).Single();
+            Assert.That(body.GetBodyChildrenOfType(still, BodyPartType.Head).Single().Component.Organs, Does.ContainKey(Slot), "it isn't in their head.");
+            Assert.That(entMan.GetComponent<OrganComponent>(lobe).Body, Is.EqualTo(still));
+            psionics.MakePsion(still, 2);
+            Assert.That(Lobes(still), Is.EqualTo(new[] { lobe }), "a second lobe grew.");
+
+            // Cut out, it is no way in for anybody else.
+            Assert.That(body.RemoveOrgan(lobe), "the lobe couldn't be taken out.");
+            Assert.That(psionics.IsPsion(still), "taking the lobe out undid it.");
+            var head = body.GetBodyChildrenOfType(other, BodyPartType.Head).First().Id;
+            Assert.That(body.TryCreateOrganSlot(head, Slot, out _) && body.InsertOrgan(head, lobe, Slot), "the lobe couldn't be set.");
+            Assert.That(psionics.IsPsion(other), Is.False, "somebody else woke by a lobe that had grown.");
+            entMan.DeleteEntity(still);
+            entMan.DeleteEntity(other);
+
+            // Without the trait nobody grows one.
+            var plain = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            psionics.MakePsion(plain, 1);
+            Assert.That(Lobes(plain), Is.Empty, "a lobe grew in somebody without the trait.");
+
+            // A character who had awakened in an earlier round has it, whether the trait or their record comes first.
+            var row = WGPsionicPersistenceSystem.Snapshot(1, entMan.GetComponent<Content.Shared._WG.Psionics.WGPsionComponent>(plain));
+            entMan.DeleteEntity(plain);
+            foreach (var recordFirst in new[] { false, true })
+            {
+                var back = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+                if (!recordFirst)
+                    entMan.AddComponent<WGStillMindComponent>(back);
+                server.System<WGPsionicPersistenceSystem>().Apply(back, row);
+                if (recordFirst)
+                    entMan.AddComponent<WGStillMindComponent>(back);
+                Assert.That(Lobes(back), Has.Count.EqualTo(1), $"somebody who had awakened came back without it (record first: {recordFirst}).");
+                entMan.DeleteEntity(back);
+            }
+
+            // One from a surgeon is enough.
+            var set = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            entMan.AddComponent<WGStillMindComponent>(set);
+            var given = entMan.SpawnAttachedTo("WGOrganPsionicLobe", map.GridCoords);
+            head = body.GetBodyChildrenOfType(set, BodyPartType.Head).First().Id;
+            Assert.That(body.TryCreateOrganSlot(head, Slot, out _) && body.InsertOrgan(head, given, Slot));
+            psionics.MakePsion(set, 1);
+            Assert.That(Lobes(set), Is.EqualTo(new[] { given }));
+            entMan.DeleteEntity(set);
+        });
+
+        await pair.CleanReturnAsync();
+        return;
+
+        List<EntityUid> Lobes(EntityUid uid)
+        {
+            return body.GetBodyOrgans(uid).Select(organ => organ.Id).Where(organ => entMan.HasComponent<WGPsionicLobeComponent>(organ)).ToList();
+        }
+    }
+
+    /// <summary>The trait is paid for, and neither its name nor its description says what it does. That is on purpose.</summary>
+    [Test]
+    public async Task TheTraitCostsPointsAndGivesNothingAway()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        await server.WaitAssertion(() =>
+        {
+            var trait = server.ProtoMan.Index<TraitPrototype>("WGStillMind");
+            Assert.That(trait.Cost, Is.GreaterThan(0), "it is free.");
+            Assert.That(server.ProtoMan.Index(trait.Category!.Value).MaxTraitPoints, Is.GreaterThanOrEqualTo(trait.Cost), "its category has no points to pay it with.");
+
+            var text = $"{Loc.GetString(trait.Name)} {Loc.GetString(trait.Description!.Value)}".ToLowerInvariant();
+            foreach (var word in new[] { "esper", "psion", "psychic", "latent", "lobe", "focus", "sense", "augment", "dormant" })
+            {
+                Assert.That(text, Does.Not.Contain(word));
+            }
         });
 
         await pair.CleanReturnAsync();

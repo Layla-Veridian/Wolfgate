@@ -1,11 +1,12 @@
 # The ways in that need no storyteller. Each leaves someone a latent: the core powers and one Hold.
 
-# Still Mind: a small quirk, easy to overlook. The body wakes latent when it starts.
+# Its description gives nothing away, on purpose. Keep it as it is.
 - type: trait
   id: WGStillMind
   name: wg-trait-still-mind-name
   description: wg-trait-still-mind-desc
-  category: Quirks
+  category: Physical
+  cost: 2
   biotypeBlacklist:
   - Synthetic
   components:

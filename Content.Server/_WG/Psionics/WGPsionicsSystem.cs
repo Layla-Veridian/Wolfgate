@@ -5,6 +5,7 @@ using Content.Server._WG.Psionics.Response;
 using Content.Server._WG.Psionics.Progression;
 using Content.Server.Administration.Logs;
 using Content.Shared._Common.Consent;
+using Content.Shared._WG.Augments;
 using Content.Shared._WG.Performance;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Undertow;
@@ -46,6 +47,8 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     [Dependency] private WGNoiseSystem _noise = default!;
     [Dependency] private Perception.WGFieldPerceptionSystem _fields = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
+    [Dependency] private WGPsionicChatHooks _chat = default!;
+    [Dependency] private WGDormantAugmentsSystem _dormant = default!;
     [Dependency] private WGFieldResponseSystem _responses = default!;
     [Dependency] private Persistence.WGPsionicPathwaysSystem _pathways = default!;
     [Dependency] private WGPsionicIntangibleSystem _intangible = default!;
@@ -97,6 +100,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         _actions.AddAction(ent.Owner, ref ent.Comp.EyesAction, "WGActionEsperEyes");
         RefreshPowers(ent);
         UpdateAlert(ent);
+        _dormant.SetDormant(ent, true);
     }
 
     private void OnOpenEsper(Entity<WGPsionComponent> ent, ref Content.Shared._WG.Psionics.Perception.WGOpenEsperActionEvent args)
@@ -125,6 +129,13 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         _alerts.ClearAlertCategory(ent, HoldsCategory);
         _alerts.ClearAlert(ent, AstralAlert);
         RemCompDeferred<WGPsionicDrawingComponent>(ent);
+        if (!TerminatingOrDeleted(ent))
+        {
+            _dormant.SetDormant(ent, false);
+            if (_dormant.HasAugments(ent))
+                _popup.PopupEntity(Loc.GetString("wg-psionics-augments-back"), ent, ent);
+        }
+
         var ev = new WGPsionRemovedEvent(ent);
         RaiseLocalEvent(ent, ref ev, true);
     }
@@ -211,7 +222,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         return HasComp<WGPsionComponent>(uid);
     }
 
-    /// <summary>How many edges a psion can light. None while their body carries powered implants.</summary>
+    /// <summary>How many edges a psion can light.</summary>
     public int Capacity(WGPsionComponent psion)
     {
         return psion.UsableCapacity;
@@ -239,6 +250,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
 
         var fresh = !HasComp<WGPsionComponent>(uid);
         var psion = EnsureComp<WGPsionComponent>(uid);
+        var latent = psion.Rank < WGPsionicRanks.PrimaryRank;
         psion.Rank = Math.Clamp(rank, 0, WGPsionicRanks.Max);
         if (primary != null && _proto.HasIndex(primary.Value))
             psion.Primary = primary;
@@ -250,13 +262,19 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         psion.Holds = Math.Min(psion.Holds, Capacity(psion));
         psion.TrialReady = false;
         psion.Unsaved = true;
-        psion.Chrome = _bodies.HasChrome(uid);
+        psion.Chrome = _dormant.HasAugments(uid);
         var ent = new Entity<WGPsionComponent>(uid, psion);
         RefreshPowers(ent);
         UpdateAlert(ent);
         Dirty(uid, psion);
         if (fresh)
             _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{ToPrettyString(uid):player} became a psion at rank {psion.Rank}");
+
+        if (latent && psion.Rank >= WGPsionicRanks.PrimaryRank)
+        {
+            var ev = new WGPsionAwakenedEvent(uid);
+            RaiseLocalEvent(uid, ref ev);
+        }
 
         return ent;
     }
@@ -501,9 +519,10 @@ public sealed partial class WGPsionicsSystem : EntitySystem
             }
 
             _pathways.Settle(ent);
-            psion.Chrome = _bodies.HasChrome(ent);
-            if (psion.Chrome)
-                psion.Holds = 0;
+            _dormant.SetDormant(ent, true);
+            psion.Chrome = _dormant.HasAugments(ent);
+            if (psion.Chrome && !psion.ToldOfChrome)
+                psion.ToldOfChrome = _chat.Private(ent, Loc.GetString("wg-psionics-augments-dormant"));
         }
 
         if (psion.Still && !StillHolds(ent))
@@ -691,9 +710,6 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         if (_bodies.IsCarried(ent))
             return Refuse(ent, "wg-psionics-refuse-carried");
 
-        if (psion.Chrome)
-            return Refuse(ent, "wg-psionics-refuse-chrome");
-
         if (Stilled(psion, _timing.CurTime))
             return Refuse(ent, "wg-psionics-refuse-stilled");
 
@@ -745,7 +761,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         var capacity = WGPsionicHolds.Capacity(psion.PrimaryDepth);
         var now = _timing.CurTime;
         int severity;
-        if (Stilled(psion, now) || psion.Chrome || psion.BurnoutRemaining > 0f || _bodies.IsCarried(ent))
+        if (Stilled(psion, now) || psion.BurnoutRemaining > 0f || _bodies.IsCarried(ent))
             severity = capacity + 3;
         else if (psion.Debt > 0)
             severity = capacity + Math.Min(psion.Debt, 2);
@@ -796,6 +812,10 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         return false;
     }
 }
+
+/// <summary>Raised on a psion who is no latent any more, and on one who was past that when they were made or remembered.</summary>
+[ByRefEvent]
+public readonly record struct WGPsionAwakenedEvent(EntityUid Psion);
 
 /// <summary>Raised on someone, and broadcast, as they stop being a psion, so every part of the module can let go of them.</summary>
 [ByRefEvent]

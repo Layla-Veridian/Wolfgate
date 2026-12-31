@@ -366,9 +366,7 @@ public sealed partial class WGPsionicWheelPopup : Popup
             disciplines = Loc.GetString("wg-psionics-wheel-disciplines", ("primary", disciplines), ("secondary", Discipline(psion.Secondary)));
 
         string state;
-        if (psion.Chrome)
-            state = Loc.GetString("wg-psionics-wheel-chrome");
-        else if (StrainWord(psion) is { } strain)
+        if (StrainWord(psion) is { } strain)
             state = strain;
         else if (psion.StilledUntil > _view.Now)
             state = Loc.GetString("wg-psionics-wheel-stilled");

@@ -56,7 +56,7 @@ public sealed partial class WGFieldResponseSystem
         OfferToSomeone();
     }
 
-    /// <summary>Check eligibility for an automatic latency offer.</summary>
+    /// <summary>Check eligibility for an automatic latency offer. Nobody is offered what would cost them their augments.</summary>
     public bool Fits(EntityUid uid)
     {
         return !HasComp<WGPsionComponent>(uid)

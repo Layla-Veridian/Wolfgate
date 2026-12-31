@@ -42,7 +42,7 @@ public sealed partial class WGPsionComponent : Component
     [DataField]
     public bool SawBreach;
 
-    public int UsableCapacity => BurnoutRemaining > 0f || Chrome
+    public int UsableCapacity => BurnoutRemaining > 0f
         ? 0
         : Math.Max(1, WGPsionicHolds.Capacity(PrimaryDepth) - Math.Max(0, Strain - 1));
 
@@ -124,9 +124,13 @@ public sealed partial class WGPsionComponent : Component
     [DataField, AutoNetworkedField]
     public List<ProtoId<WGPsionicPowerPrototype>> Keystones = new();
 
-    /// <summary>Whether the body carries powered implants, which the field cannot pass through.</summary>
+    /// <summary>Whether the body carries augments. They are all dormant for as long as it is a psion's.</summary>
     [DataField, AutoNetworkedField]
     public bool Chrome;
+
+    /// <summary>Whether they have been told so this round.</summary>
+    [ViewVariables]
+    public bool ToldOfChrome;
 
     /// <summary>An admin has taken the Undercurrent page away from this psion.</summary>
     [DataField, AutoNetworkedField]

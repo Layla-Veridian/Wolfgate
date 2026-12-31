@@ -204,8 +204,6 @@ wg-mind-burnout-plain = Burnt out for another { $seconds } { $seconds ->
 }. Nothing that takes Focus will answer.
 wg-mind-stilled = Nothing. As if it had never been there.
 wg-mind-stilled-plain = You've been stilled. It passes.
-wg-mind-chrome = Metal, where the quiet should be.
-wg-mind-chrome-plain = Powered implants are keeping the field out.
 wg-mind-jam = Something is leaning on this place.
 wg-mind-jam-dampen = Dampened. You draw at half speed, and powers cost one more Focus.
 wg-mind-jam-suppress = Suppressed. You draw at half speed. Depth 1 at most, no Keystones and no Overdraw.
@@ -318,6 +316,7 @@ wg-mind-latent = Not yet.
 wg-mind-under-latent = There's more of you down here than you thought. It hasn't taken a shape yet.
 wg-mind-under-one = Power level { $rank } of { $max }. { $first } runs { $a } deep, on the right.
 wg-mind-under-two = Power level { $rank } of { $max }. { $first } runs { $a } deep on the right, { $second } { $b } deep on the left.
+wg-mind-under-chrome = Your augments are fast asleep.
 wg-mind-rank-behind = Level { $rank }, already behind you.
 wg-mind-rank-next = Level { $rank }. A little further yet. Experience so far, { $experience }.
 wg-mind-rank-ready = Level { $rank }. All it wants now is a shrine.

@@ -104,7 +104,7 @@ public sealed class WGPsionicSyntheticTest
             {
                 var body = Person(entMan, species, WGBiotype.Organic, map.GridCoords);
                 Assert.That(hooks.IsMachine(body), Is.False, species);
-                Assert.That(hooks.HasChrome(body), Is.False, $"an Organic {species} has implants that shut its gift off.");
+                Assert.That(hooks.HasChrome(body), Is.False, $"an Organic {species} counts as full of augments.");
                 Assert.That(server.System<WGPsionicWaysSystem>().TryWake(body, "a test"), $"an Organic {species} can't wake.");
                 var psion = psionics.MakePsion(body, 6, Hush, Stasis)!.Value;
                 Assert.That(psion.Comp.Powers, Is.EquivalentTo(powers), species);

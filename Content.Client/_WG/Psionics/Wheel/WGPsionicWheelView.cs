@@ -78,8 +78,8 @@ public sealed class WGPsionicWheelView
         return null;
     }
 
-    /// <summary>Whether the psion has been shut out: by Stilling, by their own implants, or because somebody carries them.</summary>
-    public bool Shut => Psion is { } psion && (Carried || psion.Chrome || psion.BurnoutRemaining > 0f || psion.StilledUntil > Now);
+    /// <summary>Whether the psion has been shut out: by Stilling, by burnout, or because somebody carries them.</summary>
+    public bool Shut => Psion is { } psion && (Carried || psion.BurnoutRemaining > 0f || psion.StilledUntil > Now);
 
     /// <summary>How a cell's power would be paid for right now.</summary>
     public WGPsionicWheelPay Pay(WGPsionicPowerPrototype power, out int total, out int borrowed)
@@ -113,7 +113,7 @@ public sealed class WGPsionicWheelView
     /// <summary>Whether choosing a cell would do anything at the moment.</summary>
     public bool Usable(WGPsionicWheelCell cell)
     {
-        if (cell.Power is not { } power || Psion is not { } psion || !Enabled || Carried || psion.Chrome)
+        if (cell.Power is not { } power || Psion is not { } psion || !Enabled || Carried)
             return false;
 
         if (cell.ActionComp is { Enabled: false } || Jammed(power))

@@ -141,8 +141,6 @@ public sealed partial class WGPsionicMindSystem
             return (Loc.GetString("wg-mind-refused"), Join(name, Loc.GetString($"wg-mind-jam-{WGEsperInterference.Key(psion.Interference)}")));
         if (Burnt(psion, power))
             return (Loc.GetString("wg-mind-refused"), Join(name, Burnout(psion)));
-        if (psion.Chrome)
-            return (Loc.GetString("wg-mind-refused"), Join(name, Loc.GetString("wg-mind-chrome-plain")));
         if (glyph.Cooling > 0f)
             return (Loc.GetString("wg-mind-cooling"), Loc.GetString("wg-mind-cooling-plain", ("name", name), ("seconds", glyph.CoolingSeconds)));
 
@@ -168,8 +166,6 @@ public sealed partial class WGPsionicMindSystem
         if (State.Place == WGMindPlace.Habits)
             return (Loc.GetString("wg-mind-you"), Loc.GetString("wg-mind-habits"));
 
-        if (psion.Chrome)
-            return (Loc.GetString("wg-mind-chrome"), Loc.GetString("wg-mind-chrome-plain"));
         if (psion.BurnoutRemaining > 0f)
             return (Loc.GetString("wg-mind-burnout"), Burnout(psion));
         if (psion.StilledUntil > _timing.CurTime)
@@ -227,13 +223,12 @@ public sealed partial class WGPsionicMindSystem
     private (string, string) Depth(WGPsionComponent psion)
     {
         var line = Loc.GetString(psion.Rank <= 0 ? "wg-mind-latent" : $"wg-psionics-rank-line-{Math.Min(psion.Rank, WGPsionicRanks.Max)}");
-        if (psion.Primary == null)
-            return (line, Loc.GetString("wg-mind-under-latent"));
-
-        return (line, psion.Secondary == null || psion.SecondaryDepth == 0
-            ? Loc.GetString("wg-mind-under-one", ("rank", psion.Rank), ("max", WGPsionicRanks.Max), ("first", Discipline(psion.Primary)), ("a", psion.PrimaryDepth))
-            : Loc.GetString("wg-mind-under-two", ("rank", psion.Rank), ("max", WGPsionicRanks.Max), ("first", Discipline(psion.Primary)), ("a", psion.PrimaryDepth),
-                ("second", Discipline(psion.Secondary)), ("b", psion.SecondaryDepth)));
+        var about = psion.Primary == null ? Loc.GetString("wg-mind-under-latent")
+            : psion.Secondary == null || psion.SecondaryDepth == 0
+                ? Loc.GetString("wg-mind-under-one", ("rank", psion.Rank), ("max", WGPsionicRanks.Max), ("first", Discipline(psion.Primary)), ("a", psion.PrimaryDepth))
+                : Loc.GetString("wg-mind-under-two", ("rank", psion.Rank), ("max", WGPsionicRanks.Max), ("first", Discipline(psion.Primary)), ("a", psion.PrimaryDepth),
+                    ("second", Discipline(psion.Secondary)), ("b", psion.SecondaryDepth));
+        return (line, psion.Chrome ? $"{about} {Loc.GetString("wg-mind-under-chrome")}" : about);
     }
 
     private string Discipline(ProtoId<WGPsionicDisciplinePrototype>? id)

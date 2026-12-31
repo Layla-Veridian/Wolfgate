@@ -64,15 +64,20 @@
 
   You start **latent**. One Focus, the basics, no discipline yet. There's a leaflet on [Espers](lore:WGLorePsions) if you're curious.
 
-  - **Still Mind** is a trait at character creation. Easy enough to overlook.
   - A surgeon can fit a **quiescent lobe** from medical salvage. One use.
   - Some relics leave a little something behind when they wake. Stand close.
   - Now and then an invitation turns up by itself. You can say no.
   - A storyteller can also grant it.
 
-  Synthetics and people with powered implants can't awaken. An IPC or a Synth can, if their biotype is set to Organic.
+  Synthetics can't awaken. An IPC or a Synth can, if their biotype is set to Organic.
 
   Make an Esper Synthetic later on and their gift goes quiet. It's still theirs. Set them back to Organic and it wakes up again.
+
+  ### Espers and augments
+
+  Augments go dormant in an Esper, from the moment they're latent. An arm still works as an arm, and a heart still beats. Nothing else they did carries on: no extra speed, no plating, no tools folding out. It doesn't matter which came first.
+
+  Plain prosthetics and bio-synthetic limbs work as they always do. So if you've lost a leg, take whatever medical has. A dormant augment isn't damaged. It's still yours, and it would wake up in anyone else.
 
   ### Espers and the law
 
@@ -235,4 +240,4 @@
   - **A suppression collar** works like the ASF lab's interference, but only on whoever wears it. It can be set to Dampen, Suppress or Silence, by hand or with a linked controller. Struggling out of a locked one takes a minute.
   - **Damping cuffs** stop drawing and casting. **Hebetine** stops drawing but leaves what they've gathered.
   - A **white-noise generator** stops drawing, Sink, Dead Ship and incoming Gates across the hull. Keep an eye on the power bill.
-  - Hostile effects wear off twice as fast on heavily augmented bodies. Powers that need a living mind won't work on synthetics.
+  - Hostile effects wear off twice as fast on anyone with working augments. A plain prosthetic doesn't count, and an Esper's augments are dormant. Powers that need a living mind won't work on synthetics.

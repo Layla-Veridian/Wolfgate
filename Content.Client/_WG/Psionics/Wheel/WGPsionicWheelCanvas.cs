@@ -207,7 +207,7 @@ public sealed partial class WGPsionicWheelCanvas : Control
     private void DrawGauge(DrawingHandleScreen handle, WGPsionComponent psion, Vector2 at, float radius, float squash, float fade)
     {
         var scale = UIScale;
-        var capacity = psion.BurnoutRemaining > 0f || psion.Chrome ? WGPsionicHolds.Capacity(psion.PrimaryDepth) : psion.UsableCapacity;
+        var capacity = psion.BurnoutRemaining > 0f ? WGPsionicHolds.Capacity(psion.PrimaryDepth) : psion.UsableCapacity;
         var shut = _view.Shut;
         var progress = Progress(psion);
         var drawing = psion.DrawRate > 0f;

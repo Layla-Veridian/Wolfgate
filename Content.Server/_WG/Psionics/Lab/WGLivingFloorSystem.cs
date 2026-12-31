@@ -110,7 +110,7 @@ public sealed partial class WGLivingFloorSystem : EntitySystem
             || !SwitchedOn(ent, xform))
             return 0f;
 
-        if (psion.Chrome || psion.BurnoutRemaining > 0f || psion.StilledUntil > _timing.CurTime
+        if (psion.BurnoutRemaining > 0f || psion.StilledUntil > _timing.CurTime
             || psion.Interference >= WGEsperInterferenceLevel.Suppress)
             return WGLivingFloor.Faint;
 

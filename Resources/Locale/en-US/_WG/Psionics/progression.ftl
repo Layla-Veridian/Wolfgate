@@ -66,11 +66,11 @@ wg-psionics-riddle-blood-2 = Sleep
 wg-psionics-riddle-blood-3 = A name
 wg-psionics-riddle-blood-4 = Nothing at all
 
-wg-psionics-riddle-chrome = What gets in the way of drawing Focus?
-wg-psionics-riddle-chrome-1 = Powered implants
-wg-psionics-riddle-chrome-2 = A closed door
-wg-psionics-riddle-chrome-3 = Deep water
-wg-psionics-riddle-chrome-4 = The dark
+wg-psionics-riddle-chrome = I'd make anyone else quicker. In you, I only sleep. What am I?
+wg-psionics-riddle-chrome-1 = An augment
+wg-psionics-riddle-chrome-2 = A good breakfast
+wg-psionics-riddle-chrome-3 = A second thought
+wg-psionics-riddle-chrome-4 = A warning
 
 wg-psionics-riddle-anchor = Where is the field strongest?
 wg-psionics-riddle-anchor-1 = Near Central, where the Lattice holds

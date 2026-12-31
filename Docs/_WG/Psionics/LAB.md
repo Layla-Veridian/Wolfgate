@@ -61,8 +61,8 @@ for the hex tiles and Astra's "The sensitive floor" (field notes).
 
 - **What it says.** That somebody is an Esper, where they are, and roughly how loud it is. Not their power level, Holds, debt or
   discipline: the pool is the same for everyone. A latent gives nothing, so nobody is found out by crossing a room.
-- **Who lights it.** Everybody who has awakened, always (Kiki, 2026-12-24). Powered implants, burnout, a Stilling, Suppress
-  and Silence leave only the cell underfoot. Noise wears the pool away from its edge; Dampen shrinks it.
+- **Who lights it.** Everybody who has awakened, always (Kiki, 2026-12-24). Burnout, a Stilling, Suppress and Silence leave
+  only the cell underfoot. Noise wears the pool away from its edge; Dampen shrinks it.
 - **What stops it.** A closed isolation chamber, being Sunk, death, and the switch on Lab Control.
 - **Two Espers.** Their pools cross in moving bands. A power sends a ring across the floor. An Esper Being Still has a wider
   pool that breathes. Reduced motion keeps the light and drops the bands, rings and breathing.
@@ -565,9 +565,8 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
      was. It is the same Synth now, set to Organic, which is the one way a Synth can be an Esper. Everything works as it does for anybody.
 146. **A machine.** In the Esper's console type `spawn MobIPC`, then `controlmob` and its number, then `wg_psion make localhost@LabEsper 3`.
      It says no, and so does the Esper panel. A Synthetic body has no hexagon, no hotbar buttons and nothing to learn at a shrine.
-147. **In the character creator** (it needs a lobby, so not in the lab's own server). An IPC or a Synth with their Biotype set to Organic can take
-     Still Mind. Set to Synthetic they can't. An Esper who is set to Synthetic joins without their powers and is told once where they went.
-     Set them back to Organic: it's all there, at the same power level, with nothing to train again.
+147. **In the character creator** (it needs a lobby, so not in the lab's own server). An Esper whose Biotype is set to Synthetic joins without
+     their powers and is told once where they went. Set them back to Organic: it's all there, at the same power level, with nothing to train again.
 
 ### Afloat, Surge and Ebb (2026-12-29)
 
@@ -618,7 +617,8 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
 170. **Quicken** on somebody whose body doesn't heal by itself, a Diona or a synthetic excepted. It should do for them what it does for anybody.
 171. **Harbour and pain.** Somebody screaming in pain crit gets up inside it. When it ends, the pain is back.
 172. **Dread.** Be the victim, with headphones on. Five moments over twenty seconds that only you see and hear. Is it enough? Too much?
-173. **Blackout and augments** (Null, 3). Mantis blades, eyes, a laser in the arm, dermal plates, a Sandevistan: all off for twenty seconds, and back after.
+173. **Blackout and augments** (Null, 3). On somebody who isn't an Esper: mantis blades, eyes, a laser in the arm, dermal plates, a Sandevistan, all off for
+     twenty seconds, and back after.
      An augmented heart beats on with none of its extras. Grown mutations don't notice. No ability is ready any sooner for it.
 174. **Lance** (Keystone). Grant it to a human. Is the beam wide enough, and loud enough?
 
@@ -678,6 +678,21 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
      C-4 on a Seam and on the Angler: nothing. A knife still cuts the Angler. Close the Seam (Alt-click) with the C-4 still in hand.
 190. **Don't give it away.** Point at a shrine with somebody beside you who isn't an Esper: they only see you point at the floor. Neither a
      photograph nor its caption shows the shrine, or an Esper who has sunk, and a gunner can't lock on to either.
+
+### Augments in an Esper (2026-12-31)
+
+191. **Awaken with augments.** Take a character with S.P.E.E.D legs, a tool arm, cybernetic eyes and a Sandevistan, fold a tool out, and become a
+     latent (`wg_psion make`). The tool folds in, the actions go, you walk and run like anybody else, and one line in chat tells you why. Focus
+     gathers and powers work.
+192. **The limb still works.** Hold things, hit things, walk. Lose a leg as an Esper and have medical put a S.P.E.E.D leg on: you walk again, at the usual
+     pace, with your powers. The same with a J.W.L arm: it holds a crowbar and doesn't pry a door by itself.
+193. **Heart, lungs and liver.** With augmented ones you breathe, medicine works and you don't fall over. Nothing about it is better than with your own.
+194. **In somebody else.** Take a dormant arm off an Esper and put it on somebody who isn't one: it does everything it should.
+195. **Afterwards.** `wg_psion remove`: they all start up again. End the round as an Esper with bought augments: the character still owns them.
+196. **Nobody can tell.** Scan a latent with a health analyzer: their augments are listed as anybody's are, with no word about being dormant.
+197. **The other way round.** Hurl or Hush somebody with working augments: it wears off twice as fast, as before. On somebody with a plain prosthetic, or
+     on an Esper with augments, it lasts the full time.
+198. **A neural jack.** A character with the Neural Jack trait loads a data stick. As an Esper they can't: the jack is dormant, and only they are told so.
 
 ## Later
 

@@ -363,7 +363,7 @@ public sealed class WGPsionicCarriedTest
                 Assert.Multiple(() =>
                 {
                     Assert.That(carried.IsCarried(mob), Is.False, $"{species.ID}, standing.");
-                    // A body with powered implants or none of its own gets no power anywhere.
+                    // A body with none of its own gets no power anywhere.
                     if (psionics.TryCast(ent, Look, null, null))
                         able++;
 

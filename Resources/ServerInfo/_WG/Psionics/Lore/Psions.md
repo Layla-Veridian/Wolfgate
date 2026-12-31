@@ -22,7 +22,7 @@
 
   - Listen for that little gap in the noise when they use a power.
   - Spending more Focus than they have tends to bring on a nosebleed.
-  - Powered implants get in the way.
+  - Augments go dormant in them. The arm still works. The gadget in it doesn't.
 
   A nosebleed on its own is a very poor test. Please stop sending us those.
 

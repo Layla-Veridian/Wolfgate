@@ -141,7 +141,7 @@ public sealed partial class WGPsionicMindSystem : EntitySystem
 
     /// <summary>The colour drawn for what is the Esper's own.</summary>
     internal Color Tint => LocalPsion is { } psion
-        ? psion.BurnoutRemaining > 0f || psion.Chrome ? Color.InterpolateBetween(psion.Colour, Color.FromHex("#8a8f9b"), 0.75f) : psion.Colour
+        ? psion.BurnoutRemaining > 0f ? Color.InterpolateBetween(psion.Colour, Color.FromHex("#8a8f9b"), 0.75f) : psion.Colour
         : WGPsionics.FieldBlue;
 
     internal WGPsionComponent? LocalPsion => _wheel.LocalPsion();

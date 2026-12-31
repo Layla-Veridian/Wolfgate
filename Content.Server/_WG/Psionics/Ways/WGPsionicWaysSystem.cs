@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Server._WG.Psionics.Hooks;
 using Content.Server._WG.Psionics.Persistence;
 using Content.Server._WG.SideServer;
@@ -5,6 +6,8 @@ using Content.Server.Administration.Logs;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Ways;
 using Content.Shared.Body.Events;
+using Content.Shared.Body.Part;
+using Content.Shared.Body.Systems;
 using Content.Shared.Database;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
@@ -13,14 +16,16 @@ using Content.Shared.Xenoarchaeology.Artifact.XAE;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._WG.Psionics.Ways;
 
 /// <summary>
 /// The ways in that need no storyteller: the Still Mind trait, the quiescent lobe and the relic. Each leaves someone a
-/// latent, and none works on a synthetic, on a body with powered implants, or on someone who is a psion already. A side
-/// server wouldn't keep it, so there the lobe and the relic wake nobody.
+/// latent, and none works on a synthetic or on someone who is a psion already. The first two are chosen, so they work on
+/// a body with augments, which go dormant; the relic, which nobody asked, passes it by. A side server wouldn't keep it, so
+/// there the lobe and the relic wake nobody.
 /// </summary>
 public sealed partial class WGPsionicWaysSystem : EntitySystem
 {
@@ -29,24 +34,27 @@ public sealed partial class WGPsionicWaysSystem : EntitySystem
     [Dependency] private WGPsionicChatHooks _chat = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private MetaDataSystem _meta = default!;
+    [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private WGSideServerManager _side = default!;
+
+    /// <summary>The lobe, and its place in the head.</summary>
+    private static readonly EntProtoId Lobe = "WGOrganPsionicLobe";
+    private const string LobeSlot = "psionic_lobe";
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<WGStillMindComponent, MapInitEvent>(OnStillMindInit);
+        SubscribeLocalEvent<WGStillMindComponent, WGPsionAwakenedEvent>(OnStillMindAwakened);
         SubscribeLocalEvent<WGStillMindComponent, WGPsionRememberedEvent>(OnStillMindRemembered);
         SubscribeLocalEvent<WGPsionicLobeComponent, OrganAddedToBodyEvent>(OnLobeAdded);
     }
 
-    /// <summary>Whether a way in can take hold of this body: alive, organic, unaugmented and not a psion yet.</summary>
+    /// <summary>Whether a way in can take hold of this body: alive, organic and not a psion yet.</summary>
     public bool CanWake(EntityUid uid)
     {
-        return !_psionics.IsPsion(uid)
-               && _bodies.IsLivingMind(uid)
-               && !_bodies.IsMachine(uid)
-               && !_bodies.HasChrome(uid);
+        return !_psionics.IsPsion(uid) && _bodies.IsLivingMind(uid) && !_bodies.IsMachine(uid);
     }
 
     /// <summary>Makes someone a latent, if a way in can take hold of them, and tells them. Quietly false otherwise.</summary>
@@ -73,6 +81,35 @@ public sealed partial class WGPsionicWaysSystem : EntitySystem
     {
         // The line waits for a player and for their saved record, which may say they were a psion already.
         ent.Comp.Owed = TryWake(ent, "the Still Mind trait", false);
+        if (TryComp<WGPsionComponent>(ent, out var psion) && psion.Rank >= WGPsionicRanks.PrimaryRank)
+            GrowLobe(ent);
+    }
+
+    private void OnStillMindAwakened(Entity<WGStillMindComponent> ent, ref WGPsionAwakenedEvent args)
+    {
+        GrowLobe(ent);
+    }
+
+    /// <summary>
+    /// Grows a lobe in somebody's head, where a surgeon would have set one. It is their own waking, so it is spent and wakes
+    /// nobody else. False for somebody who has one, or no head for it.
+    /// </summary>
+    public bool GrowLobe(EntityUid uid)
+    {
+        if (_body.GetBodyChildrenOfType(uid, BodyPartType.Head).FirstOrDefault() is not { Id.Valid: true } head
+            || _body.GetBodyOrgans(uid).Any(organ => HasComp<WGPsionicLobeComponent>(organ.Id))
+            || !_body.TryCreateOrganSlot(head.Id, LobeSlot, out _, head.Component))
+            return false;
+
+        // Making the slot doesn't, and clients would lose what is in it.
+        Dirty(head.Id, head.Component);
+        var lobe = SpawnAttachedTo(Lobe, Transform(uid).Coordinates);
+        Spend((lobe, Comp<WGPsionicLobeComponent>(lobe)));
+        if (_body.InsertOrgan(head.Id, lobe, LobeSlot, head.Component))
+            return true;
+
+        Del(lobe);
+        return false;
     }
 
     /// <summary>A saved record made them what they already were, so there is nothing new to tell.</summary>
@@ -124,6 +161,7 @@ public sealed partial class WGXAEStillnessSystem : BaseXAESystem<WGXAEStillnessC
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
     [Dependency] private WGPsionicWaysSystem _ways = default!;
+    [Dependency] private WGPsionicBodyHooks _bodies = default!;
     [Dependency] private WGSideServerManager _side = default!;
 
     private const float TellSeconds = 1f;
@@ -150,7 +188,8 @@ public sealed partial class WGXAEStillnessSystem : BaseXAESystem<WGXAEStillnessC
         var woken = 0;
         foreach (var mob in _mobs)
         {
-            if (!_mind.TryGetMind(mob, out _, out _) || !_random.Prob(Math.Clamp(chance, 0f, 1f)))
+            // Nobody loses the use of their augments to a relic somebody else set off.
+            if (!_mind.TryGetMind(mob, out _, out _) || _bodies.HasChrome(mob) || !_random.Prob(Math.Clamp(chance, 0f, 1f)))
                 continue;
 
             if (_ways.TryWake(mob, "a relic"))

@@ -217,9 +217,6 @@ public sealed partial class WGPsionicLifeTradeSystem : EntitySystem
         if (!_cfg.GetCVar(WGPsionicsCVars.Enabled) || !Knows(psion))
             return "wg-psionics-refuse-off";
 
-        if (psion.Chrome)
-            return "wg-psionics-refuse-chrome";
-
         if (WGPsionicsSystem.Stilled(psion, _timing.CurTime))
             return "wg-psionics-refuse-stilled";
 

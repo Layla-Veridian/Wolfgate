@@ -73,6 +73,7 @@ public sealed partial class WGAugmentEditor : BoxContainer
     private readonly Label _balance;
     private readonly Label _after;
     private readonly RichTextLabel _short;
+    private readonly RichTextLabel _dormant;
     private readonly Button _confirm;
 
     private HumanoidCharacterProfile? _profile;
@@ -117,6 +118,8 @@ public sealed partial class WGAugmentEditor : BoxContainer
         bill.AddChild(BillRow("wg-augments-bill-after", _theme.Muted, out _after));
         _short = _theme.Wrapped(Loc.GetString("wg-augments-short"), _theme.Bad);
         bill.AddChild(_short);
+        _dormant = _theme.Wrapped(string.Empty, _theme.Price);
+        bill.AddChild(_dormant);
         _confirm = new Button
         {
             Text = Loc.GetString("wg-augments-confirm"),
@@ -451,6 +454,11 @@ public sealed partial class WGAugmentEditor : BoxContainer
             _short.SetMessage(pending
                 ? Loc.GetString("wg-bio-short-thalers", ("missing", -after))
                 : Loc.GetString("wg-augments-short"), _theme.Bad);
+        // They may go ahead all the same: this only says what they'd be paying for.
+        var cause = WGAugmentRules.HasAdvantage(_profile, _proto) ? WGAugmentRules.DormantBy(_profile, _proto) : null;
+        _dormant.Visible = cause != null;
+        if (cause is { } trait)
+            _dormant.SetMessage(Loc.GetString("wg-augments-dormant-bill", ("trait", Loc.GetString(_proto.Index(trait).Name))), _theme.Price);
         _confirm.Disabled = pending
             ? BioLocked || quote == null || !quote.CoversChemicals(_profile) || after < 0
             : due == 0 && given.Count == 0;

@@ -120,7 +120,7 @@ public sealed partial class WGManifestSystem : EntitySystem
         return shape.OwnerPsion is { } user && !TerminatingOrDeleted(user) &&
                _hands.IsHolding(user, item, out hand) &&
                _cfg.GetCVar(WGPsionicsCVars.Enabled) && !_bodies.IsIncapacitated(user) && !_bodies.IsCarried(user) &&
-               TryComp<WGPsionComponent>(user, out var psion) && !psion.Chrome && psion.Powers.Contains(Power) &&
+               TryComp<WGPsionComponent>(user, out var psion) && psion.Powers.Contains(Power) &&
                CompOrNull<WGEsperInterferedComponent>(user)?.Level != WGEsperInterferenceLevel.Silence;
     }
 

@@ -254,7 +254,7 @@ public sealed partial class WGPsionicAfloatSystem : EntitySystem
     private bool Sustained(EntityUid uid)
     {
         return _cfg.GetCVar(WGPsionicsCVars.Enabled)
-               && TryComp<WGPsionComponent>(uid, out var psion) && !psion.Chrome && psion.BurnoutRemaining <= 0f
+               && TryComp<WGPsionComponent>(uid, out var psion) && psion.BurnoutRemaining <= 0f
                && !_bodies.CannotAct(uid) && !HasComp<KnockedDownComponent>(uid) && !_undertow.IsSunk(uid)
                && !(TryComp<CuffableComponent>(uid, out var cuffs) && _cuffs.IsCuffed((uid, cuffs), false))
                && CompOrNull<WGEsperInterferedComponent>(uid)?.Level != WGEsperInterferenceLevel.Silence;

@@ -21,6 +21,7 @@ public sealed class MantisBladesSystem : EntitySystem
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly PairedExtendableSystem _pairedExtendable = default!;
+    [Dependency] private readonly Content.Shared._WG.Augments.WGDormantAugmentsSystem _wgDormant = default!; // WOLFGATE(Augments)
     public override void Initialize()
     {
         base.Initialize();
@@ -64,7 +65,8 @@ public sealed class MantisBladesSystem : EntitySystem
     private void AddAction(Entity<MantisBladeArmComponent> ent)
     {
         if (!TryComp<BodyPartComponent>(ent, out var part)
-            || part.Body == null)
+            || part.Body == null
+            || _wgDormant.AreDormant(part.Body.Value)) // WOLFGATE(Augments): a dormant arm keeps its blade in
             return;
 
         // WOLFGATE(Augments) START: keeps the action the arm already gave instead of adding a second

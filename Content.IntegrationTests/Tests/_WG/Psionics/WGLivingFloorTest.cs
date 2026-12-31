@@ -5,11 +5,13 @@ using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Psionics;
 using Content.Server._WG.Psionics.Lab;
 using Content.Server.Atmos.EntitySystems;
+using Content.Shared._WG.Augments;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Lab;
 using Content.Shared._WG.Psionics.Response;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -88,7 +90,7 @@ public sealed class WGLivingFloorTest
         var map = await pair.CreateTestMap();
         var psionics = server.System<WGPsionicsSystem>();
         var faint = new List<(string Why, EntityUid Person)>();
-        EntityUid unchosen = default, latent = default;
+        EntityUid unchosen = default, latent = default, augmented = default;
         await server.WaitAssertion(() =>
         {
             Lay(server, map);
@@ -99,21 +101,20 @@ public sealed class WGLivingFloorTest
             psionics.MakePsion(latent, 0, "WGPsionicKinesis");
             faint.Add(("burnt out", Esper(0, 0)));
             faint.Add(("Stilled", Esper(3, 0)));
-            faint.Add(("full of implants", Esper(3, 3)));
+            augmented = Esper(3, 3);
+            var leg = new WGApplyAugmentsEvent(HumanoidCharacterProfile.DefaultWithSpecies("Human")
+                .WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.LeftLeg] = new("WGAugmentSpeedLeftLeg", null) }));
+            server.EntMan.EventBus.RaiseLocalEvent(augmented, ref leg);
             psionics.SetBurn((faint[0].Person, server.EntMan.GetComponent<WGPsionComponent>(faint[0].Person)), int.MaxValue);
             server.EntMan.GetComponent<WGPsionComponent>(faint[1].Person).StilledUntil = server.Timing.CurTime + TimeSpan.FromMinutes(1);
         });
-        for (var i = 0; i < 4; i++)
-        {
-            // Implants are counted from the body, so the flag is held here instead.
-            await server.WaitPost(() => server.EntMan.GetComponent<WGPsionComponent>(faint[2].Person).Chrome = true);
-            await pair.RunTicksSync(server.Timing.TickRate / 4);
-        }
-
+        await pair.RunTicksSync(server.Timing.TickRate);
         await server.WaitAssertion(() =>
         {
             Assert.That(server.EntMan.HasComponent<WGFloorPresenceComponent>(latent), Is.False, "It gave a latent away.");
             Assert.That(server.EntMan.GetComponent<WGFloorPresenceComponent>(unchosen).Strength, Is.EqualTo(1f), "It missed one with no path.");
+            Assert.That(server.EntMan.GetComponent<WGPsionComponent>(augmented).Chrome, "The leg isn't on.");
+            Assert.That(server.EntMan.GetComponent<WGFloorPresenceComponent>(augmented).Strength, Is.EqualTo(1f), "It went faint under dormant augments.");
             foreach (var (why, person) in faint)
             {
                 Assert.That(server.EntMan.TryGetComponent<WGFloorPresenceComponent>(person, out var presence), $"It went dark under one who is {why}.");

@@ -93,7 +93,7 @@ public sealed partial class WGPsionicLastChanceSystem : EntitySystem
     /// <summary>Whether this is somebody they would have helped, with a power they know.</summary>
     private bool Could(Entity<WGPsionComponent> ent, EntityUid target, WGPsionicLastChance kind)
     {
-        if (ent.Comp.Chrome || _bodies.CannotAct(ent) || WGPsionicsSystem.Stilled(ent.Comp, _timing.CurTime)
+        if (_bodies.CannotAct(ent) || WGPsionicsSystem.Stilled(ent.Comp, _timing.CurTime)
             || !_transform.InRange(ent.Owner, target, Reach) || !_examine.InRangeUnOccluded(ent.Owner, target, Reach))
             return false;
 

@@ -30,6 +30,7 @@ public sealed partial class WGDeployableImplantSystem : EntitySystem
     [Dependency] private BatterySystem _battery = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private PairedExtendableSystem _extendable = default!;
+    [Dependency] private WGDormantAugmentsSystem _dormant = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
@@ -67,7 +68,7 @@ public sealed partial class WGDeployableImplantSystem : EntitySystem
 
     private void Grant(EntityUid part, WGDeployableImplantComponent implant)
     {
-        if (CompOrNull<BodyPartComponent>(part)?.Body is { } body)
+        if (CompOrNull<BodyPartComponent>(part)?.Body is { } body && !_dormant.AreDormant(body))
             _actions.AddAction(body, ref implant.ActionEntity, implant.Action, part);
     }
 

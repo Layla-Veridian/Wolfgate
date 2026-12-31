@@ -116,7 +116,7 @@ public sealed partial class WGPsionicMindOverlay : Overlay
         _half = new Vector2(Math.Min(_middle.X, size.X - _middle.X), Math.Min(_middle.Y, size.Y - _middle.Y));
         _system.Framed(size, _middle, _half, toMind);
 
-        var worn = psion.BurnoutRemaining > 0f || psion.Chrome;
+        var worn = psion.BurnoutRemaining > 0f;
         var own = worn ? Color.InterpolateBetween(psion.Colour, Ash, 0.75f) : psion.Colour;
         _calm = state.Calm;
         _time = state.Time;

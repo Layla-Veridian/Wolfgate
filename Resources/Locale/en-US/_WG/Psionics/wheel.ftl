@@ -32,7 +32,6 @@ wg-psionics-wheel-rank = Level { $rank }
 wg-psionics-wheel-no-discipline = no discipline
 wg-psionics-wheel-disciplines = { $primary } / { $secondary }
 wg-psionics-wheel-state = { $field } field · { $quiet }
-wg-psionics-wheel-chrome = implants blocking the field
 wg-psionics-wheel-stilled = stilled
 wg-psionics-wheel-strain = strain { $grade }/3
 wg-psionics-wheel-burnout = burnt out · { $seconds }s

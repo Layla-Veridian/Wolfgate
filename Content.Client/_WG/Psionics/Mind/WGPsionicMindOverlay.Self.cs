@@ -128,7 +128,7 @@ public sealed partial class WGPsionicMindOverlay
     /// <summary>Focus, as lights round the body. The ones a power would take lean towards it, and what is owed is red and empty.</summary>
     private void DrawMotes(WGPsionComponent psion, float strength)
     {
-        var worn = psion.BurnoutRemaining > 0f || psion.Chrome;
+        var worn = psion.BurnoutRemaining > 0f;
         var slots = worn ? WGPsionicHolds.Capacity(psion.PrimaryDepth) : psion.UsableCapacity;
         var turn = _calm ? 0f : _time * 0.45f;
         var hot = _system.Leaning;

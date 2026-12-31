@@ -22,13 +22,11 @@ namespace Content.Server._WG.Psionics.Machines;
 /// </summary>
 public sealed partial class WGPsionicAugmentsSystem : EntitySystem
 {
-    [Dependency] private AutoSurgeonSystem _autosurgeon = default!;
-    [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private WGDamageBuffSystem _buffs = default!;
+    [Dependency] private WGDormantAugmentsSystem _dormant = default!;
 
     /// <summary>Augments that keep count of something, so they stay on the body and refuse to work instead.</summary>
     private static readonly HashSet<string> Kept = new()
@@ -39,32 +37,10 @@ public sealed partial class WGPsionicAugmentsSystem : EntitySystem
     /// <summary>What a heart gives that its owner may be alive by.</summary>
     private const string LifeLine = "WillToLive";
 
-    private readonly List<AutoSurgeonComponent> _kits = new();
-
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnReloaded);
         SubscribeLocalEvent<WGAugmentsOffComponent, ComponentShutdown>(OnBack);
-        ReadKits();
-    }
-
-    private void OnReloaded(PrototypesReloadedEventArgs args)
-    {
-        if (args.WasModified<WGAugmentPrototype>() || args.WasModified<EntityPrototype>())
-            ReadKits();
-    }
-
-    /// <summary>The kits that fit an augment into a part a body already has.</summary>
-    private void ReadKits()
-    {
-        _kits.Clear();
-        foreach (var augment in _prototypes.EnumeratePrototypes<WGAugmentPrototype>())
-        {
-            if (augment.Autosurgeon is { } id && _prototypes.TryIndex(id, out var entity)
-                && entity.TryComp(out AutoSurgeonComponent? kit, _factory) && kit.NewPartProto == null && kit.TargetOrgan == null)
-                _kits.Add(kit);
-        }
     }
 
     /// <summary>Whether a limb or organ is an augment or carries one.</summary>
@@ -73,12 +49,10 @@ public sealed partial class WGPsionicAugmentsSystem : EntitySystem
         return HasComp<CyberneticsComponent>(part) || Fitted(part).Any();
     }
 
+    /// <summary>What is fitted in a limb and running. There is no power to kill in a dormant one.</summary>
     private IEnumerable<AutoSurgeonComponent> Fitted(EntityUid part)
     {
-        if (!TryComp<BodyPartComponent>(part, out var comp))
-            return [];
-
-        return _kits.Where(kit => kit.TargetBodyPart == comp.PartType && _autosurgeon.WgHasUpgrade(part, kit));
+        return Body(part) is { } body && _dormant.AreDormant(body) ? [] : _dormant.Fitted(part);
     }
 
     /// <summary>

@@ -6,7 +6,7 @@ using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Fluids.EntitySystems;
 using Content.Shared._Onyx.Body.Systems;
-using Content.Shared._Shitmed.Cybernetics;
+using Content.Shared._WG.Augments;
 using Content.Shared._WG.Biotype;
 using Content.Shared._WG.Psionics.Carried;
 using Content.Shared.Body.Components;
@@ -49,6 +49,7 @@ public sealed partial class WGPsionicBodyHooks : EntitySystem
     [Dependency] private TagSystem _tags = default!;
 
     [Dependency] private WolfmedElectricalBurnSystem _electrical = default!;
+    [Dependency] private WGDormantAugmentsSystem _dormant = default!;
 
     /// <summary>Tempest leaves the limbs free until its final beat.</summary>
     public void StormHit(EntityUid body, DamageSpecifier damage, EntityUid? origin)
@@ -80,25 +81,10 @@ public sealed partial class WGPsionicBodyHooks : EntitySystem
                || _tags.HasTag(uid, Bot);
     }
 
-    /// <summary>Whether a body carries a powered implant: a cybernetic organ or limb.</summary>
+    /// <summary>Whether a body carries augments that work. A plain prosthetic isn't one, and a psion's are all dormant.</summary>
     public bool HasChrome(EntityUid uid)
     {
-        if (!TryComp<BodyComponent>(uid, out var body))
-            return false;
-
-        foreach (var (organ, _) in _body.GetBodyOrgans(uid, body))
-        {
-            if (HasComp<CyberneticsComponent>(organ))
-                return true;
-        }
-
-        foreach (var (part, _) in _body.GetBodyChildren(uid, body))
-        {
-            if (HasComp<CyberneticsComponent>(part))
-                return true;
-        }
-
-        return false;
+        return !_dormant.AreDormant(uid) && _dormant.HasAugments(uid);
     }
 
     /// <summary>The brain a body has now, whatever its species calls it.</summary>

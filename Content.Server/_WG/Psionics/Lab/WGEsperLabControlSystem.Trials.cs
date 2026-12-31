@@ -291,7 +291,6 @@ public sealed partial class WGEsperLabControlSystem
     private bool Feels(WGEsperTrial trial)
     {
         return TryComp<WGPsionComponent>(trial.Subject, out var psion)
-               && !psion.Chrome
                && (trial.Difficulty <= 1 || psion.Still)
                && _interference.At(trial.Subject, out _) != WGEsperInterferenceLevel.Silence;
     }
@@ -420,10 +419,7 @@ public sealed partial class WGEsperLabControlSystem
     {
         lines.Add(Loc.GetString("wg-esper-report-esper", ("plate", plate), ("rank", psion.Rank)));
         if (psion.Chrome)
-        {
             lines.Add(Loc.GetString("wg-esper-report-chrome"));
-            return;
-        }
 
         if (psion.Interference != WGEsperInterferenceLevel.Off)
         {

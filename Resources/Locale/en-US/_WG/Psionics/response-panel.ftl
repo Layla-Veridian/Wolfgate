@@ -28,8 +28,8 @@ wg-response-panel-detail = Level { $rank } · { $primary } / { $secondary }
     Focus [bold]{ $holds }[/bold]/{ $capacity } · Debt { $debt } · Field { $field } · { $quiet } · Interference { $interference }/100
     Attention [bold]{ $attention }[/bold] · Stage { $rung }/6 · Recently borrowed { $blood } · Stilled { $stilled } s
     XP { $experience }/{ $needed } · Trial ready { $trial } · Company { $company }
-    Powered implants { $chrome } · Keystones { $keystones }
-wg-response-panel-detail-plain = No abilities · Company { $company } · Powered implants { $chrome } · Eligible for offer { $fits }
+    Dormant augments { $chrome } · Keystones { $keystones }
+wg-response-panel-detail-plain = No abilities · Company { $company } · Augments { $chrome } · Eligible for offer { $fits }
 wg-response-panel-quiet-silent = silent
 wg-response-panel-quiet-quiet = quiet
 wg-response-panel-quiet-murmur = a murmur
@@ -164,7 +164,7 @@ wg-response-var-wg-psionics-field-floor = Minimum Field Strength
 wg-response-var-wg-psionics-field-anomaly-bonus = Field Bonus Beside the Anomaly
 wg-response-var-wg-psionics-field-anomaly-range = Anomaly Influence Range on the Sector Map
 wg-response-var-wg-psionics-defcon-noise = Added Noise per DEFCON Step Below 5
-wg-response-var-wg-psionics-chrome-factor = Hostile Effect Duration Multiplier with Powered Implants
+wg-response-var-wg-psionics-chrome-factor = Hostile Effect Duration Multiplier with Working Augments
 wg-response-var-wg-psionics-response-attention-decay = Attention Lost per Quiet Minute
 wg-response-var-wg-psionics-response-attention-hold = Attention per Focus Spent
 wg-response-var-wg-psionics-response-attention-debt = Attention per Focus Borrowed

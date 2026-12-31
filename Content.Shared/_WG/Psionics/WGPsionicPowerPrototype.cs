@@ -142,7 +142,7 @@ public sealed partial class WGPsionicPowerPrototype : IPrototype
     [DataField]
     public bool HelpsDying;
 
-    /// <summary>Lasts only <c>wg.psionics.chrome_factor</c> as long on someone with powered implants.</summary>
+    /// <summary>Lasts only <c>wg.psionics.chrome_factor</c> as long on someone whose augments work.</summary>
     [DataField]
     public bool ChromeResists;
 
@@ -207,7 +207,7 @@ public sealed class WGPsionicCastArgs
     /// <summary>Holds this use cost, borrowed ones included.</summary>
     public int Spent;
 
-    /// <summary>What durations are multiplied by: below 1 on a target with powered implants.</summary>
+    /// <summary>What durations are multiplied by: below 1 on a target whose augments work.</summary>
     public float Scale = 1f;
 
     /// <summary>

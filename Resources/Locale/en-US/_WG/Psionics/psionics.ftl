@@ -88,7 +88,6 @@ wg-psionics-overdraw-blackout = Everything goes dark. Another blackout risks bur
 # Why nothing happened
 wg-psionics-refuse-off = Nothing answers.
 wg-psionics-refuse-unready = You haven't learnt that one yet.
-wg-psionics-refuse-chrome = Your implants drown it out.
 wg-psionics-refuse-stilled = You've been shut out. Nothing to draw.
 wg-psionics-refuse-dampened = Far too loud to think.
 wg-psionics-refuse-carried = Nothing answers while you're being carried.
@@ -96,6 +95,9 @@ wg-psionics-refuse-sight = You can't see it from here.
 wg-psionics-refuse-synthetic = Too much noise. Nothing to get a grip on.
 wg-psionics-refuse-holds = You need { $cost } Focus. You've got { $holds }.
 wg-psionics-nothing-to-hold = Nothing to hold on to.
+
+# What an Esper with augments is told, once a round
+wg-psionics-augments-dormant = [color=#8fb8d8][italic]Your augments have gone dormant. An arm is still an arm and a heart is still a heart, but that's all they'll do for you now.[/italic][/color]
 
 # Hush
 wg-psionics-hushed-self = Your lips move. That's about it.

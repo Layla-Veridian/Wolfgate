@@ -115,7 +115,7 @@ public sealed class WGPsionicsCVars
     public static readonly CVarDef<float> TellDrawRadius =
         CVarDef.Create("wg.psionics.tell.draw_radius", 4f, CVar.SERVER | CVar.REPLICATED);
 
-    /// <summary>How long powers last on someone with powered implants, as a share of the usual.</summary>
+    /// <summary>How long powers last on someone whose augments work, as a share of the usual.</summary>
     public static readonly CVarDef<float> ChromeFactor =
         CVarDef.Create("wg.psionics.chrome_factor", 0.5f, CVar.SERVERONLY);
 

@@ -13,10 +13,10 @@ and [the lab checklist](../../../Docs/_WG/Psionics/LAB.md) for playtesting.
   page is the Undercurrent, the consent-gated roleplay powers, whose toggles sit straight after adult content in the
   consent settings. Whoever is reached has two ways out, on a panel: Shake It Off ends it and keeps that Esper away for two
   minutes (`WGUndercurrentSystem.ShakePause`), Shut Them Out ends it and blocks them for the round.
-- **Becoming a psion** has five ways in, all of which start a latent: the Still Mind trait, the quiescent lobe (a
-  rare find in medical salvage, set into the head by surgery), an artifact effect, an invitation for people who
-  roleplay and carry no augments, and a storyteller. A latent grows by stillness, careful use and company, is pulled to a
-  shrine when the next power level is ready, and passes a trial there. A new power burns until it is trained
+- **Becoming a psion** always starts a latent, by whichever way in: the quiescent lobe (a rare find in medical salvage, set
+  into the head by surgery), an artifact effect, an invitation for people who roleplay, or a storyteller. The artifact and
+  the invitation pass by whoever has working augments, since those would go dormant. A latent grows by stillness, careful use and company, is
+  pulled to a shrine when the next power level is ready, and passes a trial there. A new power burns until it is trained
   (`WGPsionicPracticeSystem`). Coherency grows between an Esper and whoever looks after them (`WGCoherencySystem`). Power level,
   disciplines, experience, colour, Keystones, training and Astral are saved with the character, and Coherency with the pair.
 - **Nothing synthetic is ever one** (Kiki, 2026-12-29), and the body decides, not the species. A character whose biotype is Synthetic, a
@@ -24,7 +24,12 @@ and [the lab checklist](../../../Docs/_WG/Psionics/LAB.md) for playtesting.
   `WGPsionicsSystem.MakePsion` returns nothing for a machine (`WGPsionicBodyHooks.IsMachine`). An IPC or a Synth set to Organic is like
   anyone else. An Esper who is made Synthetic, between rounds or in the middle of one, keeps their record and their gift sleeps: they are told
   so once, and it is back as it was when they are Organic again. Until then they aren't on file at the desk or on a scan, and no card is in
-  their pocket. The Still Mind trait can't be picked for a Synthetic character.
+  their pocket.
+- **Augments go dormant in an Esper** (Kiki, 2026-12-31), latents included, and an Esper keeps every power. A limb works as a plain one
+  and an organ does what the one it replaced did; nothing else about it does anything until it is in somebody else, or its owner stops
+  being an Esper. `WGPsionicsSystem` puts `WGDormantAugmentsComponent` on the body as it becomes a psion's and takes it off again; what
+  that does is in the Augments module. They are told once a round, in private. No screen or scan of anybody else's says so, because it would
+  give a latent away. `HasChrome` means augments that work, so it is never true of a psion; `WGPsionComponent.Chrome` says there are any.
 - **Words.** Players read Esper, Focus and Sense where the code says psion, Holds and Look, and power level where it says
   `Rank` (Kiki, 2026-12-24). A rank is something else: the ASF's own Spark, Luminary, Radiant and Astral.
 - **Admins and event staff** make and change psions with `wg_psion` (`info`, `make`, `remove`, `awaken`, `holds`, `burn`, `keystone`,
@@ -175,8 +180,8 @@ Furniture, instruments and a room kit for the ASF's Esper lab, in `Lab/` (server
   `WGMeditationChamberSystem.SealedIn(body)` is the one answer to who is inside.
 - **Patient monitor** (100 W). Watches one chamber within six tiles (alternative verb: Next Bed). It shows Wolfmed's own
   vital signs, with anything it can't read marked as missing, and a vague seven-cornered reading of which disciplines the
-  patient leans to once they have lain sealed in a powered bed. An ordinary person, a chromed one and an Esper it can't
-  make out all read flat. The client is only ever sent the seven coarse values (`WGPatientReading`).
+  patient leans to once they have lain sealed in a powered bed. An ordinary person and an Esper it can't make out both
+  read flat. The client is only ever sent the seven coarse values (`WGPatientReading`).
 - **Neural scanning chair** (300 W). An Esper who sits and stays Still for a whole session (60 s) gets a
   `WGEsperScanRecord` research disk: 1,500 points plus 250 per Hold they can carry (1,750 to 3,000). By themselves they rest
   five minutes between scans (`wg.psionics.scan.*`). Somebody with ASF access can start another 30 s after one ends, with an
@@ -866,6 +871,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCarriedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCarriedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCelestialTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCelestialTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicCountersTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicDormantAugmentsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicDormantAugmentsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicEchoTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicFoldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicFoldTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicHarbourTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicHarbourTest.cs)
