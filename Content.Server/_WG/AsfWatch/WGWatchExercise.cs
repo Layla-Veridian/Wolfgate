@@ -111,8 +111,8 @@ public sealed partial class WGWatchExercise : EntitySystem
         Comp<ApcPowerReceiverComponent>(chart).NeedsPower = false;
         _plotter = SpawnAttachedTo("WGPdvWatchDesk", new EntityCoordinates(_grid, 3.5f, 1.5f));
         Comp<ApcPowerReceiverComponent>(_plotter).NeedsPower = false;
-        SpawnAttachedTo("ChairOfficeLight", new EntityCoordinates(_grid, 1.5f, 1.5f));
-        SpawnAttachedTo("ChairOfficeDark", new EntityCoordinates(_grid, 4.5f, 1.5f));
+        SpawnAttachedTo("WGAsfWatchChair", new EntityCoordinates(_grid, 1.5f, 1.5f), rotation: Direction.North.ToAngle());
+        SpawnAttachedTo("WGPdvWatchChair", new EntityCoordinates(_grid, 4.5f, 1.5f), rotation: Direction.North.ToAngle());
         SpawnAttachedTo("WGAsfWatchPDA", new EntityCoordinates(_grid, -1.5f, 1.5f));
         SpawnAttachedTo("WGAsfWatchLogbook", new EntityCoordinates(_grid, -.5f, 1.5f));
         SpawnAttachedTo("Pen", new EntityCoordinates(_grid, 2.5f, 1.5f));
