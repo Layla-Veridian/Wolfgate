@@ -304,6 +304,15 @@
   equipment:
     neck: WGAsfClothingNeckScarfLongestNight
 
+- type: loadout
+  id: WGAsfLoadoutHalfCapePathfinder
+  hideEffects:
+  - !type:WGRoleWhitelistLoadoutEffect
+    roles:
+    - JobWGAsfFieldResearcher
+  equipment:
+    neck: WGAsfClothingNeckHalfCapePathfinder
+
 - type: loadoutGroup
   id: WGAsfNeckEnvoy
   name: loadout-group-contractor-neck
@@ -331,6 +340,7 @@
   name: loadout-group-contractor-neck
   minLimit: 0
   loadouts:
+  - WGAsfLoadoutHalfCapePathfinder # Pathfinders only
   - WGAsfLoadoutCapelet
   - WGAsfLoadoutShroudResearcher
   - WGMeridianLoadoutClothingAccessoryPandoraHope

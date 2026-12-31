@@ -107,6 +107,17 @@
         Radiation: 0.5
         Caustic: 0.5
 
+# The Pathfinder's half-cape: over one shoulder, looks only
+
+- type: entity
+  parent: ClothingNeckBase
+  id: WGAsfClothingNeckHalfCapePathfinder
+  components:
+  - type: Sprite
+    sprite: _WG/Asf/Clothing/Neck/half_cape_pathfinder.rsi
+  - type: Clothing
+    sprite: _WG/Asf/Clothing/Neck/half_cape_pathfinder.rsi
+
 # Aegis: T3, less blast and acid protection, with a built-in hardlight shield on the EnergyShield rules
 
 - type: entity
