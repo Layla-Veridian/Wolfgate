@@ -226,12 +226,13 @@ borrow like any other power's. The private breach overlay uses Reduced Motion.
 
 ### Esper wetsuits and ranks
 
-Five zip-front wetsuits, each with gloves and boots to match (`gloves_boots.yml`, drawn by
+Six zip-front wetsuits, each with gloves and boots to match (`gloves_boots.yml`, drawn by
 `Tools/_WG/Psionics/Clothing/esper_gloves_boots.py`): the zip verb in `Content.Shared/_WG/Psionics/Clothing`, the worn states in
 `Content.Client/_WG/Psionics/Clothing`, the suits in `Resources/Prototypes/_WG/Psionics/Clothing/wetsuits.yml`. The ASF ranks its Espers Spark, Luminary, Radiant and Astral.
 The Sounding suit is the Spark's lab issue, the Current the Luminary's, and the Esper Mantle (`...EsperMantle`, unlike
-the lab's handler mantle coat) the Radiant's; Astral is given by admins and has no suit yet. All three sets are in the
-ASF drobe, which asks the buyer for each piece's colour. Riptide and Nacre are research sets printed at `WGAsfLathe` after
+the lab's handler mantle coat) the Radiant's. All four sets are in the ASF drobe, which asks the
+buyer for each piece's colour. The Astral suit, gloves and boots go to nobody but an Astral, who is one by an admin's word (Kiki,
+2026-12-31): `WGAstralOnly` marks them, the machine asks it before it sells, and never throws them out when it is kicked, hacked or broken. Riptide and Nacre are research sets printed at `WGAsfLathe` after
 `WGAsfEsperWetsuits` (tier 1, 7,500), always in violet. Nobody but the wearer can zip or unzip a suit that is being worn.
 The ranks are certificates, whatever somebody's power level is (below).
 
@@ -423,7 +424,7 @@ instruments were drawn by OpenAI Codex (Astra) for Kiki, and the reservoir, heat
 scan record by Claude with `Tools/_WG/Psionics/Lab` (credits in each `meta.json` and in `LAB.md`). The Esper
 wetsuits, the Manifest forms and their first code, and the Lantern anchor and seal sprites were made with OpenAI Codex
 (Astra) to Kiki's direction (Lantern Anchor design by Kiki), CC-BY-SA-3.0 proposed in each `meta.json`; the Lantern
-anchor's code is Claude's, and so are the wetsuits' gloves and boots. The Kinesis effects and their sounds are original
+anchor's code is Claude's, and so are the wetsuits' gloves and boots and the Astral suit, over the graphite cut of the Current. The Kinesis effects and their sounds are original
 work by Dot (OpenAI Codex) for Kiki, 2026, CC-BY-SA-3.0, with Claude's code. The cracks of the colour bleed are Dot's too, and
 the ringing is made by `Tools/_WG/Psionics/gen_ringing.py`. The other sounds are upstream's, apart from
 Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dread`, credited there).
@@ -447,6 +448,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Anomaly/WGFieldAnomalyCommand.cs`](Anomaly/WGFieldAnomalyCommand.cs)
 - [`Content.Server/_WG/Psionics/Anomaly/WGFieldAnomalySystem.cs`](Anomaly/WGFieldAnomalySystem.cs)
 - [`Content.Server/_WG/Psionics/Anomaly/WGFieldAnomalySystem.Shrines.cs`](Anomaly/WGFieldAnomalySystem.Shrines.cs)
+- [`Content.Server/_WG/Psionics/Clothing/VendingMachineSystem.Astral.cs`](Clothing/VendingMachineSystem.Astral.cs)
 - [`Content.Server/_WG/Psionics/Commands/WGEsperLabRoomCommand.cs`](Commands/WGEsperLabRoomCommand.cs)
 - [`Content.Server/_WG/Psionics/Commands/WGFieldResponsePanelCommand.cs`](Commands/WGFieldResponsePanelCommand.cs)
 - [`Content.Server/_WG/Psionics/Commands/WGFloorCommand.cs`](Commands/WGFloorCommand.cs)
@@ -600,6 +602,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Shared/_WG/Psionics/Anomaly/WGFieldAnomalyComponent.cs`](../../../Content.Shared/_WG/Psionics/Anomaly/WGFieldAnomalyComponent.cs)
 - [`Content.Shared/_WG/Psionics/Anomaly/WGFieldAnomalyCVars.cs`](../../../Content.Shared/_WG/Psionics/Anomaly/WGFieldAnomalyCVars.cs)
 - [`Content.Shared/_WG/Psionics/Carried/WGPsionicCarriedSystem.cs`](../../../Content.Shared/_WG/Psionics/Carried/WGPsionicCarriedSystem.cs)
+- [`Content.Shared/_WG/Psionics/Clothing/WGAstralOnlyComponent.cs`](../../../Content.Shared/_WG/Psionics/Clothing/WGAstralOnlyComponent.cs)
 - [`Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitComponent.cs`](../../../Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitComponent.cs)
 - [`Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitSystem.cs`](../../../Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitSystem.cs)
 - [`Content.Shared/_WG/Psionics/Counters/WGPsionicDull.cs`](../../../Content.Shared/_WG/Psionics/Counters/WGPsionicDull.cs)
@@ -809,6 +812,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGAstralOnlyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGAstralOnlyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGAstralPinTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGAstralPinTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGCoherencyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGCoherencyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs)
@@ -1005,6 +1009,9 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Textures/_WG/Psionics/Breach/glass-4.png`](../../../Resources/Textures/_WG/Psionics/Breach/glass-4.png)
 - [`Resources/Textures/_WG/Psionics/Breach/glass-5.png`](../../../Resources/Textures/_WG/Psionics/Breach/glass-5.png)
 - [`Resources/Textures/_WG/Psionics/Breach/glass-6.png`](../../../Resources/Textures/_WG/Psionics/Breach/glass-6.png)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_astral.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_astral.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_astral_boots.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_astral_boots.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_astral_gloves.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_astral_gloves.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_current.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_current.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_current_boots.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_current_boots.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_current_gloves.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_current_gloves.rsi/)
@@ -1239,6 +1246,9 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/Destructible/Thresholds/Behaviors/BurnBodyBehavior.cs`](../../Destructible/Thresholds/Behaviors/BurnBodyBehavior.cs): nobody burns away inside an Esper's Harbour
 - [`Content.Server/Medical/HealthAnalyzerSystem.cs`](../../Medical/HealthAnalyzerSystem.cs): what the Espers' register says about them
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): one anonymous pulse per accepted Common transmission
+- [`Content.Server/VendingMachines/VendingMachineSystem.cs`](../../VendingMachines/VendingMachineSystem.cs)
+  - an Astral's clothes go to nobody else
+  - a kicked or broken machine keeps an Astral's clothes
 - [`Content.Shared.Database/LogType.cs`](../../../Content.Shared.Database/LogType.cs): powers used, changes to Espers and field responses
 - [`Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs`](../../../Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs): what the Espers' register says about them, null when it says nothing
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): hold or tap to open the psionic wheel

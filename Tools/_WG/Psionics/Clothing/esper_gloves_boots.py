@@ -1,4 +1,4 @@
-"""Draws the Esper gloves and boots that go with the five wetsuits, one letter to a pixel.
+"""Draws the Esper gloves and boots that go with the six wetsuits, one letter to a pixel.
 
 Usage: python esper_gloves_boots.py Resources/Textures/_WG/Psionics/Clothing
 """
@@ -15,7 +15,8 @@ C1 = dict(a="646464", b="969696", c="c6c6c6")
 C2 = dict(e="e8e8e8", f="fdfdfd")
 LAYERS = ((PALETTE, ""), (C1, "-1-c1"), (C2, "-2-c1"))
 
-SUITS = dict(sounding="Sounding suit", current="Current suit", mantle="Esper Mantle", riptide="Riptide suit", nacre="Nacre suit")
+SUITS = dict(sounding="Sounding suit", current="Current suit", mantle="Esper Mantle", riptide="Riptide suit", nacre="Nacre suit",
+             astral="Astral suit")
 CREDIT = "Original ASF Esper {} for Aphelion Wolfgate, made to match the {}. Design brief by Kiki, pixels by Claude (Anthropic), 2026."
 
 # In every table: R and L are the front view of the right and left one, E and WE the side views facing east and west,
@@ -146,6 +147,27 @@ GLOVES = {
             "..s.s.s....",
         ],
     },
+    "astral": {
+        "R": ["WPw", "DWwM", "DcwM", "OMeO", ".OO"],
+        "E": ["wPWw", "DPwM", "DcwM", "ODeO", ".OO"],
+        "F": "MwO",
+        "icon": [
+            "...........",
+            ".sWWWWs....",
+            ".wPPWWw....",
+            ".bcWWcb....",
+            "..HPWDO....",
+            ".HHPWMDO...",
+            ".HcPWcMDO..",
+            "HHcPWcMDDO.",
+            "HMHWwMDDMO.",
+            "OMHcfMDOMO.",
+            ".OMHMDMOO..",
+            ".OHMDMDO...",
+            ".OHODODO...",
+            "..O.O.O....",
+        ],
+    },
 }
 # Boots. Front: columns 9 to 14 from row 26. Side: both feet, columns 13 to 19 from row 26.
 BOOTS = {
@@ -255,6 +277,24 @@ BOOTS = {
             "..OOOOOOOOO",
         ],
     },
+    "astral": {
+        "R": ["..wWWs", "..HWwM", "..HPwM", ".MHWwM", "MHbWcM", "OOOOOO"],
+        "E": ["..wWWs.", ".MHPwM.", ".MHPwM.", ".MHHWwM", ".MHHbWWf", ".OOOOOOO"],
+        "icon": [
+            ".sWWWWs.",
+            ".wPPWWw.",
+            ".bcWWcb.",
+            "..HPWMD.",
+            "..HPWMD.",
+            "..HPWMD.",
+            "..HPWMD.",
+            "..HPWwMD..",
+            "..HHWWwHMD.",
+            "..HHbWWcffD",
+            "..DDDDDDDDO",
+            "..OOOOOOOOO",
+        ],
+    },
 }
 # Carried: the pair from the front, then from the side.
 GLOVES_HELD = {
@@ -263,6 +303,7 @@ GLOVES_HELD = {
     "mantle": ["WW.WW", "PW.HM", "ec.HM", "ss.OO"],
     "riptide": ["bc.bc", "cM.cM", "bc.bc", "OO.OO"],
     "nacre": ["HM.HM", "PW.PW", "We.We", "ss.ss"],
+    "astral": ["WW.WW", "HP.HP", "cw.cw", "Oe.Oe"],
 }
 GLOVES_HELD_SIDE = {
     "sounding": ["WW.", "HM.", "eMO", "OO."],
@@ -270,6 +311,7 @@ GLOVES_HELD_SIDE = {
     "mantle": ["WW.", "PWs", "ecs", "ss."],
     "riptide": ["bc.", "cMO", "bcO", "OO."],
     "nacre": ["HM.", "PWs", "Wes", "ss."],
+    "astral": ["WW.", "HP.", "cwO", "Oe."],
 }
 BOOTS_HELD = {
     "sounding": ["WW.WW", "HM.HM", "eM.eM", "HM.HM", "WW.WW", "OO.OO"],
@@ -277,6 +319,7 @@ BOOTS_HELD = {
     "mantle": ["WW.bc", "HM.PW", "HM.PW", "HM.PW", "HM.WW", "OO.OO"],
     "riptide": ["bc.bc", "cM.cM", "bc.bc", "Mb.Mb", "cf.cf", "OO.OO"],
     "nacre": ["HM.HM", "PW.PW", "We.We", "PW.PW", "Wc.Wc", "OO.OO"],
+    "astral": ["WW.WW", "HP.HP", "HW.HW", "Hw.Hw", "cf.cf", "OO.OO"],
 }
 BOOTS_HELD_SIDE = {
     "sounding": ["WW..", "HM..", "eM..", "HM..", "HMWW", "OOOO"],
@@ -284,6 +327,7 @@ BOOTS_HELD_SIDE = {
     "mantle": ["WW..", "HM..", "HM..", "HM..", "HHMM", "OOOO"],
     "riptide": ["bc..", "cM..", "bc..", "Mb..", "bcfc", "OOOO"],
     "nacre": ["HM..", "PW..", "We..", "PW..", "PWWc", "OOOO"],
+    "astral": ["WW..", "HP..", "HW..", "Hw..", "HcWf", "OOOO"],
 }
 
 

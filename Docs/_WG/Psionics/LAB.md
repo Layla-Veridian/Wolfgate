@@ -174,7 +174,7 @@ first, then `exec lab.cfg` (scanner, two cradles, fork, balance, wrench), `exec 
 11. **Wetsuits.** The ASF drobe sells Sounding, Current and Esper Mantle suits. Wear each; use the zip verb both
     ways, on a male and a female character: the open and female worn states match. Another player gets no zip verb
     on a suit you are wearing. Research Esper research suits on Lantern Post: Riptide and Nacre print at the ASF
-    fabricator.
+    fabricator. The Astral suit has steps of its own, 175 and 176.
 12. **Cloaks.** The drobe and the ASF neck loadouts have the five cloaks. Raise and lower each hood from the cloak.
     The outer loadouts offer the handler mantle and the contractor lab coats.
 13. **Manifest.** As a Kinesis Esper (depth 1+), with an empty hand, cast Manifest: a knife forms in your colour.
@@ -263,7 +263,7 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 40. **Powers tab and wheel.** Every button in a row fits. The wheel is on N now, because the melee update uses U to change
     the attack mode. Hover Crush without the Focus for it: the box stays still.
 41. **Esper panel in the admin menu.** Wolfgate tab, "Esper Panel".
-42. **Gloves and boots.** One pair of each for all five suits. The ASF drobe has the first three and asks for a colour
+42. **Gloves and boots.** One pair of each for all six suits. The ASF drobe has the four rank sets and asks for a colour
     before it sells a piece: give a whole set the same one. Riptide and Nacre are printed with their suits, in violet.
     Check all four directions.
 
@@ -621,10 +621,15 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
      An augmented heart beats on with none of its extras. Grown mutations don't notice. No ability is ready any sooner for it.
 174. **Lance** (Keystone). Grant it to a human. Is the beam wide enough, and loud enough?
 
+### The Astral suit (2026-12-31)
+
+175. **Buying it.** Ask the ASF drobe for the Astral suit, gloves and boots as somebody who isn't an Esper, then as a level 6 Esper: refused both
+     times, and no money gone. `wg_psion astral <player> on`, ask again, pick a colour: each piece comes out in it. Hack the drobe to throw things
+     out, or break it: none of the three comes with the rest.
+176. **Wearing it.** Zipped and open, both cuts, all four sides, with the pin on. `wg_certificate astral` shows the photograph in the suit.
+
 ## Later
 
-- **The Astral suit.** Spark, Luminary and Radiant each have a wetsuit (Sounding, Current, Esper Mantle). Astral has none, so its photograph wears the
-  Radiant's with the pin. Riptide and Nacre are research unlocks outside the ladder.
 - **ASF jobs.** A Handler is a job in Concord now, picked as an ID card (JobCards module). Starting another scan early asks for that card.
   Lab Control and the patient monitor still take any ASF access.
 - **Lantern anchor spin speed.** The art pack turns the ring slower at four held than at five; the RSI has one speed.
@@ -637,6 +642,7 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
 - Astra (OpenAI Codex) for Kiki, 2026-12-21: Esper wetsuits R2 with their zip code, the ASF cloaks, the Manifest
   forms with their pilot code, and the Lantern Anchor and seal art to Kiki's design. CC-BY-SA-3.0 proposed.
 - Dot (Astra, OpenAI Codex), 2026-12-24: the six edges in Sense, a cast mark for each discipline and the sensor floor buttons.
+- Claude for Kiki, 2026-12-31: the Astral suit with its gloves and boots, over the graphite cut of Astra's Current suit. CC-BY-SA-3.0.
 - The floor's lights (`Lab/Floor/response.rsi`) and tiles are Astra's. Claude relit the tiles and drew the cells and marks
   (`floors.py`), 2026-12-23. CC-BY-SA-3.0.
 - The awakening is Claude's (Anthropic) after Kiki's brief and rulings, 2026-12-23. Its two sounds are made by

@@ -1,4 +1,4 @@
-# Gloves and boots to go with the five Esper wetsuits, in the same three layers so one dye colours the set.
+# Gloves and boots to go with the six Esper wetsuits, in the same three layers so one dye colours the set.
 - type: entity
   abstract: true
   parent: ClothingHandsButcherable
@@ -114,6 +114,16 @@
 
 - type: entity
   parent: WGClothingHandsEsperBase
+  id: WGClothingHandsEsperAstral
+  components:
+  - type: Sprite
+    sprite: _WG/Psionics/Clothing/esper_astral_gloves.rsi
+  - type: Clothing
+    sprite: _WG/Psionics/Clothing/esper_astral_gloves.rsi
+  - type: WGAstralOnly
+
+- type: entity
+  parent: WGClothingHandsEsperBase
   id: WGClothingHandsEsperRiptide
   components:
   - type: Sprite
@@ -156,6 +166,16 @@
     sprite: _WG/Psionics/Clothing/esper_mantle_boots.rsi
   - type: Clothing
     sprite: _WG/Psionics/Clothing/esper_mantle_boots.rsi
+
+- type: entity
+  parent: WGClothingShoesEsperBase
+  id: WGClothingShoesEsperAstral
+  components:
+  - type: Sprite
+    sprite: _WG/Psionics/Clothing/esper_astral_boots.rsi
+  - type: Clothing
+    sprite: _WG/Psionics/Clothing/esper_astral_boots.rsi
+  - type: WGAstralOnly
 
 - type: entity
   parent: WGClothingShoesEsperBase

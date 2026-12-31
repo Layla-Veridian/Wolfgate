@@ -32,7 +32,7 @@ public sealed class WGEsperWetsuitTest
         {
             var position = new MapCoordinates(Vector2.Zero, map.MapId);
             var wearer = ents.Spawn("MobHuman", position);
-            foreach (var name in new[] { "Sounding", "Current", "Mantle", "Riptide", "Nacre" })
+            foreach (var name in new[] { "Sounding", "Current", "Mantle", "Astral", "Riptide", "Nacre" })
             {
                 var item = ents.Spawn($"WGClothingUniformJumpsuitEsper{name}", position);
                 Assert.That(ents.HasComponent<WGEsperWetsuitComponent>(item), Is.True, name);

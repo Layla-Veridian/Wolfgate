@@ -126,6 +126,7 @@ public sealed class WGEsperPhotograph : Control
         {
             WGEsperCertificate.Spark => "WGClothingUniformJumpsuitEsperSounding",
             WGEsperCertificate.Luminary => "WGClothingUniformJumpsuitEsperCurrent",
+            WGEsperCertificate.Astral => "WGClothingUniformJumpsuitEsperAstral",
             _ => "WGClothingUniformJumpsuitEsperMantle",
         });
         if (_certificate == WGEsperCertificate.Astral)
