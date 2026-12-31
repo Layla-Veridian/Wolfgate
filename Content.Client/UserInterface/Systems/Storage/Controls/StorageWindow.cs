@@ -8,6 +8,7 @@ using Content.Client.Storage.Systems;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Input;
 using Content.Shared.Item;
+using Content.Shared.Popups; // WOLFGATE(SafetyDepositBox)
 using Content.Shared.Storage;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -720,6 +721,13 @@ public sealed partial class StorageWindow : BaseWindow
                     args.Handle();
                 }
             }
+            // WOLFGATE(SafetyDepositBox) START: a deposit box names what it refuses inside the held item
+            else if (handsSystem.GetActiveHandEntity() is { } refused &&
+                     storageSystem.WGRefusalMessage(StorageEntity.Value, refused) is { } message)
+            {
+                _entity.System<SharedPopupSystem>().PopupCursor(message);
+            }
+            // WOLFGATE END
         }
     }
 }
