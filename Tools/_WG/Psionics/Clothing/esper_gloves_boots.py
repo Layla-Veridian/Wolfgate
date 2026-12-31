@@ -106,9 +106,9 @@ GLOVES = {
         ],
     },
     "riptide": {
-        "R": ["bcb", "bMbO", "cbMb", "ObcO", ".OO"],
-        "E": ["bccb", "bMbO", "cbMb", "ObcO", ".OO"],
-        "F": "bcO",
+        "R": ["bcb", "bebO", "ebeb", "ObcO", ".OO"],
+        "E": ["bccb", "bebO", "ebeb", "ObcO", ".OO"],
+        "F": "beO",
         "icon": [
             "...........",
             ".abccba....",
@@ -242,8 +242,8 @@ BOOTS = {
         ],
     },
     "riptide": {
-        "R": ["..bccb", "..cMbD", "..bcMb", ".OMbcD", "ObcMbD", "OOOOOO"],
-        "E": ["..bccb.", ".ObMbD.", ".OcbMb.", ".ObcbDO", ".OMbccbO", ".OOOOOOO"],
+        "R": ["..bccb", "..eMbD", "..beMb", ".OMbeD", "ObcMbD", "OOOOOO"],
+        "E": ["..bccb.", ".ObMbD.", ".OebMb.", ".ObebDO", ".OMbeebO", ".OOOOOOO"],
         "icon": [
             ".abccba.",
             ".bcffcb.",
