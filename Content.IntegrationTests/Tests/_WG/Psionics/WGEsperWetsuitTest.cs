@@ -90,21 +90,28 @@ public sealed class WGEsperWetsuitTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>Every suit has a step of its own on the ladder: five percent, then five more each time.</summary>
+    /// <summary>The ASF's suits climb five percent at a time. A suit made for anybody else stands on one of the same steps.</summary>
     [Test]
-    public async Task EverySuitIsAStepOfFivePercent()
+    public async Task EverySuitStandsOnAStepOfFivePercent()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
 
         await server.WaitAssertion(() =>
         {
-            var steps = server.ProtoMan.EnumeratePrototypes<EntityPrototype>()
+            var ladder = new[] { "Sounding", "Current", "Mantle", "Riptide", "Nacre", "Astral" };
+            var suits = server.ProtoMan.EnumeratePrototypes<EntityPrototype>()
                 .Where(proto => proto.HasComp<WGEsperWetsuitComponent>(server.EntMan.ComponentFactory) && !pair.IsTestPrototype(proto))
-                .Select(proto => proto.TryComp<WGEsperWetsuitComponent>(out var suit, server.EntMan.ComponentFactory) ? suit.FocusBonus : 0f)
-                .Order()
-                .ToArray();
-            Assert.That(steps, Is.EqualTo(Enumerable.Range(1, steps.Length).Select(step => step * 0.05f).ToArray()).Within(0.001f));
+                .ToDictionary(proto => proto.ID, proto => proto.TryComp<WGEsperWetsuitComponent>(out var suit, server.EntMan.ComponentFactory) ? suit.FocusBonus : 0f);
+
+            Assert.Multiple(() =>
+            {
+                for (var step = 0; step < ladder.Length; step++)
+                    Assert.That(suits[$"WGClothingUniformJumpsuitEsper{ladder[step]}"], Is.EqualTo((step + 1) * 0.05f).Within(0.001f), ladder[step]);
+
+                foreach (var (id, bonus) in suits)
+                    Assert.That(Enumerable.Range(1, ladder.Length).Any(step => MathHelper.CloseTo(step * 0.05f, bonus, 0.001f)), $"{id} gives {bonus:P0}.");
+            });
         });
 
         await pair.CleanReturnAsync();

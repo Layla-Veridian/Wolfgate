@@ -239,8 +239,8 @@ Esper wears them. Nobody but the wearer can zip or unzip a suit that is being wo
 The ranks are certificates, whatever somebody's power level is (below).
 
 Focus comes back faster in a suit: 5% in the Sounding, 10% in the Current, 15% in the Esper Mantle, 20% in the Riptide, 25% in
-the Nacre and 30% in the Astral suit (Kiki, 2026-12-31). That is `focusBonus` on `WGEsperWetsuit`, which examining the suit tells; every new suit gets a step
-of its own. `WGEsperClothingSystem` multiplies the draw by it after everything else, so a silence or the Undertow doesn't swallow
+the Nacre and 30% in the Astral suit (Kiki, 2026-12-31). That is `focusBonus` on `WGEsperWetsuit`, which examining the suit tells; every new ASF suit gets a step
+of its own, and one made for anybody else stands on one of the same steps. `WGEsperClothingSystem` multiplies the draw by it after everything else, so a silence or the Undertow doesn't swallow
 it. Riptide, Nacre and their gloves and boots also carry `WGTakesEsperLight`: they follow the colour of the Esper wearing them
 and keep it when they come off. On a latent they stay as they are, so trying one on finds nobody out.
 
