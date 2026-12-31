@@ -12,3 +12,4 @@
     color: "#ffffffd0"
   - type: Visibility
   - type: WGFieldAnomaly
+  - type: WGPsionicIntangible

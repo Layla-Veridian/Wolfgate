@@ -168,6 +168,7 @@
   - type: Transform
   - type: WGPsionicLastWordsMark
   - type: WGPsionicLastWords
+  - type: WGPsionicIntangible
 
 # Depth 3. Affects one other person, changing their view, their hearing and their hands, for twenty seconds.
 - type: wgPsionicPower

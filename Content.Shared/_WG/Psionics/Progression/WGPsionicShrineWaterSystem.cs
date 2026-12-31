@@ -1,11 +1,11 @@
-using Content.Shared._WG.Psionics.Undertow;
+using Content.Shared._WG.Traders;
 using Content.Shared.Gravity;
+using Content.Shared.Interaction;
 using Content.Shared.Movement.Systems;
-using Robust.Shared.Physics.Events;
 
 namespace Content.Shared._WG.Psionics.Progression;
 
-/// <summary>What a shrine is to a body, predicted on both sides: solid, with water to stand on, for those looking into the Undertow only.</summary>
+/// <summary>What a shrine is to a body, predicted on both sides: water to stand on for those looking into the Undertow, and nothing to walk into.</summary>
 public sealed partial class WGPsionicShrineWaterSystem : EntitySystem
 {
     [Dependency] private SharedGravitySystem _gravity = default!;
@@ -13,16 +13,15 @@ public sealed partial class WGPsionicShrineWaterSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<WGPsionicShrineComponent, PreventCollideEvent>(OnCollide);
+        SubscribeLocalEvent<WGPsionicShrineComponent, InteractionRangeBonusEvent>(OnReach);
         SubscribeLocalEvent<WGPsionicAfloatComponent, IsWeightlessEvent>(OnWeightless, before: new[] { typeof(SharedJetpackSystem) });
         SubscribeLocalEvent<WGPsionicAfloatComponent, ComponentStartup>(OnStartup);
     }
 
-    /// <summary>Ships, shots and everyone else go straight through.</summary>
-    private void OnCollide(Entity<WGPsionicShrineComponent> ent, ref PreventCollideEvent args)
+    /// <summary>It has no edge to be near to, so its outline and its examine line reach as far as a hand on it does.</summary>
+    private void OnReach(Entity<WGPsionicShrineComponent> ent, ref InteractionRangeBonusEvent args)
     {
-        if (!HasComp<WGPsionicLookingComponent>(args.OtherEntity))
-            args.Cancelled = true;
+        args.Bonus += WGPsionicShrineComponent.Reach - SharedInteractionSystem.InteractionRange;
     }
 
     private void OnStartup(Entity<WGPsionicAfloatComponent> ent, ref ComponentStartup args)

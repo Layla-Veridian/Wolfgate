@@ -5,6 +5,7 @@ using Content.Server._WG.Psionics.Perception;
 using Content.Server._WG.Psionics.Undertow;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Fold;
+using Content.Shared._WG.Psionics.Undertow;
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
 using Content.Shared.Ghost;
@@ -48,6 +49,7 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
     [Dependency] private WGPsionicsSystem _psionics = default!;
     [Dependency] private WGPsionicFocusSystem _focus = default!;
     [Dependency] private WGPsionicDeepSystem _deep = default!;
+    [Dependency] private WGPsionicIntangibleSystem _intangible = default!;
     [Dependency] private WGPsionicUndertowSystem _undertow = default!;
     [Dependency] private WGPsionicShipHooks _ships = default!;
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
@@ -402,7 +404,7 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
 
     private void OnSeamVerbs(Entity<WGPsionicSeamComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!args.CanAccess || !args.CanInteract || !HasComp<WGPsionComponent>(args.User))
+        if (!args.CanAccess || !_intangible.CanTouch(args.User, ent) || !HasComp<WGPsionComponent>(args.User))
             return;
 
         var user = args.User;
@@ -417,7 +419,8 @@ public sealed partial class WGPsionicFoldSystem : EntitySystem
 
     private void StartClosing(EntityUid user, EntityUid seam)
     {
-        var args = new DoAfterArgs(EntityManager, user, SeamCloseTime, new WGPsionicCloseSeamDoAfterEvent(), seam, seam)
+        // With the Seam for a target it would be refused: nothing in the world can be done to one.
+        var args = new DoAfterArgs(EntityManager, user, SeamCloseTime, new WGPsionicCloseSeamDoAfterEvent(), seam)
         {
             BreakOnMove = true,
             BreakOnDamage = true,

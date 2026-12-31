@@ -7,6 +7,9 @@
   save: false
   components:
   - type: WGPsionicAngler
+  # Nobody can lay a hand on it or stick anything to it, but it can be fought.
+  - type: WGPsionicIntangible
+    creature: true
   - type: CEZPhysics
   - type: LagCompensation
   - type: GhostRole

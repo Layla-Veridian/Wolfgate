@@ -56,6 +56,15 @@ public sealed partial class WGPsionicSunkComponent : Component
     public EntityUid? LastMap;
 }
 
+/// <summary>Something in the Undertow and nowhere else. An Esper can see it, and nothing in the world can reach it.</summary>
+[RegisterComponent]
+public sealed partial class WGPsionicIntangibleComponent : Component
+{
+    /// <summary>A creature all the same: it goes where it walks and can be fought, but nobody can lay a hand on it.</summary>
+    [DataField]
+    public bool Creature;
+}
+
 /// <summary>The Deep's map. Its presence tells a client that whoever stands there hears nothing.</summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class WGPsionicDeepMapComponent : Component

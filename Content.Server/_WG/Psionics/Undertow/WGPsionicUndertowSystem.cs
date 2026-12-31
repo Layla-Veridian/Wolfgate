@@ -112,6 +112,12 @@ public sealed partial class WGPsionicUndertowSystem : EntitySystem
         return HasComp<WGPsionicSunkComponent>(uid);
     }
 
+    /// <summary>Whether only psion eyes are sent something now: somebody sunk, an Angler that hasn't struck, a shrine.</summary>
+    public bool IsHidden(EntityUid uid)
+    {
+        return TryComp<VisibilityComponent>(uid, out var vis) && (vis.Layer & Normal) == 0 && (vis.Layer & Layer) != 0;
+    }
+
     /// <summary>
     /// Puts anything on the Undertow's layer, where only psion eyes see it, or takes it off again. A thing that is
     /// not there is never sent to anyone else's client.

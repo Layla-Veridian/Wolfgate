@@ -76,6 +76,15 @@ public sealed partial class WGPsionicsSystem
         if (power.Effects.Count == 0)
             return Refuse(user, "wg-psionics-refuse-unready");
 
+        // A shrine can't be marked, held or swapped with. What can be aimed at a spot lands where it stands.
+        if (target is { } thing && _intangible.IsBodiless(thing))
+        {
+            if (coords == null)
+                return Refuse(user, "wg-psionics-nothing-to-hold");
+
+            target = null;
+        }
+
         if (psion.Chrome)
             return Refuse(user, "wg-psionics-refuse-chrome");
 

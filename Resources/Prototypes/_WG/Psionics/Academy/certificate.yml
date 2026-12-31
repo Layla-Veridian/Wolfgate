@@ -1,3 +1,7 @@
+# What a wallet knows a certificate by: its component is server only.
+- type: Tag
+  id: WGEsperCertificate
+
 # Academy Arxum's certificate of practice. The lab's desk prints what is on it; one spawned by hand is blank.
 - type: entity
   id: WGEsperCertificate
@@ -16,6 +20,7 @@
   - type: Tag
     tags:
     - Document
+    - WGEsperCertificate
   - type: Appearance
   - type: GenericVisualizer
     visuals:

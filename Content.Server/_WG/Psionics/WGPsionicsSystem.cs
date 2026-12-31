@@ -7,6 +7,7 @@ using Content.Server.Administration.Logs;
 using Content.Shared._Common.Consent;
 using Content.Shared._WG.Performance;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Undertow;
 using Content.Shared.Actions;
 using Content.Shared.Alert;
 using Content.Shared.Damage;
@@ -47,6 +48,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     [Dependency] private WGPsionicBodyHooks _bodies = default!;
     [Dependency] private WGFieldResponseSystem _responses = default!;
     [Dependency] private Persistence.WGPsionicPathwaysSystem _pathways = default!;
+    [Dependency] private WGPsionicIntangibleSystem _intangible = default!;
     [Dependency] private WGPsionicProgressionSystem _progression = default!;
     [Dependency] private Strain.WGPsionicLastChanceSystem _lastChance = default!;
     [Dependency] private Strain.WGPsionicStrainSystem _strain = default!;

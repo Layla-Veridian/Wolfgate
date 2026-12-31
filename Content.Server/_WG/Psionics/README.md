@@ -130,9 +130,16 @@ stitched across the stream itself. One leans their way. A click opens one alone,
 A shrine floats on the Undertow. It is on the psion visibility layer, so nobody else's client is ever sent one, and it shows only
 with Sense on, eyes open or shut (`WGPsionicShrineViewSystem`). The sea and the lanterns are the viewer's own: with every power
 level the sea is calmer and another lantern burns, and the next one flickers while a trial or a choice waits. The water bears up
-whoever is looking and nobody else (`WGPsionicAfloatComponent`), and a shrine is solid only to them, so ships go straight through.
+whoever is looking and nobody else (`WGPsionicAfloatComponent`). The shrine itself has no body: people and ships go straight through.
 `WGPsionicShrineSystem` sets them adrift, and lets somebody with something to find who stands beside one without looking hear the
 water. The art comes from `Tools/_WG/Psionics/gen_shrine_afloat.py`.
+
+**On no other plane.** Whatever hangs on something only Espers see is hidden along with it, and a ship takes anything loose aboard. So a
+shrine, a Seam, a last-words mark, the anomaly and the Angler carry `WGPsionicIntangible`, and so must every later thing on the
+Undertow's layer (`WGPsionicIntangibleTest` looks for them). `WGPsionicIntangibleSystem` keeps them out of the game's lookups, so ships,
+blasts, singularities and a gunner's lock never find them, and refuses every hand, item and tool. The Angler is a creature: it has a body
+and can be struck, but nothing sticks to it. A click on a shrine, whatever is in hand, only asks for the trial
+(`WGPsionicShrineTouchSystem`, client). Pointing, photographs and the lock also keep quiet about what is hidden.
 
 **The way there.** Every psion is told where the nearest one on their map is (`WGPsionComponent.ShrineAt`), and whether something
 waits for them there (`Pulled`). With Sense on, or while Still if something waits, `WGPsionicLanternSystem` has lanterns drift
@@ -273,8 +280,8 @@ somebody can be trusted, never how strong they are. The code is in `Academy/`, a
 - **Taking one back.** A Handler asks at the desk and says why; whoever holds the Envoy's ID card agrees or doesn't. The certificate goes, and with it
   everything the lab had seen but the reading. No administrator is needed at any point.
 - **The card** (`WGEsperCertificateSystem`, `WGEsperCertificatePage`) prints when it is signed, and is in its bearer's pocket at the start of every shift
-  in any job. It never changes in a pocket: lay it on Lab Control, which cuts the seal out of one that no longer stands. The
-  photograph wears the suit that goes with the certificate.
+  in any job. It fits in every wallet, which knows it by its tag. It never changes in a pocket: lay it on Lab Control, which cuts the seal
+  out of one that no longer stands. The photograph wears the suit that goes with the certificate.
 - **The Handler's entry** (`WGEsperCertificateEntry`). A pen on the card opens the ruled space on its left page, for somebody with a
   Handler's ID card and never in their own. The pen stops where the four lines do. The register keeps the entry, so the next card says
   it too, and it goes when the certificate is taken back.
@@ -683,6 +690,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Shared/_WG/Psionics/Undercurrent/WGUndercurrentComponent.cs`](../../../Content.Shared/_WG/Psionics/Undercurrent/WGUndercurrentComponent.cs)
 - [`Content.Shared/_WG/Psionics/Undercurrent/WGUndercurrentMessages.cs`](../../../Content.Shared/_WG/Psionics/Undercurrent/WGUndercurrentMessages.cs)
 - [`Content.Shared/_WG/Psionics/Undercurrent/WGUndercurrentOptionPrototype.cs`](../../../Content.Shared/_WG/Psionics/Undercurrent/WGUndercurrentOptionPrototype.cs)
+- [`Content.Shared/_WG/Psionics/Undertow/WGPsionicIntangibleSystem.cs`](../../../Content.Shared/_WG/Psionics/Undertow/WGPsionicIntangibleSystem.cs)
 - [`Content.Shared/_WG/Psionics/Undertow/WGPsionicSunkSystem.cs`](../../../Content.Shared/_WG/Psionics/Undertow/WGPsionicSunkSystem.cs)
 - [`Content.Shared/_WG/Psionics/Undertow/WGPsionicUndertowComponents.cs`](../../../Content.Shared/_WG/Psionics/Undertow/WGPsionicUndertowComponents.cs)
 - [`Content.Shared/_WG/Psionics/Undertow/WGPsionicUndertowCVars.cs`](../../../Content.Shared/_WG/Psionics/Undertow/WGPsionicUndertowCVars.cs)
@@ -787,6 +795,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicPhantomWindow.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicPhantomWindow.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicRelicWindow.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicRelicWindow.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicShrineOverlay.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicShrineOverlay.cs)
+- [`Content.Client/_WG/Psionics/Progression/WGPsionicShrineTouchSystem.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicShrineTouchSystem.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicShrineViewSystem.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicShrineViewSystem.cs)
 - [`Content.Client/_WG/Psionics/Progression/WGPsionicTrialEuis.cs`](../../../Content.Client/_WG/Psionics/Progression/WGPsionicTrialEuis.cs)
 - [`Content.Client/_WG/Psionics/Response/WGFieldResponseEui.cs`](../../../Content.Client/_WG/Psionics/Response/WGFieldResponseEui.cs)
@@ -839,6 +848,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGAstralPinTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGAstralPinTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGCoherencyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGCoherencyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperBenchTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperCertificateWalletTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperCertificateWalletTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabControlTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabControlTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperLabTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGEsperRegisterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGEsperRegisterTest.cs)
@@ -861,6 +871,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicHarbourTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicHarbourTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicHeatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicHeatTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicHushTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicHushTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicIntangibleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicIntangibleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKeepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKeepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKinesisMomentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKinesisMomentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKinesisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicKinesisTest.cs)
@@ -1283,6 +1294,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
   - emotes in company count towards progression and eligibility for an offer
 - [`Content.Server/Destructible/Thresholds/Behaviors/BurnBodyBehavior.cs`](../../Destructible/Thresholds/Behaviors/BurnBodyBehavior.cs): nobody burns away inside an Esper's Harbour
 - [`Content.Server/Medical/HealthAnalyzerSystem.cs`](../../Medical/HealthAnalyzerSystem.cs): what the Espers' register says about them
+- [`Content.Server/Pointing/EntitySystems/PointingSystem.cs`](../../Pointing/EntitySystems/PointingSystem.cs): what only Espers can see is pointed at as a place, or the line names it to everybody near
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): one anonymous pulse per accepted Common transmission
 - [`Content.Server/VendingMachines/VendingMachineSystem.cs`](../../VendingMachines/VendingMachineSystem.cs)
   - an Astral's clothes go to nobody else
@@ -1297,6 +1309,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/cuffs.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/cuffs.yml): damping cuffs wherever cuffs are
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/bountyvend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/bountyvend.yml): damping cuffs wherever cuffs are
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/nfsdtec.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/nfsdtec.yml): damping cuffs wherever cuffs are
+- [`Resources/Prototypes/_NF/Entities/Clothing/Wallet/base_wallet.yml`](../../../Resources/Prototypes/_NF/Entities/Clothing/Wallet/base_wallet.yml): an Esper's certificate goes in a wallet
 - [`Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml`](../../../Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml): the quiescent lobe, found rarely in medical salvage
 - [`Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml): the judges' Esper suit
 - [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/hacked_mercenary_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/hacked_mercenary_techfab.yml): damping cuffs wherever cuffs are

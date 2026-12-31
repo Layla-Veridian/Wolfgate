@@ -665,6 +665,20 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
 186. **Damping cuffs for Judges.** Join as a Judge: a pair is in the bag, and no collar. The cuffs are also in every vending machine, lathe and trader that
      has ordinary handcuffs.
 
+### In the wallet (2026-12-31)
+
+187. **Your certificate.** Take it out of your pocket and click your wallet with it: it goes in, and takes one square. Open the wallet and use the
+     certificate in there: it opens, so you can show it without taking it out.
+
+### On no other plane (2026-12-31)
+
+188. **Ram a shrine.** Fly a ship over one, then jump a ship onto one. It stays where it is, and nobody aboard notices. Walk into it with
+     Sense on: the water holds you, and the shrine lets you through.
+189. **Stick something to it.** With C-4 in hand, click a shrine: the trial opens, or your paths, and the C-4 stays in your hand. Then try the
+     C-4 on a Seam and on the Angler: nothing. A knife still cuts the Angler. Close the Seam (Alt-click) with the C-4 still in hand.
+190. **Don't give it away.** Point at a shrine with somebody beside you who isn't an Esper: they only see you point at the floor. Neither a
+     photograph nor its caption shows the shrine, or an Esper who has sunk, and a gunner can't lock on to either.
+
 ## Later
 
 - **ASF jobs.** A Handler is a job in Concord now, picked as an ID card (JobCards module). Starting another scan early asks for that card.

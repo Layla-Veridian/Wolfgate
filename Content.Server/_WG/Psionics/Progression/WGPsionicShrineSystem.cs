@@ -11,6 +11,7 @@ using Content.Server.GameTicking;
 using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Response;
 using Content.Shared._WG.Psionics.Progression;
+using Content.Shared._WG.Psionics.Undertow;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Database;
 using Content.Shared.Examine;
@@ -44,6 +45,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private EuiManager _eui = default!;
     [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private RotateToFaceSystem _facing = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private TransformSystem _transform = default!;
@@ -51,6 +53,7 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     [Dependency] private WGMeditationChamberSystem _chambers = default!;
     [Dependency] private WGFieldStorySystem _stories = default!;
     [Dependency] private WGPsionicChatHooks _chat = default!;
+    [Dependency] private WGPsionicIntangibleSystem _intangible = default!;
     [Dependency] private WGPsionicPracticeSystem _practice = default!;
     [Dependency] private WGPsionicsSystem _psionics = default!;
     [Dependency] private WGSideServerManager _side = default!;
@@ -99,7 +102,6 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<WGPsionicShrineComponent, ActivateInWorldEvent>(OnActivate);
         SubscribeLocalEvent<WGPsionicShrineComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<WGPsionicShrineComponent, GetVerbsEvent<AlternativeVerb>>(OnVerbs);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
@@ -262,20 +264,15 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
 
     #region At a shrine
 
-    private void OnActivate(Entity<WGPsionicShrineComponent> ent, ref ActivateInWorldEvent args)
-    {
-        if (args.Handled || !args.Complex)
-            return;
-
-        args.Handled = true;
-        Approach(ent, args.User);
-    }
-
+    /// <summary>Every click on a shrine comes this way: it has no body, so nothing in the hand can be used on it.</summary>
     private void OnTouch(WGPsionicShrineTouchEvent args, EntitySessionEventArgs session)
     {
-        if (session.SenderSession.AttachedEntity is { } user && TryGetEntity(args.Shrine, out var shrine)
-            && TryComp<WGPsionicShrineComponent>(shrine, out var comp) && InReach(user, shrine.Value) && _blocker.CanInteract(user, shrine))
-            Approach((shrine.Value, comp), user);
+        if (session.SenderSession.AttachedEntity is not { } user || !TryGetEntity(args.Shrine, out var shrine)
+            || !TryComp<WGPsionicShrineComponent>(shrine, out var comp) || !CanTouch(user, shrine.Value))
+            return;
+
+        _facing.TryFaceCoordinates(user, _transform.GetWorldPosition(shrine.Value));
+        Approach((shrine.Value, comp), user);
     }
 
     private void OnExamined(Entity<WGPsionicShrineComponent> ent, ref ExaminedEvent args)
@@ -362,6 +359,11 @@ public sealed partial class WGPsionicShrineSystem : EntitySystem
         var count = Math.Max(1, _cfg.GetCVar(WGPsionicsCVars.ShrineQuestions));
         var asked = riddles.Take(count).Select(r => r.Shuffled(_random)).ToList();
         return new WGPsionicPhantomEui(this, user, shrine, asked);
+    }
+
+    private bool CanTouch(EntityUid user, EntityUid shrine)
+    {
+        return InReach(user, shrine) && _intangible.CanTouch(user, shrine);
     }
 
     /// <summary>Whether a psion is still close enough to a shrine to go on with its trial.</summary>

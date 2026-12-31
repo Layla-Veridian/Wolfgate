@@ -30,7 +30,7 @@ public sealed partial class WGPsionicShrineComponent : Component
 [RegisterComponent, NetworkedComponent]
 public sealed partial class WGPsionicAfloatComponent : Component;
 
-/// <summary>An Esper lays a hand on a shrine they see with their eyes shut.</summary>
+/// <summary>An Esper lays a hand on a shrine: a click on it, whatever they hold, or a press with their eyes shut.</summary>
 [Serializable, NetSerializable]
 public sealed class WGPsionicShrineTouchEvent(NetEntity shrine) : EntityEventArgs
 {

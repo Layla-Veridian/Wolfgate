@@ -1,6 +1,7 @@
 # The shrines a psion with a trial waiting goes looking for. WGPsionicShrineSystem sets them adrift in every sector with
 # a Lattice; an admin can spawn either anywhere. They float on the Undertow: nobody but a psion is ever sent one, and
-# WGPsionicShrineViewSystem shows it only while they have Sense on, with the water round it.
+# WGPsionicShrineViewSystem shows it only while they have Sense on, with the water round it. It is on no physical plane:
+# ships and people go through it, and any click on it only asks for its trial (WGPsionicShrineTouchSystem).
 - type: entity
   abstract: true
   id: WGPsionicShrineBase
@@ -10,21 +11,7 @@
   - type: Clickable
   - type: InteractionOutline
   - type: CleanupImmune
-  - type: Physics
-    bodyType: Static
-  # Solid only to someone who sees it (WGPsionicShrineWaterSystem).
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeCircle
-          radius: 0.6
-        density: 60
-        mask:
-        - MachineMask
-        layer:
-        - MidImpassable
-        - LowImpassable
+  - type: WGPsionicIntangible
   - type: Sprite
     noRot: true
     visible: false
