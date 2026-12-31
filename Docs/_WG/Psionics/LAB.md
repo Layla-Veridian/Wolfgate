@@ -263,8 +263,9 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
 40. **Powers tab and wheel.** Every button in a row fits. The wheel is on N now, because the melee update uses U to change
     the attack mode. Hover Crush without the Focus for it: the box stays still.
 41. **Esper panel in the admin menu.** Wolfgate tab, "Esper Panel".
-42. **Gloves and boots.** One pair of each for all five suits. The ASF drobe has the first three; Riptide and Nacre are
-    printed with their suits. Dye the set one colour. Check all four directions.
+42. **Gloves and boots.** One pair of each for all five suits. The ASF drobe has the first three and asks for a colour
+    before it sells a piece: give a whole set the same one. Riptide and Nacre are printed with their suits, in violet.
+    Check all four directions.
 
 ### Eyes shut (the Esper's own mind)
 

@@ -8,6 +8,7 @@
     brokenState: broken
     normalState: normal-unshaded
     requiresCash: true
+    canRecolor: true
   - type: Advertise
     pack: WGAsfDrobeAds
   - type: Sprite

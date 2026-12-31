@@ -224,8 +224,9 @@ Five zip-front wetsuits, each with gloves and boots to match (`gloves_boots.yml`
 `Content.Client/_WG/Psionics/Clothing`, the suits in `Resources/Prototypes/_WG/Psionics/Clothing/wetsuits.yml`. The ASF ranks its Espers Spark, Luminary, Radiant and Astral.
 The Sounding suit is the Spark's lab issue, the Current the Luminary's, and the Esper Mantle (`...EsperMantle`, unlike
 the lab's handler mantle coat) the Radiant's; Astral is given by admins and has no suit yet. All three sets are in the
-ASF drobe. Riptide and Nacre are research sets printed at `WGAsfLathe` after `WGAsfEsperWetsuits` (tier 1, 7,500). Nobody
-but the wearer can zip or unzip a suit that is being worn. The ranks are certificates, whatever somebody's power level is (below).
+ASF drobe, which asks the buyer for each piece's colour. Riptide and Nacre are research sets printed at `WGAsfLathe` after
+`WGAsfEsperWetsuits` (tier 1, 7,500), always in violet. Nobody but the wearer can zip or unzip a suit that is being worn.
+The ranks are certificates, whatever somebody's power level is (below).
 
 **Astral** is an admin's to give, in the Esper panel, with `wg_psion astral` or with the pin itself (`WGEsperAstralPin`, in the spawn
 menu only). Put on by an Esper at power level 6, the pin becomes theirs: they are Astral from then on, the pin comes back to them
