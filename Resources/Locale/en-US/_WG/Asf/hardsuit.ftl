@@ -1,7 +1,7 @@
 ent-WGAsfClothingOuterHardsuitPathfinder = ASF Pathfinder hardsuit
     .desc = The ASF's field hardsuit, in ivory and violet with a honey lantern on the chest. It is lined against blast and sealed against acid, for surveys that go wrong.
 ent-WGAsfClothingHeadHelmetHardsuitPathfinder = Pathfinder hardsuit helmet
-    .desc = A slim ivory helmet with a swept violet visor, ear lamps and dual-tube night vision.
+    .desc = A smooth ivory helmet with a slanted violet visor, ear lamps and dual-tube night vision.
 
 ent-WGAsfClothingNeckHalfCapePathfinder = ASF Pathfinder half-cape
     .desc = A violet half-cape edged in brass, worn over one shoulder so the other arm stays free for the work.
