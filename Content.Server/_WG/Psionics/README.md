@@ -41,8 +41,13 @@ and [the lab checklist](../../../Docs/_WG/Psionics/LAB.md) for playtesting.
   moves it has taken it. It falls when they do, and when they are cuffed, sunk, carried, burnt out or silenced. Each client hangs it at one
   of four spots that never turn with the wearer. The floating hands (`wg.psionics.floating_hands`) are a look for whoever wants it: the held
   item and its mote move by the same offset, and the mote is drawn on the fist in all four facings (`Tools/_WG/Psionics/Afloat`).
-- **Everyone else** has counters: noise itself, the ESP disruptor grenade, damping cuffs, the white-noise generator and
-  hebetine.
+- **Everyone else** has counters: noise itself, the ESP disruptor grenade, damping cuffs, the suppression collar, the white-noise
+  generator and hebetine.
+- **The suppression collar** (`WGSuppressionCollarSystem`; Kiki, 2026-12-31) is the lab's interference for one neck: Off, Dampen, Suppress or
+  Silence, by the same rules (`WGEsperInterferenceSystem.At` takes the stronger of the room and the collar; `Around` is the room alone, which is
+  what the survey fork reads). It behaves the same on anyone and never says who is an Esper. Whoever puts it on somebody sets it by hand, or from
+  the optional controller, which holds four and reaches 60 tiles. Its wearer can't change it or slip a locked one off, but can always struggle
+  free in a minute, and anyone else can take it off. A link isn't kept between rounds.
 - **Being carried** counters it as well (`WGPsionicCarriedSystem`; Kiki, 2026-12-28: no powers from a bag, a shoulder or anywhere else in or
   on another player, "for every race"). In a bag, on a shoulder, in somebody's arms or inside a body no power answers, so of all the
   players stacked on one body only the one at the bottom can use any. What an Esper was holding stops as they are picked up: Sense,
@@ -196,8 +201,9 @@ of each threshold and use Resonance. Verify the chamber leaves the second player
 
 ### Handler field kit and rehearsal
 
-The Handler's ID card (`WGAsfHandler`) brings the echo meter, the test mat and the noise survey fork to every shift. The
-Relay mantle, which hides who wears it, and the damping cuffs aren't in any loadout.
+The Handler's ID card (`WGAsfHandler`) brings the echo meter, the test mat, the noise survey fork, damping cuffs, and a
+suppression collar with its controller to every shift. The Relay mantle, which hides who wears it, isn't in any loadout. Judges
+start with damping cuffs too, and every place that sells or prints handcuffs has them. Collars stay with the ASF (Kiki, 2026-12-31).
 
 Use the Relay mantle's hood action to switch from an open lining to a smoked identity blocker.
 The echo meter reads recent discharges. Its alternative verb starts a 90-second Echo Hunt among
@@ -275,7 +281,7 @@ somebody can be trusted, never how strong they are. The code is in `Academy/`, a
 - **Its words** are all in `Resources/Locale/en-US/_WG/Psionics/certificate.ftl`, which explains itself. The client command
   `wg_certificate` opens a sample on that screen only, to look at them.
 - **Who is told** (`WGEsperRegisterSystem.Standing`). The Bench app and medical scanners show whether somebody is sanctioned, had it
-  withdrawn or was written up under Unsanctioned Practice. They say nothing at all about an Esper who isn't on file, or who hides
+  withdrawn, was written up under Unsanctioned Practice or, for that shift, is charged as a Rogue Esper. They say nothing at all about an Esper who isn't on file, or who hides
   their face.
 - **A charge** puts anybody on file, Esper or not, so it can't be used to test people. A judge's pardon takes it off the same shift, a
   Handler's signature clears it, and a Handler can strike it out at the desk in any later one.
@@ -466,6 +472,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Commands/WGPsionCommand.cs`](Commands/WGPsionCommand.cs)
 - [`Content.Server/_WG/Psionics/Counters/WGPsionicCounterComponents.cs`](Counters/WGPsionicCounterComponents.cs)
 - [`Content.Server/_WG/Psionics/Counters/WGPsionicCountersSystem.cs`](Counters/WGPsionicCountersSystem.cs)
+- [`Content.Server/_WG/Psionics/Counters/WGSuppressionCollarSystem.cs`](Counters/WGSuppressionCollarSystem.cs)
 - [`Content.Server/_WG/Psionics/Echo/WGPsionicAnglerSystem.cs`](Echo/WGPsionicAnglerSystem.cs)
 - [`Content.Server/_WG/Psionics/Echo/WGPsionicDreadSystem.cs`](Echo/WGPsionicDreadSystem.cs)
 - [`Content.Server/_WG/Psionics/Echo/WGPsionicEchoEffects.cs`](Echo/WGPsionicEchoEffects.cs)
@@ -617,8 +624,10 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitComponent.cs`](../../../Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitComponent.cs)
 - [`Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitSystem.cs`](../../../Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitSystem.cs)
 - [`Content.Shared/_WG/Psionics/Clothing/WGTakesEsperLightComponent.cs`](../../../Content.Shared/_WG/Psionics/Clothing/WGTakesEsperLightComponent.cs)
+- [`Content.Shared/_WG/Psionics/Counters/SharedWGSuppressionCollarSystem.cs`](../../../Content.Shared/_WG/Psionics/Counters/SharedWGSuppressionCollarSystem.cs)
 - [`Content.Shared/_WG/Psionics/Counters/WGPsionicDull.cs`](../../../Content.Shared/_WG/Psionics/Counters/WGPsionicDull.cs)
 - [`Content.Shared/_WG/Psionics/Counters/WGPsionicForcedUpEvent.cs`](../../../Content.Shared/_WG/Psionics/Counters/WGPsionicForcedUpEvent.cs)
+- [`Content.Shared/_WG/Psionics/Counters/WGSuppressionCollarComponents.cs`](../../../Content.Shared/_WG/Psionics/Counters/WGSuppressionCollarComponents.cs)
 - [`Content.Shared/_WG/Psionics/Echo/WGPsionicDreadAimSystem.cs`](../../../Content.Shared/_WG/Psionics/Echo/WGPsionicDreadAimSystem.cs)
 - [`Content.Shared/_WG/Psionics/Echo/WGPsionicEchoComponents.cs`](../../../Content.Shared/_WG/Psionics/Echo/WGPsionicEchoComponents.cs)
 - [`Content.Shared/_WG/Psionics/Echo/WGPsionicLastWordsMarkComponent.cs`](../../../Content.Shared/_WG/Psionics/Echo/WGPsionicLastWordsMarkComponent.cs)
@@ -713,6 +722,8 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Client/_WG/Psionics/Breach/WGPsionicBreachOverlay.cs`](../../../Content.Client/_WG/Psionics/Breach/WGPsionicBreachOverlay.cs)
 - [`Content.Client/_WG/Psionics/Breach/WGPsionicBreachSystem.cs`](../../../Content.Client/_WG/Psionics/Breach/WGPsionicBreachSystem.cs)
 - [`Content.Client/_WG/Psionics/Clothing/WGEsperWetsuitVisualsSystem.cs`](../../../Content.Client/_WG/Psionics/Clothing/WGEsperWetsuitVisualsSystem.cs)
+- [`Content.Client/_WG/Psionics/Counters/WGCollarControllerBoundUserInterface.cs`](../../../Content.Client/_WG/Psionics/Counters/WGCollarControllerBoundUserInterface.cs)
+- [`Content.Client/_WG/Psionics/Counters/WGSuppressionCollarSystem.cs`](../../../Content.Client/_WG/Psionics/Counters/WGSuppressionCollarSystem.cs)
 - [`Content.Client/_WG/Psionics/Echo/WGPsionicDreadOverlay.cs`](../../../Content.Client/_WG/Psionics/Echo/WGPsionicDreadOverlay.cs)
 - [`Content.Client/_WG/Psionics/Echo/WGPsionicEchoSystem.cs`](../../../Content.Client/_WG/Psionics/Echo/WGPsionicEchoSystem.cs)
 - [`Content.Client/_WG/Psionics/Echo/WGPsionicLastWordsViewSystem.cs`](../../../Content.Client/_WG/Psionics/Echo/WGPsionicLastWordsViewSystem.cs)
@@ -883,6 +894,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicWaysTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicWaysTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicWheelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicWheelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGRelayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGRelayTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGSuppressionCollarTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGSuppressionCollarTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGUndercurrentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGUndercurrentTest.cs)
 
 ### Unit tests
@@ -911,6 +923,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Prototypes/_WG/Psionics/Clothing/loadouts.yml`](../../../Resources/Prototypes/_WG/Psionics/Clothing/loadouts.yml)
 - [`Resources/Prototypes/_WG/Psionics/Clothing/wetsuits.yml`](../../../Resources/Prototypes/_WG/Psionics/Clothing/wetsuits.yml)
 - [`Resources/Prototypes/_WG/Psionics/consent.yml`](../../../Resources/Prototypes/_WG/Psionics/consent.yml)
+- [`Resources/Prototypes/_WG/Psionics/Counters/collar.yml`](../../../Resources/Prototypes/_WG/Psionics/Counters/collar.yml)
 - [`Resources/Prototypes/_WG/Psionics/Counters/counters.yml`](../../../Resources/Prototypes/_WG/Psionics/Counters/counters.yml)
 - [`Resources/Prototypes/_WG/Psionics/Counters/hebetine.yml`](../../../Resources/Prototypes/_WG/Psionics/Counters/hebetine.yml)
 - [`Resources/Prototypes/_WG/Psionics/disciplines.yml`](../../../Resources/Prototypes/_WG/Psionics/disciplines.yml)
@@ -955,6 +968,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Locale/en-US/_WG/Psionics/awakening.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/awakening.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/celestial.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/celestial.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/certificate.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/certificate.ftl)
+- [`Resources/Locale/en-US/_WG/Psionics/collar.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/collar.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/commands.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/commands.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/consent.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/consent.ftl)
 - [`Resources/Locale/en-US/_WG/Psionics/counters.ftl`](../../../Resources/Locale/en-US/_WG/Psionics/counters.ftl)
@@ -1046,11 +1060,13 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_sounding_gloves.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_sounding_gloves.rsi/)
 - [`Resources/Textures/_WG/Psionics/Echo/angler.rsi/`](../../../Resources/Textures/_WG/Psionics/Echo/angler.rsi/)
 - [`Resources/Textures/_WG/Psionics/Echo/dread.swsl`](../../../Resources/Textures/_WG/Psionics/Echo/dread.swsl)
+- [`Resources/Textures/_WG/Psionics/Equipment/collar_controller.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/collar_controller.rsi/)
 - [`Resources/Textures/_WG/Psionics/Equipment/field_mantle.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/field_mantle.rsi/)
 - [`Resources/Textures/_WG/Psionics/Equipment/isolation_chamber.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/isolation_chamber.rsi/)
 - [`Resources/Textures/_WG/Psionics/Equipment/kinetic_balance.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/kinetic_balance.rsi/)
 - [`Resources/Textures/_WG/Psionics/Equipment/mind_scanner.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/mind_scanner.rsi/)
 - [`Resources/Textures/_WG/Psionics/Equipment/sensor_band.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/sensor_band.rsi/)
+- [`Resources/Textures/_WG/Psionics/Equipment/suppression_collar.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/suppression_collar.rsi/)
 - [`Resources/Textures/_WG/Psionics/Equipment/survey_fork.rsi/`](../../../Resources/Textures/_WG/Psionics/Equipment/survey_fork.rsi/)
 - [`Resources/Textures/_WG/Psionics/Handler/astral_pin.rsi/`](../../../Resources/Textures/_WG/Psionics/Handler/astral_pin.rsi/)
 - [`Resources/Textures/_WG/Psionics/Handler/bleed.rsi/`](../../../Resources/Textures/_WG/Psionics/Handler/bleed.rsi/)
@@ -1278,8 +1294,18 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml`](../../../Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml)
   - there is a choice of boots now
   - the judges' Esper suit
+- [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/cuffs.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/cuffs.yml): damping cuffs wherever cuffs are
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/bountyvend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/bountyvend.yml): damping cuffs wherever cuffs are
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/nfsdtec.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/nfsdtec.yml): damping cuffs wherever cuffs are
 - [`Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml`](../../../Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml): the quiescent lobe, found rarely in medical salvage
 - [`Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml): the judges' Esper suit
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/hacked_mercenary_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/hacked_mercenary_techfab.yml): damping cuffs wherever cuffs are
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/mercenary_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/mercenary_techfab.yml): damping cuffs wherever cuffs are
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/nfsd_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/nfsd_techfab.yml): damping cuffs wherever cuffs are
+- [`Resources/Prototypes/_NF/Research/arsenal.yml`](../../../Resources/Prototypes/_NF/Research/arsenal.yml): damping cuffs wherever cuffs are
+- [`Resources/Prototypes/_NF/Roles/Jobs/Frontier/security_guard.yml`](../../../Resources/Prototypes/_NF/Roles/Jobs/Frontier/security_guard.yml): judges can hold a Rogue Esper
+- [`Resources/Prototypes/Catalog/VendingMachines/Inventories/sec.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/sec.yml): damping cuffs wherever cuffs are
+- [`Resources/Prototypes/Recipes/Lathes/Packs/security.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/security.yml): damping cuffs wherever cuffs are
 - [`Resources/Prototypes/XenoArch/effects.yml`](../../../Resources/Prototypes/XenoArch/effects.yml): the relic that can leave whoever woke it a latent psion
 
 <!-- WOLFGATE-GENERATED END -->

@@ -318,6 +318,8 @@ public sealed partial class WGFieldRehearsal : EntitySystem
         Put("WGEsperFieldMeter", -5, 1, false);
         Put("WGEsperTestMat", -6, 1, false);
         Put("WGEsperHandlerCuffs", -8, -5, false);
+        Put("WGPsionicSuppressionCollar", -8, -4, false);
+        Put("WGPsionicCollarController", -7, -4, false);
         Put("WGEsperHandlerRelay", -7, -5, false);
         Put("WGEsperMantle", -6, -5, false);
         Put("WGClothingUniformJumpsuitEsperSounding", -4, -5, false);

@@ -30,7 +30,7 @@
   - type: StaticPrice
     price: 120
 
-# Cuffs that hum. Whoever wears them cannot draw and cannot use a power.
+# Cuffs that hum. Judges start with a pair. Whoever wears them cannot draw and cannot use a power.
 - type: entity
   parent: Handcuffs
   id: WGPsionicDampingCuffs
@@ -46,7 +46,16 @@
     sound:
       path: /Audio/Ambience/Objects/emf_buzz.ogg
   - type: StaticPrice
-    price: 150
+    price: 30
+
+# Sold, printed and traded wherever ordinary handcuffs are (Kiki, 2026-12-31).
+- type: latheRecipe
+  id: WGPsionicDampingCuffs
+  result: WGPsionicDampingCuffs
+  completetime: 3
+  materials:
+    Steel: 300
+    Silver: 100
 
 # A ship machine. Switched on and powered, it makes the whole hull too loud for the field. It draws 25 kW.
 - type: entity

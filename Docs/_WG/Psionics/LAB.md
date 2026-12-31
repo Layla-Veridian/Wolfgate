@@ -472,7 +472,8 @@ Every word on the card is in one file: `Resources/Locale/en-US/_WG/Psionics/cert
      old card on Lab Control: the seal is cut out. What does the Esper have to do to get another?
 118. **A judge.** In the Bench app, pick the Esper as the offender: it says "Sanctioned Esper" and who signed. Pick an Esper with no file:
      it says nothing. Charge somebody with Unsanctioned Practice and look at them again. A medical scan says the same. A Handler can strike
-     the charge out in the Register tab, for somebody who was never an Esper to begin with.
+     the charge out in the Register tab, for somebody who was never an Esper to begin with. Charge somebody as a Rogue Esper: they're
+     Wanted with a bounty, and both say "Rogue Esper" until the charge is pardoned, struck out or signed away.
 
 ### The floating shrine
 
@@ -651,6 +652,19 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
      is in that colour, and so is the drop at your feet. Without one it's your species' own: an Arachnid's is blue, a Goblin's green. A dark one is
      turned up until it can be read. A skeleton wipes its lip and finds nothing.
 
+### The suppression collar (2026-12-31)
+
+182. **On somebody.** Join as a Handler: cuffs, collar and controller are in the bag. Put the collar on an Esper and on somebody who isn't one. Both are told
+     it locks, and nothing else about it differs. Its lights are mint for Dampen, amber for Suppress and red for Silence, worn or on the floor.
+183. **By hand.** Right click whoever wears it: four settings and the lock, two seconds each. The Esper loses powers as they would in the lab. They can still
+     be still.
+184. **The controller.** Tap it on the collar or on whoever wears it, then use it in your hand. Change the setting from across the ship. Unlink it. Try a second
+     controller on a locked collar: refused.
+185. **Getting out.** The wearer can't take a locked one off, and can struggle free in a minute of standing still. Anybody else takes it off in a few
+     seconds. Is a minute about right?
+186. **Damping cuffs for Judges.** Join as a Judge: a pair is in the bag, and no collar. The cuffs are also in every vending machine, lathe and trader that
+     has ordinary handcuffs.
+
 ## Later
 
 - **ASF jobs.** A Handler is a job in Concord now, picked as an ID card (JobCards module). Starting another scan early asks for that card.
@@ -665,6 +679,7 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
 - Astra (OpenAI Codex) for Kiki, 2026-12-21: Esper wetsuits R2 with their zip code, the ASF cloaks, the Manifest
   forms with their pilot code, and the Lantern Anchor and seal art to Kiki's design. CC-BY-SA-3.0 proposed.
 - Dot (Astra, OpenAI Codex), 2026-12-24: the six edges in Sense, a cast mark for each discipline and the sensor floor buttons.
+- Claude for Kiki, 2026-12-31: the suppression collar and its controller, in the palette of the Handler's damping cuffs. CC-BY-SA-3.0.
 - Claude for Kiki, 2026-12-31: the Astral suit with its gloves and boots, over the graphite cut of Astra's Current suit. CC-BY-SA-3.0.
 - The floor's lights (`Lab/Floor/response.rsi`) and tiles are Astra's. Claude relit the tiles and drew the cells and marks
   (`floors.py`), 2026-12-23. CC-BY-SA-3.0.

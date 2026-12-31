@@ -75,5 +75,6 @@ wg-esper-log-card-cut = { $name } · Card looked up. Seal cut.
 # What a judge's app and a doctor's scanner say. Nothing at all about an Esper who isn't on file.
 wg-esper-standing-sanctioned = Sanctioned Esper. { $certificate }, signed by { $signer }.
 wg-esper-standing-astral = Sanctioned Esper. { $certificate }.
-wg-esper-standing-withdrawn = Unsanctioned Esper. Certificate withdrawn { $day }.
+wg-esper-standing-withdrawn = Certificate withdrawn { $day }.
 wg-esper-standing-charged = Written up for practising as an Esper without a certificate.
+wg-esper-standing-rogue = Rogue Esper. Apprehend and detain.

@@ -19,6 +19,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 
@@ -211,6 +212,48 @@ public sealed class WGEsperRegisterTest
             Assert.That(register.Strike(file, medic), Is.False, "A medic struck a charge out.");
             Assert.That(register.Strike(file, handler));
             Assert.That(register.Find(ordinary), Is.Null);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A Rogue is somebody charged as one. A withdrawn certificate alone doesn't make one.</summary>
+    [Test]
+    public async Task OnlyAChargeSaysRogue()
+    {
+        var (pair, register, map) = await Begin();
+        await using var _ = pair;
+        var server = pair.Server;
+        var esper = await Person(pair, map, 90311, 2);
+        var handler = await Person(pair, map, 90312, 0, "WGAsfHandlerIDCard");
+        await server.WaitAssertion(() =>
+        {
+            var rogue = server.ResolveDependency<ILocalizationManager>().GetString("wg-esper-standing-rogue");
+            var number = 90320;
+
+            int Charge(string law)
+            {
+                var issued = new WGBenchTicketIssuedEvent(new WGBenchTicket { Number = ++number, Body = esper }, new List<WGBenchChargeRequest> { new() { Law = law } });
+                server.EntMan.EventBus.RaiseEvent(EventSource.Local, ref issued);
+                return number;
+            }
+
+            Charge("WGLawUnsanctionedPractice");
+            var writtenUp = register.Standing(esper);
+            Assert.That(writtenUp, Is.Not.Null.And.Not.EqualTo(rogue), "Practising without a certificate made somebody a Rogue.");
+
+            var ticket = Charge("WGLawRogueEsper");
+            Assert.That(register.Standing(esper), Is.EqualTo(rogue));
+
+            var pardoned = new WGBenchTicketPardonedEvent(new WGBenchTicket { Number = ticket, Body = esper });
+            server.EntMan.EventBus.RaiseEvent(EventSource.Local, ref pardoned);
+            Assert.That(register.Standing(esper), Is.EqualTo(writtenUp), "A pardon for one charge took the other with it, or left it standing.");
+
+            // Struck out, and written up again for less: the old word doesn't come back.
+            Charge("WGLawRogueEsper");
+            Assert.That(register.Strike(register.Find(esper)!, handler));
+            Assert.That(register.Standing(esper), Is.Null);
+            Charge("WGLawUnsanctionedPractice");
+            Assert.That(register.Standing(esper), Is.EqualTo(writtenUp));
         });
         await pair.CleanReturnAsync();
     }

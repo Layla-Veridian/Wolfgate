@@ -1,6 +1,8 @@
+using Content.Server._WG.Psionics.Counters;
 using Content.Server._WG.Psionics.Focus;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._WG.Psionics;
+using Content.Shared._WG.Psionics.Counters;
 using Content.Shared._WG.Psionics.Lab;
 using Content.Shared.Examine;
 using Content.Shared.Popups;
@@ -53,6 +55,7 @@ public sealed partial class WGEsperInterferenceSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGPsionicFocusSystem _focus = default!;
+    [Dependency] private WGSuppressionCollarSystem _collar = default!;
 
     /// <summary>Going still is not a power, so no setting takes it away.</summary>
     public static readonly ProtoId<WGPsionicPowerPrototype> BeStill = "WGPsionicBeStill";
@@ -100,8 +103,23 @@ public sealed partial class WGEsperInterferenceSystem : EntitySystem
         return ent.Comp.Level != WGEsperInterferenceLevel.Off && Transform(ent).Anchored && _power.IsPowered(ent);
     }
 
-    /// <summary>The strongest interference that reaches someone or something, and the generator it comes from.</summary>
+    /// <summary>
+    /// The strongest interference on someone, and what it comes from: a generator that reaches them, or a collar round
+    /// their own neck.
+    /// </summary>
     public WGEsperInterferenceLevel At(EntityUid uid, out EntityUid? source)
+    {
+        var room = Around(uid, out source);
+        var worn = _collar.Strongest(uid, out var collar);
+        if (worn <= room)
+            return room;
+
+        source = collar;
+        return worn;
+    }
+
+    /// <summary>The strongest interference that reaches a place from a generator, whatever anyone there wears.</summary>
+    public WGEsperInterferenceLevel Around(EntityUid uid, out EntityUid? source)
     {
         var level = WGEsperInterferenceLevel.Off;
         source = null;
@@ -198,10 +216,14 @@ public sealed partial class WGEsperInterferenceSystem : EntitySystem
         if (TryComp<WGPsionicFocusComponent>(uid, out var focus) && _proto.TryIndex(focus.Power, out var power) && !WGEsperInterference.Allows(level, power))
             _focus.End(uid);
 
-        if (source is not { } generator || now < felt.NextWhine || !HasComp<ActorComponent>(uid))
+        if (source is not { } from || now < felt.NextWhine || !HasComp<ActorComponent>(uid))
+            return;
+
+        var whine = CompOrNull<WGEsperInterferenceComponent>(from)?.Whine ?? CompOrNull<WGSuppressionCollarComponent>(from)?.Whine;
+        if (whine == null)
             return;
 
         felt.NextWhine = now + WhineEvery;
-        _audio.PlayEntity(Comp<WGEsperInterferenceComponent>(generator).Whine, uid, generator);
+        _audio.PlayEntity(whine, uid, from);
     }
 }

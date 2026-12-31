@@ -56,6 +56,7 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
     public static readonly ProtoId<WGJobCardPrototype> Handler = "WGAsfHandler";
     public static readonly ProtoId<WGJobCardPrototype> Envoy = "WGAsfEnvoy";
     private static readonly ProtoId<WGLawPrototype> Law = "WGLawUnsanctionedPractice";
+    private static readonly ProtoId<WGLawPrototype> RogueLaw = "WGLawRogueEsper";
 
     private readonly Dictionary<int, WGEsperFile> _files = new();
 
@@ -65,8 +66,11 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
     /// <summary>The Espers who have blacked out this shift. Nothing above a Spark is signed for them until the next.</summary>
     private readonly HashSet<int> _blackouts = new();
 
-    /// <summary>The Bench tickets this shift that charged somebody with practising without a certificate.</summary>
+    /// <summary>The Bench tickets this shift that charged somebody with practising without a certificate, or as a Rogue.</summary>
     private readonly Dictionary<int, int> _charged = new();
+
+    /// <summary>Those of them that say Rogue Esper. Like the bounty, it lasts the shift.</summary>
+    private readonly HashSet<int> _rogue = new();
 
     public override void Initialize()
     {
@@ -157,7 +161,7 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
             return false;
 
         file.Number = 0;
-        file.WrittenUp = false;
+        ClearCharge(file);
         file.Seen.Clear();
         Changed(file);
         return true;
@@ -277,7 +281,7 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
         file.SignedAt = DateTime.UtcNow;
         file.Withdrawn = null;
         file.Asked = null;
-        file.WrittenUp = false;
+        ClearCharge(file);
         Changed(file);
         _adminLog.Add(LogType.WGPsionics, LogImpact.Medium, $"{ToPrettyString(user):player} signed the {file.Signed} certificate of {ToPrettyString(bearer!.Value):target}");
         return true;
@@ -421,6 +425,9 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
                 ("certificate", Loc.GetString(WGEsperCertificates.Key(file.Certificate))), ("signer", file.Signer));
         }
 
+        if (file.WrittenUp && _rogue.Any(t => _charged.GetValueOrDefault(t) == file.Id))
+            return Loc.GetString("wg-esper-standing-rogue");
+
         if (file.Withdrawn is { } withdrawn)
             return Loc.GetString("wg-esper-standing-withdrawn", ("day", WGEsperCertificates.Day(withdrawn.At)));
 
@@ -430,10 +437,13 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
     /// <summary>Whoever is charged goes on file, Esper or not, so a charge can't be used to find out which they are.</summary>
     private void OnTicket(ref WGBenchTicketIssuedEvent args)
     {
-        if (!Ready || _side.IsSide || args.Requests.All(r => r.Law != Law.Id) || Character(args.Ticket.Body) is not { } id)
+        if (!Ready || _side.IsSide || args.Requests.All(r => r.Law != Law.Id && r.Law != RogueLaw.Id) || Character(args.Ticket.Body) is not { } id)
             return;
 
         _charged[args.Ticket.Number] = id;
+        if (args.Requests.Any(r => r.Law == RogueLaw.Id))
+            _rogue.Add(args.Ticket.Number);
+
         var file = Open(id, args.Ticket.Body);
         if (file.WrittenUp || file.Certificate != WGEsperCertificate.None)
             return;
@@ -444,11 +454,18 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
 
     private void OnPardon(ref WGBenchTicketPardonedEvent args)
     {
+        _rogue.Remove(args.Ticket.Number);
         if (!_charged.Remove(args.Ticket.Number, out var id) || _charged.ContainsValue(id) || Find(id) is not { WrittenUp: true } file)
             return;
 
         file.WrittenUp = false;
         Changed(file);
+    }
+
+    private void ClearCharge(WGEsperFile file)
+    {
+        file.WrittenUp = false;
+        _rogue.RemoveWhere(t => _charged.GetValueOrDefault(t) == file.Id);
     }
 
     /// <summary>Why somebody can't strike the charge off a file now, or null if they can.</summary>
@@ -472,7 +489,7 @@ public sealed partial class WGEsperRegisterSystem : EntitySystem
         if (NoStrike(file, user) != null)
             return false;
 
-        file.WrittenUp = false;
+        ClearCharge(file);
         Changed(file);
         _adminLog.Add(LogType.WGPsionics, LogImpact.Low, $"{ToPrettyString(user):player} struck the charge of practising without a certificate off the file of {file.Name}");
         return true;

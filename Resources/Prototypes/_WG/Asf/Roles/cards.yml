@@ -160,10 +160,14 @@
     back:
     - WGAsfCadence
     - BoxFolderClipboard
-    # Esper tools: a recent cast's distance, trials away from the lab, and how noisy a room is.
+    # Esper tools: a recent cast's distance, trials away from the lab, how noisy a room is, damping cuffs, and a
+    # suppression collar with its controller.
     - WGEsperFieldMeter
     - WGEsperTestMat
     - WGEsperSurveyFork
+    - WGEsperHandlerCuffs
+    - WGPsionicSuppressionCollar
+    - WGPsionicCollarController
 
 - type: loadout
   id: WGAsfLoadoutCardHandler

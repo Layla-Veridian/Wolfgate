@@ -49,7 +49,7 @@ public sealed partial class WGEsperLabSystem : EntitySystem
 
         ent.Comp.Next = now + ent.Comp.Delay;
         ent.Comp.Reading = Band(_noise.LoudnessAt(_transform.GetMapCoordinates(args.User)));
-        ent.Comp.Interference = _interference.At(args.User, out _);
+        ent.Comp.Interference = _interference.Around(args.User, out _);
         // Interference pins the needle, whatever the room sounds like.
         var jammed = ent.Comp.Interference != WGEsperInterferenceLevel.Off;
         _appearance.SetData(ent, WGEsperLabVisuals.Level, jammed ? Bands.Length - 1 : ent.Comp.Reading);

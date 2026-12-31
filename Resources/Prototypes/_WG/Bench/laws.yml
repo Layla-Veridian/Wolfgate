@@ -122,6 +122,15 @@
   minFine: 5000
   maxFine: 30000
 
+# An Esper who knows better. Unsanctioned is only somebody who has the power and doesn't yet (Kiki, 2026-12-31).
+- type: wgLaw
+  id: WGLawRogueEsper
+  chapter: WGLawChapterReality
+  order: 11
+  name: wg-law-rogue-esper
+  text: wg-law-rogue-esper-text
+  level: Outlawry
+
 - type: wgLaw
   id: WGLawMurder
   chapter: WGLawChapterPersons

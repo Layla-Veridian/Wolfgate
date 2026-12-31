@@ -107,6 +107,7 @@ public sealed partial class WGEsperRegisterSystem
         _waiting.Clear();
         _blackouts.Clear();
         _charged.Clear();
+        _rogue.Clear();
         _nextSave = TimeSpan.Zero;
     }
 

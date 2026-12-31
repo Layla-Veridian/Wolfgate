@@ -232,6 +232,7 @@
   Make some noise. Break their concentration. Keep an ear out for that little gap in the sound.
 
   - **ESP disruptor grenades** scream for twenty seconds. No damage. No drawing. Anyone sunk comes back up.
+  - **A suppression collar** works like the ASF lab's interference, but only on whoever wears it. It can be set to Dampen, Suppress or Silence, by hand or with a linked controller. Struggling out of a locked one takes a minute.
   - **Damping cuffs** stop drawing and casting. **Hebetine** stops drawing but leaves what they've gathered.
   - A **white-noise generator** stops drawing, Sink, Dead Ship and incoming Gates across the hull. Keep an eye on the power bill.
   - Hostile effects wear off twice as fast on heavily augmented bodies. Powers that need a living mind won't work on synthetics.
