@@ -1,4 +1,4 @@
-  # Astraeus Star Federation
+  # Astraeus Solar Federation
 
   <Box>
     <GuideEntityEmbed Entity="WGAsfBanner" Caption="ASF"/>
@@ -12,7 +12,7 @@
 
   ## The Federation
 
-  The [color=#A66BE0]Astraeus Star Federation[/color] (ASF) is a voluntary union of hundreds of worlds in a small part of the Orion Arm of the Milky Way. The expedition at [Lantern Post](WGLoreAsfLanternPost) is all that most people in the Colossus sector will ever see of it.
+  The [color=#A66BE0]Astraeus Solar Federation[/color] (ASF) is a voluntary union of hundreds of worlds in a small part of the Orion Arm of the Milky Way. The expedition at [Lantern Post](WGLoreAsfLanternPost) is all that most people in the Colossus sector will ever see of it.
 
   Their [Charter](WGLoreAsfCharter) is signed independently by many sovereign worlds. Who signed on behalf of humanity? Nobody. Mars signed for Mars. The governments of Luna and Earth, Manhattan, Thames and New Tokyo could each speak for their own people.
 

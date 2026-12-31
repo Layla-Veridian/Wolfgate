@@ -4,7 +4,7 @@
 
 Humanity first met the Mothic Nomad Fleet during the Exodus from Earth, between 2140 and 2190 CE according to ASF archives. While the evacuation of human worlds began in earnest, the Mothic fleet carried their homes amidst the stars. Whole communities lived aboard the flotillas, studying and charting the space through which they travelled.
 
-During the Colonial Era, the Fleet and the Nerites of Qualusa founded the Astraeus Star Federation together.
+During the Colonial Era, the Fleet and the Nerites of Qualusa founded the Astraeus Solar Federation together.
 
 ## The Nerites of Qualusa
 
