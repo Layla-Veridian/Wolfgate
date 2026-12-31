@@ -61,6 +61,9 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
     /// <summary>Nothing starts on someone who was hurt or fired a weapon this recently.</summary>
     public static readonly TimeSpan FightLock = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan AskAgainAfter = TimeSpan.FromMinutes(2);
+
+    /// <summary>How long a psion who was shaken off can't reach for that person. The texts say two minutes.</summary>
+    public static readonly TimeSpan ShakePause = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan UrgeTime = TimeSpan.FromSeconds(45);
     private static readonly TimeSpan FeelingTime = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan UpdateEvery = TimeSpan.FromSeconds(1);
@@ -315,25 +318,41 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
     }
 
     /// <summary>
-    /// Shake it off: everything on someone ends at once and every psion behind it is shut out for the round. They
-    /// only learn that the person is out of reach.
+    /// Ends everything on someone at once and keeps every psion behind it out, for <see cref="ShakePause"/> or, with
+    /// <paramref name="shutOut"/>, for the round. They only learn that the person is out of reach.
     /// </summary>
-    public void ShakeOff(EntityUid uid)
+    public void ShakeOff(EntityUid uid, bool shutOut = false)
     {
         if (!TryComp<WGUndercurrentGuardComponent>(uid, out var guard))
             return;
 
+        var behind = new HashSet<EntityUid>(guard.Reachers);
         if (guard.ThreadFrom is { } threaded)
-            guard.ShutOut.Add(threaded);
+            behind.Add(threaded);
 
-        foreach (var psion in guard.Reachers)
+        if (behind.Count == 0)
+            return;
+
+        foreach (var psion in behind)
         {
-            guard.ShutOut.Add(psion);
+            // Someone who wants to be asked first is asked again.
+            guard.LetIn.Remove(psion);
+            if (shutOut)
+            {
+                guard.ShutOut.Add(psion);
+                _adminLog.Add(LogType.WGPsionics, LogImpact.Low,
+                    $"{ToPrettyString(uid):player} shut {ToPrettyString(psion):psion} out of the Undercurrent for the round");
+            }
+            else
+            {
+                guard.ShakenUntil[psion] = _timing.CurTime + ShakePause;
+                _adminLog.Add(LogType.WGPsionics, LogImpact.Low,
+                    $"{ToPrettyString(uid):player} shook {ToPrettyString(psion):psion} off in the Undercurrent");
+            }
         }
 
-        _adminLog.Add(LogType.WGPsionics, LogImpact.Low, $"{ToPrettyString(uid):player} shook off the Undercurrent");
         ClearAll(uid, "wg-undercurrent-out-of-reach");
-        Tell(uid, "wg-undercurrent-shaken");
+        Tell(uid, shutOut ? "wg-undercurrent-shut-out" : "wg-undercurrent-shaken");
     }
 
     /// <summary>Someone was hurt, fired or was attacked: everything of the Undercurrent on them and from them ends.</summary>
@@ -534,7 +553,7 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
     private void OnShakeOff(WGUndercurrentShakeOffEvent msg, EntitySessionEventArgs args)
     {
         if (args.SenderSession.AttachedEntity is { } uid)
-            ShakeOff(uid);
+            ShakeOff(uid, msg.ShutOut);
     }
 
     private void OnCutThread(WGUndercurrentCutThreadEvent msg, EntitySessionEventArgs args)
@@ -582,6 +601,7 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
 
         var guard = EnsureComp<WGUndercurrentGuardComponent>(target);
         return !guard.ShutOut.Contains(psion)
+            && !(guard.ShakenUntil.TryGetValue(psion, out var until) && now < until)
             && !Fighting(guard, now)
             && (!TryComp<WGUndercurrentGuardComponent>(psion, out var own) || !Fighting(own, now));
     }

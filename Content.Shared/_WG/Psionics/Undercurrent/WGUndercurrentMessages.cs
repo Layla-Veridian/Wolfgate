@@ -34,9 +34,13 @@ public static class WGUndercurrentLimits
     public const float MaxThread = 300f;
 }
 
-/// <summary>The reached person shakes it off: everything from those psions ends and they are shut out for the round.</summary>
+/// <summary>The reached person ends everything on them and keeps those psions out, for a while or for the round.</summary>
 [Serializable, NetSerializable]
-public sealed class WGUndercurrentShakeOffEvent : EntityEventArgs;
+public sealed class WGUndercurrentShakeOffEvent(bool shutOut) : EntityEventArgs
+{
+    /// <summary>For the rest of the round.</summary>
+    public readonly bool ShutOut = shutOut;
+}
 
 /// <summary>The reached person goes along with the urge they were sent.</summary>
 [Serializable, NetSerializable]

@@ -121,24 +121,28 @@ wg-undercurrent-refuse-words = Add a few words first.
 
 # What the reached person sees
 wg-undercurrent-line = [color={ $colour }][italic]⬡ { $line }[/italic][/color]
-wg-undercurrent-shaken = You've shut them out for the rest of the round.
+wg-undercurrent-shaken = You shake it off. They can't reach you for two minutes.
+wg-undercurrent-shut-out = You've shut them out for the rest of the round.
 wg-undercurrent-panel-reaching = { $count ->
         [one] { $names } is
        *[other] { $names } are
     } reaching for you.
 wg-undercurrent-panel-thread = A thread runs to { $name }.
 wg-undercurrent-panel-shake = Shake It Off
-wg-undercurrent-panel-shake-tip = Ends their effects and blocks them for the rest of the round. They only see “Out of reach”.
+wg-undercurrent-panel-shake-tip = Ends their effects. They can't reach for you again for two minutes. They only see “Out of reach”.
+wg-undercurrent-panel-shut-out = Shut Them Out
+wg-undercurrent-panel-shut-out-warning = Ends their effects and blocks { $names } for the rest of the round. You can't undo this. They only see “Out of reach”.
 wg-undercurrent-panel-go-along = Go Along with It
 wg-undercurrent-panel-go-along-tip = Your character { $emote }
 wg-undercurrent-panel-cut = Cut the Thread
 
 # The card
 wg-undercurrent-ask-title = Let Them In?
-wg-undercurrent-ask-text = { $name } is reaching for you. They can share a colour, a feeling or their direction. Your other consent settings still apply. You're in control and can shake it off at any time.
+wg-undercurrent-ask-text = { $name } is reaching for you. They can share a colour, a feeling or their direction. Your other consent settings still apply. You're in control. Shake it off or shut them out at any time.
 wg-undercurrent-ask-let = Allow
-wg-undercurrent-ask-not-now = Not now
-wg-undercurrent-ask-never = Block this round
+wg-undercurrent-ask-not-now = Not Now
+wg-undercurrent-ask-never = Block This Round
+wg-undercurrent-ask-never-warning = Blocks { $name } for the rest of the round. You can't undo this. They aren't told.
 
 # The psion's picker
 wg-undercurrent-pick-title = { $power } · { $name }

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.UserInterface.Controls;
 using Content.Shared._WG.Psionics.Undercurrent;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
@@ -13,6 +14,7 @@ public sealed class WGUndercurrentAskWindow : DefaultWindow
     public event Action<WGUndercurrentAnswer>? OnAnswer;
 
     private readonly RichTextLabel _text;
+    private readonly WGWarnButton _never;
 
     public WGUndercurrentAskWindow()
     {
@@ -32,7 +34,9 @@ public sealed class WGUndercurrentAskWindow : DefaultWindow
         var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
         row.AddChild(Answer("wg-undercurrent-ask-let", WGUndercurrentAnswer.LetThem));
         row.AddChild(Answer("wg-undercurrent-ask-not-now", WGUndercurrentAnswer.NotNow));
-        row.AddChild(Answer("wg-undercurrent-ask-never", WGUndercurrentAnswer.Never));
+        _never = new WGWarnButton { Text = Loc.GetString("wg-undercurrent-ask-never"), HorizontalExpand = true };
+        _never.OnConfirmed += _ => OnAnswer?.Invoke(WGUndercurrentAnswer.Never);
+        row.AddChild(_never);
         box.AddChild(row);
         Contents.AddChild(box);
     }
@@ -40,6 +44,7 @@ public sealed class WGUndercurrentAskWindow : DefaultWindow
     public void Set(string psion)
     {
         _text.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString("wg-undercurrent-ask-text", ("name", psion))));
+        _never.Warning = Loc.GetString("wg-undercurrent-ask-never-warning", ("name", psion));
     }
 
     private Button Answer(string text, WGUndercurrentAnswer answer)

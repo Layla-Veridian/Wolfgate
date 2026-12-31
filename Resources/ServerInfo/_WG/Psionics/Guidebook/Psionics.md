@@ -225,7 +225,7 @@
   - **Tint** the edge of their sight, send a **Feeling** or give them a **Thread** to follow your direction.
   - **Thought**, **Urge** and **Touch** also need **Allow thoughts, urges and touch** and **Adult content** on both sides. You can send your own words. They choose what to do with them.
 
-  You can see who's reaching for you. **Shake It Off** ends their effects and blocks them for the rest of the round. They only see that you're out of reach. Combat breaks contact.
+  You can see who's reaching for you. **Shake It Off** ends their effects, and they can't reach for you again for two minutes. **Shut Them Out** blocks them for the rest of the round, and there's no undoing it. Either way, they only see that you're out of reach. Combat breaks contact.
 
   ## If you're on the receiving end
 

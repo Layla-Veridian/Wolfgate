@@ -16,7 +16,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Psionics;
 
-/// <summary>The Undercurrent reaches only those who said yes, never during a fight, and one click ends it for the round.</summary>
+/// <summary>The Undercurrent reaches only those who said yes, never during a fight, and one click ends it.</summary>
 [TestFixture]
 [TestOf(typeof(WGUndercurrentSystem))]
 public sealed class WGUndercurrentTest
@@ -24,7 +24,7 @@ public sealed class WGUndercurrentTest
     private const string Reach = "WGPsionicReach";
 
     [Test]
-    public async Task ReachNeedsConsentAndShakingItOffShutsThePsionOut()
+    public async Task ReachNeedsConsentAndShakingItOffEndsIt()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -80,7 +80,68 @@ public sealed class WGUndercurrentTest
             Assert.That(undercurrent.IsReaching(psion, target), Is.False, "shaking it off left the reach.");
             Assert.That(under.TintUntil, Is.LessThanOrEqualTo(now), "shaking it off left the tint.");
             Assert.That(under.Reaching, Is.Empty);
-            Assert.That(psionics.TryCast(ent, Reach, target, null), Is.False, "a psion who was shaken off could reach again.");
+            Assert.That(psionics.TryCast(ent, Reach, target, null), Is.False, "a psion who was shaken off could reach again at once.");
+
+            entMan.DeleteEntity(psion);
+            entMan.DeleteEntity(target);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Shake It Off keeps a psion away for a while and takes back letting them in. Shut Them Out lasts the round.</summary>
+    [Test]
+    public async Task ShakingOffIsAPauseAndShuttingOutLasts()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var undercurrent = server.System<WGUndercurrentSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            var psion = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(380f, -440f), map.MapId));
+            var target = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(382f, -440f), map.MapId));
+            var ent = psionics.MakePsion(psion).Value;
+            var toggles = entMan.EnsureComponent<ConsentComponent>(target).ConsentSettings.Toggles;
+            toggles[WGUndercurrentSystem.Gentle] = "on";
+            toggles[WGUndercurrentSystem.AskFirst] = "off";
+
+            // Someone who let go but left a thread behind is shaken off as well.
+            Assert.That(psionics.TryCast(ent, Reach, target, null));
+            undercurrent.Use(psion, WGUndercurrentKind.Thread, new WGUndercurrentPickMessage { Seconds = 120f });
+            undercurrent.Release(psion);
+            var under = entMan.GetComponent<WGUndercurrentComponent>(target);
+            var now = server.Timing.CurTime;
+            Assert.That(under.ThreadUntil, Is.GreaterThan(now), "letting go cut the thread.");
+
+            undercurrent.ShakeOff(target);
+            var guard = entMan.GetComponent<WGUndercurrentGuardComponent>(target);
+            Assert.That(under.ThreadUntil, Is.LessThanOrEqualTo(now), "shaking it off left the thread.");
+            Assert.That(psionics.TryCast(ent, Reach, target, null), Is.False, "they could reach again at once.");
+            Assert.That(guard.ShutOut, Is.Empty, "shaking off blocked them for the round.");
+            Assert.That(guard.ShakenUntil[psion], Is.EqualTo(now + WGUndercurrentSystem.ShakePause));
+
+            // The pause over, they can reach again.
+            guard.ShakenUntil[psion] = now;
+            Assert.That(psionics.TryCast(ent, Reach, target, null), "the pause never wore off.");
+
+            // Whoever asked to be asked first is asked again, however they answered before.
+            guard.LetIn.Add(psion);
+            undercurrent.ShakeOff(target);
+            guard.ShakenUntil[psion] = now;
+            toggles[WGUndercurrentSystem.AskFirst] = "on";
+            Assert.That(psionics.TryCast(ent, Reach, target, null), Is.False, "a psion who was shaken off was still let in.");
+            toggles[WGUndercurrentSystem.AskFirst] = "off";
+            Assert.That(psionics.TryCast(ent, Reach, target, null));
+
+            undercurrent.ShakeOff(target, true);
+            Assert.That(undercurrent.IsReaching(psion, target), Is.False, "shutting them out left the reach.");
+            guard.ShakenUntil.Clear();
+            Assert.That(psionics.TryCast(ent, Reach, target, null), Is.False, "a psion who was shut out could reach again.");
 
             entMan.DeleteEntity(psion);
             entMan.DeleteEntity(target);

@@ -11,7 +11,8 @@ and [the lab checklist](../../../Docs/_WG/Psionics/LAB.md) for playtesting.
   (N by default) leaves out the powers that can't be cast on what the pointer was over: a person, an item, a machine or
   a wall. One aimed at a spot, or with no target, is always there, and open floor shows every selected power. Its second
   page is the Undercurrent, the consent-gated roleplay powers, whose toggles sit straight after adult content in the
-  consent settings.
+  consent settings. Whoever is reached has two ways out, on a panel: Shake It Off ends it and keeps that Esper away for two
+  minutes (`WGUndercurrentSystem.ShakePause`), Shut Them Out ends it and blocks them for the round.
 - **Becoming a psion** has five ways in, all of which start a latent: the Still Mind trait, the quiescent lobe (a
   rare find in medical salvage, set into the head by surgery), an artifact effect, an invitation for people who
   roleplay and carry no augments, and a storyteller. A latent grows by stillness, careful use and company, is pulled to a

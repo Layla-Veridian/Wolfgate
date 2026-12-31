@@ -31,6 +31,9 @@ public sealed partial class WGUndercurrentGuardComponent : Component
     /// <summary>Psions shut out for the rest of the round.</summary>
     public HashSet<EntityUid> ShutOut = new();
 
+    /// <summary>When each psion they shook off may reach for them again.</summary>
+    public Dictionary<EntityUid, TimeSpan> ShakenUntil = new();
+
     /// <summary>Cards waiting for an answer, by psion.</summary>
     public Dictionary<EntityUid, WGUndercurrentAskEui> Asking = new();
 

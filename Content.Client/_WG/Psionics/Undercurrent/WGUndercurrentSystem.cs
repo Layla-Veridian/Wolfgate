@@ -59,13 +59,10 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
             return;
         }
 
-        string? who = null;
-        if (under.Reaching.Count > 0)
-        {
-            who = Loc.GetString("wg-undercurrent-panel-reaching",
-                ("names", string.Join(", ", under.Reaching)),
-                ("count", under.Reaching.Count));
-        }
+        var names = string.Join(", ", under.Reaching);
+        var who = under.Reaching.Count > 0
+            ? Loc.GetString("wg-undercurrent-panel-reaching", ("names", names), ("count", under.Reaching.Count))
+            : null;
 
         string? urge = null;
         string? emote = null;
@@ -76,13 +73,18 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
                 emote = Loc.GetString(line, ("psion", under.UrgeFrom));
         }
 
-        var thread = now < under.ThreadUntil
-            ? Loc.GetString("wg-undercurrent-panel-thread", ("name", under.ThreadName))
-            : null;
+        string? thread = null;
+        if (now < under.ThreadUntil)
+        {
+            thread = Loc.GetString("wg-undercurrent-panel-thread", ("name", under.ThreadName));
+            // A thread outlasts the reach it came from.
+            if (!under.Reaching.Contains(under.ThreadName))
+                names = names.Length == 0 ? under.ThreadName : $"{names}, {under.ThreadName}";
+        }
 
         var panel = EnsurePanel();
         panel.Visible = true;
-        panel.Set(who, urge, emote, thread);
+        panel.Set(names, who, urge, emote, thread);
         Position(panel);
     }
 
@@ -115,7 +117,8 @@ public sealed partial class WGUndercurrentSystem : EntitySystem
             return _panel;
 
         _panel = new WGUndercurrentPanel();
-        _panel.OnShake += () => RaiseNetworkEvent(new WGUndercurrentShakeOffEvent());
+        _panel.OnShake += () => RaiseNetworkEvent(new WGUndercurrentShakeOffEvent(false));
+        _panel.OnShutOut += () => RaiseNetworkEvent(new WGUndercurrentShakeOffEvent(true));
         _panel.OnGoAlong += () => RaiseNetworkEvent(new WGUndercurrentGoAlongEvent());
         _panel.OnCut += () => RaiseNetworkEvent(new WGUndercurrentCutThreadEvent());
         _ui.PopupRoot.AddChild(_panel);
