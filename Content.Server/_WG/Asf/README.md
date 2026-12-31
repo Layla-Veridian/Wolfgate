@@ -204,8 +204,10 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
     blast and acid protection and a built-in hardlight shield (300 charge) on the EnergyShield rules, raised by its action
     or by alt-clicking the worn suit. It leaves the neck slot free, but only one energy shield can run on a body.
 
-  Harpies (plated wings), vox (room for the beak) and resomi have worn views of their own. The sprites were drawn for
-  the ASF; the layered files are in the team's Aseprite library. Checked by `AsfHardsuitTest`, `AsfHardsuitGlowTest` and `WGEnergyShieldTest`.
+  Harpies (plated wings), vox (room for the beak) and resomi have worn views of their own. Vulpkanin and canines,
+  reptilians, feroxi and avali have their own helmets, with room for the muzzle, fin or ears that a sealed helmet hides.
+  Pathfinders can pick a half-cape for the suit (`WGAsfClothingNeckHalfCapePathfinder`), which is looks only. The
+  Pathfinder follows a design by Kiki (Layla-Veridian) and Dot. The sprites were drawn for the ASF; the layered files are in the team's Aseprite library. Checked by `AsfHardsuitTest`, `AsfHardsuitGlowTest` and `WGEnergyShieldTest`.
 - Field modsuits (`Entities/modsuit.yml`), retired but kept for suits already owned: recolours of Goob's Minerva (RD) modsuit with a visor
   added (the Minerva's face is a plain plate). The Pathfinder
   (`WGAsfClothingModsuitField`, research `WGAsfFieldModsuit`, tier 1) is dark plating with bright violet trim and has the
@@ -387,6 +389,7 @@ showing. The social partial handles light sources, idle taps and paired greeting
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/cloak_lumia.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/cloak_lumia.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/cloak_relay.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/cloak_relay.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/envoy_shroud.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/envoy_shroud.rsi/)
+- [`Resources/Textures/_WG/Asf/Clothing/Neck/half_cape_pathfinder.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/half_cape_pathfinder.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/lantern_pendant.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/lantern_pendant.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/Neck/researcher_shroud.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/Neck/researcher_shroud.rsi/)
 - [`Resources/Textures/_WG/Asf/Clothing/OuterClothing/eva.rsi/`](../../../Resources/Textures/_WG/Asf/Clothing/OuterClothing/eva.rsi/)

@@ -14,7 +14,9 @@ public sealed class AsfHardsuitGlowTest : InteractionTest
 {
     [TestCase("MobHuman", "")]
     [TestCase("MobVox", "-vox")]
-    public async Task WornSuitGlows(string species, string cut)
+    [TestCase("MobVulpkanin", "", "-vulpkanin")]
+    [TestCase("MobReptilian", "", "-reptilian")]
+    public async Task WornSuitGlows(string species, string cut, string helmetCut = null)
     {
         var body = ToServer(await SpawnTarget(species));
         var suit = ToServer(await SpawnTarget("WGAsfClothingOuterHardsuitPathfinder"));
@@ -28,12 +30,13 @@ public sealed class AsfHardsuitGlowTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             var layers = CEntMan.GetComponent<SpriteComponent>(ToClient(body)).AllLayers.OfType<SpriteComponent.Layer>().ToList();
-            foreach (var state in new[] { "equipped-OUTERCLOTHING", "off-equipped-HELMET" })
+            foreach (var (state, own) in new[] { ("equipped-OUTERCLOTHING", cut), ("off-equipped-HELMET", helmetCut ?? cut) })
             {
-                Assert.That(layers.Any(l => l.State.Name == state + cut), $"{species} isn't drawn in {state + cut}.");
-                var glow = layers.FirstOrDefault(l => l.State.Name == $"{state}-glow{cut}");
+                Assert.That(layers.Any(l => l.State.Name == state + own), $"{species} isn't drawn in {state + own}.");
+                var glow = layers.FirstOrDefault(l => l.State.Name == $"{state}-glow{own}");
                 Assert.That(glow, Is.Not.Null, $"{species} has no lit parts for {state}.");
-                Assert.That(glow!.ShaderPrototype?.Id, Is.EqualTo("unshaded"), "The lit parts go dark with the room.");
+                // Digitigrade legs reshape clothes, with an unlit shader of their own.
+                Assert.That(glow!.ShaderPrototype?.Id, Is.EqualTo("unshaded").Or.EqualTo("WGMarkingGlowDisplaced"), "The lit parts go dark with the room.");
             }
         });
     }
