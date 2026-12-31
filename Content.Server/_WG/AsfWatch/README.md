@@ -32,6 +32,8 @@ The cradle holds one PDA. It is empty on a new desk, is not secured and gives no
 
 The Federation desk is a full Lantern terminal. The Vanguard desk has its own case and no register, journal or distress calls, whoever sits at it. Its **PLOTTER** wing stays beside both instruments: a paper strip with the course and length of the last five legs, each measured from the turn before it, and the list of fixes. **MARK** takes the place of **LOG FIX**. The pen on the paper plot follows the cursor. Everything is kept in the operator's window and clears with it, so use the paper volume to leave a record for someone else.
 
+`WGAsfWatchChair` and `WGPdvWatchChair` are drawn to match, for that open tile. They are fixed to the floor and swivel like the pilot seat, in any of the four facings, and a screwdriver takes one apart into two sheets of steel. Mappers place them with the desks. Nothing sells, prints or builds them.
+
 ## Practice on loopback
 
 Build Content.IntegrationTests in Debug and run `Tools/_WG/AsfWatch/practice.ps1`. Use `-Pair` for Keeper and Relief or `-Capture` to exercise the two clients automatically. The debug-only room creates a fresh station using the Lantern station configuration, with both corner desks, chairs, a pen, the separate chart table, book and spare handset. The first seat starts on a provisional watch. The second seat is the Envoy. No exercise character or entry is added to a normal round.
@@ -95,12 +97,14 @@ The faces were rendered from the supplied Lantern-Watch.html study. The Vanguard
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/AsfWatch/chairs.yml`](../../../Resources/Prototypes/_WG/AsfWatch/chairs.yml)
 - [`Resources/Prototypes/_WG/AsfWatch/corners.yml`](../../../Resources/Prototypes/_WG/AsfWatch/corners.yml)
 - [`Resources/Prototypes/_WG/AsfWatch/equipment.yml`](../../../Resources/Prototypes/_WG/AsfWatch/equipment.yml)
 
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/AsfWatch/bridge.ftl`](../../../Resources/Locale/en-US/_WG/AsfWatch/bridge.ftl)
+- [`Resources/Locale/en-US/_WG/AsfWatch/chairs.ftl`](../../../Resources/Locale/en-US/_WG/AsfWatch/chairs.ftl)
 - [`Resources/Locale/en-US/_WG/AsfWatch/corners.ftl`](../../../Resources/Locale/en-US/_WG/AsfWatch/corners.ftl)
 - [`Resources/Locale/en-US/_WG/AsfWatch/distress.ftl`](../../../Resources/Locale/en-US/_WG/AsfWatch/distress.ftl)
 - [`Resources/Locale/en-US/_WG/AsfWatch/equipment.ftl`](../../../Resources/Locale/en-US/_WG/AsfWatch/equipment.ftl)
@@ -109,6 +113,8 @@ The faces were rendered from the supplied Lantern-Watch.html study. The Vanguard
 ### Textures
 
 - [`Resources/Textures/_WG/AsfWatch/asf.rsi/`](../../../Resources/Textures/_WG/AsfWatch/asf.rsi/)
+- [`Resources/Textures/_WG/AsfWatch/chair-asf.rsi/`](../../../Resources/Textures/_WG/AsfWatch/chair-asf.rsi/)
+- [`Resources/Textures/_WG/AsfWatch/chair-pdv.rsi/`](../../../Resources/Textures/_WG/AsfWatch/chair-pdv.rsi/)
 - [`Resources/Textures/_WG/AsfWatch/chart.rsi/`](../../../Resources/Textures/_WG/AsfWatch/chart.rsi/)
 - [`Resources/Textures/_WG/AsfWatch/console.rsi/`](../../../Resources/Textures/_WG/AsfWatch/console.rsi/)
 - [`Resources/Textures/_WG/AsfWatch/faces/attributions.yml`](../../../Resources/Textures/_WG/AsfWatch/faces/attributions.yml)
