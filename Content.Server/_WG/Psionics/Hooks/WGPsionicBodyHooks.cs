@@ -1,4 +1,5 @@
 using Content.Server._WG.Synthetics;
+using Content.Server._WG.Wolfmed.Gore;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server._WG.Wolfmed.Wounds;
 using Content.Server.Body.Components;
@@ -41,6 +42,7 @@ public sealed partial class WGPsionicBodyHooks : EntitySystem
     [Dependency] private OrganHealthSystem _organHealth = default!;
     [Dependency] private WGLowPowerSystem _synthetics = default!;
     [Dependency] private PuddleSystem _puddle = default!;
+    [Dependency] private WolfmedGoreSystem _gore = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private WGPsionicCarriedSystem _carried = default!;
     [Dependency] private SharedWGBiotypeSystem _biotypes = default!;
@@ -160,9 +162,15 @@ public sealed partial class WGPsionicBodyHooks : EntitySystem
             return;
 
         _bloodstream.TryModifyBleedAmount(uid, amount, blood);
-        var drop = new Solution(blood.BloodReagent, FixedPoint2.New(NosebleedDrip));
+        var drop = new Solution(blood.BloodReagent, FixedPoint2.New(NosebleedDrip), _bloodstream.GetEntityBloodData(uid));
         _puddle.TrySpillAt(uid, drop, out _, false);
         _bloodstream.TryModifyBloodLevel(uid, -FixedPoint2.New(NosebleedDrip), blood);
+    }
+
+    /// <summary>The colour this body bleeds, the one picked for the character if there is one, or null when it has no blood.</summary>
+    public Color? BloodColour(EntityUid uid)
+    {
+        return _gore.GetBloodColor(uid);
     }
 
     /// <summary>Hurts the brain itself, where the body has one Wolfmed knows.</summary>

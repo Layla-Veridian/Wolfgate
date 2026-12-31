@@ -4,7 +4,9 @@ wg-response-voice-order = [color=#cfe6ff][bold]{ $line }[/bold][/color]
 
 # Field responses
 wg-response-headache = A dull ache behind your eyes.
-wg-response-nosebleed = A drop of red on your lip. Was that there a moment ago?
+# Written in the colour of their own blood
+wg-response-nosebleed = Something wet on your lip. Was that there a moment ago?
+wg-response-nosebleed-none = You go to wipe your lip. There's nothing there.
 wg-response-whisper = Be still.
 wg-response-eyes = Enough.
 wg-response-be-silent = Too loud.. BE SILENT.

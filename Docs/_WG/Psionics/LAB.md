@@ -634,7 +634,22 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
      isolation chamber and count the seconds to one Focus, first without a suit and then in the Nacre: about four, then a little over three. Is
      that worth having? Too much?
 178. **Your own light.** Print a Riptide or Nacre set. It's violet until an Esper puts it on. Then it's their colour, and it follows when they pick
-     another one. It keeps the last colour when it comes off. On somebody latent, or on anybody else, nothing changes.
+     another one. It keeps the last colour when it comes off. On somebody latent, or on anybody else, nothing changes. Turn the lamps off: the
+     suit, the gloves and the boots all shine.
+
+### Two ways out of the Undercurrent (2026-12-31)
+
+179. **Shake It Off.** Have an Esper reach for you and send a Tint. Point at the button, then press it: the tint goes, and they see “Out of reach”. For two
+     minutes their Reach finds nothing. After that it holds you again, or puts the card in front of you if you have “Ask me first for each Esper” on.
+     Is two minutes about right?
+180. **Shut Them Out.** The first press does nothing but shake and turn red, and names who it will block. The second blocks them for the round. On the
+     card, **Block This Round** asks once more the same way.
+
+### Something wet (2026-12-31)
+
+181. **Your own blood.** Pick a blood colour in the character creator and run `wg_psion response <you> nosebleed`. The line over your head and in chat
+     is in that colour, and so is the drop at your feet. Without one it's your species' own: an Arachnid's is blue, a Goblin's green. A dark one is
+     turned up until it can be read. A skeleton wipes its lip and finds nothing.
 
 ## Later
 

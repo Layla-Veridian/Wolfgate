@@ -114,10 +114,14 @@ public sealed partial class WGFieldResponseSystem
         _popup.PopupEntity(Loc.GetString("wg-response-headache"), uid, uid, PopupType.SmallCaution);
     }
 
+    /// <summary>The second warning, in the colour of their own blood. A body without any finds nothing to wipe away, in plain grey.</summary>
     public void Nosebleed(EntityUid uid)
     {
         _bodies.Nosebleed(uid);
-        _popup.PopupEntity(Loc.GetString("wg-response-nosebleed"), uid, uid, PopupType.MediumCaution);
+        if (_bodies.BloodColour(uid) is { } colour)
+            _chatHooks.Over(uid, uid, Loc.GetString("wg-response-nosebleed"), colour);
+        else
+            _popup.PopupEntity(Loc.GetString("wg-response-nosebleed-none"), uid, uid, PopupType.Medium);
     }
 
     /// <summary>Whisper to one player, using a supplied line if present.</summary>

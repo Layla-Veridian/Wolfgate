@@ -858,6 +858,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMachinesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMachinesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMendTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMendTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMindTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicMindTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicNosebleedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicNosebleedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicOverrideTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicOverrideTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPairTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPairTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPathwaysTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Psionics/WGPsionicPathwaysTest.cs)
@@ -1237,6 +1238,11 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
   - uses the power on the second shortcut
   - uses the power on the third shortcut
   - uses the power on the fourth shortcut
+- [`Content.Client/Popups/PopupSystem.cs`](../../../Content.Client/Popups/PopupSystem.cs)
+  - wgColor, the words in a colour of their own
+  - WgColor
+  - the words in a colour of their own, over the type's
+- [`Content.Client/Popups/PopupUIController.cs`](../../../Content.Client/Popups/PopupUIController.cs): a popup's own colour, over the type's
 - [`Content.Client/Shuttles/UI/ShuttleNavControl.xaml.cs`](../../../Content.Client/Shuttles/UI/ShuttleNavControl.xaml.cs): the nearest shrine, for an Esper with Sense on.
 - [`Content.Client/UserInterface/Systems/Alerts/Controls/AlertControl.cs`](../../../Content.Client/UserInterface/Systems/Alerts/Controls/AlertControl.cs): Keep the owner's strain visible even with the wheel closed.
 - [`Content.Client/UserInterface/Systems/EscapeMenu/EscapeContextUIController.cs`](../../../Content.Client/UserInterface/Systems/EscapeMenu/EscapeContextUIController.cs): Escape opens an Esper's eyes before it opens the game menu.
@@ -1261,6 +1267,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
   - a kicked or broken machine keeps an Astral's clothes
 - [`Content.Shared.Database/LogType.cs`](../../../Content.Shared.Database/LogType.cs): powers used, changes to Espers and field responses
 - [`Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs`](../../../Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs): what the Espers' register says about them, null when it says nothing
+- [`Content.Shared/Popups/SharedPopupSystem.cs`](../../../Content.Shared/Popups/SharedPopupSystem.cs): the words in a colour of their own, over the type's
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): hold or tap to open the psionic wheel
 - [`Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml`](../../../Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml): the quiescent lobe, found rarely in medical salvage
 - [`Resources/Prototypes/XenoArch/effects.yml`](../../../Resources/Prototypes/XenoArch/effects.yml): the relic that can leave whoever woke it a latent psion
