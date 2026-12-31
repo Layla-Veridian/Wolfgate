@@ -56,6 +56,15 @@ ent-WGClothingHandsEsperNacre = ASF Nacre gloves
 ent-WGClothingShoesEsperNacre = ASF Nacre boots
     .desc = Dark cuffs on pale boots. Mind the glowing toes.
 
+ent-WGClothingUniformJumpsuitEsperJudge = Assize suit
+    .desc = Polished black and deep red, for an Esper sworn to the Bench. The shoulder lights show under a vest.
+
+ent-WGClothingHandsEsperJudge = Assize gloves
+    .desc = Polished black, red cuffs and a light over the knuckles.
+
+ent-WGClothingShoesEsperJudge = Assize boots
+    .desc = Polished black, with a small light at each toe.
+
 wg-asf-research-esper-wetsuits = Esper research suits
 
 # The ASF drobe, to anybody who isn't Astral.

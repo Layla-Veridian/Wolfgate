@@ -227,7 +227,7 @@ borrow like any other power's. The private breach overlay uses Reduced Motion.
 
 ### Esper wetsuits and ranks
 
-Six zip-front wetsuits, each with gloves and boots to match (`gloves_boots.yml`, drawn by
+Seven zip-front wetsuits, each with gloves and boots to match (`gloves_boots.yml`, drawn by
 `Tools/_WG/Psionics/Clothing/esper_gloves_boots.py`): the zip verb in `Content.Shared/_WG/Psionics/Clothing`, the worn states in
 `Content.Client/_WG/Psionics/Clothing`, the suits in `Resources/Prototypes/_WG/Psionics/Clothing/wetsuits.yml`. The ASF ranks its Espers Spark, Luminary, Radiant and Astral.
 The Sounding suit is the Spark's lab issue, the Current the Luminary's, and the Esper Mantle (`...EsperMantle`, unlike
@@ -236,6 +236,8 @@ buyer for each piece's colour. The Astral suit, gloves and boots go to nobody bu
 2026-12-31): `WGAstralOnly` marks them, the machine asks it before it sells, and never throws them out when it is kicked, hacked or
 broken. Riptide and Nacre are research sets printed at `WGAsfLathe` after `WGAsfEsperWetsuits` (tier 1, 7,500), violet until an
 Esper wears them. Nobody but the wearer can zip or unzip a suit that is being worn.
+The Assize suit (`...EsperJudge`) is the judges' own, polished black and red with cyan lights. It is in the judge's loadout with its gloves and
+boots (`loadouts.yml` beside the suits), isn't sold, and gives 10%, like the Current (Kiki, 2026-12-31).
 The ranks are certificates, whatever somebody's power level is (below).
 
 Focus comes back faster in a suit: 5% in the Sounding, 10% in the Current, 15% in the Esper Mantle, 20% in the Riptide, 25% in
@@ -906,6 +908,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Prototypes/_WG/Psionics/alerts.yml`](../../../Resources/Prototypes/_WG/Psionics/alerts.yml)
 - [`Resources/Prototypes/_WG/Psionics/Anomaly/anomaly.yml`](../../../Resources/Prototypes/_WG/Psionics/Anomaly/anomaly.yml)
 - [`Resources/Prototypes/_WG/Psionics/Clothing/gloves_boots.yml`](../../../Resources/Prototypes/_WG/Psionics/Clothing/gloves_boots.yml)
+- [`Resources/Prototypes/_WG/Psionics/Clothing/loadouts.yml`](../../../Resources/Prototypes/_WG/Psionics/Clothing/loadouts.yml)
 - [`Resources/Prototypes/_WG/Psionics/Clothing/wetsuits.yml`](../../../Resources/Prototypes/_WG/Psionics/Clothing/wetsuits.yml)
 - [`Resources/Prototypes/_WG/Psionics/consent.yml`](../../../Resources/Prototypes/_WG/Psionics/consent.yml)
 - [`Resources/Prototypes/_WG/Psionics/Counters/counters.yml`](../../../Resources/Prototypes/_WG/Psionics/Counters/counters.yml)
@@ -1026,6 +1029,9 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_current.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_current.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_current_boots.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_current_boots.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_current_gloves.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_current_gloves.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_judge.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_judge.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_judge_boots.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_judge_boots.rsi/)
+- [`Resources/Textures/_WG/Psionics/Clothing/esper_judge_gloves.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_judge_gloves.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_mantle.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_mantle.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_mantle_boots.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_mantle_boots.rsi/)
 - [`Resources/Textures/_WG/Psionics/Clothing/esper_mantle_gloves.rsi/`](../../../Resources/Textures/_WG/Psionics/Clothing/esper_mantle_gloves.rsi/)
@@ -1269,7 +1275,11 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs`](../../../Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs): what the Espers' register says about them, null when it says nothing
 - [`Content.Shared/Popups/SharedPopupSystem.cs`](../../../Content.Shared/Popups/SharedPopupSystem.cs): the words in a colour of their own, over the type's
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): hold or tap to open the psionic wheel
+- [`Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml`](../../../Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml)
+  - there is a choice of boots now
+  - the judges' Esper suit
 - [`Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml`](../../../Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml): the quiescent lobe, found rarely in medical salvage
+- [`Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml): the judges' Esper suit
 - [`Resources/Prototypes/XenoArch/effects.yml`](../../../Resources/Prototypes/XenoArch/effects.yml): the relic that can leave whoever woke it a latent psion
 
 <!-- WOLFGATE-GENERATED END -->

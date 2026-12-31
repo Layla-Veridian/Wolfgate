@@ -321,6 +321,60 @@
     colors:
     - "#C17BFF"
 
+# The judges' own, picked in their loadout. No step on the ladder: 10%, like the Current suit (Kiki, 2026-12-31).
+- type: entity
+  parent: ClothingUniformBase
+  id: WGClothingUniformJumpsuitEsperJudge
+  components:
+  - type: Sprite
+    sprite: _WG/Psionics/Clothing/esper_judge.rsi
+    layers:
+    - state: icon
+    - state: icon-1-c1
+      color: "#7DE8FF"
+    - state: icon-2-c1
+      color: "#7DE8FF"
+      shader: unshaded
+  - type: Clothing
+    sprite: _WG/Psionics/Clothing/esper_judge.rsi
+    clothingVisuals:
+      jumpsuit:
+      - state: equipped-INNERCLOTHING
+      - state: equipped-INNERCLOTHING-1-c1
+        color: "#7DE8FF"
+      - state: equipped-INNERCLOTHING-2-c1
+        color: "#7DE8FF"
+        shader: unshaded
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      - state: inhand-left-1-c1
+        color: "#7DE8FF"
+      - state: inhand-left-2-c1
+        color: "#7DE8FF"
+        shader: unshaded
+      right:
+      - state: inhand-right
+      - state: inhand-right-1-c1
+        color: "#7DE8FF"
+      - state: inhand-right-2-c1
+        color: "#7DE8FF"
+        shader: unshaded
+  - type: Appearance
+  - type: WGEsperWetsuit
+    focusBonus: 0.1
+  - type: Foldable
+    canFoldInsideContainer: true
+    foldVerbText: wg-esper-suit-unzip
+    unfoldVerbText: wg-esper-suit-zip
+  - type: GenitalCoverage
+    regions: All
+    foldedRegions: Groin
+  - type: WGGags
+    colors:
+    - "#7DE8FF"
+
 # Riptide and Nacre are researched on Lantern Post's server and printed at its fabricator.
 - type: technology
   id: WGAsfEsperWetsuits
