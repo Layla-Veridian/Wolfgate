@@ -331,7 +331,7 @@ public sealed partial class WGMoyoFeelSystem : EntitySystem
         }
 
         if (!TryComp(uid, out WGMoyoCoolingFieldWearerComponent? wearer) ||
-            !TryComp(wearer.Field, out WGMoyoCoolingFieldComponent? field))
+            !TryComp(wearer.Field, out WGMoyoCoolingFieldComponent? field) || field.Warms)
             return;
 
         forecast.CoolLine = forecast.Normal + field.CoolAbove;
