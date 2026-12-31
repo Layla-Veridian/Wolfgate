@@ -41,7 +41,7 @@ public sealed class WGEsperWetsuitTest
         {
             var position = new MapCoordinates(Vector2.Zero, map.MapId);
             var wearer = ents.Spawn("MobHuman", position);
-            foreach (var name in new[] { "Sounding", "Current", "Mantle", "Riptide", "Nacre" })
+            foreach (var name in new[] { "Sounding", "Current", "Mantle", "Astral", "Riptide", "Nacre" })
             {
                 var item = ents.Spawn($"WGClothingUniformJumpsuitEsper{name}", position);
                 Assert.That(ents.HasComponent<WGEsperWetsuitComponent>(item), Is.True, name);
@@ -137,7 +137,7 @@ public sealed class WGEsperWetsuitTest
 
         await server.WaitAssertion(() =>
         {
-            foreach (var (name, percent) in new[] { ("Sounding", 5), ("Current", 10), ("Mantle", 15), ("Riptide", 20), ("Nacre", 25) })
+            foreach (var (name, percent) in new[] { ("Sounding", 5), ("Current", 10), ("Mantle", 15), ("Astral", 30), ("Riptide", 20), ("Nacre", 25) })
             {
                 inventory.TryUnequip(esper, "jumpsuit", silent: true, force: true);
                 var item = ents.Spawn($"WGClothingUniformJumpsuitEsper{name}", new MapCoordinates(new Vector2(400f, 400f), map.MapId));

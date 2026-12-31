@@ -51,12 +51,15 @@
     WGClothingUniformJumpsuitEsperSounding: 6
     WGClothingUniformJumpsuitEsperCurrent: 4
     WGClothingUniformJumpsuitEsperMantle: 2
+    WGClothingUniformJumpsuitEsperAstral: 2
     WGClothingHandsEsperSounding: 6
     WGClothingShoesEsperSounding: 6
     WGClothingHandsEsperCurrent: 4
     WGClothingShoesEsperCurrent: 4
     WGClothingHandsEsperMantle: 2
     WGClothingShoesEsperMantle: 2
+    WGClothingHandsEsperAstral: 2
+    WGClothingShoesEsperAstral: 2
     WGAsfClothingNeckCloakLantern: 6
     WGAsfClothingNeckCloakLanternOpen: 6
     WGAsfClothingNeckCloakRelay: 6

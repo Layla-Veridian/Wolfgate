@@ -11,6 +11,9 @@ ent-WGClothingUniformJumpsuitEsperCurrent = ASF Current suit
 ent-WGClothingUniformJumpsuitEsperMantle = Esper Mantle
     .desc = A Radiant's field suit. That pearl sash is part of it, before you try taking it off.
 
+ent-WGClothingUniformJumpsuitEsperAstral = Astral suit
+    .desc = One long pearl star, front and back. The pin goes on its edge.
+
 ent-WGClothingUniformJumpsuitEsperRiptide = ASF Riptide suit
     .desc = A research suit that lights up in its Esper's own colour. The gills are decorative, sadly.
 
@@ -35,6 +38,12 @@ ent-WGClothingHandsEsperMantle = Esper Mantle gloves
 ent-WGClothingShoesEsperMantle = Esper Mantle boots
     .desc = One graphite, one pearl. Follow the sash.
 
+ent-WGClothingHandsEsperAstral = Astral gloves
+    .desc = A ray of the star on the back of each hand.
+
+ent-WGClothingShoesEsperAstral = Astral boots
+    .desc = The last two rays, right down to the toes.
+
 ent-WGClothingHandsEsperRiptide = ASF Riptide gloves
     .desc = Bright ripples across the backs of your hands.
 
@@ -48,3 +57,6 @@ ent-WGClothingShoesEsperNacre = ASF Nacre boots
     .desc = Dark cuffs on pale boots. Mind the glowing toes.
 
 wg-asf-research-esper-wetsuits = Esper research suits
+
+# The ASF drobe, to anybody who isn't Astral.
+wg-esper-astral-only = That's for an Astral.
