@@ -50,6 +50,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
     [Dependency] private WGPsionicProgressionSystem _progression = default!;
     [Dependency] private Strain.WGPsionicLastChanceSystem _lastChance = default!;
     [Dependency] private Strain.WGPsionicStrainSystem _strain = default!;
+    [Dependency] private Clothing.WGEsperClothingSystem _clothing = default!;
 
     private static readonly ProtoId<AlertCategoryPrototype> HoldsCategory = "WGPsionicHolds";
     private static readonly ProtoId<AlertPrototype> AstralAlert = "WGPsionicAstral";
@@ -545,6 +546,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
             && WGPsionicHolds.CanDraw(psion.Holds, psion.Debt, capacity))
         {
             rate = WGPsionicHolds.DrawRate(felt, field, _cfg.GetCVar(WGPsionicsCVars.DrawSeconds), ceiling, listen.Multiplier);
+            rate *= _clothing.FocusFactor(ent);
             if (psion.Strain > 0)
                 rate *= 0.8f;
         }
@@ -580,6 +582,7 @@ public sealed partial class WGPsionicsSystem : EntitySystem
         _responses.Watch(ent, seconds, now);
         _strain.Tick(ent, seconds, now);
         _lastChance.Tick(ent, now);
+        _clothing.FollowLight(ent);
 
         var after = (psion.Holds, psion.Debt, psion.Quiet, psion.Still, rate > 0f, psion.Chrome, Stilled(psion, now));
         if (before != after || rate > 0f || recovering)

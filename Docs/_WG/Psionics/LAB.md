@@ -264,7 +264,7 @@ Handler's side. Refill with `wg_psion holds <player> 6`.
     the attack mode. Hover Crush without the Focus for it: the box stays still.
 41. **Esper panel in the admin menu.** Wolfgate tab, "Esper Panel".
 42. **Gloves and boots.** One pair of each for all five suits. The ASF drobe has the first three and asks for a colour
-    before it sells a piece: give a whole set the same one. Riptide and Nacre are printed with their suits, in violet.
+    before it sells a piece: give a whole set the same one. Riptide and Nacre are printed with their suits (step 178).
     Check all four directions.
 
 ### Eyes shut (the Esper's own mind)
@@ -620,6 +620,13 @@ At level 6 there is nothing left to be tried for. `wg_psion make <you> 3` and th
 173. **Blackout and augments** (Null, 3). Mantis blades, eyes, a laser in the arm, dermal plates, a Sandevistan: all off for twenty seconds, and back after.
      An augmented heart beats on with none of its extras. Grown mutations don't notice. No ability is ready any sooner for it.
 174. **Lance** (Keystone). Grant it to a human. Is the beam wide enough, and loud enough?
+
+### What the suits do (2026-12-31)
+
+177. **Focus in a suit.** Examine all five: 5, 10, 15, 20 and 25%, from the Sounding up to the Nacre. Be Still in the isolation chamber and count
+     the seconds to one Focus, first without a suit and then in the Nacre: about four, then a little over three. Is that worth having? Too much?
+178. **Your own light.** Print a Riptide or Nacre set. It's violet until an Esper puts it on. Then it's their colour, and it follows when they pick
+     another one. It keeps the last colour when it comes off. On somebody latent, or on anybody else, nothing changes.
 
 ## Later
 

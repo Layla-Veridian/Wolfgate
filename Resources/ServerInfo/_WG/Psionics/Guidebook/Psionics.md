@@ -22,6 +22,8 @@
 
   Engines, crowds, alarms.. the louder it gets, the longer you'll be waiting. Enough noise and you'll start losing what you had. The field is strongest near Central and thins as you head out. A fallen anchor thins it everywhere.
 
+  Dress for it. Focus comes back 5% faster in the ASF's **Sounding** suit, 10% in a **Current** and 15% in an **Esper Mantle**. **Riptide** and **Nacre** have to be researched first. They're worth 20% and 25%, and they light up in your own colour.
+
   **Overdraw** lets you borrow up to two Focus for your next power. Red edges are what you owe. Pay those off before you get any more. The ring around them is strain. Be Still somewhere quiet to let it fade. Borrow again while strained and you risk brain damage.
 
   A power you've only just learned burns on the way through and leaves you strained, until you've used it a few times. Leave a couple of minutes between tries, or it won't sink in. It can't hurt you by itself.

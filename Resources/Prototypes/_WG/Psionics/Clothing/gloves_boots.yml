@@ -120,6 +120,7 @@
     sprite: _WG/Psionics/Clothing/esper_riptide_gloves.rsi
   - type: Clothing
     sprite: _WG/Psionics/Clothing/esper_riptide_gloves.rsi
+  - type: WGTakesEsperLight
 
 - type: entity
   parent: WGClothingHandsEsperBase
@@ -129,6 +130,7 @@
     sprite: _WG/Psionics/Clothing/esper_nacre_gloves.rsi
   - type: Clothing
     sprite: _WG/Psionics/Clothing/esper_nacre_gloves.rsi
+  - type: WGTakesEsperLight
 
 - type: entity
   parent: WGClothingShoesEsperBase
@@ -165,6 +167,7 @@
     sprite: _WG/Psionics/Clothing/esper_riptide_boots.rsi
   - type: Clothing
     sprite: _WG/Psionics/Clothing/esper_riptide_boots.rsi
+  - type: WGTakesEsperLight
 
 - type: entity
   parent: WGClothingShoesEsperBase
@@ -174,6 +177,7 @@
     sprite: _WG/Psionics/Clothing/esper_nacre_boots.rsi
   - type: Clothing
     sprite: _WG/Psionics/Clothing/esper_nacre_boots.rsi
+  - type: WGTakesEsperLight
 
 # Printed with the research suits.
 - type: latheRecipe

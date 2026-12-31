@@ -1,5 +1,6 @@
 wg-esper-suit-unzip = Unzip wetsuit
 wg-esper-suit-zip = Zip up wetsuit
+wg-esper-suit-focus = An Esper wearing this gets Focus back [color=#8fb8e8]{ $percent }%[/color] faster.
 
 ent-WGClothingUniformJumpsuitEsperSounding = ASF Sounding suit
     .desc = For a newly woken Spark. Pearl at the shoulders, one little light at the throat.
@@ -11,10 +12,10 @@ ent-WGClothingUniformJumpsuitEsperMantle = Esper Mantle
     .desc = A Radiant's field suit. That pearl sash is part of it, before you try taking it off.
 
 ent-WGClothingUniformJumpsuitEsperRiptide = ASF Riptide suit
-    .desc = A violet research suit with a pair of gills. Decorative, sadly.
+    .desc = A research suit that lights up in its Esper's own colour. The gills are decorative, sadly.
 
 ent-WGClothingUniformJumpsuitEsperNacre = ASF Nacre suit
-    .desc = Pale fabric, a dark diamond and one bright light.
+    .desc = Pale fabric, a dark diamond and one bright light, in its Esper's own colour.
 
 ent-WGClothingHandsEsperSounding = ASF Sounding gloves
     .desc = A pearl cuff and a light over the knuckles.

@@ -1,14 +1,23 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.IntegrationTests.Tests._WG.Wolfmed;
+using Content.Server._WG.Psionics;
+using Content.Server._WG.Psionics.Clothing;
+using Content.Server._WG.Psionics.Undertow;
+using Content.Server.Atmos.EntitySystems;
 using Content.Shared._WG.Gags;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Systems;
+using Content.Shared._WG.Psionics;
 using Content.Shared._WG.Psionics.Clothing;
+using Content.Shared.Examine;
 using Content.Shared.Foldable;
 using Content.Shared.Inventory;
 using Content.Shared.VendingMachines;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Psionics;
@@ -78,6 +87,145 @@ public sealed class WGEsperWetsuitTest
                 Assert.That(server.System<SharedWGGagsSystem>().DefaultColors(new EntProtoId(id)), Is.Not.Null, id);
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Every suit has a step of its own on the ladder: five percent, then five more each time.</summary>
+    [Test]
+    public async Task EverySuitIsAStepOfFivePercent()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        await server.WaitAssertion(() =>
+        {
+            var steps = server.ProtoMan.EnumeratePrototypes<EntityPrototype>()
+                .Where(proto => proto.HasComp<WGEsperWetsuitComponent>(server.EntMan.ComponentFactory) && !pair.IsTestPrototype(proto))
+                .Select(proto => proto.TryComp<WGEsperWetsuitComponent>(out var suit, server.EntMan.ComponentFactory) ? suit.FocusBonus : 0f)
+                .Order()
+                .ToArray();
+            Assert.That(steps, Is.EqualTo(Enumerable.Range(1, steps.Length).Select(step => step * 0.05f).ToArray()).Within(0.001f));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A suit says what it does, does it while it is worn, and adds to the Undertow's own speed.</summary>
+    [Test]
+    public async Task ASuitBringsFocusBackFaster()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var ents = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var clothing = server.System<WGEsperClothingSystem>();
+        var inventory = server.System<InventorySystem>();
+        var examine = server.System<ExamineSystemShared>();
+        Entity<WGPsionComponent> esper = default;
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            var position = new MapCoordinates(new Vector2(400f, 400f), map.MapId);
+            esper = psionics.MakePsion(ents.Spawn("MobHuman", position), 6, "WGPsionicHush").Value;
+            Assert.That(clothing.FocusFactor(esper), Is.EqualTo(1f), "Focus came back faster without a suit.");
+            Assert.That(psionics.BeginStill(esper));
+        });
+        await PoolManager.WaitUntil(server, () => esper.Comp.DrawRate > 0f);
+        var bare = esper.Comp.DrawRate;
+
+        await server.WaitAssertion(() =>
+        {
+            foreach (var (name, percent) in new[] { ("Sounding", 5), ("Current", 10), ("Mantle", 15), ("Riptide", 20), ("Nacre", 25) })
+            {
+                inventory.TryUnequip(esper, "jumpsuit", silent: true, force: true);
+                var item = ents.Spawn($"WGClothingUniformJumpsuitEsper{name}", new MapCoordinates(new Vector2(400f, 400f), map.MapId));
+                Assert.That(inventory.TryEquip(esper, item, "jumpsuit", silent: true, force: true), name);
+                Assert.That(clothing.FocusFactor(esper), Is.EqualTo(1f + percent / 100f).Within(0.001f), name);
+                Assert.That(examine.GetExamineText(item, esper).ToMarkup(), Does.Contain($"{percent}%"), name);
+            }
+
+            // The Nacre stays on.
+            psionics.SetHolds(esper, 1);
+        });
+        await PoolManager.WaitUntil(server, () => MathHelper.CloseTo(esper.Comp.DrawRate, bare * 1.25f, 0.001f));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(psionics.TryCast(esper, WGPsionicUndertowSystem.Sink, null, null), "They couldn't sink.");
+            if (!esper.Comp.Still)
+                Assert.That(psionics.BeginStill(esper), "They couldn't be still down there.");
+        });
+        var sunk = server.CfgMan.GetCVar(WGPsionicsCVars.DrawSunk);
+        await PoolManager.WaitUntil(server, () => MathHelper.CloseTo(esper.Comp.DrawRate, bare * sunk * 1.25f, 0.001f));
+
+        await server.WaitPost(() => ents.DeleteEntity(esper));
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Riptide and Nacre follow the light of the Esper in them. Nobody latent is given away, and a dyed suit keeps its dye.</summary>
+    [Test]
+    public async Task ResearchSetsTakeOnTheirEspersLight()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var ents = server.EntMan;
+        var psionics = server.System<WGPsionicsSystem>();
+        var inventory = server.System<InventorySystem>();
+        var violet = Color.FromHex("#C17BFF");
+        Entity<WGPsionComponent> esper = default;
+        Entity<WGPsionComponent> latent = default;
+        var lit = new List<EntityUid>();
+        var dark = new List<EntityUid>();
+
+        EntityUid Wear(EntityUid who, string id, string slot)
+        {
+            var item = ents.Spawn(id, ents.System<SharedTransformSystem>().GetMapCoordinates(who));
+            Assert.That(inventory.TryEquip(who, item, slot, silent: true, force: true), id);
+            return item;
+        }
+
+        bool All(List<EntityUid> pieces, Color colour) => pieces.All(piece => ents.GetComponent<WGGagsComponent>(piece).Colors[0] == colour);
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
+            esper = psionics.MakePsion(ents.Spawn("MobHuman", new MapCoordinates(new Vector2(400f, 400f), map.MapId)), 1, "WGPsionicHush").Value;
+            latent = psionics.MakePsion(ents.Spawn("MobHuman", new MapCoordinates(new Vector2(403f, 400f), map.MapId))).Value;
+            var dyed = psionics.MakePsion(ents.Spawn("MobHuman", new MapCoordinates(new Vector2(406f, 400f), map.MapId)), 1, "WGPsionicHush").Value;
+            esper.Comp.Colour = Color.Orange;
+            latent.Comp.Colour = Color.Orange;
+            dyed.Comp.Colour = Color.Orange;
+
+            lit.Add(Wear(esper, "WGClothingUniformJumpsuitEsperRiptide", "jumpsuit"));
+            lit.Add(Wear(esper, "WGClothingHandsEsperNacre", "gloves"));
+            lit.Add(Wear(esper, "WGClothingShoesEsperRiptide", "shoes"));
+            dark.Add(Wear(latent, "WGClothingUniformJumpsuitEsperNacre", "jumpsuit"));
+            dark.Add(Wear(latent, "WGClothingHandsEsperRiptide", "gloves"));
+            dark.Add(Wear(latent, "WGClothingShoesEsperNacre", "shoes"));
+            dark.Add(Wear(dyed, "WGClothingUniformJumpsuitEsperSounding", "jumpsuit"));
+            Assert.That(All(lit, violet) && All(dark, violet), "They don't start out violet.");
+        });
+        await PoolManager.WaitUntil(server, () => All(lit, Color.Orange));
+
+        // By the time it has followed a second colour, everybody has had a turn.
+        await server.WaitPost(() => esper.Comp.Colour = Color.Teal);
+        await PoolManager.WaitUntil(server, () => All(lit, Color.Teal));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(All(dark, violet), "A latent was given away, or a dyed suit lost its dye.");
+
+            // Off again, it keeps the last light it had.
+            Assert.That(inventory.TryUnequip(esper, "jumpsuit", silent: true, force: true));
+            Assert.That(All(lit, Color.Teal));
+        });
+
+        // Waking up is enough: a latent's own things light with them.
+        await server.WaitPost(() => psionics.MakePsion(latent, 1, "WGPsionicHush"));
+        await PoolManager.WaitUntil(server, () => All(dark.Take(3).ToList(), Color.Orange));
         await pair.CleanReturnAsync();
     }
 }

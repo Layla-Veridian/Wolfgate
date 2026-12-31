@@ -232,8 +232,14 @@ Five zip-front wetsuits, each with gloves and boots to match (`gloves_boots.yml`
 The Sounding suit is the Spark's lab issue, the Current the Luminary's, and the Esper Mantle (`...EsperMantle`, unlike
 the lab's handler mantle coat) the Radiant's; Astral is given by admins and has no suit yet. All three sets are in the
 ASF drobe, which asks the buyer for each piece's colour. Riptide and Nacre are research sets printed at `WGAsfLathe` after
-`WGAsfEsperWetsuits` (tier 1, 7,500), always in violet. Nobody but the wearer can zip or unzip a suit that is being worn.
+`WGAsfEsperWetsuits` (tier 1, 7,500), violet until an Esper wears them. Nobody but the wearer can zip or unzip a suit that is being worn.
 The ranks are certificates, whatever somebody's power level is (below).
+
+Focus comes back faster in a suit: 5% in the Sounding, 10% in the Current, 15% in the Esper Mantle, 20% in the Riptide and 25% in
+the Nacre (Kiki, 2026-12-31). That is `focusBonus` on `WGEsperWetsuit`, which examining the suit tells; every new suit gets a step
+of its own. `WGEsperClothingSystem` multiplies the draw by it after everything else, so a silence or the Undertow doesn't swallow
+it. Riptide, Nacre and their gloves and boots also carry `WGTakesEsperLight`: they follow the colour of the Esper wearing them
+and keep it when they come off. On a latent they stay as they are, so trying one on finds nobody out.
 
 **Astral** is an admin's to give, in the Esper panel, with `wg_psion astral` or with the pin itself (`WGEsperAstralPin`, in the spawn
 menu only). Put on by an Esper at power level 6, the pin becomes theirs: they are Astral from then on, the pin comes back to them
@@ -447,6 +453,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Server/_WG/Psionics/Anomaly/WGFieldAnomalyCommand.cs`](Anomaly/WGFieldAnomalyCommand.cs)
 - [`Content.Server/_WG/Psionics/Anomaly/WGFieldAnomalySystem.cs`](Anomaly/WGFieldAnomalySystem.cs)
 - [`Content.Server/_WG/Psionics/Anomaly/WGFieldAnomalySystem.Shrines.cs`](Anomaly/WGFieldAnomalySystem.Shrines.cs)
+- [`Content.Server/_WG/Psionics/Clothing/WGEsperClothingSystem.cs`](Clothing/WGEsperClothingSystem.cs)
 - [`Content.Server/_WG/Psionics/Commands/WGEsperLabRoomCommand.cs`](Commands/WGEsperLabRoomCommand.cs)
 - [`Content.Server/_WG/Psionics/Commands/WGFieldResponsePanelCommand.cs`](Commands/WGFieldResponsePanelCommand.cs)
 - [`Content.Server/_WG/Psionics/Commands/WGFloorCommand.cs`](Commands/WGFloorCommand.cs)
@@ -602,6 +609,7 @@ Dread's heartbeat, which is the Remade module's (`Resources/Audio/_WG/Remade/dre
 - [`Content.Shared/_WG/Psionics/Carried/WGPsionicCarriedSystem.cs`](../../../Content.Shared/_WG/Psionics/Carried/WGPsionicCarriedSystem.cs)
 - [`Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitComponent.cs`](../../../Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitComponent.cs)
 - [`Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitSystem.cs`](../../../Content.Shared/_WG/Psionics/Clothing/WGEsperWetsuitSystem.cs)
+- [`Content.Shared/_WG/Psionics/Clothing/WGTakesEsperLightComponent.cs`](../../../Content.Shared/_WG/Psionics/Clothing/WGTakesEsperLightComponent.cs)
 - [`Content.Shared/_WG/Psionics/Counters/WGPsionicDull.cs`](../../../Content.Shared/_WG/Psionics/Counters/WGPsionicDull.cs)
 - [`Content.Shared/_WG/Psionics/Counters/WGPsionicForcedUpEvent.cs`](../../../Content.Shared/_WG/Psionics/Counters/WGPsionicForcedUpEvent.cs)
 - [`Content.Shared/_WG/Psionics/Echo/WGPsionicDreadAimSystem.cs`](../../../Content.Shared/_WG/Psionics/Echo/WGPsionicDreadAimSystem.cs)
