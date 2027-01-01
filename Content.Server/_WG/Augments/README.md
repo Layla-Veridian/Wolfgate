@@ -145,9 +145,9 @@ dormant augment is scanned, stolen, sold and saved like any other, and it works 
 gives its components through its part or its autosurgeon; one that does something by itself asks `AreDormant(body)` first.
 `WGPsionicDormantAugmentsTest` goes through the whole catalogue. Rollback: nothing new is saved.
 
-The character creator warns before the money is spent. A trait marked `dormant` in `trait_slots.yml` leaves its character's augments dormant, so
-whoever has it and an augment with a price, or a trait that is an augment, reads so under the trait and beside Confirm Purchase, whichever was
-picked second. It is a warning and refuses nothing (`WGAugmentRules.DormantBy`, `HasAdvantage`).
+The character creator warns before the money is spent when a trait and augments clash (`trait_slots.yml`). Whoever has both reads so under the trait
+and beside Confirm Purchase, whichever was picked second. Free plain limbs don't count. It is a warning and refuses nothing
+(`WGAugmentRules.DormantBy`, `HasAdvantage`).
 
 Three implants bring back the combat traits Monolith removed (#5023), paid for and losable: the adrenal booster
 gives Monolith's `Vigor` stamina bonus, the threat-sense sole its `TrapAvoider` (not sold to Tajarans, Felinids and
