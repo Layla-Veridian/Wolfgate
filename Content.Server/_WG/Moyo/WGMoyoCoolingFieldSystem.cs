@@ -78,6 +78,20 @@ public sealed partial class WGMoyoCoolingFieldSystem : EntitySystem
                TryComp(wearer.Field, out WGMoyoCoolingFieldComponent? field) && !field.Warms;
     }
 
+    /// <summary>
+    /// The share of its own heat a body over its normal temperature lets out, from a share probed now: a cold body's
+    /// probe reads what its warming field holds in, which the field stops doing over normal.
+    /// </summary>
+    public float GetWarmShare(EntityUid body, float probed)
+    {
+        if (!TryComp(body, out WGMoyoCoolingFieldWearerComponent? wearer) ||
+            !TryComp(wearer.Field, out WGMoyoCoolingFieldComponent? field) ||
+            !field.Warms || field.PassShare <= 0f || field.Budget <= 0f || !IsUnderNormal((wearer.Field, field)))
+            return probed;
+
+        return probed / field.PassShare;
+    }
+
     /// <summary>Why a field can't run on this body now, as a locale id, or null when it can.</summary>
     private string? Refusal(EntityUid wearer)
     {

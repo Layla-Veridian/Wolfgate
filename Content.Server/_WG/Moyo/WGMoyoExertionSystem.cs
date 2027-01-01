@@ -104,7 +104,7 @@ public sealed partial class WGMoyoExertionSystem : EntitySystem
         // The same probe the vent reads: a hardsuit and helmet let a thousandth through.
         var probe = new ModifyChangedTemperatureEvent(-1f);
         RaiseLocalEvent(ent, probe);
-        if (Math.Clamp(-probe.TemperatureDelta, 0f, 1f) < ent.Comp.OpenShare)
+        if (Math.Clamp(_coolingField.GetWarmShare(ent, -probe.TemperatureDelta), 0f, 1f) < ent.Comp.OpenShare)
             return false;
 
         if (_atmosphere.GetContainingMixture(ent.Owner) is not { } air || air.TotalMoles < VacuumMoles)

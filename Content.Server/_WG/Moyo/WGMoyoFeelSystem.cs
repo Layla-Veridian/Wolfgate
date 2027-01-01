@@ -33,6 +33,7 @@ public sealed partial class WGMoyoFeelSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
+    [Dependency] private WGMoyoCoolingFieldSystem _coolingField = default!;
     [Dependency] private WGMoyoExertionSystem _exertion = default!;
     [Dependency] private WGMoyoVentSystem _vent = default!;
     [Dependency] private WGMoyoWaterFeedSystem _waterFeed = default!;
@@ -280,7 +281,7 @@ public sealed partial class WGMoyoFeelSystem : EntitySystem
         RaiseLocalEvent(uid, probe);
         forecast.ShareOutCool = MathF.Max(0f, -probe.TemperatureDelta);
         AddMembrane(uid, air, ref forecast);
-        forecast.ShareOut = _waterFeed.GetWarmShare(uid, forecast.ShareOutCool);
+        forecast.ShareOut = _coolingField.GetWarmShare(uid, _waterFeed.GetWarmShare(uid, forecast.ShareOutCool));
 
         if (air != null && air.TotalMoles >= VacuumMoles && _vent.GetVent(uid) is { } vent)
         {
