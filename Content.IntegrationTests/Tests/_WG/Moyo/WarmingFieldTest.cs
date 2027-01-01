@@ -89,6 +89,22 @@ public sealed class WarmingFieldTest : WolfmedGameTest
         });
     }
 
+    /// <summary>The forecast counts the field's insulation under normal temperature only.</summary>
+    [Test]
+    public async Task ForecastLeavesTheFieldOutOverNormalTest()
+    {
+        var (lizard, _) = await Dress(Lizard, Room);
+        await Pair.RunSeconds(2); // the field's first step
+        await Server.WaitAssertion(() =>
+        {
+            var temperature = SEntMan.GetComponent<TemperatureComponent>(lizard);
+            temperature.CurrentTemperature = SEntMan.GetComponent<ThermalRegulatorComponent>(lizard).NormalBodyTemperature - 5f;
+            var forecast = Server.System<WGMoyoFeelSystem>().Forecast(lizard)!.Value;
+            Assert.That(forecast.ShareOutCool, Is.EqualTo(0.05f).Within(0.001f), "The forecast left the field out of a cold body.");
+            Assert.That(forecast.ShareOut, Is.EqualTo(1f).Within(0.001f), "The forecast kept the field on a warm body.");
+        });
+    }
+
     /// <summary>A body runs a cooling field or a warming one, not both.</summary>
     [Test]
     public async Task FieldsOfBothKindsDoNotRunTogetherTest()

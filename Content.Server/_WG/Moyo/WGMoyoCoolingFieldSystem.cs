@@ -241,6 +241,18 @@ public sealed partial class WGMoyoCoolingFieldSystem : EntitySystem
         ent.Comp.Budget -= held;
     }
 
+    /// <summary>The share of its own heat a running warming field lets a cold body lose now, or 1 if it holds none.</summary>
+    public float GetWarmingPass(EntityUid body)
+    {
+        if (!TryComp(body, out WGMoyoCoolingFieldWearerComponent? wearer) ||
+            !TryComp(wearer.Field, out WGMoyoCoolingFieldComponent? field) || !field.Warms || field.Budget <= 0f ||
+            !TryComp(wearer.Field, out ItemToggleComponent? toggle) || !toggle.Activated ||
+            !IsUnderNormal((wearer.Field, field)))
+            return 1f;
+
+        return field.PassShare;
+    }
+
     /// <summary>Whether the wearer is under their normal temperature: a warm field never keeps a hot body from cooling.</summary>
     private bool IsUnderNormal(Entity<WGMoyoCoolingFieldComponent> ent)
     {
