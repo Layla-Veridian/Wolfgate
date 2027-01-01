@@ -74,6 +74,14 @@ reaches players at the next engine bump.
 - **In content:** a client can no longer save `.wad`, `.dsg`, `.sta`, `.nv` or `.wgbody` files, so game downloads, Doom
   saves, the MAME cabinet's saves and Character Studio's body files use new names. The old ones are still read.
 
+## Client and server: upstream's security release 299.2.5
+
+- **Where:** upstream tag `v299.2.5`.
+- **Evidence:** the launcher manifest marks 299.2.4 insecure and sends its players to 299.2.5. From 2026-12-31 22:56 UTC
+  nobody could join until Wolfgate#1600.
+- **Wanted:** merge v299.2.5 (Lupine#43) and move the gitlink. The server then reports engine 299.2.5, a stock release.
+- **In content:** sprites and sounds from memory no longer go through mounted files (Wolfgate#1600).
+
 ## Client: the tile atlas is close to 2048 pixels tall
 
 - **Where:** `Robust.Client/Map/ClydeTileDefinitionManager.cs`, which packs every tile into one texture.
@@ -175,3 +183,21 @@ reaches players at the next engine bump.
   11:55:55: `engine AsyncTasks` 278 and 244 ms. Nothing in the log names the callback or the message.
 - **Wanted:** one log line with the name of a callback or message handler that took longer than `log.slow_callback_ms`.
 - **Landed:** with Lupine#39 on 2026-12-29.
+
+## Server: loops over several components look transforms up in a dictionary
+
+- **Where:** `EntityQueryEnumerator` and `AllEntityQueryEnumerator` in `Robust.Shared/GameObjects/EntityManager.Components.cs`.
+- **Evidence:** of 1,564 loops over two or more components in Wolfgate, 1,049 have `Transform` or `MetaData` in second place or
+  later. The loops were handed the arrays that hold those two, but looked them up in the dictionaries.
+- **Wanted:** read them from the arrays in any place, and use a store that is quicker to read than `Arch.LowLevel`'s.
+- **Measured:** `MultiComponentQueryBenchmark`, 3,000 of 100,000 entities: with `Transform` second, 24.6 ns an entity instead of
+  39.2. A loop over two ordinary components takes 33.0 instead of 31.8.
+- **Landed:** with Lupine#41 on 2026-12-31.
+
+## Server: paused bodies are simulated as if they were awake
+
+- **Where:** `UpdateAwakeBody` in `Robust.Shared/Physics/Systems/SharedPhysicsSystem.Components.cs`.
+- **Evidence:** on 31 December 2026, 00:14 to 00:54 UTC, 822 to 828 of the live server's 977 to 1,216 awake bodies were paused.
+  Only a body awake when its pause began was left out, and one made on a paused map wakes after that.
+- **Wanted:** leave a body out of the physics loops whenever it wakes during a pause, and give it back when the pause ends.
+- **Landed:** with Lupine#42 on 2026-12-31.

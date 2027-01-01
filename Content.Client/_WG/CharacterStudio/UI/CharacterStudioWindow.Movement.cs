@@ -11,16 +11,13 @@ using Robust.Shared.Map;
 namespace Content.Client._WG.CharacterStudio.UI;
 
 // The body moving over a floor, to see whether its walk and its run fit how fast it goes. On a screen with room for it that is
-// a column of its own; on a smaller one it takes the inspector's place, with the stride to set beside it.
+// a column of its own; on a smaller one it takes the panel's place, with the stride to set under it.
 public sealed partial class CharacterStudioWindow
 {
     [Dependency] private IResourceCache _cache = default!;
     [Dependency] private ITileDefinitionManager _tileDefs = default!;
 
     private const float MovementWidth = 380;
-
-    /// <summary>The width of its controls where they are beside it.</summary>
-    private const float MovementControls = 196;
 
     /// <summary>What the column adds to the window, with the gap before it.</summary>
     private static readonly Vector2 MovementRoom = new(MovementWidth + 6, 0);
@@ -49,7 +46,7 @@ public sealed partial class CharacterStudioWindow
 
     private bool _movementBeside;
 
-    /// <summary>Whether the view is open. It isn't seen while the animations aren't.</summary>
+    /// <summary>Whether the view is open.</summary>
     private bool _movementOpen;
 
     private void InitializeMovement(Vector2 screen)
@@ -75,6 +72,7 @@ public sealed partial class CharacterStudioWindow
             },
         };
         _movementButton.OnToggled += args => ShowMovement(args.Pressed);
+        ToolRow("try", _movementButton);
 
         var controls = BuildMovementControls();
         _movementGait = Heading("wg-character-studio-movement");
@@ -85,22 +83,7 @@ public sealed partial class CharacterStudioWindow
         var closes = new Button { ToolTip = Loc.GetString("wg-character-studio-movement-close"), Children = { close } };
         closes.OnPressed += _ => ShowMovement(false);
         _movementGait.HorizontalExpand = true;
-        Control content;
-        if (_movementBeside)
-        {
-            content = _movement;
-        }
-        else
-        {
-            controls.SetWidth = MovementControls;
-            content = Row(_movement, controls);
-            content.VerticalExpand = true;
-        }
-
-        var column = Column(Row(_movementGait, closes), content, _movementSays);
-        if (_movementBeside)
-            column.AddChild(controls);
-
+        var column = Column(Row(_movementGait, closes), _movement, _movementSays, controls);
         column.SeparationOverride = 2;
         _movementPanel = Card(column);
         _movementPanel.VerticalExpand = true;
@@ -185,24 +168,24 @@ public sealed partial class CharacterStudioWindow
         var marks = Check("wg-character-studio-movement-marks", "wg-character-studio-movement-marks-tooltip", _choices.Marks, on => _choices.Marks = on);
         BuildMovementStride();
         ShowMovementSpeed();
-        foreach (var control in new Control[] { rate, path, _movementFloor, _movementWalk, _movementRun, marks })
+        ToolRow("try-stance", _movementStance);
+        ToolRow("try-marks", marks);
+        foreach (var control in new Control[] { path, _movementFloor, _movementStance, _movementWalk, _movementRun, marks })
         {
             control.HorizontalExpand = true;
         }
 
+        // Few rows, as the floor is shown over them on a small screen.
         var controls = Column(
-            Row(_movementPlay, rate),
-            Row(_movementWalk, _movementRun),
-            _movementSpeed,
-            Row(path, _movementFloor),
-            _movementStance,
-            _movementStrideRow,
-            Row(marks, _movementSuggest));
+            Row(_movementPlay, Wide(ToolRow("try-rate", rate)), marks),
+            ToolRow("try-speed", Row(_movementWalk, _movementRun, _movementSpeed)),
+            Row(ToolRow("try-path", path), ToolRow("try-floor", _movementFloor), _movementStance),
+            _movementStrideRow);
         controls.SeparationOverride = 2;
         return controls;
     }
 
-    /// <summary>Makes what sets the stride of the walk shown, which the inspector may be hidden for.</summary>
+    /// <summary>Makes what sets the stride of the walk shown, which the panel may be hidden for.</summary>
     private void BuildMovementStride()
     {
         _movementStride = new FloatSpinBox(1, 0)
@@ -217,13 +200,13 @@ public sealed partial class CharacterStudioWindow
             control.ToolTip = Loc.GetString("wg-character-studio-stride-tooltip", ("max", BodyRigRules.MaxStride));
         }
 
-        _movementStrideRow = Row(FieldLabel("wg-character-studio-stride"), _movementStride);
         _movementSuggest = TextButton("wg-character-studio-stride-suggest", () =>
         {
             if (_movement.Walk is { } walk && _movement.StepsOf(walk)?.Stride is { } stride)
                 SetMovementStride(stride);
         });
         _movementSuggest.ToolTip = Loc.GetString("wg-character-studio-stride-suggest-tooltip");
+        _movementStrideRow = Row(FieldName("wg-character-studio-stride"), _movementStride, _movementSuggest);
     }
 
     /// <summary>Sets the stride of the walk that the body goes with in the view.</summary>
@@ -272,9 +255,9 @@ public sealed partial class CharacterStudioWindow
         if (_movementOpen == show)
             return;
 
-        // There is room for one of the two.
-        if (show)
-            ShowStats(false);
+        // It is about the animations, and has the place of the panel on a small screen.
+        if (show && _room != StudioRoom.Animate)
+            SetRoom(StudioRoom.Animate);
 
         _movementOpen = show;
         if (_movementBeside)
@@ -283,24 +266,27 @@ public sealed partial class CharacterStudioWindow
         }
 
         _movementPanel.Visible = show;
-        ShowInspector();
+        _inspector.Visible = _movementBeside || !show;
         if (show)
             MakeMover();
         else
             DeleteMover();
     }
 
-    /// <summary>Shows the inspector unless something else has its place.</summary>
-    private void ShowInspector()
-    {
-        _inspector.Visible = (_statsBeside || !_statsCard.Visible) && (_movementBeside || !_movementOpen);
-    }
+    /// <summary>By how much the window was made wider for the column.</summary>
+    private float _widened;
 
-    /// <summary>Makes the window wider for a column beside the inspector, or as wide as before.</summary>
+    /// <summary>Makes the window wider for a column beside the inspector, as far as the screen goes, or as wide as before.</summary>
     private void Widen(bool wider, Vector2 room)
     {
         MinSize = wider ? SmallestSize + room : SmallestSize;
-        SetSize = Vector2.Max(MinSize, wider ? SetSize + room : SetSize - room);
+        var before = SetSize.X;
+        var width = wider ? MathF.Max(before, MathF.Min(before + room.X, Parent?.Width ?? float.MaxValue)) : before - _widened;
+        SetSize = Vector2.Max(MinSize, new Vector2(width, SetSize.Y));
+        _widened = wider ? SetSize.X - before : 0;
+        // It grows to the right, where it may have no room left.
+        if (wider && Parent is { } screen)
+            LayoutContainer.SetPosition(this, Position with { X = MathF.Max(0, MathF.Min(Position.X, screen.Width - SetSize.X)) });
     }
 
     /// <summary>Makes the doll that moves, dressed as the others are.</summary>
@@ -370,10 +356,17 @@ public sealed partial class CharacterStudioWindow
             : BodyRigData.GaitOf(walk!.Value) == BodyRigGait.Run
                 ? "wg-character-studio-motion-run"
                 : "wg-character-studio-motion-walk");
-        _movementStrideRow.Visible = animation != null;
+        ShowMovementStride();
         _movementStride.Value = animation?.Stride ?? 0;
         _movementSuggest.Disabled = animation == null || _movement.StepsOf(walk!.Value)?.Stride == null;
         _movementSays.SetMessage(MovementText(animation, animation == null ? null : _movement.StepsOf(walk!.Value)?.Stride));
+    }
+
+    /// <summary>Shows the stride of the walk under the view, unless the panel beside it has that one's in sight.</summary>
+    private void ShowMovementStride()
+    {
+        _movementStrideRow.Visible = _movement.Walk is { } walk && _localBody?.Animation(BodyRigTrigger.Walk, walk) != null
+                                     && !(_movementBeside && _posePanel.Visible && _motion == (BodyRigTrigger.Walk, walk));
     }
 
     private static string MovementText(BodyRigAnimation? animation, int? suggested)
