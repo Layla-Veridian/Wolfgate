@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
+using System.Reflection;
 using Content.Client._WG.Augments.UI;
 using Content.Client._WG.Traits.UI;
 using Content.Shared._WG.Augments;
@@ -7,6 +9,7 @@ using Content.Shared.Preferences;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Localization;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Augments;
@@ -92,6 +95,46 @@ public sealed class AugmentDormantWarningTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>In a window too narrow for three columns the warning and the one about money wrap, and push nothing aside.</summary>
+    [Test]
+    public async Task TheWarningDoesNotSqueezeTheParts()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var proto = client.ResolveDependency<IPrototypeManager>();
+
+        await client.WaitAssertion(() =>
+        {
+            var rich = HumanoidCharacterProfile.DefaultWithSpecies("Human")
+                .WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.LeftLeg] = new("WGAugmentSpeedLeftLeg", null) })
+                .WithBankBalance(10_000_000);
+            var quiet = PartsWidth(rich, 0);
+            Assert.Multiple(() =>
+            {
+                Assert.That(quiet, Is.GreaterThan(300), "The parts have no room even without a warning.");
+                Assert.That(PartsWidth(rich.WithTraitPreference(Cause, proto), 1), Is.EqualTo(quiet).Within(1), "The warning squeezes the parts.");
+                Assert.That(PartsWidth(rich.WithBankBalance(0), 1), Is.EqualTo(quiet).Within(1), "The line about money squeezes the parts.");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>How wide the parts' column is in a narrow window, with so many warnings in the bill.</summary>
+    private static float PartsWidth(HumanoidCharacterProfile profile, int warnings)
+    {
+        var editor = new WGAugmentEditor();
+        editor.SetProfile(profile);
+        typeof(WGAugmentEditor).GetMethod("Lay", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(editor, [false]);
+        var size = new Vector2(860, 700);
+        editor.Measure(size);
+        editor.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
+
+        var confirm = Descend(editor).OfType<Button>().Single(button => button.Text == Loc.GetString("wg-augments-confirm"));
+        Assert.That(confirm.Parent!.Children.OfType<RichTextLabel>().Count(line => line.Visible), Is.EqualTo(warnings), "Lines of warning in the bill.");
+        return Descend(editor).OfType<WGAugmentRowButton>().First().Width;
     }
 
     /// <summary>What the Traits tab writes under a trait, which can always be ticked and unticked.</summary>

@@ -116,10 +116,8 @@ public sealed partial class WGAugmentEditor : BoxContainer
         bill.AddChild(BillRow("wg-augments-bill-total", _theme.Text, out _total, true));
         bill.AddChild(BillRow("wg-augments-bill-balance", _theme.Muted, out _balance));
         bill.AddChild(BillRow("wg-augments-bill-after", _theme.Muted, out _after));
-        _short = _theme.Wrapped(Loc.GetString("wg-augments-short"), _theme.Bad);
-        bill.AddChild(_short);
-        _dormant = _theme.Wrapped(string.Empty, _theme.Price);
-        bill.AddChild(_dormant);
+        bill.AddChild(_short = BillNote(Loc.GetString("wg-augments-short"), _theme.Bad));
+        bill.AddChild(_dormant = BillNote(string.Empty, _theme.Price));
         _confirm = new Button
         {
             Text = Loc.GetString("wg-augments-confirm"),
@@ -539,6 +537,15 @@ public sealed partial class WGAugmentEditor : BoxContainer
         amount = _theme.Label(string.Empty, color, total ? _theme.Total : _theme.Amount);
         row.AddChild(amount);
         return row;
+    }
+
+    /// <summary>A warning in the bill. It wraps before it can push the bill's column over the parts beside it.</summary>
+    private RichTextLabel BillNote(string text, Color color)
+    {
+        var note = _theme.Wrapped(text, color);
+        note.MaxWidth = SideWidth - 24;
+        note.HorizontalAlignment = HAlignment.Left;
+        return note;
     }
 
     #endregion

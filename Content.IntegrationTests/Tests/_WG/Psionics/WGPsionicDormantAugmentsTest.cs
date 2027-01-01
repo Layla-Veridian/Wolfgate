@@ -431,9 +431,9 @@ public sealed class WGPsionicDormantAugmentsTest
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
             mob = entMan.SpawnAttachedTo(Human, map.GridCoords);
             Fit(server, mob, "WGAugmentPDVHeart");
-            Assert.That(server.System<MobThresholdSystem>().TryGetThresholdForState(mob, MobState.Dead, out var dead));
+            var dead = server.System<MobThresholdSystem>().GetThresholdForState(mob, MobState.Dead);
             damage.SetAllDamage(mob, entMan.GetComponent<DamageableComponent>(mob), FixedPoint2.Zero);
-            var hurt = new DamageSpecifier(server.ProtoMan.Index<Content.Shared.Damage.Prototypes.DamageTypePrototype>("Cellular"), dead.Value - 5);
+            var hurt = new DamageSpecifier(server.ProtoMan.Index<Content.Shared.Damage.Prototypes.DamageTypePrototype>("Cellular"), dead - 5);
             damage.SetDamage(mob, entMan.GetComponent<DamageableComponent>(mob), hurt);
             Assert.That(mobState.IsDead(mob), Is.False, "they are dead before it begins.");
 
